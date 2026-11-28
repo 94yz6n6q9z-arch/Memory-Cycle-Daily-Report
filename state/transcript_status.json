@@ -1,5 +1,5 @@
 {
-  "written_at_iso": "2026-11-27T16:55:12.151323+00:00",
+  "written_at_iso": "2026-11-28T15:46:41.744696+00:00",
   "status": "ok",
   "summary": {
     "full_transcript": 0,
@@ -13,8 +13,8 @@
       "TSMC": "already_processed",
       "Applied Materials": "already_processed",
       "Microsoft": "already_processed",
-      "Alphabet": "already_processed",
-      "Meta": "nothing",
+      "Alphabet": "nothing",
+      "Meta": "already_processed",
       "Amazon": "already_processed",
       "Oracle": "already_processed",
       "Dell": "already_processed",
@@ -267,17 +267,17 @@
     {
       "company": "Alphabet",
       "ticker": "GOOGL",
-      "availability": "already_processed",
+      "availability": "nothing",
       "source_name": "Yahoo Finance",
-      "note": "Already digested in a previous deep-tier run (cache hit).",
+      "note": "Yahoo Finance earnings-calls index fetch failed (proxy unavailable, blocked, or rate-limited).",
       "char_count": 0
     },
     {
       "company": "Meta",
       "ticker": "META",
-      "availability": "nothing",
+      "availability": "already_processed",
       "source_name": "Yahoo Finance",
-      "note": "Yahoo Finance earnings-calls index fetch failed (proxy unavailable, blocked, or rate-limited).",
+      "note": "Already digested in a previous deep-tier run (cache hit).",
       "char_count": 0
     },
     {
