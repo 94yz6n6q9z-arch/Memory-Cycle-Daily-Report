@@ -1,7 +1,7 @@
 {
   "source_id": "Naver Finance",
   "payload": {
-    "fetched_at_iso": "2026-11-27T16:55:51.435260+00:00",
+    "fetched_at_iso": "2026-11-28T15:47:26.651491+00:00",
     "source": "WiseReport via navercomp.wisereport.co.kr (Naver iframe target)",
     "tickers": {
       "SK Hynix": {
@@ -299,7 +299,7 @@
           "avg_opinion_score": 4.0,
           "avg_target_price_krw": 2929091,
           "avg_eps_krw": 354118,
-          "avg_per": 2.97,
+          "avg_per": 3.13,
           "num_estimating_institutions": 22
         }
       },
@@ -598,7 +598,7 @@
           "avg_opinion_score": 4.0,
           "avg_target_price_krw": 458182,
           "avg_eps_krw": 45515,
-          "avg_per": 3.76,
+          "avg_per": 3.93,
           "num_estimating_institutions": 22
         }
       },
@@ -617,6 +617,32 @@
             "direction": "lowered",
             "published_date_iso": "2026-11-26",
             "raw": "\ub300\uc2e0 | 26/11/26 | 580,000 | 880,000 | -34.09 | Buy | Buy"
+          },
+          {
+            "broker_korean": "KB",
+            "broker_english": "KB Securities",
+            "rating": "BUY",
+            "rating_english": "Buy",
+            "prior_rating": "Buy",
+            "target_price_krw": 800000,
+            "prior_target_krw": 800000,
+            "target_change_pct": 0.0,
+            "direction": "maintained",
+            "published_date_iso": "2026-11-26",
+            "raw": "KB | 26/11/26 | 800,000 | 800,000 | 0.00 | BUY | BUY"
+          },
+          {
+            "broker_korean": "\ud0a4\uc6c0",
+            "broker_english": "Kiwoom Securities",
+            "rating": "BUY",
+            "rating_english": "Buy",
+            "prior_rating": "Buy",
+            "target_price_krw": 600000,
+            "prior_target_krw": 740000,
+            "target_change_pct": -18.92,
+            "direction": "lowered",
+            "published_date_iso": "2026-11-26",
+            "raw": "\ud0a4\uc6c0 | 26/11/26 | 600,000 | 740,000 | -18.92 | BUY | BUY"
           },
           {
             "broker_korean": "\ud765\uad6d",
@@ -658,19 +684,6 @@
             "raw": "\ud558\ub098 | 26/11/17 | 650,000 | 770,000 | -15.58 | BUY | BUY"
           },
           {
-            "broker_korean": "\ud55c\ud654\ud22c\uc790",
-            "broker_english": "Hanwha Investment & Securities",
-            "rating": "Buy",
-            "rating_english": "Buy",
-            "prior_rating": "Buy",
-            "target_price_krw": 650000,
-            "prior_target_krw": 800000,
-            "target_change_pct": -18.75,
-            "direction": "lowered",
-            "published_date_iso": "2026-11-17",
-            "raw": "\ud55c\ud654\ud22c\uc790 | 26/11/17 | 650,000 | 800,000 | -18.75 | Buy | Buy"
-          },
-          {
             "broker_korean": "DB",
             "broker_english": "DB Financial Investment",
             "rating": "Buy",
@@ -682,6 +695,19 @@
             "direction": "lowered",
             "published_date_iso": "2026-11-17",
             "raw": "DB | 26/11/17 | 700,000 | 800,000 | -12.50 | Buy | Buy"
+          },
+          {
+            "broker_korean": "\ud55c\ud654\ud22c\uc790",
+            "broker_english": "Hanwha Investment & Securities",
+            "rating": "Buy",
+            "rating_english": "Buy",
+            "prior_rating": "Buy",
+            "target_price_krw": 650000,
+            "prior_target_krw": 800000,
+            "target_change_pct": -18.75,
+            "direction": "lowered",
+            "published_date_iso": "2026-11-17",
+            "raw": "\ud55c\ud654\ud22c\uc790 | 26/11/17 | 650,000 | 800,000 | -18.75 | Buy | Buy"
           },
           {
             "broker_korean": "NH\ud22c\uc790",
@@ -710,19 +736,6 @@
             "raw": "BNK\ud22c\uc790 | 26/10/14 | 900,000 | 900,000 | 0.00 | \ub9e4\uc218 | \ub9e4\uc218"
           },
           {
-            "broker_korean": "\ud0a4\uc6c0",
-            "broker_english": "Kiwoom Securities",
-            "rating": "BUY",
-            "rating_english": "Buy",
-            "prior_rating": "Buy",
-            "target_price_krw": 740000,
-            "prior_target_krw": 373000,
-            "target_change_pct": 98.39,
-            "direction": "raised",
-            "published_date_iso": "2026-09-16",
-            "raw": "\ud0a4\uc6c0 | 26/09/16 | 740,000 | 373,000 | 98.39 | BUY | BUY"
-          },
-          {
             "broker_korean": "SK",
             "broker_english": "SK Securities",
             "rating": "\ub9e4\uc218",
@@ -736,16 +749,16 @@
             "raw": "SK | 26/08/31 | 800,000 | 800,000 | 0.00 | \ub9e4\uc218 | \ub9e4\uc218"
           }
         ],
-        "n_actions": 10,
+        "n_actions": 11,
         "summary": {
           "avg_opinion_score": 4.0,
-          "avg_target_price_krw": 714545,
-          "avg_eps_krw": 222611,
-          "avg_per": 1.93,
+          "avg_target_price_krw": 701818,
+          "avg_eps_krw": 227847,
+          "avg_per": 2.09,
           "num_estimating_institutions": 11
         }
       }
     }
   },
-  "fetched_at_iso": "2026-11-27T16:56:31.431664"
+  "fetched_at_iso": "2026-11-28T15:48:07.428392"
 }
