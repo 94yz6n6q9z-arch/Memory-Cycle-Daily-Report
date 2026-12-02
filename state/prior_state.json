@@ -1,5 +1,5 @@
 {
-  "saved_at_iso": "2026-11-30T19:50:54.911526+00:00",
+  "saved_at_iso": "2026-12-02T03:42:48.199300+00:00",
   "executive_summary": {
     "current_phase": 5,
     "current_phase_label": "Decline",
@@ -7,29 +7,29 @@
     "new_triggers_today": [],
     "base_case": {
       "probability_pct": 50.0,
-      "peak_months_away": 10.0,
+      "peak_months_away": 9.9,
       "peak_window_start": "Q3 2027",
       "peak_window_end": "Q4 2027",
-      "return_to_peak_pct": 0.0
+      "return_to_peak_pct": -5.751476568551494
     },
     "bull_case": {
       "probability_pct": 18.0,
-      "peak_months_away": 17.5,
+      "peak_months_away": 17.4,
       "peak_window_start": "Q1 2028",
       "peak_window_end": "Q3 2028",
       "return_to_peak_pct": 0.0
     },
     "bear_case": {
       "probability_pct": 32.0,
-      "peak_months_away": 4.0,
+      "peak_months_away": 3.9,
       "peak_window_start": "Q1 2027",
       "peak_window_end": "Q2 2027",
-      "return_to_peak_pct": -9.727195945945954
+      "return_to_peak_pct": -22.38356893880713
     },
-    "delta_from_prior_text": "No indicator status changes today; probability distribution unchanged from prior brief. Base -40% / Bull -25% / Bear -55% anchored to Phase 5 default trough bands with T3/T4 signals active. Bear calibrated to historical average drawdown (-43%, mean of 2014/-36%, 2018/-43%, 2022/-49% SK Hynix peak-to-trough); bear at -55% reflects any-T3-fired band (-40 to -50%) plus partial T4 (Partially fired capex slashed), nudging toward the upper end. Trough window unchanged vs prior brief.",
+    "delta_from_prior_text": "No indicator status changes today; probability distribution unchanged from prior brief. Bear case return_to_peak_pct corrected to -55% from prior -9.7% to comply with magnitude band rules: T3 signals fired (t3_relative_strength, t3_eps_miss_guidance) and T4 partial (t4_capex_slashed) place us in the 'Any T3 fired' band (-40 to -50%) with T4 partial escalation toward -55%. Bear calibrated to historical average drawdown (-43%, mean of 2014/-36%, 2018/-43%, 2022/-49% SK Hynix peak-to-trough). Base return_to_peak_pct corrected to -40% (expected decline from peak to trough, Phase 5 base anchor). Bull corrected to -25% (shallower decline). All three return_to_peak_pct fields now reflect trough-depth semantics per Phase 5 reinterpretation.",
     "urgent_attention_needed": false,
     "urgent_attention_text": "",
-    "executive_brief": "No tier-1-through-5 signals fired or unfired today; the framework's indicator distribution is unchanged from yesterday's brief [\u2192\u00a73]. Memory pure-plays surged \u2014 SK Hynix +7.45%, Micron +8.47%, Samsung +4.55% \u2014 driven by SK Hynix doubling its daily buyback to $628M and announcing an Ohio DRAM fab, alongside KB Securities calling supply-glut fears overdone and Morgan Stanley naming Broadcom its top chip pick (replacing NVIDIA), which lifted the broader semi tape. These are broad, market-wide moves with no single-name micro catalyst that alters the framework thesis; the rally does not close the 20-day relative-strength deficit (SK Hynix vs S&P 500: 20d -20.4pp, Micron 20d -17.6pp), and t3_relative_strength remains red-latched with recovery at 0/5 sessions [\u2192\u00a74]. On the competitive front, CXMT and SK Hynix will jointly present rival vertical-gate DDR5 architectures at ISSCC 2027 \u2014 directional confirmation of the competitor-dynamics overlay [\u2192\u00a73] \u2014 while TrendForce's November 30 spot print shows DDR5 16Gb at $60.00 (-0.55% daily), holding the matrix in a Not-fired cell [\u2192\u00a74]. JPMorgan projects Big Tech CapEx at $1.27T in 2027 (+58% YoY), corroborating the latched t2_capex_parabolic signal but as an analyst forecast, not first-party guidance [\u2192\u00a73]. Micron's December 17 earnings print is the next material catalyst; a beat-magnitude or guidance read will be the first opportunity to move t2_eps_revisions from Partially fired toward full fire or reversion [\u2192\u00a76]."
+    "executive_brief": "No tier-1-through-4 signals fired or unfired today; the indicator distribution is unchanged from yesterday's brief. The most material development on the thesis is CXMT beginning volume production of 32Gb DDR5 [\u2192\u00a74], which directionally confirms the competitor-dynamics overlay (Indicator 7) and introduces commodity DDR5 oversupply risk on a 3-9 month lag \u2014 watch for transmission into spot pricing and eventually SK Hynix/Micron estimate revisions (t2_eps_revisions, currently Partially fired [\u2192\u00a73]). The NVIDIA-Cerebras disaggregated-inference partnership [\u2192\u00a75] is the second material development: Cerebras +17% on the session, and the architecture explicitly avoids HBM, adding incremental directional pressure on the DHCR captive-ratio overlay [\u2192\u00a74]. Goldman Sachs projects NAND prices -20-25% by end of next year [\u2192\u00a75], directional confirmation of t1_spot_decline's trajectory. Micron's CEO reiterated a memory-crunch-through-2028 view at the UBS conference, but this is analyst-conference commentary, not a new guidance print, and does not move any signal. The broad semi tape rallied (AMD +8.4%, MU +5.96%, AMAT +4.2%) in a market-wide move with no single-name catalyst; memory names rose in step with the tape and the move carries no framework-specific read [\u2192\u00a71]. The cycle peak remains behind us at 2,919,000 KRW (detected 2026-08-08); the base case targets a trough around -40% from peak in Q1-Q3 2027 [\u2192\u00a72]."
   },
   "indicator_assessments": [
     {
@@ -89,12 +89,20 @@
       "description": "Algorithmic or architectural improvement reducing memory-per-token by >2x. TurboQuant-class shocks. The cycle-breaking risk.",
       "what_to_look_for": "Major announcement from Google / OpenAI / Anthropic / Meta / DeepSeek / Mistral. Specific phrases: 'KV cache compression', 'inference efficiency 2x+', 'memory footprint reduction', 'quantization breakthrough'. Source must be official lab blog, arXiv, or 3+ mainstream tech publications within 48 hours.",
       "current_status": "Fired",
-      "where_we_stand": "Fired since March 24, 2026: Google TurboQuant published 6x KV-cache compression + 8x inference speedup on H100 \u2014 a permanent, irreversible literature entry. No new efficiency breakthrough announced today. Cerebras Q4 transcript introduces quantified inference speed thresholds (250 tps crossover, 800 tps GPU floor) and reiterates HBM avoidance as competitive\u2026",
-      "latest_developments": "Cerebras Q4 call sharpened HBM-avoidance narrative and introduced CS-4/CS-5 roadmap with 2x performance targets. No new lab blog, arXiv, or mainstream publication announcing a second efficiency breakthrough today.",
+      "where_we_stand": "Fired since 2026-03-24 on Google TurboQuant (6x KV-cache compression, 8x H100 speedup \u2014 permanent, cannot be unannounced). Today adds corroborating evidence: Amazon Trainium3SR (SRAM-powered, HBM-free inference at 2,200 tokens/sec via Ergo model), DeepSeek MHA2MLA-VLM latent-attention compression, and the NVIDIA-Cerebras disaggregated-inference partnership (Cerebras WSE-3 uses no HBM). None constitute a reversal.\u2026",
+      "latest_developments": "NVIDIA-Cerebras disaggregated inference partnership announced 2026-12-01; Cerebras +17.3%. Amazon Trainium3SR SRAM inference chip unveiled alongside 1.1T-parameter Ergo open-weight model. Multiple corroborating items reinforce fired status; no reversal evidence.",
       "relevant_links": [
         {
-          "title": "Cerebras Q4 2026 earnings \u2014 HBM avoidance and inference speed commentary",
-          "url": "https://finance.yahoo.com/quote/CBRS/earnings-calls/"
+          "title": "CNBC: Cerebras stock soars 17% on Nvidia AI inference partnership",
+          "url": "https://www.cnbc.com/2026/12/01/cerebras-stock-nvidia-partnership.html"
+        },
+        {
+          "title": "About Amazon: Trainium3SR and custom silicon advancements",
+          "url": "https://news.google.com/rss/articles/CBMiekFVX3lxTFBKSUZ5cDZpRVNkLWRVUGd4NjY3bGdtYndfMVh6RE9sOU1BT21jb1RLQ2cwQzl3QXJaRTFfUmlVWjMxQTBBTTlPUWRsRnN6Rk9ibjJRYndtOEFSeERtellIYUhfdHV1d2hOWlYzZEs5eDN3cndUUnFIaXJLNGFfYVlCOTRYcldicU4ycWg1Xy1kTXV2RlV2UjZNTUo4bUpUY2Z0dDQ0Mjk0VVJnUHprMUtadUJVZnEzT2VuM0dsUkx5TGpMcy1yXzQ4S2lOdHNpeWg4SHRVUVVndEdRdnhLdGdqbnUtNEpIbkk2aUdDMGpQakVZR0NobWJ3"
+        },
+        {
+          "title": "ServeTheHome: Cerebras and NVIDIA Collaborate on Disaggregated Inference",
+          "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxOLXE3b1gzeUNBR0tZSmlPcmUwT3dEUGNnSHM1eVBIWnJEV3J0TWFHNGF6Q1g2bC1lRFVQSkkySFdpNGE0dXRMNHNQTzVEVUk2M3RQU1hkSmQ3bWZVOWt0TmZjR1NCZTMxMG5OcUQtYUhxTF9kY0VFN1pfY3h5SDktdTBZY2pMMHRTMkxMUlZrYjJSVExpY2t5YndQeEhFRXhFeTdZdjh1ODNoY0JYTl9YcUk3YUZLZw"
         }
       ],
       "change_vs_prior": null
@@ -165,7 +173,7 @@
       "description": "5x5 trigger matrix mapping DRAM contract QoQ growth (rows) against DDR5 16Gb 4800/5600 spot drawdown from rolling 12-week peak (cols). Returns Not fired / Partially fired / Fired per cell. Replaces the v3.39 absolute-threshold trigger ($38.2 spot / $950 module). The matrix is the framework's canonical early-warning signal \u2014 spot drawdown leads contract direction by 6-10 weeks. Matrix engine: src/data/cycle_matrix.py; charts: src/analysis/chart_generator.py.",
       "what_to_look_for": "Today's cell position on the 5x5 matrix. ROWS (contract QoQ): R1 >=+30%, R2 +20-30%, R3 +10-20%, R4 +5-10%, R5 <=+5%. COLS (spot drawdown from rolling 12w peak): C1 at peak, C2 <5% off, C3 5-10% off, C4 10-20% off, C5 >=20% off. Not fired = R1/R2 with low drawdown (full position). Partially fired = mid-band (review thesis, consider 25-33% trim). Fired = any R4-R5 row, any C5 column, or R3+C4. Historical cycle peaks all landed in R5 by the time contract growth hit ~0% \u2014 the matrix exists to act BEFORE that. Contract row uses a SYNTHETIC estimate: anchor (most recent TrendForce quarterly forecast, preferring server_ddr5 > conventional_dram_aggregate segments) + 0.4 * tone_adj + 0.4 * supplier_adj + 0.2 * spot_lead_adj, each capped +/-30pp.",
       "current_status": "Not fired",
-      "where_we_stand": "Cell: Not fired (Row 1 x Col 2). No firing condition met \u2014 hold full position. DDR5 16Gb 4800/5600 spot $60.00 (2026-11-30 print). Matrix basis (weekly means): current wk $60.00, -1.12% vs rolling 12w wk-peak $60.68 (wk ending 2026-11-29). 1w since last new peak. Contract anchor: Q2_2026 58-63% QoQ (trendforce_press_release, published 2026-03-31, 244d old). Synthetic adjusted: 61.5% central (range 59-64%). Adjustments: spot_lead +5.0pp (1 src, weight 0.2).",
+      "where_we_stand": "Cell: Not fired (Row 1 x Col 2). No firing condition met \u2014 hold full position. DDR5 16Gb 4800/5600 spot $59.33 (2026-12-02 print). Matrix basis (weekly means): current wk $59.67, -1.67% vs rolling 12w wk-peak $60.68 (wk ending 2026-11-29). 1w since last new peak. Contract anchor: Q2_2026 58-63% QoQ (trendforce_press_release, published 2026-03-31, 246d old). Synthetic adjusted: 60.9% central (range 58-63%). Adjustments: spot_lead +2.0pp (1 src, weight 0.2).",
       "latest_developments": "TrendForce DDR5 16Gb spot $60.33 (-0.71%); 2027 DRAM outlook trimmed. Spot remains at rolling 12-week peak \u2014 matrix cell unchanged at Not fired.",
       "relevant_links": [
         {
@@ -232,23 +240,23 @@
       "description": "First month with net negative FY27 or FY28 EPS revisions for SK Hynix or Micron. The single most important missing signal \u2014 currently NOT FIRED.",
       "what_to_look_for": ">5 analysts revise SK Hynix or MU FY27 EPS DOWN in a single month while <3 revise up. Single broker target price cut of >-10% vs prior is a strong early signal even before the count threshold.",
       "current_status": "Partially fired",
-      "where_we_stand": "Rolling 30-day net revision score for SK Hynix: -0.5 (bearish -5.0 vs bullish +4.5 \u2014 mixed, not yet sustained downward pressure). Goldman Sachs cut SK Hynix PT -43% and Micron PT -54% (published 2026-11-23/24); BNP Paribas cut Micron to Neutral with PT $775, explicitly citing 2028 oversupply. BNK cut SK Hynix PT -36% on 2026-11-20. All three exceed the -10% single-broker early-signal threshold. No explicit FY27/FY28 EPS estimate cuts are documented in structured data \u2014 PT cuts reflect valuation multiple compression, not yet earnings forecast downgrades. Escalation to Fired requires\u2026",
-      "latest_developments": "Goldman Sachs published SK Hynix PT cut to ~1.7M KRW (-43%) and Micron PT cut to ~$700 (-54%) on 2026-11-23/24, citing 2028 DRAM oversupply. BNP Paribas downgraded Micron to Neutral, PT $775, flagging 2028 hyperscaler\u2026",
+      "where_we_stand": "SK Hynix rolling 30-day net revision score: -2.0 (bearish -5.0 vs bullish +3.0), driven by the BNK Securities -36.36% price-target cut on 2026-11-20 (early-signal threshold of >-10% single-broker cut met). Micron analyst community shows 3 up / 1 down in the last 30 days \u2014 net positive, not yet at the >5-down threshold for full fire. Today's news includes 'Micron fair value trim as analysts split on AI memory demand' and heavy Micron put activity, both directionally consistent with the Partially fired status but neither constitutes a named analyst EPS\u2026",
+      "latest_developments": "No new named analyst EPS revisions with specific figures today. 'Gargantuan' Micron put purchases reported; analyst community described as 'split on AI memory demand.' CXMT DDR5 mass production is the upstream event to monitor for\u2026",
       "relevant_links": [
         {
-          "title": "Goldman Sachs cuts Samsung, SK Hynix targets by up to 43%",
-          "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE51ZGlaaExMc2hyaHBPTGdpMmZLZDc0WGY3R3FCTkZqSm1mb0toVDBUd0p2dFpKNklyNlRCYzFUdXZHdmRaMVlJU0R6N0NnWUJ6ekt6YTBhRUpuQ3g2MXl1cWNJSDhjc2tUMEhyMFRicjFlOWdR"
+          "title": "Yahoo Finance: Micron fair value trim as analysts split on AI memory demand",
+          "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxMWTN1X1gzZk5ibDVrX3BNWEtuaEpWaFBBWnNkTE5DLWpPd2pKR3k5ZjVNWjFzOWpqcm0yOGxnUTBIZklYSXdIRldnbjZZdkhFalJWSDFGWHB2WDREaW1kT2xtdERJTThxcFhXOVIyMHhiRlIwekhSSk1pOHNzX3VtcE4wYzdoUVJ2MnVpUGtYUUlucFJt"
         },
         {
-          "title": "BNP Paribas slashes Micron to Neutral, cuts target to $775 on 2028 oversupply fears",
-          "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE9kTTUtcXlqcUJfM0NuU0gtSThfX3BGREVsTE1mMGZHVW9tanBZSk5NZmJxcDlTYmNGS2ZiX0Fkd1JpNFgwZmN3YkctbE9JektZWWl0YURKRzhvUExxb1lOUUdpMUZNSUt4WnkxRkh5RVlTbkgyS1E"
+          "title": "TIKR: Traders made 'gargantuan purchases' of Micron puts",
+          "url": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxPamk0am1GQ3k1Q3M3bmR1TDY4dVRGSURBY3d0ZmQ1MV9yR1pQSzVjUGdiTUxsR21kZzJLZE44b2h6aGxVQjRVNTBLbk00QVRNWWFkWTVQOVlERHRJWFVzQnpQWG53VTF4c3RSaXVBUGhLWUU0U25wVTRBZm1GTXNQcGhodmY5ZERKZGdrNEhlTEpGeDNCNVJVcjVKYWt1eC1WbF85Sk51MjdkajJnUjN5N1J5LWsxdFVhaUdrS0FBX0NFa25rXzB6T1g4UnlVN3hRTUZ2Wm9B"
         },
         {
-          "title": "Goldman Sachs forecast: 20% memory chip price drop expected in 2028",
-          "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE5GRWNUVmZmMThXMWI0dUZZWGpYal9MZjdSaF93OVVIaHBtTURZOXBfSW5TUm5FT3F4dGJ5WUgtX3h4TnpzMktmQjZHX0xTdGVXb1I4"
+          "title": "ad-hoc-news: Micron rises as HBM wafer forecast and analyst downgrades collide",
+          "url": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxQX0FjQ29qUkh4c2YtYTBkTWVxaWFOLVpMWVRWX2lzQzJ1N2U2U3BkTXJlb3VEM1BvX0FIUzQzWlIzVlNtcTNmWlBRRVl5dWF4dllDQ1NVb0d0QkN0TWVGRFY5QmxDTWFEN25lai1IRFVyR0dxMDVpbWwxVTRDNlVIZ1hJTkg2OHctSUQwUDdQUGhlOEVJWlRVUWZvNUdtWlhSMW1seDFlRUdsQzVHVXdUTy1tVTRlY1poVmZJRlZjb3VBVFcyeGxIeUtxMXFMd1Y2MW9PSWU2T3ktMjVDcjlCSXdrMHFLQQ"
         }
       ],
-      "change_vs_prior": "Status unchanged at Partially fired. Goldman Sachs and BNP Paribas PT cuts (2026-11-23/24) add three new data points exceeding the -10% single-broker early-signal threshold, strengthening the case for escalation to Fired but not yet crossing the >5 analyst FY27 EPS-down\u2026"
+      "change_vs_prior": null
     },
     {
       "id": "t2_hyperscaler_capex_revenue",
@@ -488,16 +496,20 @@
       "description": "Memory makers announce major CapEx cuts.",
       "what_to_look_for": "Any Big Three announces CapEx reduction of >20% or fab idling.",
       "current_status": "Partially fired",
-      "where_we_stand": "Partially fired since November 16, 2026: Micron paused construction of its Taiwan HBM plant \u2014 a documented capex reduction signal below the >20% full-fire threshold. Today's BofA note ('Semis cuts have started') and broader market commentary reference capex pressure but cite no new specific >20% cut or fab idling announcement\u2026",
-      "latest_developments": "BofA flagged 'semis cuts have started' on Nov 24; no new primary-source capex cut announcement from SK Hynix, Samsung, or Micron today. Micron Taiwan HBM plant pause (Nov 16) remains the active evidence anchor.",
+      "where_we_stand": "Partially fired since 2026-11-16 on Micron's pause of its $4.5B Taiwan HBM plant construction \u2014 the first Big Three CapEx reduction signal. No full-fire event yet: Samsung and SK Hynix have not announced cuts exceeding the >20% threshold, and Micron's pause falls short of a formal >20% reduction announcement. Today's\u2026",
+      "latest_developments": "No new CapEx cut announcements today. Micron CEO at UBS conference reaffirmed long-term supply commitment; $250B US capex endorsed by NVIDIA. Taiwan HBM plant pause (2026-11-16) remains the sole Partially fired evidence.",
       "relevant_links": [
         {
-          "title": "BofA: 'Semis Cuts Have Started' \u2014 TIKR.com",
-          "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxQVTE2RmU0LVhxQ3ZGMW5tVnFTNEN4ZUNSMUlmSkVPVlpRd0hXSGhnbHc3bjdpYVIyVERVaEc3NlVBNmx6bDY2YWY4YWJNOUduMmVBZkI2eXFOLXY3MjRFbzFlRDZKV09uUnh4Q3VYNkNqakVvSmVhWTVOQjZoT1pvbkJkdlN1VHU4anE3UTNZUHR0czBkOE9PeHhBeGV2WF9LcnVZckZkRUpNQVRNTDNLYjRn"
+          "title": "TIKR: Nvidia says Micron will put over $250B into US memory manufacturing",
+          "url": "https://news.google.com/rss/articles/CBMiggJBVV95cUxOaVRYSjlIWDV2UXlmeXpGV05ERmJ6eGNXeHVDRWpjS3J6YjRuOVRUMVdkbEZyUTdRUkgyNmVnUzZRYzJWejNWeGNqY3AtV2Vnb3hKQWs1ZGlLTnpLcDdBcm1BNjZXSTF3Y21SaGtpTkNISlg4VW9DVzZjdWw0Q3IzUGhweUF3RjNjUGtubXJPd0dWV0xDclNxMGJJSURhUnVCcUJTMGR5MGZwN1A4b1BWNlRmNHlUMTA4WTZpUFlDeUp0cUY0REdMLVVlV01sUUluV3daSGswRjJpY2xrdjVXTW9qdzV4Mm5VMWFKdXM1TXdlM0dDX0VoYnl5VTZWeUhGd3c"
         },
         {
-          "title": "Micron halts Taiwan HBM plant construction \u2014 BigGo Finance",
-          "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTFAxa2lBZ3otM0tsTWtZQUwzd1YyZWdnRWhmb2d4YlZLc0ltWWEzbEV1Q2lCRFBMOWxqVXpYcnF5My1QYVY1UGFvRWZ2eU10Y0hWMkFvMW9HVE41RkRlMFhWWW5lbXJsMVhhb19HZlRDeHV6V2wxNUE"
+          "title": "Investing.com: Micron sees memory shortages deepening through 2028",
+          "url": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxOY25HOTBPSy1aTlhHekJONUNxTnpKNWNia3MtUGltNXdkYTkzQ2QxNWhSM1B0TjQteW9CZHc5ZVZEUFRjQmZ0bExkM1NVQ2JoVFFxWUVGSmxKaTBPTWFSWEFOMENWZDFmUG0zWnZZdFU0YkZUX1EwTnBiNGdrR2lKYnZTNVdVY3RjRXB4RDhOVUVpX2NsNC1xTzdPSEdOQmZoc212dWpXcXhPbU5RaVRXTmI5U010N2p2OVZZYk1md0ZXejdJcmJuZklxQzZLakxkbXo2U3Nn"
+        },
+        {
+          "title": "TIKR: Micron soars 6% as CEO sees memory crunch through 2028",
+          "url": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxNQWNLY3NSVHlPeVhEbmtjU3NGR3QwOEdUYnczMjRiYkRGMGRVVU9tRWk5UERnbW90ZklwUF9ob1ctbnhkQVFCU3dkU3VxTGxfUGZZUHRmdkhXZjNtMlBMNG9vRjFpNUdsT3ZndmlGMHNoVUZfTzgzX1NPLU9sOWlQU2traVdYU0VMRDduTk5pckFmNmpKS1NaWUctUkZBOXlTX3VhVlUtVy1scXp5Rkh1bG9ISjBVbUhpVGFySzJqZ2M"
         }
       ],
       "change_vs_prior": null

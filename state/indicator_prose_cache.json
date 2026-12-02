@@ -53,22 +53,30 @@
       "evidence_count": 1
     },
     "t1_efficiency_shock": {
-      "last_full_regen_date": "2026-11-25",
+      "last_full_regen_date": "2026-12-02",
       "current_status": "Fired",
-      "where_we_stand": "Fired since March 24, 2026: Google TurboQuant published 6x KV-cache compression + 8x inference speedup on H100 \u2014 a permanent, irreversible literature entry. No new efficiency breakthrough announced today. Cerebras Q4 transcript introduces quantified inference speed thresholds (250 tps crossover, 800 tps GPU floor) and reiterates HBM avoidance as competitive\u2026",
-      "latest_developments": "Cerebras Q4 call sharpened HBM-avoidance narrative and introduced CS-4/CS-5 roadmap with 2x performance targets. No new lab blog, arXiv, or mainstream publication announcing a second efficiency breakthrough today.",
+      "where_we_stand": "Fired since 2026-03-24 on Google TurboQuant (6x KV-cache compression, 8x H100 speedup \u2014 permanent, cannot be unannounced). Today adds corroborating evidence: Amazon Trainium3SR (SRAM-powered, HBM-free inference at 2,200 tokens/sec via Ergo model), DeepSeek MHA2MLA-VLM latent-attention compression, and the NVIDIA-Cerebras disaggregated-inference partnership (Cerebras WSE-3 uses no HBM). None constitute a reversal.\u2026",
+      "latest_developments": "NVIDIA-Cerebras disaggregated inference partnership announced 2026-12-01; Cerebras +17.3%. Amazon Trainium3SR SRAM inference chip unveiled alongside 1.1T-parameter Ergo open-weight model. Multiple corroborating items reinforce fired status; no reversal evidence.",
       "relevant_links": [
         {
-          "title": "Cerebras Q4 2026 earnings \u2014 HBM avoidance and inference speed commentary",
-          "url": "https://finance.yahoo.com/quote/CBRS/earnings-calls/"
+          "title": "CNBC: Cerebras stock soars 17% on Nvidia AI inference partnership",
+          "url": "https://www.cnbc.com/2026/12/01/cerebras-stock-nvidia-partnership.html"
+        },
+        {
+          "title": "About Amazon: Trainium3SR and custom silicon advancements",
+          "url": "https://news.google.com/rss/articles/CBMiekFVX3lxTFBKSUZ5cDZpRVNkLWRVUGd4NjY3bGdtYndfMVh6RE9sOU1BT21jb1RLQ2cwQzl3QXJaRTFfUmlVWjMxQTBBTTlPUWRsRnN6Rk9ibjJRYndtOEFSeERtellIYUhfdHV1d2hOWlYzZEs5eDN3cndUUnFIaXJLNGFfYVlCOTRYcldicU4ycWg1Xy1kTXV2RlV2UjZNTUo4bUpUY2Z0dDQ0Mjk0VVJnUHprMUtadUJVZnEzT2VuM0dsUkx5TGpMcy1yXzQ4S2lOdHNpeWg4SHRVUVVndEdRdnhLdGdqbnUtNEpIbkk2aUdDMGpQakVZR0NobWJ3"
+        },
+        {
+          "title": "ServeTheHome: Cerebras and NVIDIA Collaborate on Disaggregated Inference",
+          "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxOLXE3b1gzeUNBR0tZSmlPcmUwT3dEUGNnSHM1eVBIWnJEV3J0TWFHNGF6Q1g2bC1lRFVQSkkySFdpNGE0dXRMNHNQTzVEVUk2M3RQU1hkSmQ3bWZVOWt0TmZjR1NCZTMxMG5OcUQtYUhxTF9kY0VFN1pfY3h5SDktdTBZY2pMMHRTMkxMUlZrYjJSVExpY2t5YndQeEhFRXhFeTdZdjh1ODNoY0JYTl9YcUk3YUZLZw"
         }
       ],
       "change_vs_prior": null,
       "fingerprint": "614aa365f41e275a",
       "status": "Fired",
-      "updated_date": "2026-11-25",
+      "updated_date": "2026-12-02",
       "fingerprint_algo": "v3-fired-status",
-      "evidence_count": 1
+      "evidence_count": 7
     },
     "t1_lead_times": {
       "last_full_regen_date": "2026-11-28",
@@ -203,30 +211,30 @@
       "evidence_count": 1
     },
     "t2_eps_revisions": {
-      "last_full_regen_date": "2026-11-24",
+      "last_full_regen_date": "2026-12-02",
       "current_status": "Partially fired",
-      "where_we_stand": "Rolling 30-day net revision score for SK Hynix: -0.5 (bearish -5.0 vs bullish +4.5 \u2014 mixed, not yet sustained downward pressure). Goldman Sachs cut SK Hynix PT -43% and Micron PT -54% (published 2026-11-23/24); BNP Paribas cut Micron to Neutral with PT $775, explicitly citing 2028 oversupply. BNK cut SK Hynix PT -36% on 2026-11-20. All three exceed the -10% single-broker early-signal threshold. No explicit FY27/FY28 EPS estimate cuts are documented in structured data \u2014 PT cuts reflect valuation multiple compression, not yet earnings forecast downgrades. Escalation to Fired requires\u2026",
-      "latest_developments": "Goldman Sachs published SK Hynix PT cut to ~1.7M KRW (-43%) and Micron PT cut to ~$700 (-54%) on 2026-11-23/24, citing 2028 DRAM oversupply. BNP Paribas downgraded Micron to Neutral, PT $775, flagging 2028 hyperscaler\u2026",
+      "where_we_stand": "SK Hynix rolling 30-day net revision score: -2.0 (bearish -5.0 vs bullish +3.0), driven by the BNK Securities -36.36% price-target cut on 2026-11-20 (early-signal threshold of >-10% single-broker cut met). Micron analyst community shows 3 up / 1 down in the last 30 days \u2014 net positive, not yet at the >5-down threshold for full fire. Today's news includes 'Micron fair value trim as analysts split on AI memory demand' and heavy Micron put activity, both directionally consistent with the Partially fired status but neither constitutes a named analyst EPS\u2026",
+      "latest_developments": "No new named analyst EPS revisions with specific figures today. 'Gargantuan' Micron put purchases reported; analyst community described as 'split on AI memory demand.' CXMT DDR5 mass production is the upstream event to monitor for\u2026",
       "relevant_links": [
         {
-          "title": "Goldman Sachs cuts Samsung, SK Hynix targets by up to 43%",
-          "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE51ZGlaaExMc2hyaHBPTGdpMmZLZDc0WGY3R3FCTkZqSm1mb0toVDBUd0p2dFpKNklyNlRCYzFUdXZHdmRaMVlJU0R6N0NnWUJ6ekt6YTBhRUpuQ3g2MXl1cWNJSDhjc2tUMEhyMFRicjFlOWdR"
+          "title": "Yahoo Finance: Micron fair value trim as analysts split on AI memory demand",
+          "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxMWTN1X1gzZk5ibDVrX3BNWEtuaEpWaFBBWnNkTE5DLWpPd2pKR3k5ZjVNWjFzOWpqcm0yOGxnUTBIZklYSXdIRldnbjZZdkhFalJWSDFGWHB2WDREaW1kT2xtdERJTThxcFhXOVIyMHhiRlIwekhSSk1pOHNzX3VtcE4wYzdoUVJ2MnVpUGtYUUlucFJt"
         },
         {
-          "title": "BNP Paribas slashes Micron to Neutral, cuts target to $775 on 2028 oversupply fears",
-          "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE9kTTUtcXlqcUJfM0NuU0gtSThfX3BGREVsTE1mMGZHVW9tanBZSk5NZmJxcDlTYmNGS2ZiX0Fkd1JpNFgwZmN3YkctbE9JektZWWl0YURKRzhvUExxb1lOUUdpMUZNSUt4WnkxRkh5RVlTbkgyS1E"
+          "title": "TIKR: Traders made 'gargantuan purchases' of Micron puts",
+          "url": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxPamk0am1GQ3k1Q3M3bmR1TDY4dVRGSURBY3d0ZmQ1MV9yR1pQSzVjUGdiTUxsR21kZzJLZE44b2h6aGxVQjRVNTBLbk00QVRNWWFkWTVQOVlERHRJWFVzQnpQWG53VTF4c3RSaXVBUGhLWUU0U25wVTRBZm1GTXNQcGhodmY5ZERKZGdrNEhlTEpGeDNCNVJVcjVKYWt1eC1WbF85Sk51MjdkajJnUjN5N1J5LWsxdFVhaUdrS0FBX0NFa25rXzB6T1g4UnlVN3hRTUZ2Wm9B"
         },
         {
-          "title": "Goldman Sachs forecast: 20% memory chip price drop expected in 2028",
-          "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE5GRWNUVmZmMThXMWI0dUZZWGpYal9MZjdSaF93OVVIaHBtTURZOXBfSW5TUm5FT3F4dGJ5WUgtX3h4TnpzMktmQjZHX0xTdGVXb1I4"
+          "title": "ad-hoc-news: Micron rises as HBM wafer forecast and analyst downgrades collide",
+          "url": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxQX0FjQ29qUkh4c2YtYTBkTWVxaWFOLVpMWVRWX2lzQzJ1N2U2U3BkTXJlb3VEM1BvX0FIUzQzWlIzVlNtcTNmWlBRRVl5dWF4dllDQ1NVb0d0QkN0TWVGRFY5QmxDTWFEN25lai1IRFVyR0dxMDVpbWwxVTRDNlVIZ1hJTkg2OHctSUQwUDdQUGhlOEVJWlRVUWZvNUdtWlhSMW1seDFlRUdsQzVHVXdUTy1tVTRlY1poVmZJRlZjb3VBVFcyeGxIeUtxMXFMd1Y2MW9PSWU2T3ktMjVDcjlCSXdrMHFLQQ"
         }
       ],
-      "change_vs_prior": "Status unchanged at Partially fired. Goldman Sachs and BNP Paribas PT cuts (2026-11-23/24) add three new data points exceeding the -10% single-broker early-signal threshold, strengthening the case for escalation to Fired but not yet crossing the >5 analyst FY27 EPS-down\u2026",
+      "change_vs_prior": null,
       "fingerprint": "e72f7d9a182e4329",
       "status": "Partially fired",
-      "updated_date": "2026-11-24",
+      "updated_date": "2026-12-02",
       "fingerprint_algo": "v3-fired-status",
-      "evidence_count": 5
+      "evidence_count": 2
     },
     "t2_hyperscaler_capex_revenue": {
       "last_full_regen_date": "2026-11-28",
@@ -449,26 +457,30 @@
       "evidence_count": 0
     },
     "t4_capex_slashed": {
-      "last_full_regen_date": "2026-11-25",
+      "last_full_regen_date": "2026-12-02",
       "current_status": "Partially fired",
-      "where_we_stand": "Partially fired since November 16, 2026: Micron paused construction of its Taiwan HBM plant \u2014 a documented capex reduction signal below the >20% full-fire threshold. Today's BofA note ('Semis cuts have started') and broader market commentary reference capex pressure but cite no new specific >20% cut or fab idling announcement\u2026",
-      "latest_developments": "BofA flagged 'semis cuts have started' on Nov 24; no new primary-source capex cut announcement from SK Hynix, Samsung, or Micron today. Micron Taiwan HBM plant pause (Nov 16) remains the active evidence anchor.",
+      "where_we_stand": "Partially fired since 2026-11-16 on Micron's pause of its $4.5B Taiwan HBM plant construction \u2014 the first Big Three CapEx reduction signal. No full-fire event yet: Samsung and SK Hynix have not announced cuts exceeding the >20% threshold, and Micron's pause falls short of a formal >20% reduction announcement. Today's\u2026",
+      "latest_developments": "No new CapEx cut announcements today. Micron CEO at UBS conference reaffirmed long-term supply commitment; $250B US capex endorsed by NVIDIA. Taiwan HBM plant pause (2026-11-16) remains the sole Partially fired evidence.",
       "relevant_links": [
         {
-          "title": "BofA: 'Semis Cuts Have Started' \u2014 TIKR.com",
-          "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxQVTE2RmU0LVhxQ3ZGMW5tVnFTNEN4ZUNSMUlmSkVPVlpRd0hXSGhnbHc3bjdpYVIyVERVaEc3NlVBNmx6bDY2YWY4YWJNOUduMmVBZkI2eXFOLXY3MjRFbzFlRDZKV09uUnh4Q3VYNkNqakVvSmVhWTVOQjZoT1pvbkJkdlN1VHU4anE3UTNZUHR0czBkOE9PeHhBeGV2WF9LcnVZckZkRUpNQVRNTDNLYjRn"
+          "title": "TIKR: Nvidia says Micron will put over $250B into US memory manufacturing",
+          "url": "https://news.google.com/rss/articles/CBMiggJBVV95cUxOaVRYSjlIWDV2UXlmeXpGV05ERmJ6eGNXeHVDRWpjS3J6YjRuOVRUMVdkbEZyUTdRUkgyNmVnUzZRYzJWejNWeGNqY3AtV2Vnb3hKQWs1ZGlLTnpLcDdBcm1BNjZXSTF3Y21SaGtpTkNISlg4VW9DVzZjdWw0Q3IzUGhweUF3RjNjUGtubXJPd0dWV0xDclNxMGJJSURhUnVCcUJTMGR5MGZwN1A4b1BWNlRmNHlUMTA4WTZpUFlDeUp0cUY0REdMLVVlV01sUUluV3daSGswRjJpY2xrdjVXTW9qdzV4Mm5VMWFKdXM1TXdlM0dDX0VoYnl5VTZWeUhGd3c"
         },
         {
-          "title": "Micron halts Taiwan HBM plant construction \u2014 BigGo Finance",
-          "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTFAxa2lBZ3otM0tsTWtZQUwzd1YyZWdnRWhmb2d4YlZLc0ltWWEzbEV1Q2lCRFBMOWxqVXpYcnF5My1QYVY1UGFvRWZ2eU10Y0hWMkFvMW9HVE41RkRlMFhWWW5lbXJsMVhhb19HZlRDeHV6V2wxNUE"
+          "title": "Investing.com: Micron sees memory shortages deepening through 2028",
+          "url": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxOY25HOTBPSy1aTlhHekJONUNxTnpKNWNia3MtUGltNXdkYTkzQ2QxNWhSM1B0TjQteW9CZHc5ZVZEUFRjQmZ0bExkM1NVQ2JoVFFxWUVGSmxKaTBPTWFSWEFOMENWZDFmUG0zWnZZdFU0YkZUX1EwTnBiNGdrR2lKYnZTNVdVY3RjRXB4RDhOVUVpX2NsNC1xTzdPSEdOQmZoc212dWpXcXhPbU5RaVRXTmI5U010N2p2OVZZYk1md0ZXejdJcmJuZklxQzZLakxkbXo2U3Nn"
+        },
+        {
+          "title": "TIKR: Micron soars 6% as CEO sees memory crunch through 2028",
+          "url": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxNQWNLY3NSVHlPeVhEbmtjU3NGR3QwOEdUYnczMjRiYkRGMGRVVU9tRWk5UERnbW90ZklwUF9ob1ctbnhkQVFCU3dkU3VxTGxfUGZZUHRmdkhXZjNtMlBMNG9vRjFpNUdsT3ZndmlGMHNoVUZfTzgzX1NPLU9sOWlQU2traVdYU0VMRDduTk5pckFmNmpKS1NaWUctUkZBOXlTX3VhVlUtVy1scXp5Rkh1bG9ISjBVbUhpVGFySzJqZ2M"
         }
       ],
       "change_vs_prior": null,
       "fingerprint": "e72f7d9a182e4329",
       "status": "Partially fired",
-      "updated_date": "2026-11-25",
+      "updated_date": "2026-12-02",
       "fingerprint_algo": "v3-fired-status",
-      "evidence_count": 1
+      "evidence_count": 0
     },
     "t4_guidance_cuts": {
       "last_full_regen_date": "2026-11-28",
