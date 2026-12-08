@@ -1,26 +1,30 @@
 {
   "cards": {
     "t1_competitor_dynamics": {
-      "last_full_regen_date": "2026-12-05",
+      "last_full_regen_date": "2026-12-08",
       "current_status": "Partially fired",
-      "where_we_stand": "the model verdict: Partially fired (downgraded from Fired per today's run). Sub-indicator 7B (Samsung HBM4 share ~28-30% at Nvidia) remains active at ~10% EPS impact; cumulative impact ~11.5%. No new CXMT Tier-1 OEM win (7A) or Micron primary Vera Rubin win (7C) in today's feed. CXMT DDR5 32 Gbps mass\u2026",
-      "latest_developments": "CXMT confirmed 32 Gbps DDR5 mass production \u2014 incremental competitive pressure on commodity DDR5 spot, not yet a Tier-1 OEM win. Amazon Trainium4 dual-sourcing Samsung + SK Hynix for HBM4 confirms SK Hynix retains share\u2026",
+      "where_we_stand": "Cumulative EPS impact ~11.5% \u2014 above the Not-fired floor (<5%) but below the Fired threshold (\u226520%). Sub-indicator 7B (Samsung HBM4 share ~28-30% at Nvidia, ~10% EPS impact) has been Partially fired since 2026-05-22. Today's key development: CXMT confirmed HBM3E mass production with initial yields estimated at ~40% per Morgan Stanley\u2026",
+      "latest_developments": "CXMT HBM3E mass production confirmed at ~40% initial yield (Morgan Stanley, 2026-12-08); CXMT 32GB DDR5 mass production begins (eTeknix, 2026-12-08); YMTC projected to surpass SK Hynix in NAND wafer use by late 2027 (Korea Herald\u2026",
       "relevant_links": [
         {
-          "title": "CXMT DDR5 32Gbps mass production",
-          "url": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxOZGhlelFMRUcwQkNpN0xsUVhrSzc0bnVVU0EtdFlBWG9SWTZjdjhoNFpxQ3V0ZWY3Q3dKRHlsM0lkQThWcW96QjNvVFQyRzU0RU5qem4zbmlaZVRtOFZXaU9xMXcwbDBTSHg1MzNTeDlnTlN2cUx6V1R3b0Y2NVB4OXZ6aldsc1Y3M1hlOUJ2cXNBbEFWS0FZckQ1VmhYRlAwcW1STEtfc2lwQ0FkZ01DVE4yOFBwWkgyZm5wRXkxU2JFSGxNOHFwbw"
+          "title": "CXMT HBM3E mass production, ~40% yield \u2014 Morgan Stanley via MLQ.ai",
+          "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxOLXE3N25OZnQxRWJWMzVoWWFrcWFPVHBrR2o0ak5reWhjcnNIaDFES1BwdVRkUmJFZnNVdmZvR2xfanJTMU5uV0UwbFk1V04zNHUwRmpVbzBYcmVRd3hfQ3hQZV8zRzNIcnloRUdOV05PMm1mREwybW1IUzFLY1JabktOZmNieW1ENXRkQXZR"
         },
         {
-          "title": "Amazon Trainium4 HBM4 dual-source Samsung/SK Hynix",
-          "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxOT0RpTU9ZVjU1LU9aS2dCV3NfSHBuY2kyMm1ocExjaXQyX0ZrRnBMX2FNTTdyTU1zT0ZDLUxhcEpiTEVTYnlQVHJTTzBDRU0tZDB4WFlhNk9PVGR6SHA1Sk1zQmcxNzQtd0NUaWhhWm9yeklsVl9QQjhMeTlxZXo4TmN3Q01yTTBXQ2FkSUZYMlF2OC1OajNUSnoxa01lcDlCVHhvSDVfNEV6enJD"
+          "title": "CXMT 32GB DDR5 mass production begins \u2014 eTeknix",
+          "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTFBRNlFjQk14VUt1VEJpUTFQY0oyTzM2MGdNZGN5N1QyVFBKY21aN3JleUxXbVByQlZNd1ZWX3U4cFFNdjVZRldlNTNjSWlocXZrOWxOSW1mM19Pb1kwaFhMLU9JYWdpNnhSUkdzWDNFVzVmUVdzWUExdHBhZmRnUQ"
+        },
+        {
+          "title": "YMTC to overtake SK Hynix in NAND wafer use by late 2027 \u2014 Korea Herald",
+          "url": "https://www.koreaherald.com/article/10962759"
         }
       ],
-      "change_vs_prior": "Status moved from 'Fired' to 'Partially fired' per the model verdict \u2014 no new sub-indicator escalation in today's evidence; cumulative EPS impact ~11.5% persists but full-fire threshold not re-met.",
+      "change_vs_prior": "Status moved from 'Fired' (prior brief) to 'Partially fired' per the model verdict: cumulative EPS impact ~11.5% sits below the \u226520% Fired threshold. CXMT HBM3E mass production at ~40% yield is a new development that adds to the competitive threat\u2026",
       "fingerprint": "e72f7d9a182e4329",
       "status": "Partially fired",
-      "updated_date": "2026-12-05",
+      "updated_date": "2026-12-08",
       "fingerprint_algo": "v3-fired-status",
-      "evidence_count": 0
+      "evidence_count": 1
     },
     "t1_demand_destruction": {
       "last_full_regen_date": "2026-12-03",
@@ -194,30 +198,30 @@
       "evidence_count": 3
     },
     "t2_eps_revisions": {
-      "last_full_regen_date": "2026-12-07",
+      "last_full_regen_date": "2026-12-08",
       "current_status": "Partially fired",
-      "where_we_stand": "Rolling 30-day net revision score for SK Hynix: -2.0 (bearish -5.0 vs bullish +3.0). Micron: Bernstein cut target 42% to $760 with explicit downgrade to Market Perform \u2014 the first Tier-A US sell-side rating cut on a memory pure-play this cycle. Nomura abandoned \u20a94.7M SK Hynix and \u20a9670k Samsung calls today. Mizuho maintained Outperform but cut Micron target to $1,100. Goldman maintained bullish with 51% upside call. Net revision count has not yet crossed the >5 down / <3 up threshold for full fire, but the directional shift is accelerating.\u2026",
-      "latest_developments": "Bernstein downgrades Micron to Market Perform, cuts target 42% to $760, citing DRAM/NAND prices nearing peak over 6-12 months. Nomura cuts SK Hynix and Samsung targets, abandoning prior bullish calls. Mizuho cuts Micron target to\u2026",
+      "where_we_stand": "Rolling 30-day net revision score for SK Hynix: -2.0 (bearish -5.0 vs bullish +3.0). Micron: Up30d=2, Down30d=3 per analyst estimate data \u2014 net negative but below the 5+ downward EPS revision operational threshold. Today's sell-side action is the most concentrated single-day downgrade cluster since the Phase 5 detection: Bernstein cut Micron to Market Perform with a 42% price-target reduction to $760 (from ~$1,310), cut Samsung to \u20a9230,000, and trimmed SK Hynix targets \u2014 all with explicit 'memory prices near peak' language. HSBC cut price targets on all three names. Nomura\u2026",
+      "latest_developments": "Bernstein downgrades Micron to Market Perform, cuts PT 42% to $760; cuts Samsung to \u20a9230,000 and SK Hynix targets \u2014 'memory prices near peak' (2026-12-08). HSBC cuts SK Hynix target to \u20a93.0M, Samsung and Micron\u2026",
       "relevant_links": [
         {
-          "title": "Bernstein downgrades Micron, cuts target to $760",
-          "url": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxNMG5KX2liZTFhbndONlU3RjVKS3JEUWVkTVZhMUJnNWxpQlRFcHRmYUdCbXlmWUt4SEtHWHp2OF94THVSakJGM1NSUjd4QW92akMxcjVKZ0dLTWlRaExrYnV4bjY4eWpzbGlrRHdHUmZNT0NqM180aDN3dVkybWdISkdJZ293cGgzNERnNEQzY2lZcHFKbFJVaHVQRFo3QUJITVREZmVDZmJrZXd5UjVkUlR4UV80blBzSjJjNmVHZXBsOHhLNnFDZ2dCdFpSb1FJQzN4QQ"
+          "title": "Bernstein downgrades Micron, 42% PT cut to $760 \u2014 Startup Fortune",
+          "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxPV0tQZU92VURHQ0EyVnBBYmktOG03c2dzSGpvOXVFR0hKSWt6OC1ZQlFSWW41Y1hXX0c5anZEb3kyelJqa05ILXFqZnNRazN3QTBhWlZIbHN4QklTVTRhdzlZVUNfWE85ZURjc05leldSU3hXWVNzanRueE8yeE95UTMyaXhlQU90dm9XRm5jZ0xQZG1XcDdaOUI1ejBUMDVxT3lHcVRCUQ"
         },
         {
-          "title": "Nomura cuts Samsung and SK Hynix targets, abandons prior calls",
-          "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE12amJUa3NPMl9ONnM4ZEloU1dDemxKenhCbmdKQ1BQZlJBN05WRnJGRTh2QTRvVE1QaDBkY084Q3YyZHNKZGdUNDczSGVLTnVFb0VDVHJYZlRpWHpub1pwb1F5Wm1JZ1FGN3ItQThTWm9SWThMVnc"
+          "title": "HSBC cuts SK Hynix target to \u20a93.0M \u2014 Moomoo",
+          "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxObm5jZlh1Nm9zaUNhYUxWeU54Y3pfRFFDZ055bDlybTcxY2JOSm90T1RmelpkTHFrQ0MwU1F6Rnl5QWF0M20zQnJOTUtyMHFlMkxuT001UTNWOUhMLTN1dV9JZmdNVjlkSk12bDFjRm5MckotZEdBWVBiNmZBZXRDTlpRVEYwbHZ1dWVUUFp1bkhIdFl1aFlvdw"
         },
         {
-          "title": "Mizuho maintains Outperform, cuts Micron target to $1,100",
-          "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxONGh3aEs1MEYzdjU2OGxZUE0xVmsxQkFaVHc5d2N2b3hBNjZQT1FIYXBOV083cXY0aEhsM1Q5RElmWEZoSWNUVDEtUmltVWtQcFpiTEFreVFBaVZUcklJdFpRZVVxMnBSLW5SSWZ3N0VpSVdtbDNMYUo4blpxdkJKYl8wVkhIWktXalN0LW1QbFFYZWEwd2Z1OW9sWUJUd28"
+          "title": "Bernstein cuts Samsung to \u20a9230,000, 'memory prices near peak' \u2014 \uad6d\ubbfc\uc77c\ubcf4",
+          "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE96QXRfaVMwbGZQWmhKU3AwN1ZBLUFObVRIdW9yaDJjXzFIbVQzR3FLWTdLWEozQk5XallQLTkwVjBYLVVlNWlSMExyYWE2aTBjM2NXYURqZ3Vmdksw"
         }
       ],
-      "change_vs_prior": "Status unchanged at Partially fired. Signal intensity increased: Bernstein's 42% Micron target cut and rating downgrade (first Tier-A US sell-side rating cut this cycle) plus Nomura abandoning both Korean memory calls add materially to the negative revision count. Full-fire threshold\u2026",
+      "change_vs_prior": "Status unchanged at Partially fired. Today's Bernstein multi-name downgrade cluster (Micron -42% PT to $760, Samsung \u20a9230,000, SK Hynix cuts) plus HSBC and Nomura cuts represent the largest single-day sell-side action since Phase 5 detection. The Bernstein Micron rating downgrade\u2026",
       "fingerprint": "e72f7d9a182e4329",
       "status": "Partially fired",
-      "updated_date": "2026-12-07",
+      "updated_date": "2026-12-08",
       "fingerprint_algo": "v3-fired-status",
-      "evidence_count": 5
+      "evidence_count": 8
     },
     "t2_hyperscaler_capex_revenue": {
       "last_full_regen_date": "2026-12-05",
