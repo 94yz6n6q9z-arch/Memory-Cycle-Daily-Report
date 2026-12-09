@@ -49,28 +49,28 @@
       "evidence_count": 0
     },
     "t1_efficiency_shock": {
-      "last_full_regen_date": "2026-12-02",
+      "last_full_regen_date": "2026-12-09",
       "current_status": "Fired",
-      "where_we_stand": "Fired since 2026-03-24 on Google TurboQuant (6x KV-cache compression, 8x H100 speedup \u2014 permanent, cannot be unannounced). Today adds corroborating evidence: Amazon Trainium3SR (SRAM-powered, HBM-free inference at 2,200 tokens/sec via Ergo model), DeepSeek MHA2MLA-VLM latent-attention compression, and the NVIDIA-Cerebras disaggregated-inference partnership (Cerebras WSE-3 uses no HBM). None constitute a reversal.\u2026",
-      "latest_developments": "NVIDIA-Cerebras disaggregated inference partnership announced 2026-12-01; Cerebras +17.3%. Amazon Trainium3SR SRAM inference chip unveiled alongside 1.1T-parameter Ergo open-weight model. Multiple corroborating items reinforce fired status; no reversal evidence.",
+      "where_we_stand": "Fired permanently since 2026-03-24 (Google TurboQuant: 6x KV-cache compression, 8x speedup). Today's feed adds three corroborating events: (1) vLLM ships 4-bit KV cache compression running Qwen4 35B at 1M tokens in 8 GiB; (2) NVIDIA Vera Rubin NVL72 achieves 89,500 tokens/sec per GPU on Amazon Ergo (1.1T MoE); (3) MiniMax\u2026",
+      "latest_developments": "vLLM 4-bit KV cache (1M tokens in 8 GiB), Amazon Ergo 89.5K tokens/sec on Vera Rubin NVL72, and MiniMax KV-to-SSD offload all published today \u2014 secondary confirmations of the March 24 TurboQuant trigger. Cerebras Q4\u2026",
       "relevant_links": [
         {
-          "title": "CNBC: Cerebras stock soars 17% on Nvidia AI inference partnership",
-          "url": "https://www.cnbc.com/2026/12/01/cerebras-stock-nvidia-partnership.html"
+          "title": "NVIDIA Vera Rubin NVL72: 89,500 tokens/sec on Amazon Ergo",
+          "url": "https://news.google.com/rss/articles/CBMizAFBVV95cUxONGRnYlE2b1lEZEtJSldGSkRGc1BtUkFWeVhEZDd4ZnJmclFsMVZ0dmdUT1hsUWd0N1k3WUNYM3I3bTc1cVgtUGduU1FQTXVOVlhNaFpYY2FIbmQ1NFFxeEhMV09lbzNTZVgxbENLNnVLT0wxcV9GUjRZLXRidGFTZklid1BUZ2lBU1JFWGI1cFJNWU9qZGhpa21oSndaSC1IN2pDWWFl"
         },
         {
-          "title": "About Amazon: Trainium3SR and custom silicon advancements",
-          "url": "https://news.google.com/rss/articles/CBMiekFVX3lxTFBKSUZ5cDZpRVNkLWRVUGd4NjY3bGdtYndfMVh6RE9sOU1BT21jb1RLQ2cwQzl3QXJaRTFfUmlVWjMxQTBBTTlPUWRsRnN6Rk9ibjJRYndtOEFSeERtellIYUhfdHV1d2hOWlYzZEs5eDN3cndUUnFIaXJLNGFfYVlCOTRYcldicU4ycWg1Xy1kTXV2RlV2UjZNTUo4bUpUY2Z0dDQ0Mjk0VVJnUHprMUtadUJVZnEzT2VuM0dsUkx5TGpMcy1yXzQ4S2lOdHNpeWg4SHRVUVVndEdRdnhLdGdqbnUtNEpIbkk2aUdDMGpQakVZR0NobWJ3"
+          "title": "Cerebras WSE-3 + AMD GPU: 5x throughput per megawatt",
+          "url": "https://news.google.com/rss/articles/CBMiQkFVX3lxTE11MHRLSEtZZVBpbUtaT2hwQ3ZGZ3J5TXZDcmpLRWxFQ1BBcTJGQlFWYzVueUhmVWdpVkEyeFM0UFQ5UQ"
         },
         {
-          "title": "ServeTheHome: Cerebras and NVIDIA Collaborate on Disaggregated Inference",
-          "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxOLXE3b1gzeUNBR0tZSmlPcmUwT3dEUGNnSHM1eVBIWnJEV3J0TWFHNGF6Q1g2bC1lRFVQSkkySFdpNGE0dXRMNHNQTzVEVUk2M3RQU1hkSmQ3bWZVOWt0TmZjR1NCZTMxMG5OcUQtYUhxTF9kY0VFN1pfY3h5SDktdTBZY2pMMHRTMkxMUlZrYjJSVExpY2t5YndQeEhFRXhFeTdZdjh1ODNoY0JYTl9YcUk3YUZLZw"
+          "title": "NVIDIA Developer: Scale Coding Agents on Vera Rubin",
+          "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxQZG90b2lGb25JZnhNcE1pTTVScXBQeW1zU05ERkdxVUkzT1RYUXFSNVpxeWdYNWFvN0ZJd3h5ZmlGd05VVFY2NDZmSzBvOXJEMnV3TGp2NmlTVGVTOFlUUGlpcFFSMV9JMkdqYjB1T2FpdjdYbzc2NjhwakVyMDJ1YUpHTmZHdmh5R1RQZGRBc1FrM1pBZU5GWml5ZWpldUV3bF8xdk9RbjN3TVlSMTlCZ2pwWQ"
         }
       ],
       "change_vs_prior": null,
       "fingerprint": "614aa365f41e275a",
       "status": "Fired",
-      "updated_date": "2026-12-02",
+      "updated_date": "2026-12-09",
       "fingerprint_algo": "v3-fired-status",
       "evidence_count": 7
     },
@@ -432,28 +432,28 @@
       "evidence_count": 0
     },
     "t4_capex_slashed": {
-      "last_full_regen_date": "2026-12-02",
+      "last_full_regen_date": "2026-12-09",
       "current_status": "Partially fired",
-      "where_we_stand": "Partially fired since 2026-11-16 on Micron's pause of its $4.5B Taiwan HBM plant construction \u2014 the first Big Three CapEx reduction signal. No full-fire event yet: Samsung and SK Hynix have not announced cuts exceeding the >20% threshold, and Micron's pause falls short of a formal >20% reduction announcement. Today's\u2026",
-      "latest_developments": "No new CapEx cut announcements today. Micron CEO at UBS conference reaffirmed long-term supply commitment; $250B US capex endorsed by NVIDIA. Taiwan HBM plant pause (2026-11-16) remains the sole Partially fired evidence.",
+      "where_we_stand": "Partially fired since 2026-11-16 when Micron paused its $4.5B Taiwan HBM plant construction. Today, Micron's CFO confirmed construction spending will approach ~50% of total FY27 capex \u2014 a quantified confirmation that the pause is structural, not temporary. No Big Three announcement of a >20% aggregate capex reduction or fab idling\u2026",
+      "latest_developments": "Micron CFO: construction will be 'approaching around half of our spend' in FY27, corroborating the Nov 16 Taiwan HBM plant pause. Samsung separately announced a $14.5B AI-memory capex commitment \u2014 no cut signal from Samsung.\u2026",
       "relevant_links": [
         {
-          "title": "TIKR: Nvidia says Micron will put over $250B into US memory manufacturing",
-          "url": "https://news.google.com/rss/articles/CBMiggJBVV95cUxOaVRYSjlIWDV2UXlmeXpGV05ERmJ6eGNXeHVDRWpjS3J6YjRuOVRUMVdkbEZyUTdRUkgyNmVnUzZRYzJWejNWeGNqY3AtV2Vnb3hKQWs1ZGlLTnpLcDdBcm1BNjZXSTF3Y21SaGtpTkNISlg4VW9DVzZjdWw0Q3IzUGhweUF3RjNjUGtubXJPd0dWV0xDclNxMGJJSURhUnVCcUJTMGR5MGZwN1A4b1BWNlRmNHlUMTA4WTZpUFlDeUp0cUY0REdMLVVlV01sUUluV3daSGswRjJpY2xrdjVXTW9qdzV4Mm5VMWFKdXM1TXdlM0dDX0VoYnl5VTZWeUhGd3c"
+          "title": "Micron CFO: Construction ~50% of FY27 capex spend",
+          "url": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxNTUQ0RjhxVFIzazVUcGY0VXhtSWEwVGNwTXFVakk2ejhZdkpUUEZkcVZOT04xTG5DaVg5SWlBdU9CTFNMMjdqZFlDUTV1emFqVFU0WDNVNF9ZbzFENlFzcFJVZ194QmMzUC1YbGZteUlVSHNoRzZmd3lwejB2WXc5Qmo5RHJ5TFI2cXNEN3Uyay1MSlk0TGplMjlZUEtyRlJpVks2dDhiV0JMWmtWYTBtb2tWNVJ6c3MwTFZfWjdKWkVqXzJUWC1RNjAwd1VUcG9XdmVLLWRJekIwVHM"
         },
         {
-          "title": "Investing.com: Micron sees memory shortages deepening through 2028",
-          "url": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxOY25HOTBPSy1aTlhHekJONUNxTnpKNWNia3MtUGltNXdkYTkzQ2QxNWhSM1B0TjQteW9CZHc5ZVZEUFRjQmZ0bExkM1NVQ2JoVFFxWUVGSmxKaTBPTWFSWEFOMENWZDFmUG0zWnZZdFU0YkZUX1EwTnBiNGdrR2lKYnZTNVdVY3RjRXB4RDhOVUVpX2NsNC1xTzdPSEdOQmZoc212dWpXcXhPbU5RaVRXTmI5U010N2p2OVZZYk1md0ZXejdJcmJuZklxQzZLakxkbXo2U3Nn"
+          "title": "Samsung $14.5B AI-memory capex bet",
+          "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxONXVROGZyaGpjdVlPbV9wMUFzdl9vOTRIdExISmFZT1R2SGdpTWw1aHBkX2dlSUxzTTJhbzhDb3RWOVVUQnNZSlMwNEJHenViZEU2WU00Wl92Mjg3WkhxZFdLbTQ0ZG9jUEdlcjhUd25sZHBYY2tyZ1RfbExFcVhScTZ0V2h6MF9hVnluM0V2Mm5DbjBtd214Tno3TloyRlpRaDNNeHFyNFJBRlhWVUE"
         },
         {
-          "title": "TIKR: Micron soars 6% as CEO sees memory crunch through 2028",
-          "url": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxNQWNLY3NSVHlPeVhEbmtjU3NGR3QwOEdUYnczMjRiYkRGMGRVVU9tRWk5UERnbW90ZklwUF9ob1ctbnhkQVFCU3dkU3VxTGxfUGZZUHRmdkhXZjNtMlBMNG9vRjFpNUdsT3ZndmlGMHNoVUZfTzgzX1NPLU9sOWlQU2traVdYU0VMRDduTk5pckFmNmpKS1NaWUctUkZBOXlTX3VhVlUtVy1scXp5Rkh1bG9ISjBVbUhpVGFySzJqZ2M"
+          "title": "Samsung retreats from SiC/GaN to prioritize AI memory",
+          "url": "https://news.google.com/rss/articles/CBMiO0FVX3lxTE15al9BOU1KLTV4cHBMYk1MUzhtODJvMFA5TEU2UE1ZendVaGx6RmJWNmVFNGw2a1A1cC1r"
         }
       ],
       "change_vs_prior": null,
       "fingerprint": "e72f7d9a182e4329",
       "status": "Partially fired",
-      "updated_date": "2026-12-02",
+      "updated_date": "2026-12-09",
       "fingerprint_algo": "v3-fired-status",
       "evidence_count": 0
     },

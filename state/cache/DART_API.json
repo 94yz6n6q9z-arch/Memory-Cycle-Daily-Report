@@ -1,13 +1,29 @@
 {
   "source_id": "DART API",
   "payload": {
-    "fetched_at_iso": "2026-12-08T18:59:18.270425",
+    "fetched_at_iso": "2026-12-09T21:34:27.146782",
     "tickers": {
       "SK Hynix": {
         "corp_code": "00164779",
-        "n_disclosures": 1,
+        "n_disclosures": 3,
         "n_material": 1,
         "disclosures": [
+          {
+            "report_nm": "[\uae30\uc7ac\uc815\uc815]\uc784\uc6d0\u318d\uc8fc\uc694\uc8fc\uc8fc\ud2b9\uc815\uc99d\uad8c\ub4f1\uc18c\uc720\uc0c1\ud669\ubcf4\uace0\uc11c",
+            "rcept_dt": "20261209",
+            "rcept_no": "20261209000475",
+            "flr_nm": "\uc774\uc0c1\ub77d",
+            "is_material": false,
+            "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261209000475"
+          },
+          {
+            "report_nm": "\uc784\uc6d0\u318d\uc8fc\uc694\uc8fc\uc8fc\ud2b9\uc815\uc99d\uad8c\ub4f1\uc18c\uc720\uc0c1\ud669\ubcf4\uace0\uc11c",
+            "rcept_dt": "20261209",
+            "rcept_no": "20261209000448",
+            "flr_nm": "\uc774\uc0c1\ub77d",
+            "is_material": false,
+            "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261209000448"
+          },
           {
             "report_nm": "\uc870\ud68c\uacf5\uc2dc\uc694\uad6c(\ud48d\ubb38\ub610\ub294\ubcf4\ub3c4)\uc5d0\ub300\ud55c\ub2f5\ubcc0(\ubd80\uc778)              ",
             "rcept_dt": "20261208",
@@ -20,8 +36,8 @@
       },
       "Samsung Electronics": {
         "corp_code": "00126380",
-        "n_disclosures": 3,
-        "n_material": 2,
+        "n_disclosures": 7,
+        "n_material": 3,
         "disclosures": [
           {
             "report_nm": "\uc784\uc6d0\u318d\uc8fc\uc694\uc8fc\uc8fc\ud2b9\uc815\uc99d\uad8c\ub4f1\uc18c\uc720\uc0c1\ud669\ubcf4\uace0\uc11c",
@@ -30,6 +46,38 @@
             "flr_nm": "\ud55c\uc815\ud6c8",
             "is_material": false,
             "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261207000446"
+          },
+          {
+            "report_nm": "\ucd5c\ub300\uc8fc\uc8fc\ub4f1\uc18c\uc720\uc8fc\uc2dd\ubcc0\ub3d9\uc2e0\uace0\uc11c              ",
+            "rcept_dt": "20261209",
+            "rcept_no": "20261209800598",
+            "flr_nm": "\uc0bc\uc131\uc804\uc790",
+            "is_material": false,
+            "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261209800598"
+          },
+          {
+            "report_nm": "\ud0c0\ubc95\uc778\uc8fc\uc2dd\ubc0f\ucd9c\uc790\uc99d\uad8c\ucde8\ub4dd\uacb0\uc815              ",
+            "rcept_dt": "20261209",
+            "rcept_no": "20261209800008",
+            "flr_nm": "\uc0bc\uc131\uc804\uc790",
+            "is_material": false,
+            "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261209800008"
+          },
+          {
+            "report_nm": "\uc720\uc0c1\uc99d\uc790\uacb0\uc815(\uc885\uc18d\ud68c\uc0ac\uc758\uc8fc\uc694\uacbd\uc601\uc0ac\ud56d)              ",
+            "rcept_dt": "20261209",
+            "rcept_no": "20261209800011",
+            "flr_nm": "\uc0bc\uc131\uc804\uc790",
+            "is_material": true,
+            "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261209800011"
+          },
+          {
+            "report_nm": "\ud0c0\ubc95\uc778\uc8fc\uc2dd\ubc0f\ucd9c\uc790\uc99d\uad8c\ucde8\ub4dd\uacb0\uc815(\uc885\uc18d\ud68c\uc0ac\uc758\uc8fc\uc694\uacbd\uc601\uc0ac\ud56d)              ",
+            "rcept_dt": "20261209",
+            "rcept_no": "20261209800009",
+            "flr_nm": "\uc0bc\uc131\uc804\uc790",
+            "is_material": false,
+            "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261209800009"
           },
           {
             "report_nm": "\uc870\ud68c\uacf5\uc2dc\uc694\uad6c(\ud48d\ubb38\ub610\ub294\ubcf4\ub3c4)\uc5d0\ub300\ud55c\ub2f5\ubcc0(\ubbf8\ud655\uc815)              ",
@@ -74,5 +122,5 @@
       }
     }
   },
-  "fetched_at_iso": "2026-12-08T18:59:27.609769"
+  "fetched_at_iso": "2026-12-09T21:34:36.456558"
 }
