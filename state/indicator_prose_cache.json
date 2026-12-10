@@ -27,24 +27,24 @@
       "evidence_count": 1
     },
     "t1_demand_destruction": {
-      "last_full_regen_date": "2026-12-03",
+      "last_full_regen_date": "2026-12-10",
       "current_status": "Partially fired",
-      "where_we_stand": "Partially fired. IDC PC forecast -2.4% to -11.3% for 2026 (recorded Apr 15); Counterpoint smartphone -2% YoY. Applied Materials Q4 transcript dropped prior demand-destruction language entirely, replacing it with 'demand much higher than supply' \u2014 a weakening signal for this indicator. Dell Q4 transcript added 'demand continues to exceed supply\u2026",
-      "latest_developments": "Applied Materials Q4 call explicitly dropped 'unprecedented visibility' language and substituted demand-supply imbalance framing. Dell Q4 cited widening demand-supply gap. No new IDC/Counterpoint/Gartner forecast cuts in today's feed.",
+      "where_we_stand": "Partially fired. IDC PC shipments -2.4% to -11.3% for 2026 (already met quantity threshold). Counterpoint smartphone units -2% YoY. Signal transitioned to Partially fired on 2026-08-12 as strong AI infrastructure demand partially offsets OEM end-market weakness. Applied Materials Q4 transcript dropped demand-destruction language entirely, replacing it with 'demand much higher\u2026",
+      "latest_developments": "Applied Materials Q4 call dropped all demand-softening language vs. Q3; Dell Q4 call reported widening demand-supply gap. No new IDC/Counterpoint/Gartner forecast revisions in today's feed.",
       "relevant_links": [
         {
-          "title": "Applied Materials Q4 Earnings \u2014 Demand Commentary",
-          "url": "https://finance.yahoo.com/quote/AMAT/earnings-calls/"
+          "title": "Applied Materials Q4 2026 Earnings Transcript Diff",
+          "url": "https://investors.appliedmaterials.com/events-and-presentations"
         },
         {
-          "title": "Dell Q4 Earnings \u2014 Demand-Supply Gap Language",
-          "url": "https://finance.yahoo.com/quote/DELL/earnings-calls/"
+          "title": "Dell Q4 2026 Earnings Transcript Diff",
+          "url": "https://investors.delltechnologies.com/events-and-presentations"
         }
       ],
       "change_vs_prior": null,
       "fingerprint": "e72f7d9a182e4329",
       "status": "Partially fired",
-      "updated_date": "2026-12-03",
+      "updated_date": "2026-12-10",
       "fingerprint_algo": "v3-fired-status",
       "evidence_count": 0
     },
@@ -88,24 +88,24 @@
       "evidence_count": 0
     },
     "t1_oem_inventory": {
-      "last_full_regen_date": "2026-12-03",
+      "last_full_regen_date": "2026-12-10",
       "current_status": "Fired",
-      "where_we_stand": "Fired. TrendForce Q3 2025 canonical stitched signal: supplier inventory 2-3 weeks, OEM/buyer inventory 10 weeks, gap 7+ weeks. Micron's Q4 print reaffirmed DRAM shortage through 2028, keeping the supplier-tight leg intact. Dell Q4 transcript noted 'demand continues to exceed supply; gap between component supply and end-user demand continues to widen'\u2026",
-      "latest_developments": "Dell Q4 transcript explicitly widened the demand-supply gap characterization. Micron CEO reiterated DRAM tightness through 2028, sustaining the supplier-tight leg of the stitched signal.",
+      "where_we_stand": "Fired. TrendForce Q3 2025 documented supplier inventory ~2-3 weeks vs. OEM/buyer inventory ~10 weeks \u2014 a 7+ week gap exceeding the >5-week trigger. Dell Q4 2026 transcript escalated language to 'demand continues to exceed supply; gap between component supply and end-user demand continues to widen,' with AI server backlog rising\u2026",
+      "latest_developments": "Dell Q4 transcript confirms widening demand-supply gap and rising AI server backlog ($132.3B). No new TrendForce inventory data today.",
       "relevant_links": [
         {
-          "title": "Micron CEO: DRAM Shortage Through 2028",
-          "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxPQktheDI2SnFKWExxZV9oYkhkMk9FQzhEaFlwU2hER29wR2k4MGJ6R19sZ3d2NmRpN09ULU5EcHFJQUlMZDhNcE5NeDJ3SkYxTzJGSzAwN0FCTnFwUU1Vd3JOdGxIWGQxc3R6bERTLWtlaUhZSGlYV3VoZ21peUxlSmFMNHlteS1mdmp3V3JrbzVMMEdBNzhSSjlaYTZyTGp1WkxnZGlkbVlxZ3VxT1Q4"
+          "title": "Dell Q4 2026 Earnings \u2014 AI Server Backlog Commentary",
+          "url": "https://investors.delltechnologies.com/events-and-presentations"
         },
         {
-          "title": "TrendForce: Micron FY27 CapEx Construction Update",
-          "url": "https://www.trendforce.com/news/2026/12/02/news-micron-claims-2-3-node-dram-and-nand-lead-over-chinese-rivals-construction-to-near-half-of-fy27-capex/"
+          "title": "TrendForce DRAM Spot Price \u2014 Dec 10 2026",
+          "url": "https://www.trendforce.com/price/dram/dram_spot"
         }
       ],
       "change_vs_prior": null,
       "fingerprint": "614aa365f41e275a",
       "status": "Fired",
-      "updated_date": "2026-12-03",
+      "updated_date": "2026-12-10",
       "fingerprint_algo": "v3-fired-status",
       "evidence_count": 0
     },
@@ -172,30 +172,30 @@
       "evidence_count": 0
     },
     "t2_capex_parabolic": {
-      "last_full_regen_date": "2026-12-03",
+      "last_full_regen_date": "2026-12-10",
       "current_status": "Fired",
-      "where_we_stand": "Fired \u2014 latched, cannot revert. Aggregate hyperscaler 2026 CapEx confirmed above $725B threshold. New corroboration today: (1) Applied Materials Q4 transcript: 'Cloud CapEx expected to increase more than 50% in 2027 to well over $1 trillion'; WFE demand up >30% YoY in 2027. (2) Micron construction approaching half of FY27 CapEx (TrendForce Dec 2). (3) Samsung DRAM investment to nearly triple (Korea Herald Dec 2). (4) Amazon Q4 transcript: 2027 CapEx 'meaningfully higher' than $220B 2026 guidance. (5) Oracle raised FY27 CapEx guidance to $90-95B, calling FY27-28 'peak CapEx years.'\u2026",
-      "latest_developments": "Applied Materials Q4 explicitly guided cloud CapEx above $1T in 2027 with WFE >30% YoY. Amazon Q4 guided 2027 'meaningfully higher' than $220B. Samsung DRAM CapEx to nearly triple. Oracle raised FY27 to $90-95B.",
+      "where_we_stand": "Fired \u2014 latched. Hyperscaler 2026 aggregate CapEx >$725B confirmed across MSFT/GOOGL/AMZN/META earnings cycles. Amazon Q4 transcript: 2027 CapEx 'meaningfully higher' than $220B 2026 guidance; AWS backlog $578B (+$82B QoQ). Alphabet Q4: CapEx 'increase significantly in 2027.' Oracle raised FY27 CapEx guidance to $90-95B (from $70B), calling FY27-28 'peak CapEx years.' Applied Materials Q4 transcript added: 'Cloud CapEx expected to increase more than 50% in 2027 to well over $1 trillion; WFE demand up more than 30% YoY in 2027.' Mirae Asset 2027 Semiconductor Outlook (Dec 8-10): 'Data center investment continues.'\u2026",
+      "latest_developments": "Mirae Asset 2027 Semiconductor Outlook (Dec 10) reiterates 'data center investment continues.' No new CapEx guidance prints today; Amazon/Alphabet/Oracle Q4 transcripts already in signal history sustain the signal.",
       "relevant_links": [
         {
-          "title": "Applied Materials Q4: Cloud CapEx >$1T in 2027",
-          "url": "https://finance.yahoo.com/quote/AMAT/earnings-calls/"
+          "title": "Mirae Asset 2027 Semiconductor Outlook",
+          "url": "https://securities.miraeasset.com/newir/view/pc/en/investor/researchReportsView.jsp?messageId=2344821"
         },
         {
-          "title": "Samsung DRAM Investment to Nearly Triple",
-          "url": "https://www.koreaherald.com/article/10956800"
+          "title": "Broadcom Q4 2026 Earnings \u2014 AI Sales +245% YoY",
+          "url": "https://www.cnbc.com/2026/12/09/broadcom-avgo-q4-2026-earnings-report.html"
         },
         {
-          "title": "TrendForce: Micron FY27 CapEx Near Half Construction",
-          "url": "https://www.trendforce.com/news/2026/12/02/news-micron-claims-2-3-node-dram-and-nand-lead-over-chinese-rivals-construction-to-near-half-of-fy27-capex/"
+          "title": "Applied Materials Q4 2026 \u2014 Cloud CapEx >$1T in 2027",
+          "url": "https://investors.appliedmaterials.com/events-and-presentations"
         }
       ],
       "change_vs_prior": null,
       "fingerprint": "614aa365f41e275a",
       "status": "Fired",
-      "updated_date": "2026-12-03",
+      "updated_date": "2026-12-10",
       "fingerprint_algo": "v3-fired-status",
-      "evidence_count": 3
+      "evidence_count": 2
     },
     "t2_eps_revisions": {
       "last_full_regen_date": "2026-12-08",
@@ -246,46 +246,46 @@
       "evidence_count": 1
     },
     "t2_insider_sales": {
-      "last_full_regen_date": "2026-12-03",
+      "last_full_regen_date": "2026-12-10",
       "current_status": "Fired",
-      "where_we_stand": "Fired. Micron CEO Mehrotra Form 4 sale (2026-03-15) remains within 12-month window (expires 2027-03-15). SK Hynix DART returned 2 material B/D-type disclosures dated 2026-12-01 (rcept_no 20261201800674, 20261201800250 \u2014 governance/inquiry response filings). Samsung DART shows 56 routine ownership reports, all non-material. No new Micron EDGAR Form 4 filings today. Signal persists\u2026",
-      "latest_developments": "SK Hynix DART filed 2 material disclosures on Dec 1 (\uc870\ud68c\uacf5\uc2dc\uc694\uad6c responses). No new Micron Form 4 activity. Mehrotra sale anchor persists through Mar 2027.",
+      "where_we_stand": "Fired. Mehrotra (Micron CEO) Form 4 sale (Mar 15, 2026, >$1M, code S) carries permanent persistence through Mar 15, 2027. DART feed today: SK Hynix 1 material filing, Samsung 3 material filings \u2014 all regulatory/shareholder reports, none are insider sales or ownership changes. No new Form 4 filings matching C-suite\u2026",
+      "latest_developments": "DART disclosures today (Dec 10): SK Hynix 1 filing, Samsung 3 filings \u2014 none are insider sales. No new EDGAR Form 4 activity. Signal persists on Mar 2026 Mehrotra anchor.",
       "relevant_links": [
         {
-          "title": "SK Hynix DART Disclosures",
-          "url": "https://dart.fss.or.kr/"
+          "title": "SEC EDGAR Form 4 Feed \u2014 Micron Technology",
+          "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=MU&type=4&dateb=&owner=include&count=10"
         },
         {
-          "title": "Micron SEC EDGAR Form 4 Feed",
-          "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=MU&type=4&dateb=&owner=include&count=10"
+          "title": "DART \u2014 SK Hynix Material Disclosures",
+          "url": "https://dart.fss.or.kr/dsab007/main.do?autoSearch=true&textCrpCik=00164779"
         }
       ],
       "change_vs_prior": null,
       "fingerprint": "614aa365f41e275a",
       "status": "Fired",
-      "updated_date": "2026-12-03",
+      "updated_date": "2026-12-10",
       "fingerprint_algo": "v3-fired-status",
-      "evidence_count": 6
+      "evidence_count": 1
     },
     "t2_ltas_signed": {
-      "last_full_regen_date": "2026-12-03",
+      "last_full_regen_date": "2026-12-10",
       "current_status": "Fired",
-      "where_we_stand": "Fired. HBM3E sold out through 2026; SK Hynix HBM4 LTAs with Nvidia for Vera Rubin platform confirmed. Today: NVIDIA reportedly committed ~$390B on memory supply security with Samsung via 5-year substrate contracts (BigGo Dec 2). Micron CEO called memory a 'strategic asset' with shortage through 2028 \u2014 consistent with buyers\u2026",
-      "latest_developments": "NVIDIA-Samsung 5-year substrate supply commitment (~$390B) reported Dec 2. Micron CEO 'strategic asset' framing reinforces panic-locking dynamic. No cancellations.",
+      "where_we_stand": "Fired. HBM3E sold out through 2026 remains industry consensus; SK Hynix HBM4 LTAs with Nvidia for Vera Rubin platform active. AWS Vera Rubin deployment news today confirms the LTA demand pipeline is live and consuming committed supply. Cerebras Q4 transcript: OpenAI 750 MW capacity commitment signed. Dell Q4: Nvidia Vera\u2026",
+      "latest_developments": "AWS Vera Rubin deployment confirmed today, validating SK Hynix HBM4 LTA demand pipeline. Cerebras Q4 added OpenAI 750 MW commitment. Dell Q4 named Vera Rubin NVL72 as majority-shipped config.",
       "relevant_links": [
         {
-          "title": "NVIDIA $390B Memory Supply Security Commitment",
-          "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE81dHpmY3phandidDdLX090WmY0N3l5SGhiTzF5NTBnVEo2UXZpVTFzSjl2ZUJWclVPZkhfeXFzTFRsNjQ4N1VLMEhTVFdTVlNLbmRfeVhaTnRQc2tkZTRDWWEwQlJCMFVTU3pObHRhSk40cjRZWVE"
+          "title": "AWS Vera Rubin Deployment News",
+          "url": "https://news.google.com/rss/articles/CBMiigFBVV95cUxQZTNSSm5sQzNIUlUtV3F6Q2pXUHJhR2hZZXVBMUJaam11Wm5OSFdZNjVVc1o0RmktbW1UOGRsazdlVDZtcjV6bXhjck0ta0FvdERFWVVMS3k3OUVZWnVESUR4akNYRzlzbjVCaVV5NWl1SURuU1l1dlR4TzgweGdTVGx4bkdyX29tS3Jsa3c"
         },
         {
-          "title": "Micron CEO: Memory a Strategic Asset, Shortage Through 2028",
-          "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxPQktheDI2SnFKWExxZV9oYkhkMk9FQzhEaFlwU2hER29wR2k4MGJ6R19sZ3d2NmRpN09ULU5EcHFJQUlMZDhNcE5NeDJ3SkYxTzJGSzAwN0FCTnFwUU1Vd3JOdGxIWGQxc3R6bERTLWtlaUhZSGlYV3VoZ21peUxlSmFMNHlteS1mdmp3V3JrbzVMMEdBNzhSSjlaYTZyTGp1WkxnZGlkbVlxZ3VxT1Q4"
+          "title": "Broadcom Q4 2026 \u2014 AI Chip Sales Tripling",
+          "url": "https://www.cnbc.com/2026/12/09/broadcom-avgo-q4-2026-earnings-report.html"
         }
       ],
       "change_vs_prior": null,
       "fingerprint": "614aa365f41e275a",
       "status": "Fired",
-      "updated_date": "2026-12-03",
+      "updated_date": "2026-12-10",
       "fingerprint_algo": "v3-fired-status",
       "evidence_count": 0
     },
@@ -520,22 +520,18 @@
       "evidence_count": 0
     },
     "t3_capex_plateau": {
-      "last_full_regen_date": "2026-12-03",
+      "last_full_regen_date": "2026-12-10",
       "current_status": "Partially fired",
-      "where_we_stand": "Partially fired. Ledger as of last prints: Microsoft stable +1 (FY27 $175B, accounting reclassification, 2026-08-07); Meta stable +1 (CY2026 $135-145B narrowed, 2026-Q4 transcript raised lower end $130B\u2192$135B, 2026-Q4 call); Amazon accelerating -1 (CY2026 $220B, Q4 transcript guides 2027 'meaningfully higher,' 2026-Q4 call); Alphabet accelerating -1 (CY2027 guided above 2026, 2026-Q4\u2026",
-      "latest_developments": "Amazon Q4 transcript introduced 'meaningfully higher in 2027' language without a specific dollar figure \u2014 watch flag only, no ledger update. Meta narrowed 2026 guidance to $135-145B (lower end raised $130B\u2192$135B). N=2 unchanged; status Partially\u2026",
+      "where_we_stand": "Partially fired. Guidance ledger as of last prints: \u2022 Microsoft: stable [+1] \u2014 FY27 $175B (accounting basis change, investment unchanged; ruled stable 2026-08-08), print 2026-08-07 \u2022 Meta: stable [+1] \u2014 CY2026 $135-145B (narrowed from $130-145B, +1.9% vs prior), print Q4 2026 transcript \u2022 Amazon: accelerating [-1] \u2014 CY2026 $220B (+10%\u2026",
+      "latest_developments": "No new hyperscaler earnings calls or CapEx guidance revisions today. Amazon Q4 transcript (already in evidence) added 2027 'meaningfully higher' language \u2014 accelerating stance confirmed. Ledger state: N=2, Partially fired.",
       "relevant_links": [
         {
-          "title": "Amazon Q4 Earnings: 2027 CapEx Meaningfully Higher",
-          "url": "https://finance.yahoo.com/quote/AMZN/earnings-calls/"
+          "title": "Amazon Q4 2026 Earnings \u2014 2027 CapEx 'Meaningfully Higher'",
+          "url": "https://ir.aboutamazon.com/events-and-presentations"
         },
         {
-          "title": "Meta Q4: 2026 CapEx Narrowed to $135-145B",
-          "url": "https://finance.yahoo.com/quote/META/earnings-calls/"
-        },
-        {
-          "title": "Applied Materials Q4: Cloud CapEx >$1T in 2027",
-          "url": "https://finance.yahoo.com/quote/AMAT/earnings-calls/"
+          "title": "Alphabet Q4 2026 Earnings \u2014 2027 CapEx 'Increase Significantly'",
+          "url": "https://abc.xyz/investor/"
         }
       ],
       "change_vs_prior": null,
@@ -543,7 +539,7 @@
       "fingerprint_algo": "v3-fired-status",
       "status": "Partially fired",
       "evidence_count": 0,
-      "updated_date": "2026-12-03"
+      "updated_date": "2026-12-10"
     }
   }
 }

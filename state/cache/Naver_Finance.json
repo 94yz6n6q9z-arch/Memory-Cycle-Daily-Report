@@ -1,12 +1,25 @@
 {
   "source_id": "Naver Finance",
   "payload": {
-    "fetched_at_iso": "2026-12-09T21:34:27.144458+00:00",
+    "fetched_at_iso": "2026-12-10T23:23:56.816748+00:00",
     "source": "WiseReport via navercomp.wisereport.co.kr (Naver iframe target)",
     "tickers": {
       "SK Hynix": {
         "code": "000660",
         "actions": [
+          {
+            "broker_korean": "\uc0bc\uc131",
+            "broker_english": "Samsung Securities",
+            "rating": "BUY",
+            "rating_english": "Buy",
+            "prior_rating": "Buy",
+            "target_price_krw": 2200000,
+            "prior_target_krw": 3000000,
+            "target_change_pct": -26.67,
+            "direction": "lowered",
+            "published_date_iso": "2026-12-09",
+            "raw": "\uc0bc\uc131 | 26/12/09 | 2,200,000 | 3,000,000 | -26.67 | BUY | BUY"
+          },
           {
             "broker_korean": "\ubbf8\ub798\uc5d0\uc14b",
             "broker_english": "Mirae Asset Securities",
@@ -255,19 +268,6 @@
             "raw": "\ud55c\ud654\ud22c\uc790 | 26/10/29 | 3,150,000 | 3,150,000 | 0.00 | Buy | Buy"
           },
           {
-            "broker_korean": "\uc0bc\uc131",
-            "broker_english": "Samsung Securities",
-            "rating": "BUY",
-            "rating_english": "Buy",
-            "prior_rating": "Buy",
-            "target_price_krw": 3000000,
-            "prior_target_krw": 3000000,
-            "target_change_pct": 0.0,
-            "direction": "maintained",
-            "published_date_iso": "2026-10-29",
-            "raw": "\uc0bc\uc131 | 26/10/29 | 3,000,000 | 3,000,000 | 0.00 | BUY | BUY"
-          },
-          {
             "broker_korean": "IBK\ud22c\uc790",
             "broker_english": "IBK Investment & Securities",
             "rating": "\ub9e4\uc218",
@@ -284,15 +284,28 @@
         "n_actions": 21,
         "summary": {
           "avg_opinion_score": 4.0,
-          "avg_target_price_krw": 2959048,
+          "avg_target_price_krw": 2920952,
           "avg_eps_krw": 354185,
-          "avg_per": 3.47,
+          "avg_per": 3.58,
           "num_estimating_institutions": 21
         }
       },
       "Samsung Electronics": {
         "code": "005930",
         "actions": [
+          {
+            "broker_korean": "\uc0bc\uc131",
+            "broker_english": "Samsung Securities",
+            "rating": "BUY",
+            "rating_english": "Buy",
+            "prior_rating": "Buy",
+            "target_price_krw": 360000,
+            "prior_target_krw": 400000,
+            "target_change_pct": -10.0,
+            "direction": "lowered",
+            "published_date_iso": "2026-12-09",
+            "raw": "\uc0bc\uc131 | 26/12/09 | 360,000 | 400,000 | -10.00 | BUY | BUY"
+          },
           {
             "broker_korean": "\ub2e4\uc62c\ud22c\uc790",
             "broker_english": "Daol Investment & Securities",
@@ -515,19 +528,6 @@
             "raw": "\ud55c\ud654\ud22c\uc790 | 26/10/30 | 580,000 | 580,000 | 0.00 | Buy | Buy"
           },
           {
-            "broker_korean": "\uc0bc\uc131",
-            "broker_english": "Samsung Securities",
-            "rating": "BUY",
-            "rating_english": "Buy",
-            "prior_rating": "Buy",
-            "target_price_krw": 400000,
-            "prior_target_krw": 400000,
-            "target_change_pct": 0.0,
-            "direction": "maintained",
-            "published_date_iso": "2026-10-30",
-            "raw": "\uc0bc\uc131 | 26/10/30 | 400,000 | 400,000 | 0.00 | BUY | BUY"
-          },
-          {
             "broker_korean": "IBK\ud22c\uc790",
             "broker_english": "IBK Investment & Securities",
             "rating": "\ub9e4\uc218",
@@ -570,9 +570,9 @@
         "n_actions": 21,
         "summary": {
           "avg_opinion_score": 4.0,
-          "avg_target_price_krw": 462857,
-          "avg_eps_krw": 45460,
-          "avg_per": 4.01,
+          "avg_target_price_krw": 460952,
+          "avg_eps_krw": 45451,
+          "avg_per": 4.11,
           "num_estimating_institutions": 21
         }
       },
@@ -728,11 +728,11 @@
           "avg_opinion_score": 4.0,
           "avg_target_price_krw": 706364,
           "avg_eps_krw": 240033,
-          "avg_per": 2.47,
+          "avg_per": 2.51,
           "num_estimating_institutions": 11
         }
       }
     }
   },
-  "fetched_at_iso": "2026-12-09T21:35:06.522879"
+  "fetched_at_iso": "2026-12-10T23:24:37.023164"
 }
