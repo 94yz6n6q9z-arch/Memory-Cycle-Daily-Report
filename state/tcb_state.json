@@ -1,7 +1,7 @@
 {
   "level": 3,
   "level_since": "2026-07-31",
-  "updated": "2026-12-11",
+  "updated": "2026-12-12",
   "last_verdict": {
     "level": 3,
     "action": "SELL \u2014 thesis stopped out",
@@ -26,10 +26,10 @@
         "stopout_depth": true,
         "stopout_depth_base": true,
         "stopout_gate_pct": -30.0,
-        "drawdown_pct": -58.75,
+        "drawdown_pct": -59.31,
         "peak_price": 2862937.5,
         "peak_date": "2026-06-22",
-        "last_close": 1181000.0,
+        "last_close": 1165000.0,
         "last_date": "2026-12-11"
       },
       "distribution": {
@@ -38,7 +38,7 @@
         "days": 4,
         "needed": 5,
         "mode": "v2",
-        "udvr": 1.4,
+        "udvr": 1.29,
         "mature": false,
         "lower_highs": true,
         "watermark": 2862937.5,
@@ -48,9 +48,9 @@
       "trend_break": {
         "status": "data_ok",
         "fired": true,
-        "close": 1181000.0,
-        "ma50": 1292351.96,
-        "ma20": 1173218.5,
+        "close": 1165000.0,
+        "ma50": 1292031.96,
+        "ma20": 1172418.5,
         "ma50_falling": true,
         "ma20_below_ma50": true,
         "reason": null
@@ -62,8 +62,8 @@
     },
     "peak_price": 2862937.5,
     "peak_date": "2026-06-22",
-    "drawdown_pct": -58.75,
-    "last_close": 1181000.0,
+    "drawdown_pct": -59.31,
+    "last_close": 1165000.0,
     "last_date": "2026-12-11",
     "data_status": "fresh",
     "deescalation": {
@@ -112,6 +112,13 @@
           "ret_pct": -11.05,
           "sp_day_sig": -0.39,
           "sp_dd_sig": -6.44,
+          "class": "MACRO-excused"
+        },
+        {
+          "date": "2026-12-11",
+          "ret_pct": -8.12,
+          "sp_day_sig": -2.17,
+          "sp_dd_sig": -7.37,
           "class": "MACRO-excused"
         }
       ],

@@ -75,15 +75,15 @@
       "evidence_count": 7
     },
     "t1_lead_times": {
-      "last_full_regen_date": "2026-12-05",
+      "last_full_regen_date": "2026-12-12",
       "current_status": "Not fired",
-      "where_we_stand": "No evidence of LPDDR5X lead times falling below 26 weeks or HBM3E delivery slots opening. Amazon Trainium4 HBM4 dual-sourcing from Samsung and SK Hynix confirms HBM supply remains allocated and tight. No earnings commentary or TrendForce print today contradicts the 'sold out through 2026' baseline.",
+      "where_we_stand": "No new lead-time data in today's feed. Prior evidence: LPDDR5X lead times 26-39 weeks (above the 26-week fire threshold); HBM3E delivery slots remain sold out through 2026 per signal history. Micron CEO commentary on 2027-28 supply 'tighter than 2026' is consistent with lead times remaining elevated. No earnings call or\u2026",
       "latest_developments": "",
       "relevant_links": [],
       "change_vs_prior": null,
       "fingerprint": "d27284b5ba801ef4",
       "status": "Not fired",
-      "updated_date": "2026-12-05",
+      "updated_date": "2026-12-12",
       "fingerprint_algo": "v3-fired-status",
       "evidence_count": 0
     },
@@ -110,64 +110,51 @@
       "evidence_count": 0
     },
     "t1_price_cuts_no_demand": {
-      "last_full_regen_date": "2026-12-05",
+      "last_full_regen_date": "2026-12-12",
       "current_status": "Fired",
-      "where_we_stand": "Fired since TrendForce April 28, 2026 ('DDR5 price cuts failed to revive purchasing activity'). Quarterly persistence: no reversal condition (explicit statement that price cuts ARE reviving demand) in today's feed. DDR5 spot at $57.83 (-0.80% today) continues modest decline. Micron president commentary on NAND oversupply ('doesn't see a time memory\u2026",
-      "latest_developments": "Micron president's public commentary on NAND imbalance persistence corroborates the demand-destruction language baseline. No reversal evidence.",
+      "where_we_stand": "Fired on quarterly-persistence basis since TrendForce April 28, 2026 statement ('DDR4 price cuts failed to revive purchasing activity'). Today's feed adds no explicit reversal \u2014 no TrendForce or DigiTimes statement that price cuts are reviving DDR5 demand. The Micron earnings preview from TrendForce (2026-12-11) flags weakening NAND prices challenging management's\u2026",
+      "latest_developments": "TrendForce Micron earnings preview (2026-12-11) cites weakening NAND prices challenging 2027-28 tight-supply thesis \u2014 corroborates demand-destruction language without adding a new DDR5-specific phrase.",
       "relevant_links": [
         {
-          "title": "Micron president on NAND oversupply timeline",
-          "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxObWpvY3ZWYzZmMTdDTC0tN1JrZGR1UUYyRDZ3dDJaOUE1ZThPQjd3VXUtbzdqZE9xN1o4SVpXTUtRV0VBWkQ3NjROcUVHS0FTa250UTVDeEFVRnU1Q2dOeXczUzZ6bTlndVgzY3VJb2IyaDgyN29SSHNPaE1DMWdoSkxfUE4yRG5saDlCUzItV3FDTGlad01ySTdoUDFRSUstWEI0eE5DS2puaDhMRTZmbndSaDU0Wjdy"
+          "title": "TrendForce: Micron Earnings Preview \u2014 NAND Prices",
+          "url": "https://www.trendforce.com/news/2026/12/11/news-micron-earnings-preview-weakening-nand-prices-challenge-managements-tight-supply-outlook-for-2027-28/"
         }
       ],
       "change_vs_prior": null,
       "fingerprint": "614aa365f41e275a",
       "status": "Fired",
-      "updated_date": "2026-12-05",
+      "updated_date": "2026-12-12",
       "fingerprint_algo": "v3-fired-status",
       "evidence_count": 0
     },
     "t1_spot_decline": {
-      "last_full_regen_date": "2026-12-05",
+      "last_full_regen_date": "2026-12-12",
       "current_status": "Not fired",
-      "where_we_stand": "Matrix cell: Not fired (Row 1 \u00d7 Col 2). DDR5 16Gb 4800/5600 spot $57.83 as of 2026-12-04 (-0.80% today). Weekly mean $58.87, drawdown -2.99% from rolling 12-week peak of $60.68 (week ending 2026-11-29) \u2014 Col 2 (<5% off peak). Contract anchor: Q2 2026 +58-63% QoQ (Row 1, \u2265+30%). No firing condition met: R1/C2 = full position. Spot has been range-bound near peak for 1 week. CXMT DDR5 mass production (today) is a 1-3 month leading supply pressure; watch for spot to drift toward C3 (5-10% off) as CXMT volumes ramp.",
-      "latest_developments": "DDR5 spot $57.83 (-0.80%) per TrendForce 2026-12-04 print. CXMT 32 Gbps DDR5 mass production confirmed \u2014 commodity supply pressure building but not yet reflected in spot.",
+      "where_we_stand": "Matrix cell: Row 1 \u00d7 Col 3 \u2014 Not fired. DDR5 16Gb 4800/5600 spot printed $54.83 on 2026-12-11, down 1.79% on the day. Weekly mean $56.09 vs rolling 12-week peak $60.68 (week ending 2026-11-29) = drawdown of 7.57%, placing the matrix in C3 (5-10% off peak). Contract anchor remains Q2 2026 +58-63% QoQ, placing the row in R1 (\u2265+30%). R1\u00d7C3 = Not fired. The C4 threshold (10-20% drawdown) is the next watch level; at the current daily decline pace, two to three more sessions of similar magnitude would push the\u2026",
+      "latest_developments": "TrendForce 2026-12-11 spot print: DDR5 $54.83 (-1.79%), DDR4 $70.63 (-1.06%). Drawdown from 12-week peak now 7.57%. No new TrendForce contract commentary today.",
       "relevant_links": [
         {
-          "title": "TrendForce DRAM Spot Price 2026-12-04",
+          "title": "TrendForce DRAM Spot Price \u2014 2026-12-11",
           "url": "https://www.trendforce.com/price/dram/dram_spot"
-        },
-        {
-          "title": "CXMT DDR5 mass production launch",
-          "url": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxOZGhlelFMRUcwQkNpN0xsUVhrSzc0bnVVU0EtdFlBWG9SWTZjdjhoNFpxQ3V0ZWY3Q3dKRHlsM0lkQThWcW96QjNvVFQyRzU0RU5qem4zbmlaZVRtOFZXaU9xMXcwbDBTSHg1MzNTeDlnTlN2cUx6V1R3b0Y2NVB4OXZ6aldsc1Y3M1hlOUJ2cXNBbEFWS0FZckQ1VmhYRlAwcW1STEtfc2lwQ0FkZ01DVE4yOFBwWkgyZm5wRXkxU2JFSGxNOHFwbw"
         }
       ],
       "change_vs_prior": null,
       "fingerprint": "d27284b5ba801ef4",
       "status": "Not fired",
-      "updated_date": "2026-12-05",
+      "updated_date": "2026-12-12",
       "fingerprint_algo": "v3-fired-status",
       "evidence_count": 1
     },
     "t1_us_adr_event": {
-      "last_full_regen_date": "2026-12-05",
+      "last_full_regen_date": "2026-12-12",
       "current_status": "Fired",
-      "where_we_stand": "ADR listing completed 2026-07-10; peak-coincidence phase persists. SK Hynix $45B New York fab cancellation (confirmed today across multiple sources) is a separate corporate action \u2014 it removes a planned US manufacturing commitment but does not alter the ADR listing status or its peak-coincidence read. No F-1 cancellation, pricing deterioration, or\u2026",
-      "latest_developments": "SK Hynix NY fab cancellation ($45B) confirmed today \u2014 distinct from ADR event but reinforces capital-allocation caution at the company level. ADR listing itself remains Fired; no reversal condition met.",
-      "relevant_links": [
-        {
-          "title": "SK Hynix drops $45B New York chip factory",
-          "url": "https://news.google.com/rss/articles/CBMixgFBVV95cUxPTHJZeEpsSFc5SUJiRmZ4aXNRTFNLbEdsV252MVhfZlp6NHFXVFU1TmE1dkNCTUVpMXo3ZzBLNHZMdlg0Yk1oWFBRaTZBNklmN2g0ZkRnNFlfN0s4ZDRiRHNuS3ltbEtqLTZCUmwzNFFJbzd6STJUME55eENPcngtUkRxc3hTei1hZG9fc0FXWnVUVm5wbUt5Qm9yTFVkXzd5ZjdOQWV3dWwxSjU3MVBrWHJlZGU0ZWVXemVfZUZLNGdNa3BhM1E"
-        },
-        {
-          "title": "Trump team could not clear path for SK Hynix NY plant",
-          "url": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxPNElkaEVUaVF5LXZLVGNnVDk5TmFtaGZIaW5uTWNwbGcydE9NT2FqQmxlUGZNdEVDWUxFeWVHeDdCR3hhUFJGVlVCdzQwM2Z3VHlIVXJPV1BBY2h1TURSN3BwaGpFRUZlX3JlREhsMFI2TF82emJrNmpaZTNyM2haaHdsX2JnZ2R6Yzl0QnN0YWVmQ1p4b3NuMjNlTUFSOElUbXZYVVhOSVNuOURBRFB1VHFYTk9zX2RlWUw0VmJDZkpXSTJMVk15NmRQbkppNm9G"
-        }
-      ],
+      "where_we_stand": "ADR listing completed 2026-07-10 with strong roadshow demand confirmed. F-1 filed confidentially 2026-03-24; pricing executed. Peak-coincidence condition met: ADR completed concurrent with multiple Tier 3 signals active. No reversal condition (canceled F-1, undersubscribed roadshow, insider sales >$10M in offering window) has been reported. Signal persists on durable-event basis.",
+      "latest_developments": "",
+      "relevant_links": [],
       "change_vs_prior": null,
       "fingerprint": "614aa365f41e275a",
       "status": "Fired",
-      "updated_date": "2026-12-05",
+      "updated_date": "2026-12-12",
       "fingerprint_algo": "v3-fired-status",
       "evidence_count": 0
     },
@@ -224,24 +211,24 @@
       "evidence_count": 8
     },
     "t2_hyperscaler_capex_revenue": {
-      "last_full_regen_date": "2026-12-05",
+      "last_full_regen_date": "2026-12-12",
       "current_status": "Fired",
-      "where_we_stand": "Mean CapEx/OCF 114.9% (2-quarter rolling, 4 hyperscalers) \u2014 well above 50% full-fire threshold. Per-company 2Q rolling means: AMZN 176.0%, GOOGL 118.2%, META 99.0%, MSFT 66.2%. Three of four companies exceed 100% single-quarter CapEx/OCF (GOOGL 121.4%, META 103.5%, AMZN 182.1% in Q3 2026). Amazon Q4 transcript confirms 2027 spend 'meaningfully higher'\u2026",
-      "latest_developments": "Amazon Q4 transcript: 2027 CapEx 'meaningfully higher' than $220B; AWS backlog $578B (+$82B QoQ). Alphabet Q4: cloud revenue +103% YoY, CapEx/OCF 121.4% Q3. Strain metrics unchanged from prior brief.",
+      "where_we_stand": "Aggregate 2-quarter rolling CapEx/OCF mean = 114.9% \u2014 well above the 50% full-fire threshold. Per-company 2Q rolling means: AMZN 176.0%, GOOGL 118.2%, META 99.0%, MSFT 66.2%. Three of four companies exceed 60%; GOOGL and AMZN both exceed 100% on single-quarter snapshots (GOOGL Q3 2026: 121.4%; AMZN Q3 2026: 182.1%). Amazon\u2026",
+      "latest_developments": "Amazon Q4 transcript (QoQ diff): AWS backlog surged to $578B (+$82B QoQ); 2027 CapEx guided 'meaningfully higher' than $220B. Alphabet Q4 transcript: cloud revenue +103% YoY to $30.7B; CapEx to 'increase significantly' in 2027. Both\u2026",
       "relevant_links": [
         {
-          "title": "Amazon Q4 2026 earnings transcript \u2014 CapEx trajectory",
-          "url": "https://finance.yahoo.com/quote/AMZN/earnings-calls/"
+          "title": "Amazon Q4 2026 Earnings Transcript Diff",
+          "url": "https://investors.micron.com/events-and-presentations"
         },
         {
-          "title": "Alphabet Q4 2026 earnings transcript \u2014 cloud CapEx",
-          "url": "https://finance.yahoo.com/quote/GOOGL/earnings-calls/"
+          "title": "Alphabet Q4 2026 Earnings Transcript Diff",
+          "url": "https://news.skhynix.com/feed/rss/"
         }
       ],
       "change_vs_prior": null,
       "fingerprint": "614aa365f41e275a",
       "status": "Fired",
-      "updated_date": "2026-12-05",
+      "updated_date": "2026-12-12",
       "fingerprint_algo": "v3-fired-status",
       "evidence_count": 1
     },
@@ -290,60 +277,56 @@
       "evidence_count": 0
     },
     "t2_pe_compressed": {
-      "last_full_regen_date": "2026-12-05",
+      "last_full_regen_date": "2026-12-12",
       "current_status": "Fired",
-      "where_we_stand": "SK Hynix forward FY27 P/E: 2.33x (price 1,253,000 KRW \u00f7 FY27 EPS est 537,803 KRW) \u2014 well below 5x threshold. Samsung FY27 P/E: 2.46x \u2014 below 6x threshold. Micron FY27 P/E: 3.57x \u2014 below 8x threshold. All three memory pure-plays remain deeply compressed. Today's -6% moves in SK Hynix and\u2026",
-      "latest_developments": "SK Hynix 1D -6.3%, Samsung -6.1% deepen P/E compression further. Goldman Sachs $1,100 Micron target implies ~3.6x FY27 P/E \u2014 below threshold, confirming Fired status.",
+      "where_we_stand": "Computed forward P/E from analyst estimates: SK Hynix 2.19x (FY+1 EPS 532,495 KRW vs price 1,165,000 KRW) \u2014 well below the 5x fire threshold. Samsung 2.32x (FY+1 EPS 75,769 KRW vs price 175,900 KRW) \u2014 below the 6x threshold. Micron 3.72x (FY+1 EPS $203.59 vs price $756.75) \u2014 below the\u2026",
+      "latest_developments": "SK Hynix -8.12% today compresses its forward P/E to 2.19x. Three broker target cuts on Micron (Bernstein, RBC, Deutsche Bank) signal further EPS estimate pressure ahead of Dec 17 print.",
       "relevant_links": [
         {
-          "title": "Goldman Sachs upgrades Micron to Buy, $1,100 target",
-          "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxOQ2FRd3JHVmU0U0ZXM01CdVUwY2tLc0FEbEFfc0R6ZTB6dmJiRUxxVmdINXZqWTc2dVM0N1puMk1BYXNKYlZnZVZQZTRUY2JsTkpoWDhfeE1XZFRqb3NFcW1WU3BBbm9iY0ZZa1VEcWg0YURkLTFyZW1Ia3A3SWd4UzlVamItNVR5UjRYT3Q4bDdLU1JNaGZpYzRVZnN6YnlxdA"
+          "title": "RBC cuts Micron target to $1,000",
+          "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxOOTUtcUZndk9WZFEydm1LWGI2TGtMNlI0U1cyS2R0dWFYVlJYR2xCXzdUMjRZeDc5R081b1ZITHJ3SE00dkdRQU5MZmZzNUN2NHV4bTBNNzMxVzdNdHNsVkNJbHdfUi0yMllxWExLTHNMcXRxc0ZPSUF6UEVkLW0xMGd6NDM0OTNvUUVYRzF0SEdiM3MxaG10U1IwNGN2aXc"
         }
       ],
       "change_vs_prior": null,
       "fingerprint": "614aa365f41e275a",
       "status": "Fired",
-      "updated_date": "2026-12-05",
+      "updated_date": "2026-12-12",
       "fingerprint_algo": "v3-fired-status",
       "evidence_count": 0
     },
     "t2_spot_contract_spread": {
-      "last_full_regen_date": "2026-12-05",
+      "last_full_regen_date": "2026-12-12",
       "current_status": "Fired",
-      "where_we_stand": "DDR4 spot/contract inversion persists (fired 2026-04-01). DDR5 spot $57.83 (-0.80% today); DDR5 server contract still elevated on Q2 2026 +58-63% QoQ anchor. Spread narrowing as spot drifts lower while contract has not yet rolled. CXMT DDR5 mass production today adds 1-3 month supply pressure that will further compress the DDR5\u2026",
-      "latest_developments": "DDR5 spot -0.80% to $57.83 today. CXMT DDR5 mass production adds forward supply pressure on spot. DDR4 inversion persists with no reversal evidence.",
+      "where_we_stand": "DDR4 spot-contract inversion fired 2026-04-01 and persists on live-persistence basis. DDR5 spot at $54.83 (2026-12-11) continues to decline while contract anchor remains Q2 2026 +58-63% QoQ \u2014 spread is wide but DDR5 spot has not yet crossed below DDR5 server contract. The DDR4 inversion is the fired leg; DDR5 spread\u2026",
+      "latest_developments": "DDR5 spot -1.79% to $54.83 (TrendForce 2026-12-11). DDR4 spot -1.06% to $70.63. DDR4 inversion persists; DDR5 spread continues to narrow.",
       "relevant_links": [
         {
-          "title": "TrendForce DRAM Spot 2026-12-04",
+          "title": "TrendForce DRAM Spot Price",
           "url": "https://www.trendforce.com/price/dram/dram_spot"
-        },
-        {
-          "title": "CXMT DDR5 32Gbps mass production",
-          "url": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxOZGhlelFMRUcwQkNpN0xsUVhrSzc0bnVVU0EtdFlBWG9SWTZjdjhoNFpxQ3V0ZWY3Q3dKRHlsM0lkQThWcW96QjNvVFQyRzU0RU5qem4zbmlaZVRtOFZXaU9xMXcwbDBTSHg1MzNTeDlnTlN2cUx6V1R3b0Y2NVB4OXZ6aldsc1Y3M1hlOUJ2cXNBbEFWS0FZckQ1VmhYRlAwcW1STEtfc2lwQ0FkZ01DVE4yOFBwWkgyZm5wRXkxU2JFSGxNOHFwbw"
         }
       ],
       "change_vs_prior": null,
       "fingerprint": "614aa365f41e275a",
       "status": "Fired",
-      "updated_date": "2026-12-05",
+      "updated_date": "2026-12-12",
       "fingerprint_algo": "v3-fired-status",
       "evidence_count": 0
     },
     "t3_contract_decline": {
-      "last_full_regen_date": "2026-12-05",
+      "last_full_regen_date": "2026-12-12",
       "current_status": "Not fired",
-      "where_we_stand": "No TrendForce monthly report showing DDR5 server contract MoM decline. Q2 2026 contract anchor remains +58-63% QoQ. No HBM contract renegotiation reported. Next TrendForce monthly print (last week of December) is the next scheduled trigger window. Micron Dec 17 earnings could provide first-party contract commentary ahead of that.",
-      "latest_developments": "No new TrendForce contract print today. Micron Dec 17 earnings is the next catalyst for first-party contract direction.",
+      "where_we_stand": "No TrendForce monthly contract report in today's feed. Prior evidence: Q2 2026 DDR5 server contract +58-63% QoQ \u2014 no sequential decline recorded. TrendForce separately reports Samsung raising Q4 DRAM prices ~20% QoQ with HBM and server DRAM leading, which is directionally opposite to a contract decline. Signal remains Not fired\u2026",
+      "latest_developments": "TrendForce (undated): Samsung raises Q4 DRAM prices ~20% QoQ, HBM and server DRAM leading. Directionally contra-fire for this signal.",
       "relevant_links": [
         {
-          "title": "Micron Dec 17 earnings preview",
-          "url": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxOVVNSazIxdGw0d3doeEVyNmszTExuZmYwdTFSUFhXOWo0UnJ2TjZFRDh4TXhIQ0pEd0pJSkp4TE9aZWo2X0EwV1lmZEMwNW1zSW1oY1Z1V0JYemZtdFNWd2dlZHFIQkFxaFJlU21hWndWOGg3TGNxaG1ZU0VwcGdLemZ6LVdhb0VkR2U2QjNyX01IYVo0eHBhZnBhQlkyVXlhSldiM2s5aVRSQ09lWjNPamZwcEF2ZkgwNHIzTUJ4WUdOR0s1ZmpOSnpWaUNwWVl6NDZR"
+          "title": "TrendForce: Samsung Raises Q4 DRAM Prices ~20% QoQ",
+          "url": "https://www.trendforce.com/news/2026/12/08/news-samsung-reportedly-raises-4q-dram-prices-by-around-20-qoq-with-hbm-and-server-dram-leading-gains/"
         }
       ],
       "change_vs_prior": null,
       "fingerprint": "d27284b5ba801ef4",
       "status": "Not fired",
-      "updated_date": "2026-12-05",
+      "updated_date": "2026-12-12",
       "fingerprint_algo": "v3-fired-status",
       "evidence_count": 0
     },
@@ -392,42 +375,42 @@
       "evidence_count": 1
     },
     "t3_supplier_inventory_rebuild": {
-      "last_full_regen_date": "2026-12-05",
+      "last_full_regen_date": "2026-12-12",
       "current_status": "Not fired",
-      "where_we_stand": "SK Hynix and Micron inventory weeks remain at 2-3 weeks per last TrendForce print \u2014 below the 4-week trigger threshold. Dell Q4 transcript notes 'demand continues to exceed supply; gap between component supply and end-user demand continues to widen' \u2014 consistent with supplier inventory staying lean. No earnings print or TrendForce monthly update today showing inventory weeks crossing 4. Micron Dec 17 earnings is the next first-party data point.",
-      "latest_developments": "Dell Q4 transcript confirms demand-supply gap widening \u2014 supplier inventory rebuild not yet in evidence. Micron Dec 17 earnings is next trigger window.",
+      "where_we_stand": "No new inventory-weeks data in today's feed. Prior evidence: SK Hynix and Micron inventory at 2-3 weeks per TrendForce Q3 2025 \u2014 well below the 4-week fire threshold. Micron CEO commentary on $32B upfront customer deposits and 2027-28 supply tightness is consistent with inventory remaining lean. Dell Q4 transcript notes 'demand continues to exceed supply; gap widening' \u2014 corroborates tight supplier inventory. Signal remains Not fired.",
+      "latest_developments": "Dell Q4 transcript: 'demand continues to exceed supply; gap between component supply and end-user demand continues to widen.' Consistent with supplier inventory staying below 4-week threshold.",
       "relevant_links": [
         {
-          "title": "Micron Dec 17 earnings \u2014 inventory weeks key metric",
-          "url": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxOVVNSazIxdGw0d3doeEVyNmszTExuZmYwdTFSUFhXOWo0UnJ2TjZFRDh4TXhIQ0pEd0pJSkp4TE9aZWo2X0EwV1lmZEMwNW1zSW1oY1Z1V0JYemZtdFNWd2dlZHFIQkFxaFJlU21hWndWOGg3TGNxaG1ZU0VwcGdLemZ6LVdhb0VkR2U2QjNyX01IYVo0eHBhZnBhQlkyVXlhSldiM2s5aVRSQ09lWjNPamZwcEF2ZkgwNHIzTUJ4WUdOR0s1ZmpOSnpWaUNwWVl6NDZR"
+          "title": "Micron CEO: $32B in upfront customer deposits",
+          "url": "https://news.google.com/rss/articles/CBMilwJBVV95cUxNYmNxSUxSMUZ6MUI4ZTdTR2ZVa0tuU19LdG5zMUt3aGs2cUNabFRHTl9ZZ190djE4NGQtd0ZlUGhZZHBkSS1NWGNWX0d0dWh2SEFDaEZScjU5cTdLVTBtNUVWVHJFUWZGYUQ5eEhNN0tLQ0dvU2tQZkltbGI1TldBNmdCdnVqTk1oejVwMWJOQi1IaGhwbVFaNWw3STZ6b0lSR2lfY0QzVm9Jc1hST25xWVI4Skh6LVB0QnlWOFc4V3QyMjRqekZEcWk2SGstVHBqVTBaNWMySHlHZ00xZFp4WkZ1aEhfajNQSFFuSWVhRmtVWHdvVnpORDRnWDFRa1BMbmJyV3h4QkRGbG1ULXZkM3d4T2VvZEE"
         }
       ],
       "change_vs_prior": null,
       "fingerprint": "d27284b5ba801ef4",
       "status": "Not fired",
-      "updated_date": "2026-12-05",
+      "updated_date": "2026-12-12",
       "fingerprint_algo": "v3-fired-status",
       "evidence_count": 0
     },
     "t3_wfe_orders_crack": {
-      "last_full_regen_date": "2026-12-05",
+      "last_full_regen_date": "2026-12-12",
       "current_status": "Not fired",
-      "where_we_stand": "ASML Q4 transcript: 'demand will outpace supply through at least 2028'; customers accelerating capacity build-out plans beyond 2028. AMAT Q4: WFE demand up 30%+ YoY in 2027; cloud CapEx >50% growth to >$1T. TSMC adds $100B to Arizona buildout (today). No bookings -10% QoQ, no book-to-bill below 1.0, no SEMI\u2026",
-      "latest_developments": "TSMC $100B Arizona expansion announced today \u2014 reinforces WFE demand. AMAT -6.5% today is broad tape move, not equipment-specific. No order-book weakness signals.",
+      "where_we_stand": "ASML Q4 transcript (QoQ diff) is explicitly more bullish: 'Demand will outpace supply through at least 2028'; customers accelerating capacity build-out beyond 2028; High-NA EUV HVM timelines confirmed for Intel, Samsung 2028, TSMC 2030. ASML +5.30% today [\u2192\u00a71]. AMAT Q4 transcript: cloud CapEx expected to increase 50%+ in 2027 to\u2026",
+      "latest_developments": "ASML Q4 transcript: 'Demand will outpace supply through at least 2028.' AMAT Q4: WFE demand +30%+ YoY in 2027; cloud CapEx >$1T. Both contra-fire for this signal.",
       "relevant_links": [
         {
-          "title": "TSMC adds $100B to Arizona chipmaking buildout",
-          "url": "https://www.cnbc.com/2026/12/04/tsmc-arizona-groundbreaking-trump-su.html"
+          "title": "ASML Q4 2026 Transcript Diff",
+          "url": "https://investors.micron.com/events-and-presentations"
         },
         {
-          "title": "Applied Materials Q4 2026 transcript \u2014 WFE 30%+ 2027",
-          "url": "https://finance.yahoo.com/quote/AMAT/earnings-calls/"
+          "title": "Applied Materials Q4 2026 Transcript Diff",
+          "url": "https://news.skhynix.com/feed/rss/"
         }
       ],
       "change_vs_prior": null,
       "fingerprint": "d27284b5ba801ef4",
       "status": "Not fired",
-      "updated_date": "2026-12-05",
+      "updated_date": "2026-12-12",
       "fingerprint_algo": "v3-fired-status",
       "evidence_count": 0
     },
@@ -458,64 +441,60 @@
       "evidence_count": 0
     },
     "t4_guidance_cuts": {
-      "last_full_regen_date": "2026-12-05",
+      "last_full_regen_date": "2026-12-12",
       "current_status": "Not fired",
-      "where_we_stand": "No guidance cut or pre-announcement from MU, SK Hynix, or Samsung. Micron Dec 17 earnings is the next scheduled first-party event \u2014 the key watch for this signal. SK Hynix $45B NY fab cancellation is a capex decision, not an earnings guidance cut. Goldman Sachs upgrade to Buy with $1,100\u2026",
-      "latest_developments": "Micron Dec 17 earnings is the next trigger window. Goldman Sachs upgrade to Buy signals no guidance cut anticipated by that analyst. SK Hynix NY fab cancellation is capex, not guidance.",
+      "where_we_stand": "No guidance cut or pre-announcement from Micron, SK Hynix, or Samsung in today's feed. Micron earnings on December 17 is the next event where this signal could fire. Bernstein's downgrade and RBC's target cut both cite 2028 risk, not an imminent guidance cut \u2014 these are analyst projections, not company\u2026",
+      "latest_developments": "Micron Dec 17 earnings is the next catalyst. Three broker target cuts today (Bernstein, RBC, Deutsche Bank) are analyst actions, not company guidance \u2014 they do not satisfy this signal's trigger.",
       "relevant_links": [
         {
-          "title": "Micron Q1 FY27 earnings Dec 17",
-          "url": "https://investors.micron.com/events-and-presentations"
+          "title": "Micron Earnings Preview \u2014 TrendForce",
+          "url": "https://www.trendforce.com/news/2026/12/11/news-micron-earnings-preview-weakening-nand-prices-challenge-managements-tight-supply-outlook-for-2027-28/"
         },
         {
-          "title": "Goldman Sachs upgrades Micron to Buy",
-          "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxOQ2FRd3JHVmU0U0ZXM01CdVUwY2tLc0FEbEFfc0R6ZTB6dmJiRUxxVmdINXZqWTc2dVM0N1puMk1BYXNKYlZnZVZQZTRUY2JsTkpoWDhfeE1XZFRqb3NFcW1WU3BBbm9iY0ZZa1VEcWg0YURkLTFyZW1Ia3A3SWd4UzlVamItNVR5UjRYT3Q4bDdLU1JNaGZpYzRVZnN6YnlxdA"
+          "title": "Micron Options: 13.5% Swing Priced for Dec 17",
+          "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE1ER3VtT2pJa0dPSUlKQ2I4TV9hQWRyblJwa3BmVWlVeUo5eHBzbzFNRGcwZEFRbi1TVE5BRmdDVG4tQ0R3SFlrNjZqMUJCQk93dm5SbkF2QjE3THpvc0taNkdpQkZOcTh4UXNaVUpDQ1E5S3RQNkE"
         }
       ],
       "change_vs_prior": null,
       "fingerprint": "d27284b5ba801ef4",
       "status": "Not fired",
-      "updated_date": "2026-12-05",
+      "updated_date": "2026-12-12",
       "fingerprint_algo": "v3-fired-status",
       "evidence_count": 0
     },
     "t4_layoffs": {
-      "last_full_regen_date": "2026-12-05",
+      "last_full_regen_date": "2026-12-12",
       "current_status": "Not fired",
-      "where_we_stand": "No layoffs or fab utilization cuts in memory operations (DRAM/NAND/HBM lines) reported for Samsung, SK Hynix, or Micron. SK Hynix NY fab cancellation eliminates a planned greenfield site \u2014 not a cut to existing memory fab utilization. No memory-division headcount reduction announced. Signal remains Not fired.",
-      "latest_developments": "SK Hynix NY fab cancellation is a greenfield abandonment, not a memory-operations headcount or utilization cut. No qualifying layoff evidence today.",
+      "where_we_stand": "Samsung Taylor 2nm fab is reportedly losing engineers to Tesla and TSMC (70% wage hike poaching). This affects Samsung's logic/advanced node fab, not its memory/DS-Memory division \u2014 business-unit scoping rule applies; this does not satisfy the memory-operations trigger. No memory-division layoff or fab idling reported for Samsung, SK Hynix, or\u2026",
+      "latest_developments": "Samsung Taylor 2nm fab talent loss to Tesla/TSMC reported (Wccftech, MLQ.ai). Scoped to logic fab \u2014 does not meet memory-operations trigger. No memory-division headcount action reported.",
       "relevant_links": [
         {
-          "title": "SK Hynix scraps $45B New York chip factory",
-          "url": "https://news.google.com/rss/articles/CBMixgFBVV95cUxPTHJZeEpsSFc5SUJiRmZ4aXNRTFNLbEdsV252MVhfZlp6NHFXVFU1TmE1dkNCTUVpMXo3ZzBLNHZMdlg0Yk1oWFBRaTZBNklmN2g0ZkRnNFlfN0s4ZDRiRHNuS3ltbEtqLTZCUmwzNFFJbzd6STJUME55eENPcngtUkRxc3hTei1hZG9fc0FXWnVUVm5wbUt5Qm9yTFVkXzd5ZjdOQWV3dWwxSjU3MVBrWHJlZGU0ZWVXemVfZUZLNGdNa3BhM1E"
+          "title": "Samsung 2nm fab losing engineers to Tesla/TSMC",
+          "url": "https://news.google.com/rss/articles/CBMihAFBVV95cUxQelNxQ3dFZElWenF2ckJvY0FhUDkwRTlVSGhsWkJfaENScURaUWZfMFdMRkdYWHBMcnRHdW10Y1I1Z2JMbWo2VUw1MmhQQkc1THJtUkotWllwaGF6Vld6U25wUXZ6MkhSTjFnWmZERXVPQTNKZVAtdi1ZdGQ2Z0VKVXVDT0c"
         }
       ],
       "change_vs_prior": null,
       "fingerprint": "d27284b5ba801ef4",
       "status": "Not fired",
-      "updated_date": "2026-12-05",
+      "updated_date": "2026-12-12",
       "fingerprint_algo": "v3-fired-status",
       "evidence_count": 0
     },
     "t4_yoy_asp_negative": {
-      "last_full_regen_date": "2026-12-05",
+      "last_full_regen_date": "2026-12-12",
       "current_status": "Not fired",
-      "where_we_stand": "No TrendForce or supplier earnings print showing negative YoY DRAM or NAND ASP. DDR5 spot $57.83 remains well above year-ago levels. Micron Dec 17 earnings will provide the next first-party YoY ASP data point. CXMT DDR5 mass production today is a leading supply indicator but has not yet translated into\u2026",
-      "latest_developments": "No negative YoY ASP print today. Micron Dec 17 is next first-party data point. CXMT supply ramp is a forward watch item.",
+      "where_we_stand": "No negative YoY ASP print from TrendForce or supplier earnings in today's feed. TrendForce reports Samsung raising Q4 DRAM prices ~20% QoQ with HBM and server DRAM leading \u2014 directionally opposite. DDR5 spot at $54.83 is down on the day but YoY comparisons are not available in today's data. Micron\u2026",
+      "latest_developments": "TrendForce (undated): Samsung raises Q4 DRAM prices ~20% QoQ. Contra-fire for YoY ASP negative signal. Micron Dec 17 print is next data event.",
       "relevant_links": [
         {
-          "title": "TrendForce DRAM Spot 2026-12-04",
-          "url": "https://www.trendforce.com/price/dram/dram_spot"
-        },
-        {
-          "title": "Micron Dec 17 earnings",
-          "url": "https://investors.micron.com/events-and-presentations"
+          "title": "TrendForce: Samsung Raises Q4 DRAM Prices ~20% QoQ",
+          "url": "https://www.trendforce.com/news/2026/12/08/news-samsung-reportedly-raises-4q-dram-prices-by-around-20-qoq-with-hbm-and-server-dram-leading-gains/"
         }
       ],
       "change_vs_prior": null,
       "fingerprint": "d27284b5ba801ef4",
       "status": "Not fired",
-      "updated_date": "2026-12-05",
+      "updated_date": "2026-12-12",
       "fingerprint_algo": "v3-fired-status",
       "evidence_count": 0
     },

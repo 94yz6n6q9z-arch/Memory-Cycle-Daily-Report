@@ -1,7 +1,7 @@
 {
   "source_id": "Naver Finance",
   "payload": {
-    "fetched_at_iso": "2026-12-11T00:38:03.306639+00:00",
+    "fetched_at_iso": "2026-12-12T00:24:37.296245+00:00",
     "source": "WiseReport via navercomp.wisereport.co.kr (Naver iframe target)",
     "tickers": {
       "SK Hynix": {
@@ -286,7 +286,7 @@
           "avg_opinion_score": 4.0,
           "avg_target_price_krw": 2920952,
           "avg_eps_krw": 354185,
-          "avg_per": 3.58,
+          "avg_per": 3.29,
           "num_estimating_institutions": 21
         }
       },
@@ -572,13 +572,26 @@
           "avg_opinion_score": 4.0,
           "avg_target_price_krw": 460952,
           "avg_eps_krw": 45451,
-          "avg_per": 4.11,
+          "avg_per": 3.87,
           "num_estimating_institutions": 21
         }
       },
       "SK Square": {
         "code": "034730",
         "actions": [
+          {
+            "broker_korean": "\ud765\uad6d",
+            "broker_english": "Heungkuk Securities",
+            "rating": "BUY",
+            "rating_english": "Buy",
+            "prior_rating": "Buy",
+            "target_price_krw": 790000,
+            "prior_target_krw": 710000,
+            "target_change_pct": 11.27,
+            "direction": "raised",
+            "published_date_iso": "2026-12-11",
+            "raw": "\ud765\uad6d | 26/12/11 | 790,000 | 710,000 | 11.27 | BUY | BUY"
+          },
           {
             "broker_korean": "SK",
             "broker_english": "SK Securities",
@@ -645,32 +658,6 @@
             "raw": "\ud0a4\uc6c0 | 26/11/26 | 600,000 | 740,000 | -18.92 | BUY | BUY"
           },
           {
-            "broker_korean": "\ud765\uad6d",
-            "broker_english": "Heungkuk Securities",
-            "rating": "BUY",
-            "rating_english": "Buy",
-            "prior_rating": "Buy",
-            "target_price_krw": 710000,
-            "prior_target_krw": 840000,
-            "target_change_pct": -15.48,
-            "direction": "lowered",
-            "published_date_iso": "2026-11-18",
-            "raw": "\ud765\uad6d | 26/11/18 | 710,000 | 840,000 | -15.48 | BUY | BUY"
-          },
-          {
-            "broker_korean": "\ud558\ub098",
-            "broker_english": "Hana Securities",
-            "rating": "BUY",
-            "rating_english": "Buy",
-            "prior_rating": "Buy",
-            "target_price_krw": 650000,
-            "prior_target_krw": 770000,
-            "target_change_pct": -15.58,
-            "direction": "lowered",
-            "published_date_iso": "2026-11-17",
-            "raw": "\ud558\ub098 | 26/11/17 | 650,000 | 770,000 | -15.58 | BUY | BUY"
-          },
-          {
             "broker_korean": "DB",
             "broker_english": "DB Financial Investment",
             "rating": "Buy",
@@ -695,6 +682,19 @@
             "direction": "lowered",
             "published_date_iso": "2026-11-17",
             "raw": "\ud55c\ud654\ud22c\uc790 | 26/11/17 | 650,000 | 800,000 | -18.75 | Buy | Buy"
+          },
+          {
+            "broker_korean": "\ud558\ub098",
+            "broker_english": "Hana Securities",
+            "rating": "BUY",
+            "rating_english": "Buy",
+            "prior_rating": "Buy",
+            "target_price_krw": 650000,
+            "prior_target_krw": 770000,
+            "target_change_pct": -15.58,
+            "direction": "lowered",
+            "published_date_iso": "2026-11-17",
+            "raw": "\ud558\ub098 | 26/11/17 | 650,000 | 770,000 | -15.58 | BUY | BUY"
           },
           {
             "broker_korean": "NH\ud22c\uc790",
@@ -726,13 +726,13 @@
         "n_actions": 11,
         "summary": {
           "avg_opinion_score": 4.0,
-          "avg_target_price_krw": 706364,
-          "avg_eps_krw": 240033,
-          "avg_per": 2.51,
+          "avg_target_price_krw": 713636,
+          "avg_eps_krw": 243414,
+          "avg_per": 2.35,
           "num_estimating_institutions": 11
         }
       }
     }
   },
-  "fetched_at_iso": "2026-12-11T00:38:43.643086"
+  "fetched_at_iso": "2026-12-12T00:25:16.313731"
 }
