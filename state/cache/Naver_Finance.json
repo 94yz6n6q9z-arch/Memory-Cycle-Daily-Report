@@ -1,7 +1,7 @@
 {
   "source_id": "Naver Finance",
   "payload": {
-    "fetched_at_iso": "2026-12-12T00:24:37.296245+00:00",
+    "fetched_at_iso": "2026-12-15T02:30:21.011887+00:00",
     "source": "WiseReport via navercomp.wisereport.co.kr (Naver iframe target)",
     "tickers": {
       "SK Hynix": {
@@ -286,13 +286,26 @@
           "avg_opinion_score": 4.0,
           "avg_target_price_krw": 2920952,
           "avg_eps_krw": 354185,
-          "avg_per": 3.29,
+          "avg_per": 3.36,
           "num_estimating_institutions": 21
         }
       },
       "Samsung Electronics": {
         "code": "005930",
         "actions": [
+          {
+            "broker_korean": "\ud0a4\uc6c0",
+            "broker_english": "Kiwoom Securities",
+            "rating": "BUY",
+            "rating_english": "Buy",
+            "prior_rating": "Buy",
+            "target_price_krw": 270000,
+            "prior_target_krw": 290000,
+            "target_change_pct": -6.9,
+            "direction": "lowered",
+            "published_date_iso": "2026-12-14",
+            "raw": "\ud0a4\uc6c0 | 26/12/14 | 270,000 | 290,000 | -6.90 | BUY | BUY"
+          },
           {
             "broker_korean": "\uc0bc\uc131",
             "broker_english": "Samsung Securities",
@@ -409,19 +422,6 @@
             "direction": "maintained",
             "published_date_iso": "2026-11-16",
             "raw": "NH\ud22c\uc790 | 26/11/16 | 530,000 | 530,000 | 0.00 | Buy | Buy"
-          },
-          {
-            "broker_korean": "\ud0a4\uc6c0",
-            "broker_english": "Kiwoom Securities",
-            "rating": "BUY",
-            "rating_english": "Buy",
-            "prior_rating": "Buy",
-            "target_price_krw": 290000,
-            "prior_target_krw": 350000,
-            "target_change_pct": -17.14,
-            "direction": "lowered",
-            "published_date_iso": "2026-11-16",
-            "raw": "\ud0a4\uc6c0 | 26/11/16 | 290,000 | 350,000 | -17.14 | BUY | BUY"
           },
           {
             "broker_korean": "\uc720\uc9c4\ud22c\uc790",
@@ -570,8 +570,8 @@
         "n_actions": 21,
         "summary": {
           "avg_opinion_score": 4.0,
-          "avg_target_price_krw": 460952,
-          "avg_eps_krw": 45451,
+          "avg_target_price_krw": 460000,
+          "avg_eps_krw": 45394,
           "avg_per": 3.87,
           "num_estimating_institutions": 21
         }
@@ -728,11 +728,11 @@
           "avg_opinion_score": 4.0,
           "avg_target_price_krw": 713636,
           "avg_eps_krw": 243414,
-          "avg_per": 2.35,
+          "avg_per": 2.38,
           "num_estimating_institutions": 11
         }
       }
     }
   },
-  "fetched_at_iso": "2026-12-12T00:25:16.313731"
+  "fetched_at_iso": "2026-12-15T02:31:01.130447"
 }
