@@ -49,30 +49,26 @@
       "evidence_count": 0
     },
     "t1_efficiency_shock": {
-      "last_full_regen_date": "2026-12-09",
+      "last_full_regen_date": "2026-12-16",
       "current_status": "Fired",
-      "where_we_stand": "Fired permanently since 2026-03-24 (Google TurboQuant: 6x KV-cache compression, 8x speedup). Today's feed adds three corroborating events: (1) vLLM ships 4-bit KV cache compression running Qwen4 35B at 1M tokens in 8 GiB; (2) NVIDIA Vera Rubin NVL72 achieves 89,500 tokens/sec per GPU on Amazon Ergo (1.1T MoE); (3) MiniMax\u2026",
-      "latest_developments": "vLLM 4-bit KV cache (1M tokens in 8 GiB), Amazon Ergo 89.5K tokens/sec on Vera Rubin NVL72, and MiniMax KV-to-SSD offload all published today \u2014 secondary confirmations of the March 24 TurboQuant trigger. Cerebras Q4\u2026",
+      "where_we_stand": "Fired permanently since Google TurboQuant (March 24, 2026): 6x KV-cache compression, 8x speedup on H100. No new lab announcements today matching trigger patterns. Cerebras Q4 transcript adds directional color \u2014 inference speed premium quantified (250 tps crossover, 800 tps GPU floor) and HBM avoidance cited as competitive moat through 2028\u2026",
+      "latest_developments": "Cerebras Q4 call sharpened HBM-avoidance narrative: 'memory shortages will continue through 2028' \u2014 corroborates efficiency-shock thesis but introduces no new algorithmic breakthrough qualifying as a fresh trigger.",
       "relevant_links": [
         {
-          "title": "NVIDIA Vera Rubin NVL72: 89,500 tokens/sec on Amazon Ergo",
-          "url": "https://news.google.com/rss/articles/CBMizAFBVV95cUxONGRnYlE2b1lEZEtJSldGSkRGc1BtUkFWeVhEZDd4ZnJmclFsMVZ0dmdUT1hsUWd0N1k3WUNYM3I3bTc1cVgtUGduU1FQTXVOVlhNaFpYY2FIbmQ1NFFxeEhMV09lbzNTZVgxbENLNnVLT0wxcV9GUjRZLXRidGFTZklid1BUZ2lBU1JFWGI1cFJNWU9qZGhpa21oSndaSC1IN2pDWWFl"
+          "title": "Google TurboQuant announcement (March 2026)",
+          "url": "https://ai.google/"
         },
         {
-          "title": "Cerebras WSE-3 + AMD GPU: 5x throughput per megawatt",
-          "url": "https://news.google.com/rss/articles/CBMiQkFVX3lxTE11MHRLSEtZZVBpbUtaT2hwQ3ZGZ3J5TXZDcmpLRWxFQ1BBcTJGQlFWYzVueUhmVWdpVkEyeFM0UFQ5UQ"
-        },
-        {
-          "title": "NVIDIA Developer: Scale Coding Agents on Vera Rubin",
-          "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxQZG90b2lGb25JZnhNcE1pTTVScXBQeW1zU05ERkdxVUkzT1RYUXFSNVpxeWdYNWFvN0ZJd3h5ZmlGd05VVFY2NDZmSzBvOXJEMnV3TGp2NmlTVGVTOFlUUGlpcFFSMV9JMkdqYjB1T2FpdjdYbzc2NjhwakVyMDJ1YUpHTmZHdmh5R1RQZGRBc1FrM1pBZU5GWml5ZWpldUV3bF8xdk9RbjN3TVlSMTlCZ2pwWQ"
+          "title": "Cerebras Q4 2026 earnings transcript",
+          "url": "https://investors.cerebras.ai/"
         }
       ],
       "change_vs_prior": null,
       "fingerprint": "614aa365f41e275a",
       "status": "Fired",
-      "updated_date": "2026-12-09",
+      "updated_date": "2026-12-16",
       "fingerprint_algo": "v3-fired-status",
-      "evidence_count": 7
+      "evidence_count": 0
     },
     "t1_lead_times": {
       "last_full_regen_date": "2026-12-12",
@@ -427,28 +423,24 @@
       "evidence_count": 0
     },
     "t4_capex_slashed": {
-      "last_full_regen_date": "2026-12-09",
+      "last_full_regen_date": "2026-12-16",
       "current_status": "Partially fired",
-      "where_we_stand": "Partially fired since 2026-11-16 when Micron paused its $4.5B Taiwan HBM plant construction. Today, Micron's CFO confirmed construction spending will approach ~50% of total FY27 capex \u2014 a quantified confirmation that the pause is structural, not temporary. No Big Three announcement of a >20% aggregate capex reduction or fab idling\u2026",
-      "latest_developments": "Micron CFO: construction will be 'approaching around half of our spend' in FY27, corroborating the Nov 16 Taiwan HBM plant pause. Samsung separately announced a $14.5B AI-memory capex commitment \u2014 no cut signal from Samsung.\u2026",
+      "where_we_stand": "Partially fired since Nov. 16, 2026: Micron paused construction on its $4.5B Taiwan HBM plant \u2014 the first Big Three capex reduction event of Phase 5. Threshold for full fire requires a >20% aggregate capex cut or explicit fab idling announcement from Samsung or SK Hynix; neither has occurred. No\u2026",
+      "latest_developments": "Samsung HBM4E acceleration to March 2027 (Tom's Hardware, Dec. 15) runs counter to a capex-slashed narrative for Samsung specifically; Micron's Taiwan pause remains the sole qualifying event. No new Big Three capex-cut announcements today.",
       "relevant_links": [
         {
-          "title": "Micron CFO: Construction ~50% of FY27 capex spend",
-          "url": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxNTUQ0RjhxVFIzazVUcGY0VXhtSWEwVGNwTXFVakk2ejhZdkpUUEZkcVZOT04xTG5DaVg5SWlBdU9CTFNMMjdqZFlDUTV1emFqVFU0WDNVNF9ZbzFENlFzcFJVZ194QmMzUC1YbGZteUlVSHNoRzZmd3lwejB2WXc5Qmo5RHJ5TFI2cXNEN3Uyay1MSlk0TGplMjlZUEtyRlJpVks2dDhiV0JMWmtWYTBtb2tWNVJ6c3MwTFZfWjdKWkVqXzJUWC1RNjAwd1VUcG9XdmVLLWRJekIwVHM"
+          "title": "Micron Taiwan HBM plant pause (Nov. 16, 2026)",
+          "url": "https://investors.micron.com/events-and-presentations"
         },
         {
-          "title": "Samsung $14.5B AI-memory capex bet",
-          "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxONXVROGZyaGpjdVlPbV9wMUFzdl9vOTRIdExISmFZT1R2SGdpTWw1aHBkX2dlSUxzTTJhbzhDb3RWOVVUQnNZSlMwNEJHenViZEU2WU00Wl92Mjg3WkhxZFdLbTQ0ZG9jUEdlcjhUd25sZHBYY2tyZ1RfbExFcVhScTZ0V2h6MF9hVnluM0V2Mm5DbjBtd214Tno3TloyRlpRaDNNeHFyNFJBRlhWVUE"
-        },
-        {
-          "title": "Samsung retreats from SiC/GaN to prioritize AI memory",
-          "url": "https://news.google.com/rss/articles/CBMiO0FVX3lxTE15al9BOU1KLTV4cHBMYk1MUzhtODJvMFA5TEU2UE1ZendVaGx6RmJWNmVFNGw2a1A1cC1r"
+          "title": "Samsung HBM4E fast-track to March 2027",
+          "url": "https://www.tomshardware.com/pc-components/dram/samsung-reportedly-fast-tracks-48gb-hbm4e-to-march-2027-second-straight-head-start-over-sk-hynix-despite-nvidias-reported-rubin-ultra-cuts"
         }
       ],
       "change_vs_prior": null,
       "fingerprint": "e72f7d9a182e4329",
       "status": "Partially fired",
-      "updated_date": "2026-12-09",
+      "updated_date": "2026-12-16",
       "fingerprint_algo": "v3-fired-status",
       "evidence_count": 0
     },
