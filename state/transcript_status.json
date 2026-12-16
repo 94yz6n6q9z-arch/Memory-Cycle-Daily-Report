@@ -1,17 +1,17 @@
 {
-  "written_at_iso": "2026-12-15T02:29:36.355341+00:00",
+  "written_at_iso": "2026-12-16T02:33:57.525394+00:00",
   "status": "ok",
   "summary": {
     "full_transcript": 1,
     "materials_only": 0,
-    "nothing": 3,
+    "nothing": 2,
     "already_processed": 32,
     "by_company": {
       "Micron": "already_processed",
       "Nvidia": "already_processed",
       "Broadcom": "already_processed",
       "TSMC": "already_processed",
-      "Applied Materials": "nothing",
+      "Applied Materials": "already_processed",
       "Microsoft": "already_processed",
       "Alphabet": "already_processed",
       "Meta": "already_processed",
@@ -39,7 +39,6 @@
       "Alphabet",
       "Meta",
       "Amazon",
-      "Oracle",
       "Dell",
       "HPE",
       "AMD",
@@ -123,10 +122,10 @@
     {
       "company": "Oracle",
       "ticker": "ORCL",
-      "availability": "already_processed",
+      "availability": "full_transcript",
       "source_name": "Motley Fool",
-      "note": "Already digested in a previous deep-tier run (cache hit).",
-      "char_count": 0
+      "note": null,
+      "char_count": 54390
     },
     {
       "company": "Dell",
@@ -243,9 +242,9 @@
     {
       "company": "Applied Materials",
       "ticker": "AMAT",
-      "availability": "nothing",
+      "availability": "already_processed",
       "source_name": "Yahoo Finance",
-      "note": "Yahoo Finance earnings-calls index fetch failed (proxy unavailable, blocked, or rate-limited).",
+      "note": "Already digested in a previous deep-tier run (cache hit).",
       "char_count": 0
     },
     {
@@ -287,14 +286,6 @@
       "source_name": "Yahoo Finance",
       "note": "Already digested in a previous deep-tier run (cache hit).",
       "char_count": 0
-    },
-    {
-      "company": "Oracle",
-      "ticker": "ORCL",
-      "availability": "full_transcript",
-      "source_name": "Yahoo Finance",
-      "note": null,
-      "char_count": 41812
     },
     {
       "company": "Dell",
