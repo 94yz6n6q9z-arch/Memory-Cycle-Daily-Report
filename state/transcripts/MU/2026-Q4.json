@@ -3,138 +3,107 @@
   "company": "Micron",
   "quarter_key": "2026-Q4",
   "digest": {
-    "source_id": "Yahoo Finance / Micron / 2026-10-03",
+    "source_id": "Yahoo Finance / Micron / 2026-12-18 [MATERIALS ONLY \u2014 no call commentary]",
     "source_type": "earnings_transcript",
-    "published_date_iso": "2026-10-03",
-    "title": "Micron earnings call 2026-10-03",
-    "char_count_input": 32003,
+    "published_date_iso": "2026-12-18",
+    "title": "Micron earnings materials 2026-12-18 (commentary NOT available)",
+    "char_count_input": 457,
     "key_metrics": {
-      "supplier_inventory_weeks": null,
-      "lead_time_weeks": null,
-      "asp_yoy_pct": null,
-      "contract_price_qoq_pct": null,
-      "sca_dram_volume_pct": 35,
-      "sca_nand_bit_volume_pct": "slightly above 35",
-      "sca_revenue_with_defined_pricing_pct": 75,
-      "sca_revenue_with_periodic_negotiation_pct": 25,
-      "sca_agreements_signed_q4": 10,
-      "total_sca_agreements_signed": 26,
-      "sca_revenue_target_by_2030_pct": 35,
-      "hbm_market_share_target": "at or near broader DRAM market share",
-      "dram_technology_lead_vs_china_nodes": 2,
-      "1_gamma_dram_bit_share_pct": "majority",
-      "china_sales_exposure_fy27_pct": "single-digit range",
-      "server_unit_growth_rate": "high teens",
-      "q1_fy27_sequential_bit_growth_pct": "single-digit",
-      "q1_fy27_cost_reduction_pct": "double-digit for both DRAM and NAND",
-      "fy27_rd_increase_vs_fy26_usd_b": "over 1 billion",
-      "cleanroom_construction_capex_acceleration": "majority of construction CapEx increase for FY27",
-      "new_cleanroom_online_timing": "late 2028 and beyond",
-      "idaho_facility_first_wafer_output": "mid-calendar 2027",
-      "singapore_cleanroom_new_online": "second half of calendar year 2028",
-      "architecture_signals": {
-        "hbm_capex_pct": null,
-        "lpddr_capex_pct": null,
-        "ddr_capex_pct": null,
-        "hbm_bit_share_pct": null,
-        "wafer_allocation_language": "favoring_hbm",
-        "memory_pct_of_capex": null,
-        "custom_silicon_memory_arch": "HBM",
-        "custom_silicon_named": "NVHBM",
-        "inference_cost_reduction_pct": null,
-        "tokens_per_dollar_claim": null,
-        "deployed_quantization": null,
-        "deployed_moe": null,
-        "deployed_speculative_decoding": null,
-        "deployed_disaggregated_serving": null,
-        "cxl_production_deployment": null,
-        "lpddr_datacenter_design_win": null,
-        "hbf_mention": null,
-        "enterprise_ai_workload_context_tokens": null,
-        "enterprise_ai_customer_name": null,
-        "enterprise_ai_use_case": "agentic AI workloads on CPU and accelerators",
-        "enterprise_ai_revenue_growth_qoq_pct": null,
-        "agent_product_usage_disclosure": "Meta Muse agentic workload adoption accelerating",
-        "new_frontier_model_release": null,
-        "new_accelerator_announcement": null,
-        "enterprise_ai_quarterly_revenue": null,
-        "architecture_freetext": "HBM growing faster than conventional DRAM through 2028; HBM3E to HBM4 to HBM4E transition with increasing trade ratios constraining bit growth; custom NVHBM co-design with NVIDIA for HBM4E; agentic AI workloads driving CPU-attached DRAM demand alongside accelerator HBM."
-      },
-      "competitor_signals": {
-        "cxmt_oem_mainstream_win": null,
-        "cxmt_oem_lowend_win": null,
-        "cxmt_ddr5_share_pct": null,
-        "cxmt_ddr5_pricing_pressure_flagged": null,
-        "us_export_controls_easing_event": null,
-        "samsung_hbm4_nvidia_share_pct": null,
-        "sk_hynix_hbm4_nvidia_share_pct": null,
-        "samsung_hbm4_yield_pct": null,
-        "hbm_gross_margin_pct_sk_hynix": null,
-        "hbm_gross_margin_pct_samsung": null,
-        "hbm4e_qualification_lead": null,
-        "samsung_hbm4e_announcement": null,
-        "amd_samsung_hbm4_supply_mou": null,
-        "micron_vera_rubin_design_win": null,
-        "micron_total_hbm_share_pct": null,
-        "micron_hbm_share_growth_source": null,
-        "hbf_hyperscaler_design_win": null,
-        "hbf_hot_tier_displacement": null,
-        "jedec_hbf_spec_ratified": null,
-        "sk_hynix_on_jedec_hbf_working_group": null,
-        "sk_hynix_hbf_roadmap_mention": null,
-        "sk_hynix_solidigm_hbf_integration": null,
-        "sandisk_kioxia_hbf_milestone": null,
-        "hbf_commercial_stage": null
-      },
-      "adr_signals": {
-        "f1_filed": null,
-        "f1_canceled": null,
-        "underwriter_syndicate": null,
-        "roadshow_active": null,
-        "demand_classification": null,
-        "pricing_day": null,
-        "pricing_discount_pct": null,
-        "final_size_usd_b": null,
-        "insider_sale_event": null
-      },
-      "_transcript_availability": "full_transcript"
+      "_transcript_availability": "materials_only",
+      "_commentary_gap_note": "Yahoo page captured but below full-transcript length (457 chars). Likely a historical call behind Yahoo's subscription gate, or a stub \u2014 latest call is normally free and full."
     },
-    "signal_relevance": [
-      "t2_ltas_signed",
-      "t3_supplier_inventory_rebuild",
-      "t1_demand_destruction",
-      "t2_capex_parabolic",
-      "t1_decode_hbm_captive_ratio"
-    ],
-    "key_quotes": [
-      "HBM growing faster than conventional DRAM through 2028, constraining supply growth.",
-      "More than 75% of 2027 shipments committed; no line of sight to supply-demand balance.",
-      "Agentic AI workloads driving server unit growth in high teens; DRAM is principal constraint.",
-      "Custom NVHBM with NVIDIA; first major custom HBM product delivering substantial value.",
-      "Cleanroom construction CapEx majority increase for late 2028 and beyond capacity."
-    ],
+    "signal_relevance": [],
+    "key_quotes": [],
     "target_price_action": null,
-    "fired_status_evidence": "supports_not_fired",
-    "raw_url": "https://finance.yahoo.com/quote/MU/earnings/MU-Q4-2026-earnings_call-742832.html",
-    "digested_at_iso": "2026-10-03T11:57:37.489590"
+    "fired_status_evidence": "neutral",
+    "raw_url": "https://finance.yahoo.com/quote/MU/earnings/MU-Q1-2027-earnings_call-832670.html",
+    "digested_at_iso": "2026-12-18T13:13:58.334945"
   },
   "diff_with_prior": {
     "ticker": "MU",
     "company": "Micron",
     "current_quarter": "2026-Q4",
     "prior_quarter": "2026-Q3",
-    "current_digest_event_date": "2026-10-03",
+    "current_digest_event_date": "2026-12-18",
     "prior_digest_event_date": "2026-08-11",
-    "indicator_deltas": [],
-    "metric_deltas": [],
-    "language_dropped": [],
+    "indicator_deltas": [
+      {
+        "indicator_id": "t2_ltas_signed",
+        "direction": "unknown_insufficient_data",
+        "summary": "Prior call reported 16 SCA agreements signed with $22B total deposits. Current quarter materials only\u2014no transcript or commentary available to assess continuity or change in LTA pipeline.",
+        "prior_quote": "16 SCA agreements signed, $22B total cash deposits",
+        "current_quote": null
+      },
+      {
+        "indicator_id": "t2_capex_parabolic",
+        "direction": "unknown_insufficient_data",
+        "summary": "Prior call guided FY2027 capex >mid-40% increase above FY2026 $27B (implying ~$39\u201345B+), with $10B quarterly run-rate and $100\u2013200M startup costs. Current quarter materials only\u2014no update on capex trajectory or execution.",
+        "prior_quote": "FY2027 capex guidance above mid-40% increase, $10B quarterly run-rate",
+        "current_quote": null
+      },
+      {
+        "indicator_id": "t1_demand_destruction",
+        "direction": "unknown_insufficient_data",
+        "summary": "Prior call affirmed HBM demand 'well above supply through 2028 and beyond.' Current materials only\u2014no commentary to detect any demand softening signal.",
+        "prior_quote": "HBM demand well above supply through 2028 and beyond",
+        "current_quote": null
+      },
+      {
+        "indicator_id": "t3_capex_plateau",
+        "direction": "unknown_insufficient_data",
+        "summary": "Prior call projected greenfield capacity contribution in calendar 2028 and stated supply-demand intercept 'not visible.' Current materials only\u2014cannot assess plateau onset.",
+        "prior_quote": "Supply-demand intercept not visible",
+        "current_quote": null
+      },
+      {
+        "indicator_id": "t1_decode_hbm_captive_ratio",
+        "direction": "unknown_insufficient_data",
+        "summary": "Prior call covered HBM TAM $100B in 2027 and wafer allocation favoring HBM. Current materials only\u2014no data on HBM captive vs. spot ratio or customer concentration.",
+        "prior_quote": "HBM TAM now easily crossing $100 billion in 2027",
+        "current_quote": null
+      }
+    ],
+    "metric_deltas": [
+      {
+        "metric_name": "sca_agreements_signed_count",
+        "prior_value": "16",
+        "current_value": null,
+        "direction": "unknown"
+      },
+      {
+        "metric_name": "sca_total_cash_deposits_usd_b",
+        "prior_value": "22",
+        "current_value": null,
+        "direction": "unknown"
+      },
+      {
+        "metric_name": "fiscal_2027_capex_guidance_direction",
+        "prior_value": "above mid-40% increase",
+        "current_value": null,
+        "direction": "unknown"
+      },
+      {
+        "metric_name": "hbm_tam_2027_usd_b",
+        "prior_value": "100",
+        "current_value": null,
+        "direction": "unknown"
+      }
+    ],
+    "language_dropped": [
+      "HBM demand well above supply through 2028 and beyond",
+      "Supply growth will determine shipping growth, far less so demand growth",
+      "HBM TAM now easily crossing $100 billion in 2027",
+      "FY2027 capex guidance above mid-40% increase and $10B quarterly run-rate",
+      "16 SCA agreements signed with $22B total cash deposits",
+      "Greenfield capacity contribution timeline calendar 2028"
+    ],
     "language_added": [],
-    "overall_tone_shift": "unchanged",
-    "computed_at_iso": "2026-10-03T11:57:37.489439",
+    "overall_tone_shift": "unknown_insufficient_data",
+    "computed_at_iso": "2026-12-18T13:13:58.334869",
     "haiku_model": "claude-haiku-4-5",
-    "haiku_input_tokens": 4175,
-    "haiku_output_tokens": 2000,
-    "error": "json_parse_error: Unterminated string starting at: line 139 column 5 (char 6424)"
+    "haiku_input_tokens": 2544,
+    "haiku_output_tokens": 1069,
+    "error": null
   },
-  "saved_at_iso": "2026-10-03T11:57:37.489689"
+  "saved_at_iso": "2026-12-18T13:13:58.335025"
 }
