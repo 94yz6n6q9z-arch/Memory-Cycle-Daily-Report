@@ -1,0 +1,2257 @@
+{
+  "run_at": "2026-12-18T13:18:50.359045+00:00",
+  "min_score": 3,
+  "dropped_count": 375,
+  "dropped_items": [
+    {
+      "title": "Korea to double maximum prison term for hackers to 20 years",
+      "source": "Korea Times Business",
+      "score": 0,
+      "reason": "ADJACENT/NOT RELEVANT: Korean criminal justice policy unrelated to semiconductor supply, production, or demand."
+    },
+    {
+      "title": "LG Electronics, Seoul National University to set up joint physical AI research center",
+      "source": "Korea Times Business",
+      "score": 2,
+      "reason": "ADJACENT/NOT RELEVANT: LG physical AI research partnership\u2014no capex commitment scale, infrastructure detail, or memory demand implication. Generic research collaboration announcement."
+    },
+    {
+      "title": "AI agents pose structural threat to platform giants",
+      "source": "Korea Times Business",
+      "score": 1,
+      "reason": "ADJACENT/NOT RELEVANT: Platform competition commentary unrelated to memory cycle, chip supply, or semiconductor capex."
+    },
+    {
+      "title": "Samsung C&T wins $1.4 bil. power plant deal in Singapore",
+      "source": "Korea Times Business",
+      "score": 0,
+      "reason": "ADJACENT/NOT RELEVANT: Samsung C&T power plant construction deal. No semiconductor, memory, or AI capex implication."
+    },
+    {
+      "title": "LG, Seoul Nat'l University to jointly establish physical AI research center",
+      "source": "Korea Times Business",
+      "score": 2,
+      "reason": "ADJACENT/NOT RELEVANT: Duplicate of headline 5 (LG/SNU research center). No capex or memory demand signal."
+    },
+    {
+      "title": "What's Going On With Wolfspeed Stock Friday?",
+      "source": "Benzinga Analyst Ratings",
+      "score": 1,
+      "reason": "TIER D: Wolfspeed stock move is unrelated to memory cycle, chip design memory demand, or hyperscaler capex \u2014 noise"
+    },
+    {
+      "title": "Why Is Broadcom Stock Trading Lower Friday?",
+      "source": "Benzinga Analyst Ratings",
+      "score": 2,
+      "reason": "TIER B company (Broadcom) but stock-action headline with no memory/demand/earnings substance \u2014 noise"
+    },
+    {
+      "title": "Mistral 5 Flash vies for the crown as top open AI model outside China with Nvidia\u2019s help",
+      "source": "Tom's Hardware RAM",
+      "score": 2,
+      "reason": "TIER B model release (Mistral) with no quantified compute/memory demand, training data, or infrastructure commitment detail \u2014 not a cycle signal"
+    },
+    {
+      "title": "What\u2019s next for Nvidia after Lutnick\u2019s grilling in Congress",
+      "source": "CNBC Technology",
+      "score": 1,
+      "reason": "NVIDIA regulatory/political headline; no memory demand, pricing, supply, or architectural implication"
+    },
+    {
+      "title": "Senate calls on Nvidia board members and general counsel to testify in China AI chip smuggling probe",
+      "source": "Tom's Hardware RAM",
+      "score": 1,
+      "reason": "NVIDIA regulatory/political headline; no memory demand, pricing, supply, or architectural implication"
+    },
+    {
+      "title": "Why Is Sandisk Stock Falling on Friday?",
+      "source": "Benzinga Analyst Ratings",
+      "score": 2,
+      "reason": "TIER D (SanDisk/Western Digital NAND) stock action; no memory cycle, pricing, or supply-demand signal"
+    },
+    {
+      "title": "Mistral 5 Flash scores 40 on the Intelligence Index, making it the top open model built outside China - The Decoder",
+      "source": "Google News (Artificial Analysis tokens per dollar)",
+      "score": 1,
+      "reason": "TIER B model release metric; no infrastructure capex, memory demand, or architectural shift detail"
+    },
+    {
+      "title": "Open-source AI tool compresses agent logs 1.4x tighter and 34x faster than top non-AI rival by using a small LLM",
+      "source": "Tom's Hardware RAM",
+      "score": 2,
+      "reason": "ADJACENT: Compression technique research; no memory demand, capex, or architectural deployment implication"
+    },
+    {
+      "title": "Daniela Amodei, Anthropic Co-Founder, Now Worth Roughly $32 Billion After IPO Surge - Briefs Finance",
+      "source": "Google News (Anthropic IPO)",
+      "score": 2,
+      "reason": "ADJACENT: Anthropic IPO wealth milestone; no capex or memory/AI infrastructure implication"
+    },
+    {
+      "title": "OpenAI IPO - How to Trade - Forex.com",
+      "source": "Google News (OpenAI public listing)",
+      "score": 1,
+      "reason": "OpenAI IPO trading advice \u2014 no memory cycle or capex commitment specifics; pure financial/trading noise"
+    },
+    {
+      "title": "Anthropic IPO - How to Invest in Anthropic - Forex.com",
+      "source": "Google News (Anthropic IPO)",
+      "score": 1,
+      "reason": "Anthropic IPO trading advice \u2014 no memory cycle or capex commitment specifics; pure financial/trading noise"
+    },
+    {
+      "title": "Anthropic\u2019s UK Workers Averaged About \u00a31.2 Million in Pay - Yahoo! Finance Canada",
+      "source": "Google News (Anthropic IPO)",
+      "score": 1,
+      "reason": "Anthropic employee compensation news \u2014 not relevant to memory cycle, capex, or supply/demand signals"
+    },
+    {
+      "title": "SK Hynix (KOSE:A000660) Lawsuit Moves Ahead After US Court Denies Dismissal - Yahoo Finance",
+      "source": "Google News (SK Hynix US listing pricing)",
+      "score": 2,
+      "reason": "SK Hynix lawsuit news \u2014 legal/corporate governance, no bearing on production, pricing, or memory cycle"
+    },
+    {
+      "title": "Anthropic Stock: Key Dates To Watch, Starting With Monday\u2019s Nasdaq 100 Entry - Investopedia",
+      "source": "Google News (Anthropic IPO)",
+      "score": 1,
+      "reason": "Anthropic Nasdaq 100 entry procedural news \u2014 no memory cycle or capex commitment content"
+    },
+    {
+      "title": "Daniela Amodei: How Anthropic co-founder became the richest self-made woman in US at 39 - Firstpost",
+      "source": "Google News (Anthropic public listing)",
+      "score": 1,
+      "reason": "Anthropic founder wealth milestone is not memory-relevant; funding round scale not disclosed"
+    },
+    {
+      "title": "Anthropic or SpaceX: If You'd Invested $10,000 at Each IPO, Here's How Much You'd Have Today - The Globe and Mail",
+      "source": "Google News (Anthropic IPO)",
+      "score": 1,
+      "reason": "Anthropic IPO valuation retrospective \u2014 no memory demand, capex commitment, or cycle signal"
+    },
+    {
+      "title": "LGE, SNU to set up physical AI research center",
+      "source": "Korea Herald Business",
+      "score": 2,
+      "reason": "LGE + SNU research center \u2014 adjacent AI research, no infrastructure capex or memory production implication"
+    },
+    {
+      "title": "Anthropic or SpaceX: If You'd Invested $10,000 at Each IPO, Here's How Much You'd Have Today - Nasdaq",
+      "source": "Google News (Anthropic IPO)",
+      "score": 1,
+      "reason": "Anthropic IPO valuation retrospective (duplicate) \u2014 no memory demand or cycle signal"
+    },
+    {
+      "title": "Nasdaq Inclusion Won\u2019t Spark an Anthropic Rally. Here\u2019s Why. - Barron's",
+      "source": "Google News (Anthropic IPO)",
+      "score": 1,
+      "reason": "Anthropic IPO stock performance commentary \u2014 no memory demand or capex signal"
+    },
+    {
+      "title": "Anthropic or SpaceX: If You'd Invested $10,000 at Each IPO, Here's How Much You'd Have Today - The Motley Fool",
+      "source": "Google News (Anthropic IPO)",
+      "score": 1,
+      "reason": "Anthropic IPO valuation retrospective (duplicate) \u2014 no memory demand or cycle signal"
+    },
+    {
+      "title": "Anthropic to debut on Wall Street in biggest IPO of all time - \u671d\u65e5\u65b0\u805e",
+      "source": "Google News (Anthropic IPO)",
+      "score": 2,
+      "reason": "Anthropic IPO announcement \u2014 TIER C signal but soft; IPO inclusion alone does not confirm capex commitment scale or infrastructure spend timeline"
+    },
+    {
+      "title": "Arabic ASR with NVIDIA Nemotron 3.5 Transcribe: Why the Prompt Language Matters",
+      "source": "HuggingFace Blog",
+      "score": 1,
+      "reason": "NVIDIA Nemotron ASR model \u2014 product feature release with no HBM demand, memory architecture, or infrastructure capex implication"
+    },
+    {
+      "title": "Demystifying Black-box Models with Symbolic Metamodels",
+      "source": "arxiv cs.LG (filtered)",
+      "score": 1,
+      "reason": "Pure ML research paper; no memory/semiconductor/cycle implication"
+    },
+    {
+      "title": "Copying Verbatim Is Not Trivial: Token Misalignment in Substring-Constrained Decoding",
+      "source": "arxiv cs.LG (filtered)",
+      "score": 1,
+      "reason": "NLP inference technique research; no quantified memory demand or architectural shift with cycle signal"
+    },
+    {
+      "title": "Top SK hynix (SKHY) Competitors 2026 - MarketBeat",
+      "source": "Google News (SK Hynix target price)",
+      "score": 2,
+      "reason": "Competitor analysis aggregator; no analyst action, pricing print, or cycle signal"
+    },
+    {
+      "title": "Hana Bank expands funding support for Hyundai, Kia suppliers abroad",
+      "source": "Korea Herald Business",
+      "score": 1,
+      "reason": "Hana Bank supplier financing \u2014 no memory maker or chip designer involvement; macro noise"
+    },
+    {
+      "title": "SK hynix, Budget Ministry eye advance purchases of carbon removal credits",
+      "source": "Korea Herald Business",
+      "score": 2,
+      "reason": "SK Hynix carbon credit accounting \u2014 ESG-adjacent, no supply/demand/cycle signal"
+    },
+    {
+      "title": "N. Korea slams Japan&apos;s push to review introducing nuclear-powered subs",
+      "source": "Korea Herald National",
+      "score": 0,
+      "reason": "North Korea nuclear policy \u2014 unrelated to semiconductors"
+    },
+    {
+      "title": "IIT Madras-Incubated Bodhan AI Launches Open AI Models for Indian Languages - LiveChennai",
+      "source": "Google News (TensorRT-LLM release)",
+      "score": 2,
+      "reason": "IIT Madras AI model release \u2014 inference efficiency/framework adjacent, but no memory architecture detail or production deployment; research-paper tier noise"
+    },
+    {
+      "title": "Samsung C&T wins 1.9 tr-won power plant deal in Singapore",
+      "source": "Korea Herald Business",
+      "score": 1,
+      "reason": "Samsung C&T power plant deal in Singapore \u2014 unrelated to memory semiconductors"
+    },
+    {
+      "title": "LG, Seoul Nat&apos;l University to jointly establish physical AI research center",
+      "source": "Korea Herald Business",
+      "score": 2,
+      "reason": "ADJACENT: LG + university research center \u2014 no memory maker or chip designer involvement; no capex or production implication for semiconductor memory cycle."
+    },
+    {
+      "title": "OpenAI Recruits Retail-Focused IR Chief as IPO Prep Intensifies - BigGo Finance",
+      "source": "Google News (OpenAI public listing)",
+      "score": 1,
+      "reason": "ADJACENT: OpenAI IPO/IR hiring \u2014 general corporate finance news. No capex commitment, memory infrastructure detail, or chip-supply commentary. IPO process itself is not a leading memory cycle signal."
+    },
+    {
+      "title": "OpenAI courts retail investors ahead of potential IPO - Chosunbiz",
+      "source": "Google News (OpenAI public listing)",
+      "score": 1,
+      "reason": "ADJACENT: OpenAI IPO retail investor recruitment \u2014 corporate finance/IPO process news. No capex commitment, memory infrastructure, or chip-supply signal. Duplicate theme as #4; not actionable for memory cycle."
+    },
+    {
+      "title": "US should rule out sanctions exemptions for NK economic zones amid forced labor practices",
+      "source": "Korea Herald National",
+      "score": 1,
+      "reason": "Not relevant: North Korea sanctions policy unrelated to memory semiconductor cycle."
+    },
+    {
+      "title": "Foreigners offload Korean stocks for 3rd month in Nov.",
+      "source": "Korea Herald Business",
+      "score": 2,
+      "reason": "Not relevant: Broad Korean market foreign outflow. No memory-specific cycle signal."
+    },
+    {
+      "title": "CXMT Corporation (688825.SS) Stock Price, News, Quote & History - Yahoo! Finance Canada",
+      "source": "Google News (CXMT DDR5)",
+      "score": 2,
+      "reason": "Generic stock price/history page for CXMT; no news content, pricing signal, or capacity milestone detail provided"
+    },
+    {
+      "title": "NYC Council passes delivery bill that targets Amazon\u2019s package network",
+      "source": "CNBC Technology",
+      "score": 0,
+      "reason": "TIER D adjacent/not relevant: Amazon delivery policy has no memory or semiconductor supply chain implication"
+    },
+    {
+      "title": "'That's not nice': Six takeaways from Howard Lutnick going on defense before Senate panel",
+      "source": "CNBC Technology",
+      "score": 1,
+      "reason": "ADJACENT/NOISE: Cabinet official testimony unrelated to semiconductor supply, demand, pricing, or cycle. No memory implication."
+    },
+    {
+      "title": "\u2018Hope Springs Eternal\u2019 in AI. OpenAI, Washington & China. ARD #230 - AI: Reset to Zero",
+      "source": "Google News (OpenAI IPO filing)",
+      "score": 2,
+      "reason": "ADJACENT: OpenAI IPO filing context piece. No capex commitment, infrastructure spending, or memory demand signal. Speculative; lacks quantified AI infrastructure commitment."
+    },
+    {
+      "title": "CES 2027 Analyst Predictions: AI Agents, Physical AI - IDC | Trusted Tech Intelligence",
+      "source": "Google News (IDC PC shipment forecast revised)",
+      "score": 2,
+      "reason": "ADJACENT: IDC PC shipment forecast revision is consumer/endpoint focused. No memory maker, chip designer, hyperscaler capex, or HBM/DRAM/NAND cycle signal. AI agents framing is thematic but lacks concrete infrastructure commitment."
+    },
+    {
+      "title": "OpenAI Creates Investor Relations Role Focused on Retail Shareholders Ahead of IPO - Benzinga",
+      "source": "Google News (OpenAI public listing)",
+      "score": 1,
+      "reason": "ADJACENT: OpenAI retail investor relations hire is corporate governance noise. No capex commitment, memory demand, or infrastructure spending signal. IPO process itself is not a memory cycle leading indicator without announced capex or chip orders."
+    },
+    {
+      "title": "Lutnick says smuggled Nvidia chips went from Dell and Supermicro to China",
+      "source": "Tom's Hardware RAM",
+      "score": 2,
+      "reason": "ADJACENT: Export control / geopolitics commentary on chip smuggling. No memory pricing, supply, demand, or cycle signal. Not an Indicator 1-6 input; regulatory risk but not memory-cycle demand or competitive dynamic."
+    },
+    {
+      "title": "GraniteShares 2x Short SK Hynix Daily ETF Tokenized bStocks Market Stats in USD - Binance",
+      "source": "Google News (SK Hynix target price)",
+      "score": 2,
+      "reason": "Tokenized ETF short position on SK Hynix \u2014 financial derivative, not fundamental analyst action or memory cycle indicator"
+    },
+    {
+      "title": "OpenAI eyes retail investors in new job posting ahead of expected IPO",
+      "source": "CNBC Technology",
+      "score": 1,
+      "reason": "OpenAI IPO hiring news \u2014 no memory demand, chip supply, or capex commitment detail; purely corporate structure"
+    },
+    {
+      "title": "OpenAI Hiring Retail Investor Relations Staff Ahead of IPO - The Tech Buzz",
+      "source": "Google News (OpenAI public listing)",
+      "score": 1,
+      "reason": "OpenAI IPO corporate structure \u2014 no memory demand, capex commitment, or chip supply implication"
+    },
+    {
+      "title": "Nvidia Jumps 10% on Trump's China Chip Comments, S&P 500 Rallies 2.9%: Stock Market Today",
+      "source": "Benzinga Analyst Ratings",
+      "score": 2,
+      "reason": "TIER B noise: NVIDIA stock move on Trump geopolitical commentary \u2014 no memory demand, backlog, or HBM supply specifics"
+    },
+    {
+      "title": "Anthropic rolls out dictation tool for desktop, expands language support - Reuters",
+      "source": "Google News (Anthropic IPO)",
+      "score": 2,
+      "reason": "TIER C noise: Anthropic dictation/voice tool feature announcement \u2014 no capex, infrastructure, or AI lab capacity build-out commitment signal"
+    },
+    {
+      "title": "Anthropic announces new voice features, days after OpenAI's buzzy Skydive launch",
+      "source": "CNBC Technology",
+      "score": 2,
+      "reason": "TIER C noise: Anthropic voice feature parity with OpenAI \u2014 product launch only, no capex, funding, or infrastructure commitment"
+    },
+    {
+      "title": "Global post-election report",
+      "source": "OpenAI Blog",
+      "score": 0,
+      "reason": "Not relevant: OpenAI election-analysis blog post \u2014 no memory, chip, capex, or semiconductor cycle implication"
+    },
+    {
+      "title": "SK hynix Falls 31.6% in Three Months: Is It Worth Betting on Now? - TradingView",
+      "source": "Google News (HBM4 yield)",
+      "score": 2,
+      "reason": "Stock price movement without underlying fundamental or cycle content \u2014 not a cycle indicator"
+    },
+    {
+      "title": "Lenovo could bring Nvidia's RTX Spark to its Legion gaming lineup",
+      "source": "Tom's Hardware RAM",
+      "score": 1,
+      "reason": "Gaming RTX Spark (consumer/gaming) with no AI datacenter or memory capex tie-in \u2014 outside relevance scope"
+    },
+    {
+      "title": "Free vibe coded project brings GPU enhancement and 10x frame generation to movies and videos on PC",
+      "source": "Tom's Hardware RAM",
+      "score": 0,
+      "reason": "GPU enhancement for video processing \u2014 no memory cycle, pricing, or chip designer demand signal; consumer/creative software only"
+    },
+    {
+      "title": "Foxconn fires subsidiary employees for stealing Nvidia B200 GPUs",
+      "source": "Tom's Hardware RAM",
+      "score": 2,
+      "reason": "GPU theft/security incident \u2014 no relevance to memory cycle, supply/demand, or architectural shifts; operational noise"
+    },
+    {
+      "title": "U.S. and South Korean officials reject claims Washington wanted a piece of Samsung",
+      "source": "CNBC Technology",
+      "score": 1,
+      "reason": "U.S.-South Korea political claim \u2014 no direct memory maker production, labor, or capex impact; geopolitical noise"
+    },
+    {
+      "title": "AceMagic Retro X5 2026 review: modern Ryzen muscle hides in a nostalgic plastic case",
+      "source": "Tom's Hardware RAM",
+      "score": 0,
+      "reason": "Mini PC nostalgic product review \u2014 no relevance to memory cycle, pricing, or semiconductor demand signals"
+    },
+    {
+      "title": "JPMorgan's bankers for the ultra rich are getting a small army of AI agents",
+      "source": "CNBC Technology",
+      "score": 1,
+      "reason": "JPMorgan AI agent deployment \u2014 hyperscaler internal tool adoption with no capex commitment, infrastructure build, or chip-supply implication"
+    },
+    {
+      "title": "Anthropic dominates November\u2019s exits but healthcare and Asian IPOs also bring boost - Global Venturing",
+      "source": "Google News (Anthropic IPO)",
+      "score": 2,
+      "reason": "Anthropic IPO exit news \u2014 Tier C company funding event but no capex commitment, infrastructure detail, or memory demand signal quantified"
+    },
+    {
+      "title": "Morgan Stanley Sees \u2018Pockets Of Opportunity\u2019 In Clean Tech Selloff: Downgrades SEDG Stock, Cuts GEV Shares Price Target - Stocktwits",
+      "source": "Google News (Morgan Stanley memory semiconductor)",
+      "score": 1,
+      "reason": "TIER D/NOISE: Morgan Stanley clean-tech selloff commentary (SEDG, GEV). No memory, semiconductor, or AI capex implication. Not relevant."
+    },
+    {
+      "title": "Leaked Intel Nova Lake \u2018die shot\u2019 shows off massive 144 MB game-boosting L3 cache",
+      "source": "Tom's Hardware RAM",
+      "score": 2,
+      "reason": "ADJACENT/NOISE: Intel Nova Lake cache die shot. Gaming/compute architecture detail unrelated to memory cycle, HBM demand, or pricing signals."
+    },
+    {
+      "title": "Chip stocks rally ahead of Lutnick's Nvidia grilling",
+      "source": "CNBC Technology",
+      "score": 2,
+      "reason": "ADJACENT/NOISE: Chip-stock rally sentiment + Lutnick regulatory commentary. No memory makers, designers, hyperscaler capex, or cycle signals named."
+    },
+    {
+      "title": "Senate Banking chair Tim Scott to ask Lutnick if U.S. was too slow to stop advanced Nvidia chips from reaching China",
+      "source": "CNBC Technology",
+      "score": 2,
+      "reason": "Export policy/geopolitics; no direct memory cycle, pricing, or chip designer demand signal"
+    },
+    {
+      "title": "Save $450 on a 1440p gaming PC from iBuyPower with an RTX 5060 Ti 16GB and 7800X3D, starting from $1,849.99",
+      "source": "Tom's Hardware RAM",
+      "score": 1,
+      "reason": "TIER D adjacent / noise: Gaming PC retail promotion \u2014 no memory cycle, chip designer demand, or hyperscaler capex signal"
+    },
+    {
+      "title": "OpenAI Meets Bank Resistance Over a Bigger Credit Line Before Its IPO - Technology Org",
+      "source": "Google News (OpenAI public listing)",
+      "score": 2,
+      "reason": "TIER C adjacent / noise: OpenAI IPO credit-line friction \u2014 corporate finance event unrelated to capex commitment, memory demand, or chip supply"
+    },
+    {
+      "title": "Ancient board game Go resurrected as online quantum computer-powered experience",
+      "source": "Tom's Hardware RAM",
+      "score": 0,
+      "reason": "Noise: Quantum computing board game \u2014 no memory cycle, semiconductor, or AI infrastructure implication"
+    },
+    {
+      "title": "Woori Bank chief vows security overhaul after AI-aided hack",
+      "source": "Korea Herald Business",
+      "score": 1,
+      "reason": "TIER D adjacent / noise: Korean bank cybersecurity incident \u2014 no memory makers, chip designers, hyperscalers, or semiconductor production implication"
+    },
+    {
+      "title": "SK Innovation to sell 50% stake in SK Incheon Petrochem to Vitol",
+      "source": "Korea Herald Business",
+      "score": 1,
+      "reason": "SK Innovation petrochemical divestiture \u2014 no memory semiconductor implication"
+    },
+    {
+      "title": "KB Financial taps Mirae Asset&apos;s AI chief for asset unit",
+      "source": "Korea Herald Business",
+      "score": 0,
+      "reason": "KB Financial hiring \u2014 no memory cycle relevance"
+    },
+    {
+      "title": "Government involvement in picking CEOs meets overwhelming opposition, CNBC survey finds",
+      "source": "CNBC Technology",
+      "score": 0,
+      "reason": "Generic CEO governance survey \u2014 no memory or semiconductor tie-in"
+    },
+    {
+      "title": "Jim Cramer issues a stark warning on Micron stock hours before earnings - Invezz",
+      "source": "Google News (Bernstein semiconductor Rasgon)",
+      "score": 2,
+      "reason": "Jim Cramer commentary on Micron is noise; not an analyst upgrade/downgrade with PT/EPS revision or earnings substantive detail"
+    },
+    {
+      "title": "Kakao&apos;s AI agent developed under gov&apos;t program tops 1 mln users 2 days after launch",
+      "source": "Korea Herald Business",
+      "score": 1,
+      "reason": "Korean domestic AI application news with no memory maker or semiconductor supply chain implication"
+    },
+    {
+      "title": "Seoul stocks soar over 2% on renewed AI trade optimism",
+      "source": "Korea Herald Business",
+      "score": 1,
+      "reason": "Macro Korean market sentiment; no memory-specific or semiconductor supply cycle signal"
+    },
+    {
+      "title": "S. Korean firms set sights on robotics at CES 2027",
+      "source": "Korea Herald Business",
+      "score": 1,
+      "reason": "Robotics sector news with no memory semiconductor or AI capex implication"
+    },
+    {
+      "title": "ETF pioneer likely to keep job at Korea Investment Management despite fine fears",
+      "source": "Korea Herald Business",
+      "score": 0,
+      "reason": "ETF management personnel news; no memory cycle implication"
+    },
+    {
+      "title": "What Seoul brings to Mar-a-Lago \u2014 and what it seeks",
+      "source": "Korea Herald National",
+      "score": 1,
+      "reason": "Seoul-Washington diplomatic/trade policy; no direct memory maker or memory cycle implication"
+    },
+    {
+      "title": "Yanolja rolls out AI pricing tech on global B2B travel unit YGG",
+      "source": "Korea Herald Business",
+      "score": 2,
+      "reason": "AI pricing tech for travel vertical; no memory demand, chip designer, or hyperscaler capex signal"
+    },
+    {
+      "title": "Apple Overtakes Samsung as Global Smartphone Production Falls 19.9% in Q3 2026 - TelecomLead",
+      "source": "Google News (smartphone price hike memory cost)",
+      "score": 2,
+      "reason": "Smartphone production decline; references Samsung but in consumer/handset context, not memory cycle; no DRAM/NAND pricing or memory capex implication"
+    },
+    {
+      "title": "Boston Dynamics shows Atlas sorting auto parts for Hyundai",
+      "source": "Korea Herald Business",
+      "score": 1,
+      "reason": "Boston Dynamics robotics deployment for auto parts sorting; Hyundai industrial automation; no memory, chip design, hyperscaler, or AI training/inference capex signal"
+    },
+    {
+      "title": "Korea\u2019s chaebol heirs take different career paths",
+      "source": "Korea Herald Business",
+      "score": 0,
+      "reason": "General Korean business news; no memory maker or memory-cycle implication"
+    },
+    {
+      "title": "Palliser asks Shinsegae to sell stake in Samsung Life",
+      "source": "Korea Herald Business",
+      "score": 0,
+      "reason": "Samsung Life insurance/shareholder dispute; unrelated to memory semiconductor business"
+    },
+    {
+      "title": "Personal info leaked from 2 more banks in hacks",
+      "source": "Korea Herald National",
+      "score": 0,
+      "reason": "Banking security incident; no relevance to memory cycle"
+    },
+    {
+      "title": "Major businesses&apos; pre-tax net profit up 26% in 2025: data",
+      "source": "Korea Herald Business",
+      "score": 2,
+      "reason": "Macro Korean business profit data; no memory-maker or memory-cycle specifics"
+    },
+    {
+      "title": "SK hynix Tops Net Selling as Top 1% Traders Buy Samsung, Doosan - Seoul Economic Daily",
+      "source": "Google News (SK Hynix labor union)",
+      "score": 2,
+      "reason": "SK Hynix insider trading/shareholder activity; lacks production, labor-action, or cycle-impact specifics to meet Tier A labor/insider threshold"
+    },
+    {
+      "title": "6 caught cheating with smart devices barred from taking CSAT for 10 yrs",
+      "source": "Korea Herald National",
+      "score": 0,
+      "reason": "CSAT exam cheating incident; no relevance to semiconductor memory"
+    },
+    {
+      "title": "Microsoft and Amazon join Trump's voluntary AI safety pact",
+      "source": "CNBC Technology",
+      "score": 2,
+      "reason": "TIER D/ecosystem noise: Microsoft-Amazon AI safety pact is policy signal with no memory, capex, supply, or architectural implication. Not relevant."
+    },
+    {
+      "title": "AI payoffs, green transition shape France-Korea Tech Summit 2026",
+      "source": "KED Global (Korea Economic Daily English)",
+      "score": 1,
+      "reason": "TIER D adjacency: France-Korea tech policy/summit. Macro geopolitics, no memory makers, capex, or supply implication. Not relevant."
+    },
+    {
+      "title": "Europe\u2019s non-sponsored lending adds ballast as market risks multiply: PCP",
+      "source": "KED Global (Korea Economic Daily English)",
+      "score": 0,
+      "reason": "Not relevant: European lending market risk commentary. No semiconductor, memory, capex, or AI infrastructure content."
+    },
+    {
+      "title": "Go master Shin cracks AI barrier with win over KataGo, sets up series decider",
+      "source": "KED Global (Korea Economic Daily English)",
+      "score": 0,
+      "reason": "Not relevant: AI game vs. KataGo \u2014 entertainment/research only. No memory cycle, capex, supply, or architectural implication."
+    },
+    {
+      "title": "AI trade isn\u2019t just about tech stocks but also power, TCW says",
+      "source": "KED Global (Korea Economic Daily English)",
+      "score": 2,
+      "reason": "TIER D/ecosystem adjacency: AI trade / power consumption macro thematic. TCW commentary on correlation between AI and power, but no memory maker, capex, supply, or HBM-specific signal."
+    },
+    {
+      "title": "Korea Zinc secures 10-year critical minerals deal with Peru",
+      "source": "Korea Times Business",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Daewoo E&C clinches $2.4 bil. LNG deal in Papua New Guinea",
+      "source": "Korea Times Business",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "North Korean hackers steal $8 bil. in crypto, account for 86% of global losses: report",
+      "source": "Korea Times Business",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "AMCHAM, Korea's antitrust chiefs seek clearer rules for foreign businesses",
+      "source": "Korea Times Business",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Policy loans to be hiked to $194 bil. for 2027: financial regulator",
+      "source": "Korea Times Business",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Korea to launch consultative group to neutralize hackers, raise penalties for cyberattacks",
+      "source": "Korea Times Business",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "First lady highlights power of culture at Korean speech contest in Peru",
+      "source": "Korea Times Business",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Tether Introduces QVAC Grid, the Fastest Inference Engine for On-Prem AI - Tether.io",
+      "source": "Google News (vLLM release inference)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "FT People of the Year: Dario and Daniela Amodei - Financial Times",
+      "source": "Google News (Anthropic public listing)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Strategy Grew Bitcoin Holdings 27%\u2014So Why Do MSTR Holders Own Less?",
+      "source": "Benzinga Analyst Ratings",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Mistral 5 Nano and Flash: Price, Benchmarks and Can a Mac Run Them? - Fello AI",
+      "source": "Google News (Artificial Analysis tokens per dollar)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Laptop touchpads are bigger than ever, thanks to new laptops and shifting standards",
+      "source": "Tom's Hardware RAM",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Lee, Trump set for Mar-a-Lago summit amid pending bilateral security issues",
+      "source": "Korea Herald National",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Coinbase Is Now an 'Agentic Finance Company,' CEO Armstrong Says",
+      "source": "Benzinga Analyst Ratings",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Will RAM Prices Go Down in 2027? What Forecasts Say - Digital Boom",
+      "source": "Google News (TrendForce DRAM contract)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Reuters: Huawei Targets Over 2 Million AI Chips in 2027 - The Defiant",
+      "source": "Google News (Morgan Stanley memory semiconductor)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "How managers can coach their teams as AI changes the job",
+      "source": "CNBC Technology",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Researchers use AI to piece together a millennia-old Babylonian text",
+      "source": "Tom's Hardware RAM",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Chinese AI hyperscalers seek to reduce memory purchases under long-term commitments \u2014 3D NAND and DRAM demand sinks due to tight US chip export restrictions - Tom's Hardware",
+      "source": "Google News (CXMT DDR5)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "What's Going On With Chipotle Mexican Grill Stock Friday?",
+      "source": "Benzinga Analyst Ratings",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Huawei targets more than 2 million AI chips in 2027 despite memory shortages - igihe",
+      "source": "Google News (ChangXin Memory production)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "&apos;We had to wear gas masks&apos;: Clean up crew shares grim photos of Itaewon squat",
+      "source": "Korea Herald National",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Smartphone Shipments To Fall Below 1bn Units In 2027 - Independent Newspaper Nigeria",
+      "source": "Google News (smartphone price hike memory cost)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "GPT-6.3 Astra Unit Economics: Managing Reasoning Effort, Token Cliffs, and Multimodal Spend - TechBullion",
+      "source": "Google News (Artificial Analysis tokens per dollar)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "CD sales are surging \u2014 here's why Gen Z are driving a physical music revival",
+      "source": "CNBC Technology",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "NextDecade Unlocks New Growth Opportunities With TotalEnergies Deal",
+      "source": "Benzinga Analyst Ratings",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Massive 37% price cut lets you step into sim racing with Logitech's racing wheel and pedal set",
+      "source": "Tom's Hardware RAM",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "WeRide Unveils World's First Mass-Produced Right-Hand-Drive Robotaxi",
+      "source": "Benzinga Analyst Ratings",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Ozempic Maker Novo Nordisk Wins FDA Approval for Brand New Weight Loss Drug",
+      "source": "Benzinga Analyst Ratings",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Memory makers take 56% of a $500 billion quarterly chip market - MLQ.ai",
+      "source": "Google News (DRAM NAND price increase device makers)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Qualcomm Confirms Global Job Cuts",
+      "source": "Benzinga Analyst Ratings",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "State-sponsored North Korean hackers stole 83% of all crypto taken in 2026, or $7.4 billion",
+      "source": "Tom's Hardware RAM",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "iPhone Revenue Up 17% as Shipments Slip 1%: The Math - shattered.io",
+      "source": "Google News (Apple raises prices memory chip cost)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Bitcoin Is a Tough Sell When There\u2019s a Risk-Free, 5% Alternative - Bloomberg",
+      "source": "Google News (SK Hynix US listing pricing)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Asiana Airlines bids farewell, but its memorabilia lives on",
+      "source": "Korea Herald National",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Is Japan next in Northeast Asia\u2019s nuclear submarine race?",
+      "source": "Korea Herald National",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Sony puts the brakes on PS6 as PS5 keeps selling well - Pasquale Pillitteri",
+      "source": "Google News (memory shortage consumer electronics prices)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Semicon 2.0: Centre to co-invest alongside VC firms in startups under \u2018design\u2019 pillar - electronics.economictimes.indiatimes.com",
+      "source": "Google News (Morgan Stanley memory semiconductor)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Bitcoin drops to $44.2k, set for weekly losses as crypto appetite remains dull",
+      "source": "Investing.com Asia Equities",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Why Is BlackBerry Stock Trading Lower Friday?",
+      "source": "Benzinga Analyst Ratings",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Debate Over the Inflection Point of the Memory Super Cycle!\u2026 - Longbridge",
+      "source": "Google News (SK Hynix US listing pricing)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Block Agrees to $964 Million Penalty Over Anti-Money Laundering Failures",
+      "source": "Benzinga Analyst Ratings",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Korean man charged with secretly filming woman in Alabama hospital restroom",
+      "source": "Korea Herald National",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "SanDisk stock faces a reality check after a 39% price target cut - TradingView",
+      "source": "Google News (Micron revenue EPS estimate cut)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Homeplus fallout hobbles Korean private equity",
+      "source": "Korea Herald Business",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Huawei targets over 2M AI chip shipments in 2027 - Communications Today",
+      "source": "Google News (ChangXin Memory production)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "How China Could Take Control of the Memory Industry - The Diplomat \u2013 Asia-Pacific Current Affairs Magazine",
+      "source": "Google News (memory cycle peak)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Huawei\u2019s Massive Ascend AI Accelerator Rollout In China Hits A Wall As It Reportedly Turns To LPDDR5 & Older HBM2 Memory To Combat Supply Crunch - Wccftech",
+      "source": "Google News (Morgan Stanley memory semiconductor)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Gimhae wins top prize for local diplomacy",
+      "source": "Korea Herald National",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "India\u2019s Tech Roundtable | Will Phones and Laptops Cost More in 2027? - The Economic Times",
+      "source": "Google News (PC laptop price increase memory shortage)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Server DRAM Spot Prices Drop 38% From Peak, but Contract Prices Keep Climbing - BigGo Finance",
+      "source": "Google News (DDR5 spot price)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Server DRAM spot prices fall 38% from peak as contract prices rise - Chosunbiz",
+      "source": "Google News (DDR5 spot price)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Three Major Chinese AI Players Alibaba, Tencent & ByteDance Shift Strategies: Cut Multi-Year Memory Procurement Contracts to Push Down Prices - 36Kr",
+      "source": "Google News (DRAM NAND price increase device makers)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Huawei plans to double AI chip shipments despite HBM shortage - report - TradingView",
+      "source": "Google News (ChangXin Memory production)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Korea Zinc signs 10-year zinc concentrate deal with Peruvian miner",
+      "source": "Korea Herald Business",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "DRAM spot price continues to fall - Electronics Weekly",
+      "source": "Google News (DDR5 spot price)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "EXCLUSIVE: Huawei targets over 2 million AI chips in 2027 but memory shortage threatens goal, sources say - Reuters",
+      "source": "Google News (Morgan Stanley memory semiconductor)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Huawei's 2 Million AI Chip Ambition Runs Into a Memory Wall - BigGo Finance",
+      "source": "Google News (Morgan Stanley memory semiconductor)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Android smartphones using recycled RAM: 50 million devices by 2027, saving 40-60% on memory chip costs. - Vietnam.vn",
+      "source": "Google News (smartphone price hike memory cost)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Huawei reportedly targets over 2 million AI chips in 2027 amid HBM squeeze - MLQ.ai",
+      "source": "Google News (Morgan Stanley memory semiconductor)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Korean customers refuse to let favorite bubble tea chain disappear",
+      "source": "Korea Herald Business",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "S. Korea approves 2nd payment of $7.60b for Texas energy project",
+      "source": "Korea Herald Business",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "South Korean stocks edge higher, Kospi set for weekly gains; Won weakens - The Economic Times",
+      "source": "Google News (Korea memory chip industry)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Bank of Korea Employees Join Opposition to Relocation: 'Do Not Trample on Central Bank Independence' - \ub274\uc2a41",
+      "source": "Google News (SK Hynix labor union)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "The PMC Name Is Back: Why Microchip Is Carving Out Its Data Center Business - Counterpoint Research",
+      "source": "Google News (Astera Labs CXL revenue)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Schwab begins restoring Thinkorswim access after two-day outage, but cause remains unclear",
+      "source": "CNBC Technology",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "The Matched-Outcome Paradox: Minimax Topologies for Credit Assignment in Verifiable RL",
+      "source": "arxiv cs.LG (filtered)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Kwen: From Post-Trained Qwen to Fixed-State Recurrence",
+      "source": "arxiv cs.LG (filtered)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "KAN-WiFi: Benchmarking Kolmogorov-Arnold Networks for Wi-Fi CSI-Based Human Activity Recognition",
+      "source": "arxiv cs.LG (filtered)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Budget-Aware State Criticality via Optimal Interventions under Decaying Agency",
+      "source": "arxiv cs.LG (filtered)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Certifying Segmentation Performance Gains Under Benchmark Reweighting",
+      "source": "arxiv cs.LG (filtered)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Self-Sparsifying Representations in Joint-Embedding Predictive Architectures",
+      "source": "arxiv cs.LG (filtered)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Muon in Associative Memory Learning: Training Dynamics and Scaling Laws",
+      "source": "arxiv cs.LG (filtered)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "ToolMol: Evolutionary Agentic Framework for Multi-objective Drug Discovery",
+      "source": "arxiv cs.LG (filtered)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Kolmogorov Arnold networks (KAN) for aerodynamic prediction: a comparison with MLPs and GNNs",
+      "source": "arxiv cs.LG (filtered)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "EntroPrefill: Renyi-Guided Context Pruning with Conditional Stability Guarantees for Retrieval-Augmented Generation",
+      "source": "arxiv cs.LG (filtered)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Dissecting Geometric Constraints in Grokking: Interaction-Dependent Acceleration in Modular Arithmetic",
+      "source": "arxiv cs.LG (filtered)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Beyond the Log-Linear Frontier: Pre-Asymptotic Analysis of Finite-Budget Neural Scaling Laws",
+      "source": "arxiv cs.LG (filtered)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Understanding and Rectifying Safety Perception Distortion in VLMs",
+      "source": "arxiv cs.LG (filtered)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "SpurAudio: A Benchmark for Studying Shortcut Learning in Few-Shot Audio Classification",
+      "source": "arxiv cs.LG (filtered)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "StackEvolve: How Much Faster Can AI Make State-of-the-Art LLM Systems?",
+      "source": "arxiv cs.LG (filtered)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Beyond Numerical Accuracy: Assessing the Temporal Resolution of LLM Recall in Government Bond Yields",
+      "source": "arxiv cs.CL (filtered)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Duplex-Qwen3-4B: A Full-Duplex Language Model That Listens While It Speaks",
+      "source": "arxiv cs.CL (filtered)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Bilge-9B on a Single Laptop: A Local Evaluation of a Turkish Base Language Model against Gemma-2-9b and Qwen3-8B",
+      "source": "arxiv cs.CL (filtered)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Project Alicization Technical Report: Building ALICE, a Modular Full-Duplex AI Companion with Long-Term Memory and Expressive Speech",
+      "source": "arxiv cs.CL (filtered)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Quantifying Modality Contribution in Continuous User Memory",
+      "source": "arxiv cs.CL (filtered)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Applied Compute Ranked First Among Best Low-Latency LLM - openPR.com",
+      "source": "Google News (speculative decoding deployment)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Over 50 million smartphones shipped in 2027 could use reusable memory chips. - Vietnam.vn",
+      "source": "Google News (Counterpoint smartphone shipment forecast)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Memory Price Hikes Hit Consumer Electronics as China's Big Three Panel Makers Weigh Spring Festival Output Cuts, Overseas Legacy Lines Accelerate Exit - BigGo Finance",
+      "source": "Google News (memory shortage consumer electronics prices)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Bank of Korea Union Vows 'All-Out Fight' Against Relocation as Mid-Level Managers Join Opposition - \ub274\uc2a41",
+      "source": "Google News (SK Hynix labor union)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "S. Korea approves additional $7.6b for Texas power project",
+      "source": "Korea Herald Business",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Chile brings a taste of pisco to the land of soju",
+      "source": "Korea Herald National",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Hyundai to enter GT racing with dedicated N race car",
+      "source": "Korea Herald Business",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Neither cold nor exams stop Korea University students from condemning chief justice\u2019s impeachment",
+      "source": "Korea Herald National",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Lee&apos;s approval rating falls to new low of 31%: poll",
+      "source": "Korea Herald National",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "SCV News | Whitesides Introduces Bill to Lower Costs of Electronics with Rebates - SCVNews.com",
+      "source": "Google News (memory shortage consumer electronics prices)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Foreign investors divest W20tr in Korean stocks, continue selling streak for 3rd month",
+      "source": "Korea Herald Business",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Hyundai signs deal for W10tr Saemangeum AI data center",
+      "source": "Korea Herald Business",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "S. Korea, US complete field training postponed during annual summertime military drills",
+      "source": "Korea Herald National",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "N. Korea, Russia upgrade aviation information network, raising prospect of more direct flights",
+      "source": "Korea Herald National",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "BOK workers protest government plan to relocate central bank out of Seoul",
+      "source": "Korea Herald National",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Korea University students adopt resolution condemning chief justice&apos;s impeachment",
+      "source": "Korea Herald National",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Policy loans to be hiked to 260tr won for 2027: financial regulator",
+      "source": "Korea Herald Business",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "S. Korea&apos;s public sector debt hits record 1,912tr won in 2025",
+      "source": "Korea Herald Business",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Chinese Big Techs Seek Memory Contract Cuts - Businesskorea",
+      "source": "Google News (ChangXin Memory production)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "S. Korea completes deployment of new wheeled CBRN reconnaissance vehicle",
+      "source": "Korea Herald National",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "AI Hack Hits Woori Bank, Leaking 14,000 Records as Breaches Spread to 8 Lenders - Seoul Economic Daily",
+      "source": "Google News (SK Hynix labor union)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Democratic Party and Bank of Korea union clash over relocation - Chosunbiz",
+      "source": "Google News (Samsung Electronics labor dispute)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "S. Korea to launch consultative group to neutralize hackers, raise penalties for cyberattacks",
+      "source": "Korea Herald National",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "[News] ByteDance Reportedly Runs AI Video Models on 5-Year-Old Chips; Video Accounts for Just 1.4% of Inference Tokens - TrendForce",
+      "source": "Google News (KV cache compression)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "S. Korea&apos;s Lee visits Peruvian naval base, pledges support for joint submarine construction",
+      "source": "Korea Herald National",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "N. Korea&apos;s Kim pays tribute to late father at family mausoleum on death anniv.",
+      "source": "Korea Herald National",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "First lady Kim attends Korean-language speaking competition in Lima",
+      "source": "Korea Herald National",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "S. Korea, Peru agree to strengthen cooperation in shipbuilding, critical minerals",
+      "source": "Korea Herald National",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Lee, Fujimori hold 1st summit in Lima to discuss cooperation",
+      "source": "Korea Herald National",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Huawei 2 Million AI Chips in 2027: Reuters Target vs HBM Limits - explainx.ai",
+      "source": "Google News (HBM AI bottleneck)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Server DDR5 Spot Prices Fall 37.5% in 8 Weeks as China Demand Weakens After Surge - XenoSpectrum",
+      "source": "Google News (DDR5 spot price)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "An efficient, effective and interpretable protein language model using sparse experts - Nature",
+      "source": "Google News (MoE Mixture of Experts efficiency)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Jim Cramer: Steer clear of these two rideshare stocks as robotaxi competition heats up",
+      "source": "CNBC Technology",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Elon Musk, SpaceXSI sued over Maryland man\u2019s gambling addiction, suicide",
+      "source": "CNBC Technology",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Astera Labs (ALAB) Stock Sees Modest Fair Value Cut As Analysts Weigh Growth And Risks - Yahoo Finance",
+      "source": "Google News (Astera Labs CXL revenue)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "MLB, Players Union End Second Talks With No Deal - Seoul Economic Daily",
+      "source": "Google News (Samsung Electronics labor dispute)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Astera Labs (NASDAQ:ALAB) Shares Climb 14.7% - Still a Buy? - MarketBeat",
+      "source": "Google News (Astera Labs CXL revenue)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "DDR5 Spot Prices Fall, DRAM Contract Prices May Decline in 2027 - THE ELEC, Korea Electronics Industry Media",
+      "source": "Google News (DDR5 spot price)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Smartphone Shipments to Fall Below 1 Billion in 2027 as Memory Prices Surge - THE ELEC, Korea Electronics Industry Media",
+      "source": "Google News (smartphone price hike memory cost)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Bitcoin rises over 4%, set for best day in over a week as risk sentiment surges",
+      "source": "Investing.com Asia Equities",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Innovative Aerosystems Stock Soars After Q3 Earnings \u2014 Here's Why",
+      "source": "Benzinga Analyst Ratings",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Kioxia Holdings Corporation (285A.T) stock price, news, quote and history - Yahoo Finance Singapore",
+      "source": "Google News (SK Hynix US listing pricing)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "JEDEC And SNIA Alliance Enables Persistent Memory Growth - Yahoo Tech",
+      "source": "Google News (LPDDR5X server)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "GOP military oversight chairman sold entire SpaceX stake as scrutiny of Musk mounts",
+      "source": "CNBC Technology",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Nike Posts Q2 Double Miss, Affirms FY27 Outlook",
+      "source": "Benzinga Analyst Ratings",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "NemoChonk 2026 Nano vs Qwen3.8-27B: $0.48 vs $3.53 a Task - OrcaRouter",
+      "source": "Google News (Artificial Analysis tokens per dollar)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "NemoChonk 2026 Nano vs MiniCPM5 2B: Two Kinds of Small - OrcaRouter",
+      "source": "Google News (Artificial Analysis tokens per dollar)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Mistral 5 Flash vs GLM 5.3 Flash: 40 vs 28 on AA Index - OrcaRouter",
+      "source": "Google News (Artificial Analysis tokens per dollar)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Mistral 5 Flash vs Mistral Large 4: 40 vs 26 Measured - OrcaRouter",
+      "source": "Google News (Artificial Analysis tokens per dollar)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Bitcoin Down 64% as Report Cites US Military Experimenting With Node",
+      "source": "Benzinga Analyst Ratings",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Consumer external SSD prices plunge by up to 60% in Japan",
+      "source": "Tom's Hardware RAM",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "LG's 45-inch 5K Tandem OLED pumps peak brightness to 1700 nits",
+      "source": "Tom's Hardware RAM",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Mark Yusko Says Bitcoin in 'Screaming Buy' Zone, Eyes 2027 Fund",
+      "source": "Benzinga Analyst Ratings",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Smartphone makers turn to recycled memory as AI squeezes chip supplies - Engineering and Technology Magazine",
+      "source": "Google News (Counterpoint smartphone shipment forecast)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "XRP Won't 'Retire Your Bloodline' If Nobody Uses It, Flare CEO Warns",
+      "source": "Benzinga Analyst Ratings",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "EXCLUSIVE: $100,000 Profit per Robot and $50,000 in Annual Revenue? CEO Sees a Robotics Gold Rush",
+      "source": "Benzinga Analyst Ratings",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Retail DDR5 Keeps Climbing Despite Sharp Drop in Server Memory Prices - TechPowerUp",
+      "source": "Google News (DDR5 spot price)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "The RAM market is expecting lower prices after China's refusal to make major deals. - GameGPU",
+      "source": "Google News (ChangXin Memory production)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Over 50 Million Phones Could Ship With Recycled Memory Chips by 2027 - Gadget Review",
+      "source": "Google News (Counterpoint smartphone shipment forecast)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Cintas Boosts Profit Forecast on Strong Demand, Stands Firm on UniFirst Acquisition",
+      "source": "Benzinga Analyst Ratings",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "NemoChonk Flash vs Qwen 4 Max: 262K utdata eller video? - OrcaRouter",
+      "source": "Google News (Artificial Analysis tokens per dollar)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Granite Switch 4.1.2: Augmenting Frontier Models with Granite Switch",
+      "source": "HuggingFace Blog",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Mistral 5.0 Flash vs Kimi K3.1 Pro: Open Weights, One Score - OrcaRouter",
+      "source": "Google News (Artificial Analysis tokens per dollar)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "China's AI chip industry faces pressure from the US. - Vietnam.vn",
+      "source": "Google News (ChangXin Memory production)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "ALKN Admitted to Trading on Bitfinex Securities El Salvador",
+      "source": "Investing.com Asia Equities",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "NemoChonk vs Qwen 4 Max: A 2.4T API Flagship Meets Open Weights - OrcaRouter",
+      "source": "Google News (Artificial Analysis tokens per dollar)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "NemoChonk vs Kimi K3.1 Pro: 19x Cheaper, 6.6 Behind - OrcaRouter",
+      "source": "Google News (Artificial Analysis tokens per dollar)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Grand Theft Auto and Ocarina of Time broke video game records in November, spending hits $7.13 billion",
+      "source": "Tom's Hardware RAM",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "A $1.8 Billion Fund Bought These 3 Stocks Last Quarter - TIKR.com",
+      "source": "Google News (SK Hynix target price)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "EOS Climbs 12% In a Green Day",
+      "source": "Investing.com Asia Equities",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Arbitron Opens Cross-Venue Arbitrage Desk to Retail Accounts",
+      "source": "Investing.com Asia Equities",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Game console shortages and weaker laptop demand hit Currys sales - The Times",
+      "source": "Google News (PC laptop price increase memory shortage)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Mistral 5 Flash vs Gemini 3.8 Flash: The Discount and the Deadline - OrcaRouter",
+      "source": "Google News (Artificial Analysis tokens per dollar)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Mistral 5 Flash vs Claude Haiku 5.5: Price vs Proof - OrcaRouter",
+      "source": "Google News (Artificial Analysis tokens per dollar)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Mistral 5 Flash vs DeepSeek V4.1 Flash: Discount vs Proof - OrcaRouter",
+      "source": "Google News (Artificial Analysis tokens per dollar)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Grab a 2TB SSD from MSI for 14 cents per GB right now, saving $160",
+      "source": "Tom's Hardware RAM",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Top 10 Countries That Made the Most Money From AI in 2026, and the Nations Poised to Cash In Big in 2027 - International Business Times Australia",
+      "source": "Google News (Korea memory chip industry)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Global Smartphone Production Falls 19.9% YoY in 3Q26 Amid Soaring Memory Prices, Says TrendForce",
+      "source": "DRAMeXchange Weekly Research",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "RAM & GPU Prices: Why They Keep Rising and When It Might Ease - eTeknix",
+      "source": "Google News (PC laptop price increase memory shortage)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "AI trade on or off in 2027? The next big test for US equities and China - CMC Markets",
+      "source": "Google News (hyperscaler 2027 CapEx)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Quanqiugou Daily Briefing - 2026-12-17 - Buttondown",
+      "source": "Google News (vLLM release inference)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Your 2027 Smartphone Could Come With Recycled RAM; Here\u2019s Why - Ubergizmo",
+      "source": "Google News (memory shortage consumer electronics prices)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Mistral 5 Flash Benchmark: Scores, Cost per Task & Limits | AgentsPulse - GitHub",
+      "source": "Google News (Artificial Analysis tokens per dollar)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Server DDR5 spot prices fall nearly 38%, but hold the PC-upgrade confetti - Digg",
+      "source": "Google News (DDR5 spot price)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Consumer Memory & NAND SSD Spot Prices Continue To Fall With Reports Suggesting a Return To Levels Seen a Year Ago - Wccftech",
+      "source": "Google News (DDR5 spot price)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Self-Optimizing Inference Engines: What They Are and Why They Matter for AI Agents - KDnuggets",
+      "source": "Google News (TensorRT-LLM release)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Cardano Climbs 10% As Investors Gain Confidence",
+      "source": "Investing.com Asia Equities",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Ethereum Climbs 10% In Bullish Trade",
+      "source": "Investing.com Asia Equities",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "BTCC Exchange Wins \"Best Futures Trading Platform\" at The Cryptonomist Awards 2026",
+      "source": "Investing.com Asia Equities",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "\u2018World\u2019s largest open library\u2019 goes offline unexpectedly, servers hit by mystery enforcement action",
+      "source": "Tom's Hardware RAM",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Memory Chip Shortage Pushes Smartphone Prices Up by 30% in Indonesia - Jakarta Globe",
+      "source": "Google News (memory shortage consumer electronics prices)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Hi-Fi Streamers and CD Players Are Getting Pricier as Some Chips Become 10 Times More Expensive Thanks to AI - Headphonesty",
+      "source": "Google News (Apple raises prices memory chip cost)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "$80 medical imaging GPU converted into a gaming card with 8GB of VRAM, runs Fortnite at 75 FPS",
+      "source": "Tom's Hardware RAM",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Global Partners and DraftKings have been highlighted as Zacks Bull and Bear of the Day - TradingView",
+      "source": "Google News (SK Hynix earnings estimate revision)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Nothing Joins Smartphone Price Hike Wave, Raises Rates By \u20b92,000 - Inc42",
+      "source": "Google News (smartphone price hike memory cost)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Refurbished RAM in Smartphones: The 2027 Trend - KarloBag.eu",
+      "source": "Google News (Counterpoint smartphone shipment forecast)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Retro enthusiast vibe codes prototype 3D engine for NES with GPT-6.3 Astra",
+      "source": "Tom's Hardware RAM",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Wall Street is growing wary of AI debt. Here\u2019s what it will still finance",
+      "source": "CNBC Technology",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Chinese state media claims Trump is open to expanding chip exports",
+      "source": "Tom's Hardware RAM",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "TikTok fined $2 billion by EU over \u2018harmful\u2019 addictive app design",
+      "source": "CNBC Technology",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Finished 32GB DDR5 RDIMM spot prices fall roughly 38%",
+      "source": "Tom's Hardware RAM",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Finished 32GB DDR5 RDIMM spot prices fall roughly 38% \u2014 signaling possible downstream relief while contract pricing remains stubbornly high - Tom's Hardware",
+      "source": "Google News (DDR5 spot price)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "US gov\u2019t was warned of \u2018systemic, industrial-scale\u2019 smuggling of AI chips in Taiwan",
+      "source": "Tom's Hardware RAM",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "PC modder gives father's old 2003 Alienware Predator a custom watercooling loop and Ryzen 5800X3D update",
+      "source": "Tom's Hardware RAM",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Fed holds the AI trade in its hands in '27 - SocGen (AIQ:NASDAQ) - Seeking Alpha",
+      "source": "Google News (inference cost reduction hyperscaler)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "G4S security workers strike over pay - HR Magazine",
+      "source": "Google News (Samsung union strike)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Unbeatable $107 ViewSonic VX2726 gaming monitor has a 240Hz refresh rate and premium-level video processing",
+      "source": "Tom's Hardware RAM",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "If the RAM crisis wasn't bad enough, leaked Snapdragon 8 Elite Gen 6 prices suggest a big hike in the cost of Android chips - Android Central",
+      "source": "Google News (smartphone price hike memory cost)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Claireline 2026 Stablecoin Year End Report Finds Supply Fell 7% While Each USDC Dollar Moved About 190 Times",
+      "source": "Investing.com Asia Equities",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Jo&apos;s impeachment not discussed in Constitutional Court&apos;s full-bench deliberations: official",
+      "source": "Korea Herald National",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Buy Now Or Wait? The Midsize Business Hardware Refresh Decision Memflation Is Forcing For 2027 - TechRound",
+      "source": "Google News (PC laptop price increase memory shortage)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "AAPL Bets $8.5bn on MU: Has the Memory Cycle Changed? - Longbridge",
+      "source": "Google News (memory cycle peak)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Computer Shipments Drop 20% in Q3 2026 as Demand Weakens - TechJuice",
+      "source": "Google News (IDC PC shipment forecast revised)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Global Smartphone Shipments Expected to Fall Below 1 Billion in 2027 Due to Price Hike - Businesskorea",
+      "source": "Google News (smartphone price hike memory cost)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Malaysia semiconductor, tech sectors poised for growth in 2027 - TNGlobal",
+      "source": "Google News (hyperscaler 2027 CapEx)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "TrendForce says global smartphone production fell 19.9% in Q3 2026 amid soaring memory prices - news.lavx.hu",
+      "source": "Google News (TrendForce DRAM contract)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "BOK union threatens general strike over proposed relocation to Sejong; incumbent, ex-BOK chiefs cry foul - KED Global",
+      "source": "Google News (Samsung union strike)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Hanwha expands data center business with AI, urban projects",
+      "source": "Korea Herald Business",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Can budget smartphones survive the AI boom? - Deloitte",
+      "source": "Google News (Counterpoint smartphone shipment forecast)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "BOK Says Sejong Move Would Cost $750M and Take at Least 8 Years, 3 Years After $350M Renovation - \ub274\uc2a41",
+      "source": "Google News (SK Hynix labor union)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "\u201cAdmit you worked for a failed airline\u201d: Korean Air employees mock former Asiana staff",
+      "source": "Korea Herald Business",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Stress-Testing an AI Bubble Burst: Apple Is the Top Pick to Benefit From a Memory Price Crash - BigGo Finance",
+      "source": "Google News (Apple raises prices memory chip cost)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "S. Korea targets offshore landing of reusable rocket booster by 2035",
+      "source": "Korea Herald Business",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Kiwoom Securities USA Rings Nasdaq Closing Bell for ETF Listings - Seoul Economic Daily",
+      "source": "Google News (SK Hynix US listing pricing)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Outgoing FM Cho says proud to have served as S. Korea&apos;s top diplomat, urges diplomats to stay vigilant",
+      "source": "Korea Herald National",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "HD Hyundai builds 1st vessel at Philippine shipyard",
+      "source": "Korea Herald Business",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Your next budget phone in 2027 could use Recycled Memory - Unbox PH",
+      "source": "Google News (Counterpoint smartphone shipment forecast)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "K-convenience store craze draws over 40 million foreign shoppers to CU",
+      "source": "Korea Herald Business",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Memory Price Hikes Crush Smartphone Demand as Q3 Global Output Falls Nearly 20% Year-on-Year - BigGo Finance",
+      "source": "Google News (smartphone price hike memory cost)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Shinsegae Gangnam branch tops W4tr in annual sales",
+      "source": "Korea Herald Business",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Koreans pile into yen deposits as currency nears 19-year low",
+      "source": "Korea Herald Business",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "No timeline for wartime command transfer as Lee-Trump summit looms",
+      "source": "Korea Herald National",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Global Smartphone Production Falls 19.9% YoY in 3Q26 Amid Soaring Memory Prices, Says TrendForce - Howl.Link",
+      "source": "Google News (TrendForce DRAM contract)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Global Smartphone Production Falls 19.9% YoY in 3Q26 Amid Soaring Memory Prices, Says TrendForce - TrendForce",
+      "source": "Google News (smartphone price hike memory cost)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Hana Financial affiliates complete Cheongna move after union deal - Chosunbiz",
+      "source": "Google News (Samsung Electronics labor dispute)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Nasdaq runs 23 hours now. Can Kospi go round the clock?",
+      "source": "Korea Herald Business",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Woori, SC Bank Korea hit by cyberattacks as banking data breaches spread",
+      "source": "Korea Herald Business",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Prediction: This Will Be the Worst-Performing Magnificent Seven Stock in 2027 - Nasdaq",
+      "source": "Google News (hyperscaler 2027 CapEx)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Prediction: This Will Be the Worst-Performing Magnificent Seven Stock in 2027 - AOL.co.uk",
+      "source": "Google News (hyperscaler 2027 CapEx)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Fathers account for over one-third of parental leave users",
+      "source": "Korea Herald Business",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "HBM Market to Reach $157.42 Billion by 2035: HBM4, AI Chips and the Future of Advanced Computing - TimesTech",
+      "source": "Google News (HBM4 yield)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Why Seoul&apos;s &apos;KPop Demon Hunters&apos; landmark is at center of UNESCO dispute",
+      "source": "Korea Herald National",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "2027 could be Trump&apos;s last chance to reengage Kim Jong-un: report",
+      "source": "Korea Herald National",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "178cm, W81m salary: Meet Korea&apos;s ideal husband",
+      "source": "Korea Herald National",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Memory Price Surge Pushes Global Smartphone Shipments Below 1 Billion Next Year - \uc870\uc120\uc77c\ubcf4",
+      "source": "Google News (smartphone price hike memory cost)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Will AI-Driven NAND Demand Sustain Sandisk's Growth Momentum? - The Globe and Mail",
+      "source": "Google News (HBF High Bandwidth Flash SanDisk)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Constitutional Court begins deliberations on chief justice&apos;s impeachment",
+      "source": "Korea Herald National",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Invalidated Suneung scores surge 70%; six students handed 10-year bans",
+      "source": "Korea Herald National",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Small businesses are betting against their own losses. Here\u2019s how it could pay off",
+      "source": "CNBC Technology",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "[2026 Review - Bio] Drug price cuts inside, 22 trillion won in technology exports outside ...Test of Constitutional Improvement - \ub274\uc2a4\uc6cd\uc2a4",
+      "source": "Google News (Samsung union strike)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "50 Million Phones Will Ship With Refurbished Memory Next Year - PCMag Middle East",
+      "source": "Google News (smartphone price hike memory cost)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Shinsegae Gangnam sales top 4tr won for 1st time in S. Korea&apos;s department store industry",
+      "source": "Korea Herald Business",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "HD Hyundai\u2019s Philippine shipyard names first vessel",
+      "source": "Korea Herald Business",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Ven. Daewon elected supreme patriarch of Jogye Order",
+      "source": "Korea Herald National",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "[Focus] Japan-Taiwan Chip Alliance Challenges Korea\u2019s Tech Edge - Businesskorea",
+      "source": "Google News (Korea memory chip industry)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Number of S. Korean workers taking parental leave hits fresh high in 2025",
+      "source": "Korea Herald National",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Toss&apos; Face Pay surpasses 10 million cumulative users",
+      "source": "Korea Herald Business",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Budget ministry holds inaugural meeting of Future Fund management committee",
+      "source": "Korea Herald National",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "LIG D&A wins 233.7b-won deal to develop satellite radar payload",
+      "source": "Korea Herald Business",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "N. Korea complete more regional facilities ahead of key party meeting",
+      "source": "Korea Herald National",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Consumer goods cos plan 10% price hike, again - ET BrandEquity",
+      "source": "Google News (smartphone price hike memory cost)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Beyond the hype: The race to bring robots into everyday life in Asia",
+      "source": "CNBC Technology",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "China jails South Korean chip engineer for 8 years on espionage charges, daughter says - \u671d\u65e5\u65b0\u805e",
+      "source": "Google News (ChangXin Memory production)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Condolence Wreaths Line Bank of Korea as Executives Join Governor and Union in Opposing 'Move to Sejong' - \ub274\uc2a41",
+      "source": "Google News (SK Hynix labor union)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "China seen as indispensable partner for ROK chipmakers - \u5df4\u58eb\u7684\u5831",
+      "source": "Google News (Korea memory chip industry)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Paris Baguette takes its Christmas cakes global from Times Square to Singapore",
+      "source": "Korea Herald Business",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Industry minister urges US to maintain 15 pct tariff rate",
+      "source": "Korea Herald National",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "&Team&apos;s Harua loves Kim Soo-hyun. Why are fans upset?",
+      "source": "Korea Herald National",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Choco Pie, Pepero find different recipes for going global",
+      "source": "Korea Herald Business",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Hyundai Motor Group reshuffles executives with focus on stability, future growth",
+      "source": "Korea Herald Business",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "New interior minister pledges &apos;pragmatic&apos; administration to serve people in &apos;timely&apos; manner",
+      "source": "Korea Herald National",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Brokerages slash 2027 KOSPI forecasts to as low as 4,000 - Aju Press",
+      "source": "Google News (SK Hynix earnings estimate revision)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Constitutional Court holds 1st full-bench deliberations on chief justice&apos;s impeachment trial",
+      "source": "Korea Herald National",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "More pay or shorter hours? 7 in 10 Korean workers choose money",
+      "source": "Korea Herald National",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Memory crunch erodes grip of Chinese smartphone brands in India - Nikkei Asia",
+      "source": "Google News (smartphone price hike memory cost)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "US Market Trends (December 17): Chip Stocks Stage Strong Rebound, Philadelphia Semiconductor Index Surges Nearly 6%, Mi\u2026 - \u6df1\u6f6eTechFlow",
+      "source": "Google News (Morgan Stanley memory semiconductor)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Principal eyes Korean expansion with infrastructure debt, fixed income",
+      "source": "KED Global (Korea Economic Daily English)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Hyundai Motor spin-off Dtonic eyes wider market for high-speed AI data processing",
+      "source": "KED Global (Korea Economic Daily English)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Rescue financing opportunities rise as loan recovery rates face pressure: TCW",
+      "source": "KED Global (Korea Economic Daily English)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "In era of efficiency, networks matter more than ever in private markets: Brown Advisory",
+      "source": "KED Global (Korea Economic Daily English)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Asset-backed lending poised to gain from fragmented European credit market: Arrow Global",
+      "source": "KED Global (Korea Economic Daily English)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "US stocks in dot-com-style bubble; AI faces reality check",
+      "source": "KED Global (Korea Economic Daily English)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Radish founder SY Lee notches 2nd exit as Sui acquires DATA Network at $224 mn valuation",
+      "source": "KED Global (Korea Economic Daily English)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Horizon Energy to more than double plastic-to-oil capacity in South Korea",
+      "source": "KED Global (Korea Economic Daily English)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Asian fixed income draws support from capex boom, shrinking dollar supply: Principal",
+      "source": "KED Global (Korea Economic Daily English)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Balancing a decarbonizing power system: Aurora Energy Research",
+      "source": "KED Global (Korea Economic Daily English)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Higher-for-longer rates create opening for private real estate debt: DRC Savills IM",
+      "source": "KED Global (Korea Economic Daily English)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Top Go player to take on KataGo in biggest human\u2011AI showdown since AlphaGo",
+      "source": "KED Global (Korea Economic Daily English)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Kayne Anderson expects capital inflows to US alternative real estate sectors to accelerate",
+      "source": "KED Global (Korea Economic Daily English)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "For global property investors, real test comes after acquisition: executing business plan",
+      "source": "KED Global (Korea Economic Daily English)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Chungho Nais sale faces fresh questions amid Carlyle talks",
+      "source": "KED Global (Korea Economic Daily English)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Korean shipbuilders sweep up LNG, ammonia orders as energy demand holds firm",
+      "source": "KED Global (Korea Economic Daily English)",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "[Insights] Memory Spot Price Update: 512Gb TLC NAND Wafer Spot Prices Tumble 20.46% Amid Inventory Sell-Offs",
+      "source": "TrendForce",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Chinese AR Glasses Brands Set to Surpass One Million Units in Shipments in 2026 as LEDoS and OLEDoS Vie for Market Leadership, Says TrendForce",
+      "source": "TrendForce Press Center",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "EML and CW-DFB LD Chips Become Strategic Assets in the AI Era, with Demand Set to Reach 4.95 Billion Units by 2031, Says TrendForce",
+      "source": "TrendForce Press Center",
+      "score": 0,
+      "reason": "no keyword match"
+    },
+    {
+      "title": "Accelerated U.S. Transition to Post-Quantum Cryptography to Drive Global Networking and Memory Upgrades, Says TrendForce",
+      "source": "TrendForce Press Center",
+      "score": 0,
+      "reason": "no keyword match"
+    }
+  ]
+}
