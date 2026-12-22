@@ -1,12 +1,25 @@
 {
   "source_id": "Naver Finance",
   "payload": {
-    "fetched_at_iso": "2026-12-21T16:00:48.818165+00:00",
+    "fetched_at_iso": "2026-12-22T14:30:43.235355+00:00",
     "source": "WiseReport via navercomp.wisereport.co.kr (Naver iframe target)",
     "tickers": {
       "SK Hynix": {
         "code": "000660",
         "actions": [
+          {
+            "broker_korean": "\uc720\uc548\ud0c0",
+            "broker_english": "Yuanta Securities",
+            "rating": "Buy",
+            "rating_english": "Buy",
+            "prior_rating": "Buy",
+            "target_price_krw": 3700000,
+            "prior_target_krw": 3700000,
+            "target_change_pct": 0.0,
+            "direction": "maintained",
+            "published_date_iso": "2026-12-21",
+            "raw": "\uc720\uc548\ud0c0 | 26/12/21 | 3,700,000 | 3,700,000 | 0.00 | Buy | Buy"
+          },
           {
             "broker_korean": "\ud55c\uad6d\ud22c\uc790",
             "broker_english": "Korea Investment & Securities",
@@ -45,19 +58,6 @@
             "direction": "maintained",
             "published_date_iso": "2026-12-02",
             "raw": "\ubbf8\ub798\uc5d0\uc14b | 26/12/02 | 3,100,000 | 3,100,000 | 0.00 | \ub9e4\uc218 | \ub9e4\uc218"
-          },
-          {
-            "broker_korean": "\uc720\uc548\ud0c0",
-            "broker_english": "Yuanta Securities",
-            "rating": "Buy",
-            "rating_english": "Buy",
-            "prior_rating": "Buy",
-            "target_price_krw": 3700000,
-            "prior_target_krw": 3700000,
-            "target_change_pct": 0.0,
-            "direction": "maintained",
-            "published_date_iso": "2026-12-01",
-            "raw": "\uc720\uc548\ud0c0 | 26/12/01 | 3,700,000 | 3,700,000 | 0.00 | Buy | Buy"
           },
           {
             "broker_korean": "\ub300\uc2e0",
@@ -286,13 +286,26 @@
           "avg_opinion_score": 4.0,
           "avg_target_price_krw": 2920952,
           "avg_eps_krw": 354185,
-          "avg_per": 3.46,
+          "avg_per": 3.52,
           "num_estimating_institutions": 21
         }
       },
       "Samsung Electronics": {
         "code": "005930",
         "actions": [
+          {
+            "broker_korean": "\uc720\uc548\ud0c0",
+            "broker_english": "Yuanta Securities",
+            "rating": "Buy",
+            "rating_english": "Buy",
+            "prior_rating": "Buy",
+            "target_price_krw": 690000,
+            "prior_target_krw": 690000,
+            "target_change_pct": 0.0,
+            "direction": "maintained",
+            "published_date_iso": "2026-12-21",
+            "raw": "\uc720\uc548\ud0c0 | 26/12/21 | 690,000 | 690,000 | 0.00 | Buy | Buy"
+          },
           {
             "broker_korean": "\ud55c\uad6d\ud22c\uc790",
             "broker_english": "Korea Investment & Securities",
@@ -383,19 +396,6 @@
             "direction": "maintained",
             "published_date_iso": "2026-12-02",
             "raw": "\ubbf8\ub798\uc5d0\uc14b | 26/12/02 | 400,000 | 400,000 | 0.00 | \ub9e4\uc218 | \ub9e4\uc218"
-          },
-          {
-            "broker_korean": "\uc720\uc548\ud0c0",
-            "broker_english": "Yuanta Securities",
-            "rating": "Buy",
-            "rating_english": "Buy",
-            "prior_rating": "Buy",
-            "target_price_krw": 690000,
-            "prior_target_krw": 690000,
-            "target_change_pct": 0.0,
-            "direction": "maintained",
-            "published_date_iso": "2026-12-01",
-            "raw": "\uc720\uc548\ud0c0 | 26/12/01 | 690,000 | 690,000 | 0.00 | Buy | Buy"
           },
           {
             "broker_korean": "\ub300\uc2e0",
@@ -572,13 +572,26 @@
           "avg_opinion_score": 4.0,
           "avg_target_price_krw": 460000,
           "avg_eps_krw": 45308,
-          "avg_per": 3.93,
+          "avg_per": 4.1,
           "num_estimating_institutions": 21
         }
       },
       "SK Square": {
         "code": "034730",
         "actions": [
+          {
+            "broker_korean": "iM",
+            "broker_english": "iM Securities",
+            "rating": "Buy",
+            "rating_english": "Buy",
+            "prior_rating": "Buy",
+            "target_price_krw": 700000,
+            "prior_target_krw": 950000,
+            "target_change_pct": -26.32,
+            "direction": "lowered",
+            "published_date_iso": "2026-12-21",
+            "raw": "iM | 26/12/21 | 700,000 | 950,000 | -26.32 | Buy | Buy"
+          },
           {
             "broker_korean": "NH\ud22c\uc790",
             "broker_english": "NH Investment & Securities",
@@ -723,16 +736,16 @@
             "raw": "BNK\ud22c\uc790 | 26/10/14 | 900,000 | 900,000 | 0.00 | \ub9e4\uc218 | \ub9e4\uc218"
           }
         ],
-        "n_actions": 11,
+        "n_actions": 12,
         "summary": {
           "avg_opinion_score": 4.0,
-          "avg_target_price_krw": 713636,
-          "avg_eps_krw": 245919,
-          "avg_per": 2.16,
-          "num_estimating_institutions": 11
+          "avg_target_price_krw": 712500,
+          "avg_eps_krw": 246470,
+          "avg_per": 2.24,
+          "num_estimating_institutions": 12
         }
       }
     }
   },
-  "fetched_at_iso": "2026-12-21T16:01:29.871394"
+  "fetched_at_iso": "2026-12-22T14:31:22.934686"
 }
