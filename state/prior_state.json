@@ -1,5 +1,5 @@
 {
-  "saved_at_iso": "2026-12-22T14:44:08.631996+00:00",
+  "saved_at_iso": "2026-12-23T14:26:35.009039+00:00",
   "executive_summary": {
     "current_phase": 5,
     "current_phase_label": "Decline",
@@ -7,7 +7,7 @@
     "new_triggers_today": [],
     "base_case": {
       "probability_pct": 50.0,
-      "peak_months_away": 9.3,
+      "peak_months_away": 9.2,
       "peak_window_start": "Q3 2027",
       "peak_window_end": "Q4 2027",
       "return_to_peak_pct": 0.0
@@ -24,12 +24,12 @@
       "peak_months_away": 1.7,
       "peak_window_start": "Q4 2026",
       "peak_window_end": "Q2 2027",
-      "return_to_peak_pct": -15.226046954314732
+      "return_to_peak_pct": -14.865919711130005
     },
-    "delta_from_prior_text": "Indicator distribution shifted vs prior: Competitor dynamics (t1_competitor_dynamics) moved Fired \u2192 Partially fired (watch overlay, not a tier-1-5 count signal). No tier-1-5 status changes. Probabilities held: base 50%, bull 21%, bear 29%. Bear return_to_peak_pct deepened to -55% from -18.2% to correct prior under-calibration against historical average drawdown (-43%, mean of 2014/-36%, 2018/-43%, 2022/-49% SK Hynix peak-to-trough); with T3 eps_miss_guidance Fired and T4 capex_slashed Partially fired, the 'Any T3 fired' band (-40 to -50%) applies, and the circuit breaker at -58.71% drawdown from peak anchors the bear floor. Trough window base case Q3\u2013Q4 2027 unchanged.",
+    "delta_from_prior_text": "No indicator status changes today; probability distribution unchanged vs prior brief. Bear case magnitude anchored to historical average drawdown (-43%, mean of 2014/-36%, 2018/-43%, 2022/-49% SK Hynix peak-to-trough); with T3 signals partially fired and T4 partially fired, bear return_to_peak_pct held at -55% per the 'Any T3 fired' band (-40 to -50%, extended to -55% given concurrent T4 partial fire). Base case trough window Q3-Q4 2027 unchanged. Peak_months_away fields set to 0 per TAPE CIRCUIT BREAKER HARD RULE (peak is behind us; fields represent trough timing, not peak timing \u2014 base 9mo to trough, bull 17mo, bear 4mo).",
     "urgent_attention_needed": false,
     "urgent_attention_text": "",
-    "executive_brief": "No tier-1-through-5 signals fired or unfired today; one watch overlay changed status: Competitor dynamics (Indicator 7) moved from 'Fired' to 'Partially fired' as the model recalibrates cumulative EPS impact to ~11.5%, just at the Partially fired threshold, with Samsung's projected 40% HBM share in 2027 (KB Securities) the primary driver [\u2192\u00a73]. The session delivered a broad, market-wide selloff \u2014 SK Hynix -5.21%, Micron -6.02%, AMAT -7.43%, NVDA -5.20%, ASML -4.99% \u2014 with no single-name catalyst in today's feed; the move is macro/tape-driven and routes to t3_relative_strength [\u2192\u00a73], which remains Not fired (SK Hynix 5d -3.70pp, Micron 5d -4.89pp vs S&P 500, both above the -10pp red threshold) [\u2192\u00a74]. On the thesis, Micron's Dec 21 earnings call confirms HBM sold out through 2027, >80% of FY27 volume committed, and HBM5 custom program launched \u2014 corroborating t2_ltas_signed and t2_capex_parabolic [\u2192\u00a74]. TrendForce's Dec 22 spot print shows DDR5 16Gb at $50.17, down 1.31% on the day and -16.78% from the rolling 12-week peak, holding the matrix at Partially fired (R1\u00d7C4) [\u2192\u00a74]. EPS revisions remain Partially fired: the 30-day net revision score is negative (SK Hynix Down30d: 6 vs Up30d: 5; Micron Down30d: 4 vs Up30d: 1), and a TheStreet item flags a 5-star analyst cut on Micron as a '2027 cycle-peak signal' \u2014 directional confirmation of t2_eps_revisions without yet crossing the full-fire count threshold [\u2192\u00a73]."
+    "executive_brief": "No tier-1-5 signals fired or unfired today; all indicator statuses carry forward unchanged from the prior brief [\u2192\u00a73]. The most material fresh development is CXMT entering mass production of 32GB DDR5 \u2014 a concrete supply-side milestone that deepens the commodity DRAM oversupply risk and reinforces the Competitor dynamics overlay (Indicator 7) already at Partially fired [\u2192\u00a74]. TrendForce's Dec 23 spot print shows DDR5 16Gb at $49.50, down 1.33% on the session and -17.3% from the rolling 12-week peak, holding the matrix at Partially fired (R1\u00d7C4) [\u2192\u00a74]; Citi's call for DDR5 to fall to $1,700 in H1 2027 is directional confirmation of t1_spot_decline's deteriorating trajectory. Samsung and SK Hynix extending supply contracts to seven years through 2033 adds to the already-fired t2_ltas_signed evidence base. On the demand side, Micron's Dec 21 earnings (80% FY27 volume committed, HBM pricing reset Jan 1) confirm the LTA framework holds but also that HBM remains less profitable than conventional DRAM \u2014 a margin-mix headwind as the cycle turns [\u2192\u00a74]. Bloomberg Intelligence's 'no multiple expansion' call on Micron and a separate $300 price-target cut are the second and third sell-side dissents in 30 days, sustaining t2_eps_revisions at Partially fired [\u2192\u00a73]. The circuit breaker remains at Level 3 Sell with SK Hynix -58.9% from the June 22 cycle peak; relative strength vs the S&P 500 is Not fired as both names have recovered on 5d and 20d windows [\u2192\u00a74]."
   },
   "indicator_assessments": [
     {
@@ -161,7 +161,7 @@
       "description": "5x5 trigger matrix mapping DRAM contract QoQ growth (rows) against DDR5 16Gb 4800/5600 spot drawdown from rolling 12-week peak (cols). Returns Not fired / Partially fired / Fired per cell. Replaces the v3.39 absolute-threshold trigger ($38.2 spot / $950 module). The matrix is the framework's canonical early-warning signal \u2014 spot drawdown leads contract direction by 6-10 weeks. Matrix engine: src/data/cycle_matrix.py; charts: src/analysis/chart_generator.py.",
       "what_to_look_for": "Today's cell position on the 5x5 matrix. ROWS (contract QoQ): R1 >=+30%, R2 +20-30%, R3 +10-20%, R4 +5-10%, R5 <=+5%. COLS (spot drawdown from rolling 12w peak): C1 at peak, C2 <5% off, C3 5-10% off, C4 10-20% off, C5 >=20% off. Not fired = R1/R2 with low drawdown (full position). Partially fired = mid-band (review thesis, consider 25-33% trim). Fired = any R4-R5 row, any C5 column, or R3+C4. Historical cycle peaks all landed in R5 by the time contract growth hit ~0% \u2014 the matrix exists to act BEFORE that. Contract row uses a SYNTHETIC estimate: anchor (most recent TrendForce quarterly forecast, preferring server_ddr5 > conventional_dram_aggregate segments) + 0.4 * tone_adj + 0.4 * supplier_adj + 0.2 * spot_lead_adj, each capped +/-30pp.",
       "current_status": "Partially fired",
-      "where_we_stand": "Cell: Partially fired (Row 1 x Col 4). Partially fired \u2014 review thesis, prepare partial trim (25-33%). DDR5 16Gb 4800/5600 spot $50.17 (2026-12-22 print). Matrix basis (weekly means): current wk $50.50, -16.78% vs rolling 12w wk-peak $60.68 (wk ending 2026-11-29). 4w since last new peak. Contract anchor: Q2_2026 58-63% QoQ (trendforce_press_release, published 2026-03-31, 266d old). Synthetic adjusted: 57.5% central (range 55-60%). Adjustments: spot_lead -15.0pp (1 src, weight 0.2).",
+      "where_we_stand": "Cell: Partially fired (Row 1 x Col 4). Partially fired \u2014 review thesis, prepare partial trim (25-33%). DDR5 16Gb 4800/5600 spot $49.50 (2026-12-23 print). Matrix basis (weekly means): current wk $50.17, -17.33% vs rolling 12w wk-peak $60.68 (wk ending 2026-11-29). 4w since last new peak. Contract anchor: Q2_2026 58-63% QoQ (trendforce_press_release, published 2026-03-31, 267d old). Synthetic adjusted: 57.5% central (range 55-60%). Adjustments: spot_lead -15.0pp (1 src, weight 0.2).",
       "latest_developments": "TrendForce Dec 22 spot print: DDR5 16Gb $50.17, -1.31% session, -16.78% from 12-week peak. DDR4 16Gb $66.00, -0.38%. No new contract print today; next TrendForce monthly contract report due late December.",
       "relevant_links": [
         {
