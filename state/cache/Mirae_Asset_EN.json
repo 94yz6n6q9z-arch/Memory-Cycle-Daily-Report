@@ -3,8 +3,9 @@
   "payload": {
     "broker": "Mirae Asset Securities",
     "notes": [],
-    "fetched_at_iso": "2026-12-22T14:29:58.516334+00:00",
-    "source": "Mirae Asset English research portal (HTML via messageId)"
+    "fetched_at_iso": "2026-12-23T14:13:08.562744+00:00",
+    "source": "Mirae Asset English research portal (HTML via messageId)",
+    "error": "Listing fetch failed: HTTPSConnectionPool(host='securities.miraeasset.com', port=443): Max retries exceeded with url: /newir/view/pc/en/investor/researchReportsList.jsp (Caused by ConnectTimeoutError(<HTTPSConnection(host='securities.miraeasset.com', port=443) at 0x7fc1b1de2180>, 'Connection to securities.miraeasset.com timed out. (connect timeout=60)'))"
   },
-  "fetched_at_iso": "2026-12-22T14:30:04.990118"
+  "fetched_at_iso": "2026-12-23T14:14:14.296296"
 }
