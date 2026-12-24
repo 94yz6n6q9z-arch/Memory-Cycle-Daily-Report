@@ -27,48 +27,48 @@
       "evidence_count": 0
     },
     "t1_demand_destruction": {
-      "last_full_regen_date": "2026-12-17",
+      "last_full_regen_date": "2026-12-24",
       "current_status": "Partially fired",
-      "where_we_stand": "Partially fired since 2026-08-12. IDC PC forecast -2.4% to -11.3% for 2026 (quantity condition met). Today's key intensification: Chinese AI hyperscalers (Baidu, ByteDance, Alibaba) are actively reducing memory purchases from Samsung and SK Hynix, shifting volume to domestic CXMT \u2014 a direct demand-destruction mechanism at the hyperscaler tier. Google and\u2026",
-      "latest_developments": "Chinese hyperscalers shifting purchases to CXMT (The Information, 2026-12-17) and Google/Amazon negotiating lower-stack HBM \u2014 both deepen the demand-destruction signal at the hyperscaler tier. No reversal evidence in today's feed.",
+      "where_we_stand": "Partially fired. IDC PC forecast -2.4% to -11.3% for 2026 (firing condition met). the model transitioned to Partially fired 2026-08-12 citing strong AI infrastructure demand offsetting consumer-device weakness. Today's Dell Q4 transcript diff shows demand-supply gap widening with AI server backlog at $132.3B (+39% QoQ) \u2014 no consumer demand destruction\u2026",
+      "latest_developments": "Dell Q4 transcript: 'demand continues to exceed supply; gap between component supply and end-user demand continues to widen' \u2014 AI server demand accelerating, no consumer destruction language. No new IDC/Counterpoint/Gartner revision in today's feed.",
       "relevant_links": [
         {
-          "title": "China's AI Giants Push to Shrink Memory Chip Deals with Samsung, SK Hynix",
-          "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxPa3M1VFNUbnhzcmllV2NobHRseTkzTVExaGQzQm9XeXRIWU40dXREdmdQZ0pMR2dWNTlnY0wwUlQ1eE1hNXhWenhXZUZ0b2JDc25VX0dNQjJ6NzdPNU9YczZiMTc3QnRsQ1BjZ3RzVXdqQmdicWE0bWdJVWd6VTVIVWQtTXJ6RmdmYU04RUpyS2NQVWpSRkNZbUtjcDJ1T24yU0NtbjZR"
+          "title": "Dell Q4 2026 Earnings Transcript Diff",
+          "url": "https://investors.dell.com"
         },
         {
-          "title": "Google and Amazon push Samsung, SK Hynix for lower-stack HBM options",
-          "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE9POEUxNmpTSThFWGtjSUM1UmY1dmtDQUF1NjJITmJKWUJEdml1dEo2MXNsMVRHLVptbl95cDkzTWlXSUhuSHBZS0Z1bWNfYU9taGtFMmlvbFltT3paRjRJcndRaUFQSVZDVV9qU1B2QmotX25vU2c"
+          "title": "TrendForce DRAM Spot Price 2026-12-24",
+          "url": "https://www.trendforce.com/price/dram/dram_spot"
         }
       ],
       "change_vs_prior": null,
       "fingerprint": "e72f7d9a182e4329",
       "status": "Partially fired",
-      "updated_date": "2026-12-17",
+      "updated_date": "2026-12-24",
       "fingerprint_algo": "v3-fired-status",
       "evidence_count": 0
     },
     "t1_efficiency_shock": {
-      "last_full_regen_date": "2026-12-17",
+      "last_full_regen_date": "2026-12-24",
       "current_status": "Fired",
-      "where_we_stand": "Fired (permanent). Google TurboQuant (March 24, 2026) established 6x KV-cache compression and 8x H100 speedup \u2014 a permanent algorithmic record. Cerebras Q4 transcript adds: the company explicitly states 'we believe memory shortages and the price increases associated with them will continue through 2028,' framing HBM scarcity as a competitive moat\u2026",
-      "latest_developments": "Samsung warns KV cache demand growing 2.5x/year through 2030; Cerebras Q4 transcript confirms HBM-avoidance architecture as sustained competitive moat, citing memory shortage persistence through 2028.",
+      "where_we_stand": "Fired. Google TurboQuant (March 24, 2026) \u2014 6x KV-cache compression, 8x speedup on H100 \u2014 remains the permanent anchor event (official Google Research blog, threshold 2x required, 8x delivered). Today adds corroborating but non-firing evidence: Google TPU Ironwood split-cache inference test showing ~20% per-host memory loss in disaggregated serving, and\u2026",
+      "latest_developments": "Google TPU Ironwood split-cache test (dual-prompt-host, ~20% cache loss per host) and AMD/Panmnesia CXL 3.2 pooling deployment both confirm memory disaggregation trend. No new 2x+ efficiency announcement from Google/OpenAI/Anthropic/Meta/DeepSeek today.",
       "relevant_links": [
         {
-          "title": "Samsung Warns: AI Inference KV Cache Demand Growing 2.5x a Year",
-          "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTFBCSXlTVTRzaTFuZ1NKNkNoTkc5QUdPY1QxclFrdG55bU1iLTRQQnlWV1dNUGtodllwTm5ZeEd3TGZsbndsX0RIcGtYVEY4dkJyUV9EMkw0YmNlazNKNkZxV1o3c2t3XzgzcXNrNE5hRDVzZDJZVXc"
+          "title": "Google TPU Inference Split Cache Test",
+          "url": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxOQVdhWmZoRkhFZ0dCMkxIWi1LWk5uWE12c1BPREFZVkg5Um1zdGdUeHB6ZHdwWEVoQkJEVGMwMFlHV1pWbVpjZHd6M0JmZlVXcTFTdkxyTEhyMloyYUEzZkxMcnFFN05TNFVjbkJFNnJHVHhyTWI2R29hU3FfMzBXR1BmUy1qRnhLenhtT3VmVDM2Q1FpRGdVTjdJZnk3c3ZwZ1lXQmJfT05Xc2hubDdqYnBGNlpjbGtTSW1vV1Mta1BhREp5V2JuM2IwOGF5TnEw"
         },
         {
-          "title": "SK Hynix unveils next-generation HBM STCO platform at IEDM 2026",
-          "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE5vRmg2WUdBV3ZscmJubFZKbnFCdDZ6NTIyR3NnLWYyQjZNT2pMclVUQWVTMVlSM2lVZTQzWFl2TEszX3lhdjFiLWE1Y1VRVHlDaEtveEc3QzBaaGZnV1E0"
+          "title": "AMD and Panmnesia CXL 3.0 Memory Pooling",
+          "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxOX05YcklFalFHbUJ1VTNuZVBaZ0JKd2VtMUo5VWZVajBHb2ktS2pvZHhGdDdWWFdzT0dUazZiWkhXX0ZwSDl4UEcyQWtIZ0lORXJQTW1JZEtqXzlCdTZSTHNXR0ZkQlM5RUQ2WmpaMmY1Q3RxMTJyTS1kclNyQTJJYWhCZk5EbkZuazR3V3QyUG0"
         }
       ],
       "change_vs_prior": null,
       "fingerprint": "614aa365f41e275a",
       "status": "Fired",
-      "updated_date": "2026-12-17",
+      "updated_date": "2026-12-24",
       "fingerprint_algo": "v3-fired-status",
-      "evidence_count": 6
+      "evidence_count": 1
     },
     "t1_lead_times": {
       "last_full_regen_date": "2026-12-19",
@@ -89,20 +89,24 @@
       "evidence_count": 0
     },
     "t1_oem_inventory": {
-      "last_full_regen_date": "2026-12-17",
+      "last_full_regen_date": "2026-12-24",
       "current_status": "Fired",
-      "where_we_stand": "Fired. TrendForce Q3 2025 documented supplier inventory ~2-3 weeks vs OEM/buyer inventory ~10 weeks \u2014 a 7+ week gap satisfying the stitched trigger (both sides confirmed). Dell Q4 transcript (2026-Q4) escalates the signal: 'demand continues to exceed supply; gap between component supply and end-user demand continues to widen,' with AI\u2026",
-      "latest_developments": "Dell Q4 transcript confirms demand-supply gap widening with AI server backlog at $132.3B. No inventory normalization data contradicts the fired condition.",
+      "where_we_stand": "Fired. TrendForce Q3 2025 (Sept 1, 2025): supplier inventory 2-3 weeks, OEM/buyer inventory 10 weeks \u2014 7+ week gap, both sides confirmed simultaneously. Reversal requires buyer inventory <5 weeks OR supplier inventory >5 weeks (gap <3 weeks). Today's Dell Q4 transcript explicitly states 'demand continues to exceed supply; gap between\u2026",
+      "latest_developments": "Dell Q4 transcript: demand-supply gap widening, AI server backlog $132.3B. No new TrendForce inventory weeks print today. Signal persists on quarterly cadence; no reversal condition met.",
       "relevant_links": [
         {
-          "title": "Dell Q4 2026 Earnings \u2014 demand-supply gap widening language",
-          "url": "https://finance.yahoo.com/quote/DELL/earnings-calls/"
+          "title": "Dell Q4 2026 Earnings \u2014 Demand-Supply Gap Commentary",
+          "url": "https://investors.dell.com"
+        },
+        {
+          "title": "TrendForce Q3 2025 Memory Inventory Report",
+          "url": "https://www.trendforce.com"
         }
       ],
       "change_vs_prior": null,
       "fingerprint": "614aa365f41e275a",
       "status": "Fired",
-      "updated_date": "2026-12-17",
+      "updated_date": "2026-12-24",
       "fingerprint_algo": "v3-fired-status",
       "evidence_count": 0
     },
@@ -173,30 +177,30 @@
       "evidence_count": 0
     },
     "t2_capex_parabolic": {
-      "last_full_regen_date": "2026-12-17",
+      "last_full_regen_date": "2026-12-24",
       "current_status": "Fired",
-      "where_we_stand": "Fired (latched, irreversible). Aggregate 2026 hyperscaler CapEx >$725B confirmed across MSFT/GOOGL/AMZN/META. Amazon Q4 transcript guides 2027 'meaningfully higher' than $220B 2026 guidance. Alphabet Q4 guides 2027 CapEx to increase significantly. Oracle raises FY2027 CapEx to $90-95B (from $70B), calling FY2027-28 'peak CapEx years.' Applied Materials Q4 transcript: 'Cloud CapEx expected to increase more than 50% in 2027 to well over $1 trillion; WFE demand up more than 30% YoY in 2027.' Samsung adds $133B Texas commitment (three 2nm fabs). SK Hynix breaks ground on $4B Indiana AI memory plant. These\u2026",
-      "latest_developments": "Samsung $133B Texas capex (three 2nm fabs, CNBC 2026-12-16); SK Hynix $4B Indiana groundbreaking (2026-12-16); Applied Materials Q4 transcript: cloud CapEx >$1T in 2027, WFE +30% YoY.",
+      "where_we_stand": "Fired (latched \u2014 cannot revert). Aggregate 2026 hyperscaler CapEx: $725B+ confirmed across MSFT/GOOGL/AMZN/META earnings cycle. Amazon Q4 transcript: 2027 CapEx 'meaningfully higher' than $220B 2026 guidance. Alphabet Q4: 2027 CapEx to 'increase significantly.' Applied Materials Q4: cloud CapEx expected >50% growth in 2027 to 'well over $1 trillion.' Oracle Q3: FY2027-2028 declared 'peak CapEx years' with guidance raised to $90-95B. Today: SK Hynix commits $10B AI semiconductor fund through 2027 (\u00a513.4T won), adding memory-maker-side CapEx on top of hyperscaler spend. OpenAI $90B 2027 compute bill disclosed. The parabola deepens; supply\u2026",
+      "latest_developments": "SK Hynix $10B AI fund through 2027 announced today. OpenAI $90B 2027 compute bill reported. Amazon Q4 transcript confirms 2027 CapEx 'meaningfully higher' than $220B. All directional confirmations of the latched Fired status.",
       "relevant_links": [
         {
-          "title": "Samsung ups Texas investment to $133B, three more chip fabs",
-          "url": "https://www.cnbc.com/2026/12/16/samsung-texas-chip-fab-expansion.html"
+          "title": "SK Hynix $10B AI Semiconductor Fund \u2014 Korea Herald",
+          "url": "https://www.koreaherald.com/article/10979275"
         },
         {
-          "title": "SK Hynix breaks ground on $4B Indiana AI memory plant",
-          "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxNSXVuVU11LW9kN3RQem9lN2ZBeU9hSHJrMFZ4WlhuczRsVnNsUl96T2lSamxUenR4OWFDXzFnai03RVl2cy1pRWFXdjJUWTZIRzQzRlhKc2ZtWnVvVlJ1UHFWM1NYbEs1b3kyN1NJVExFZC1xOVJzcE1iYW92MmFLZkRjVDJtY20xSHNKWjZqa0M2R1d1d0QyMFZKMHRFd1JBaHRxUDlQeDBobEZJNDJpaUNqUQ"
+          "title": "OpenAI $90B 2027 Compute Bill",
+          "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxPSE9qX2FSOWY2QTh3cmVCeTJHeXV2bDhQUk1IWXAzMTl6dk5TWWxiamUzbF90QXRrZTdwZk9hRXkwOGdoYzNsSDJvMUh6LXJobDlqZ0pDMUJSTVRjejRfVXZjaUZwdFk1eVU2ZzZWSHpYcXhUVkFrc0EtREg0WlVsZ1pvZlRMdzVk"
         },
         {
-          "title": "Applied Materials Q4 2026 \u2014 cloud CapEx >$1T in 2027",
-          "url": "https://finance.yahoo.com/quote/AMAT/earnings-calls/"
+          "title": "SK Hynix $10B AI Plan + Q3 Results \u2014 TradingView",
+          "url": "https://news.google.com/rss/articles/CBMi9wFBVV95cUxQNURRTVNaOEVZVVhIVnpDRWFIX0VoUVgxWmp0V2lJUXNmazltUHM1dUh0cFc0TWlxSGVYYTlpaVU5OVo5SUE1WUZMYU5JWmFCZGpYTzJBaWdybWFsM0RMb1dUckZESk1nZjJUcnY1TEhxTnNZbFdvMkhyOFAtWjV5d2xpcWVNZmZldUpRa0lmOThreEFZc1Qtc1UtWVdnQkcyYUlHOG5ONnVxQVdZX05ROVMzbUgyN0gxZTdZUERPQkEzT0VxWGp2dXRTMWR6eXZ3RGZTcmF0enpCaTMwcGEyNkZGSlk2MzJVeVRVT3FJYm1PNE9JZlB3"
         }
       ],
       "change_vs_prior": null,
       "fingerprint": "614aa365f41e275a",
       "status": "Fired",
-      "updated_date": "2026-12-17",
+      "updated_date": "2026-12-24",
       "fingerprint_algo": "v3-fired-status",
-      "evidence_count": 1
+      "evidence_count": 0
     },
     "t2_eps_revisions": {
       "last_full_regen_date": "2026-12-22",
