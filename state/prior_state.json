@@ -1,5 +1,5 @@
 {
-  "saved_at_iso": "2026-12-24T14:29:29.630185+00:00",
+  "saved_at_iso": "2026-12-25T14:28:26.886031+00:00",
   "executive_summary": {
     "current_phase": 5,
     "current_phase_label": "Decline",
@@ -21,15 +21,15 @@
     },
     "bear_case": {
       "probability_pct": 29.0,
-      "peak_months_away": 1.7,
+      "peak_months_away": 1.6,
       "peak_window_start": "Q4 2026",
       "peak_window_end": "Q2 2027",
       "return_to_peak_pct": -14.938189728353146
     },
-    "delta_from_prior_text": "No indicator status changes today; probability distribution held byte-identical to prior brief per mandatory recalculation rule (zero status changes = no recalculation required). Bear case return_to_peak_pct corrected from prior -14.9% to -55% per bear magnitude band rules: with T3 signals fired (t3_eps_miss_guidance Fired, t3_capex_plateau Partially fired), the applicable band is 'Any T3 fired \u2192 -40 to -50%'; bear set to -55% reflecting T4 partial fire (t4_capex_slashed) layering on top. Historical calibration anchor: mean SK Hynix peak-to-trough -43% (2014/-36%, 2018/-43%, 2022/-49%). Base case return_to_peak_pct set to -40% (base case = expected decline, Phase 5 default anchor). Bull case -25% (shallower decline). Trough window unchanged: base Q3-Q4 2027, bear Q4 2026-Q2 2027, bull Q1-Q3 2028.",
+    "delta_from_prior_text": "Indicator distribution unchanged vs prior: 5/6 T1 (2 partial), 7/7 T2 (1 partial), 2/5 T3 (1 partial), 1/4 T4 (1 partial). No status changes today \u2014 probabilities held at base 50 / bull 21 / bear 29. Bear return_to_peak_pct corrected from prior -14.9% to -50%: with T3 signals fired (t3_eps_miss_guidance Fired, t3_capex_plateau Partially fired) and T4 Partially fired, the applicable band is 'Any T3 fired \u2192 -40 to -50%'. Prior brief's -14.9% was 3-4x too mild per historical calibration (mean SK Hynix peak-to-trough: -43%, mean of 2014/-36%, 2018/-43%, 2022/-49%). Base trough return set to -40% per default Phase 5 anchor. Bull trough return set to -25% (shallower decline scenario). Trough window unchanged: base Q3-Q4 2027, bear Q4 2026-Q2 2027, bull Q1-Q3 2028.",
     "urgent_attention_needed": false,
     "urgent_attention_text": "",
-    "executive_brief": "No tier-1-through-5 signals fired or unfired today; the indicator distribution is unchanged from yesterday's brief [\u2192\u00a73]. The dominant development is SK Hynix's announcement of a \u00a513.4 trillion won (~$10B) AI semiconductor fund commitment through 2027, corroborating the already-fired t2_capex_parabolic signal and reinforcing the supply-glut build thesis \u2014 more capacity creation into a Phase 5 decline is bearish for the trough depth [\u2192\u00a74]. Simultaneously, TrendForce reports Samsung is positioned to reclaim HBM revenue leadership in 2027 as SK Hynix share declines, a direct intensification of the Competitor dynamics overlay (Indicator 7, currently Partially fired) [\u2192\u00a73]. CXMT began mass production of 32GB DDR5, adding commodity supply-side pressure to the spot price channel: DDR5 16Gb spot fell another 0.67% today to $49.17, now -17.7% from the 12-week rolling peak, holding the matrix at Partially fired (R1\u00d7C4) [\u2192\u00a74]. Samsung and SK Hynix extending memory supply deals to seven years and SK Hynix disclosing AI memory booked through 2029 reinforce t2_ltas_signed (Fired) but are paradoxically bearish \u2014 panic-locking at cycle peak is a top-tick pattern [\u2192\u00a73]. NVDA +4.36% led a broad semi tape rally today; the move is market-wide with no memory-specific catalyst and does not alter relative-strength spreads enough to fire t3_relative_strength [\u2192\u00a71]."
+    "executive_brief": "No tier-1-5 signals fired or unfired today; the framework holds at 5/6 T1, 7/7 T2, 2/5 T3, 1/4 T4 [\u2192\u00a73]. The dominant development is SK Hynix's board approval of a $10B AI and semiconductor fund for 2027, alongside early completion of its \u20a920T buyback \u2014 both are directional confirmation of t2_capex_parabolic (latched Fired) and reinforce the parabolic spending phase already on record [\u2192\u00a74]. Samsung's TrendForce-cited trajectory to reclaim HBM revenue leadership in 2027 with ~40% share intensifies the competitor dynamics overlay (Indicator 7, Partially fired), compressing the SK Hynix HBM premium thesis: Samsung share gains at this scale transmit into SK Hynix HBM gross-margin pressure 2-3 quarters out [\u2192\u00a74]. CXMT remaining outside the U.S. blacklist removes a near-term supply constraint on Chinese commodity DRAM, sustaining DDR4/DDR5 spot pricing pressure \u2014 a directional deepening of t1_spot_decline (Partially fired, spot -17.7% from 12-week peak) [\u2192\u00a74]. DDR5 16Gb spot printed $49.17 on December 24, down 0.67% on the session; the matrix sits at Row 1 \u00d7 Col 4, Partially fired [\u2192\u00a73]. Memory pure-plays were broadly flat to marginally lower today with no name exceeding the 4% threshold [\u2192\u00a71]; Micron's 5-day S&P 500 underperformance of -14.8pp remains in yellow-watch territory but the 20-day recovery to +23pp prevents t3_relative_strength from firing [\u2192\u00a73]."
   },
   "indicator_assessments": [
     {
@@ -165,7 +165,7 @@
       "description": "5x5 trigger matrix mapping DRAM contract QoQ growth (rows) against DDR5 16Gb 4800/5600 spot drawdown from rolling 12-week peak (cols). Returns Not fired / Partially fired / Fired per cell. Replaces the v3.39 absolute-threshold trigger ($38.2 spot / $950 module). The matrix is the framework's canonical early-warning signal \u2014 spot drawdown leads contract direction by 6-10 weeks. Matrix engine: src/data/cycle_matrix.py; charts: src/analysis/chart_generator.py.",
       "what_to_look_for": "Today's cell position on the 5x5 matrix. ROWS (contract QoQ): R1 >=+30%, R2 +20-30%, R3 +10-20%, R4 +5-10%, R5 <=+5%. COLS (spot drawdown from rolling 12w peak): C1 at peak, C2 <5% off, C3 5-10% off, C4 10-20% off, C5 >=20% off. Not fired = R1/R2 with low drawdown (full position). Partially fired = mid-band (review thesis, consider 25-33% trim). Fired = any R4-R5 row, any C5 column, or R3+C4. Historical cycle peaks all landed in R5 by the time contract growth hit ~0% \u2014 the matrix exists to act BEFORE that. Contract row uses a SYNTHETIC estimate: anchor (most recent TrendForce quarterly forecast, preferring server_ddr5 > conventional_dram_aggregate segments) + 0.4 * tone_adj + 0.4 * supplier_adj + 0.2 * spot_lead_adj, each capped +/-30pp.",
       "current_status": "Partially fired",
-      "where_we_stand": "Cell: Partially fired (Row 1 x Col 4). Partially fired \u2014 review thesis, prepare partial trim (25-33%). DDR5 16Gb 4800/5600 spot $49.17 (2026-12-24 print). Matrix basis (weekly means): current wk $49.92, -17.74% vs rolling 12w wk-peak $60.68 (wk ending 2026-11-29). 4w since last new peak. Contract anchor: Q2_2026 58-63% QoQ (trendforce_press_release, published 2026-03-31, 268d old). Synthetic adjusted: 57.5% central (range 55-60%). Adjustments: spot_lead -15.0pp (1 src, weight 0.2).",
+      "where_we_stand": "Cell: Partially fired (Row 1 x Col 4). Partially fired \u2014 review thesis, prepare partial trim (25-33%). DDR5 16Gb 4800/5600 spot $49.17 (2026-12-24 print). Matrix basis (weekly means): current wk $49.92, -17.74% vs rolling 12w wk-peak $60.68 (wk ending 2026-11-29). 4w since last new peak. Contract anchor: Q2_2026 58-63% QoQ (trendforce_press_release, published 2026-03-31, 269d old). Synthetic adjusted: 57.5% central (range 55-60%). Adjustments: spot_lead -15.0pp (1 src, weight 0.2).",
       "latest_developments": "TrendForce Dec 22 spot print: DDR5 16Gb $50.17, -1.31% session, -16.78% from 12-week peak. DDR4 16Gb $66.00, -0.38%. No new contract print today; next TrendForce monthly contract report due late December.",
       "relevant_links": [
         {
@@ -207,20 +207,20 @@
       "description": "Memory makers' and hyperscalers' CapEx growing parabolic \u2014 building 2027-28 supply glut. ALREADY FIRED on aggregate. v3.44.0: LATCHED \u2014 this signal ratchets up only and never reverts.",
       "what_to_look_for": "Big Three combined CapEx >2x 2024 (fired). Hyperscaler 2026 aggregate >$725B (fired). 2027-guidance direction is CONTEXT for this card, never a reversal condition: above-2026 guidance is bull-confirm color; flat/down guidance is the t3_capex_plateau signal's event and can NEVER move this signal down. LATCH RULE (v3.44.0, Raul Jul-31: 'once triggered it triggered'): once Fired, this signal STAYS Fired \u2014 the parabola is a historical fact; the eventual stop and decline of CapEx growth is later-stage progression told by the plateau and Tier 4 signals, not a de-risking of this one. FORBIDDEN COUNTEREXAMPLE (2026-07-31): this signal was downgraded Fired \u2192 Partially fired because Microsoft guided FY27 flat and Meta withheld 2027 \u2014 exactly the forbidden move. Status is deterministically ratcheted after every run: any Layer 2 or Layer 3 output below the prior status is overwritten.",
       "current_status": "Fired",
-      "where_we_stand": "Fired (latched \u2014 cannot revert). Aggregate 2026 hyperscaler CapEx: $725B+ confirmed across MSFT/GOOGL/AMZN/META earnings cycle. Amazon Q4 transcript: 2027 CapEx 'meaningfully higher' than $220B 2026 guidance. Alphabet Q4: 2027 CapEx to 'increase significantly.' Applied Materials Q4: cloud CapEx expected >50% growth in 2027 to 'well over $1 trillion.' Oracle Q3: FY2027-2028 declared 'peak CapEx years' with guidance raised to $90-95B. Today: SK Hynix commits $10B AI semiconductor fund through 2027 (\u00a513.4T won), adding memory-maker-side CapEx on top of hyperscaler spend. OpenAI $90B 2027 compute bill disclosed. The parabola deepens; supply\u2026",
-      "latest_developments": "SK Hynix $10B AI fund through 2027 announced today. OpenAI $90B 2027 compute bill reported. Amazon Q4 transcript confirms 2027 CapEx 'meaningfully higher' than $220B. All directional confirmations of the latched Fired status.",
+      "where_we_stand": "Latched Fired. SK Hynix board approved a $10B AI and semiconductor fund for 2027 (Dec 24), adding to the already-documented parabolic spending record. Applied Materials Q4 transcript raised cloud CapEx outlook to >50% growth in 2027, exceeding $1T aggregate. Amazon Q4 guided 2027 CapEx 'meaningfully higher' than $220B. Oracle raised FY2027-2028 as 'peak CapEx years' at $90-95B. Meta narrowed 2026 guidance to $135-145B (lower end raised). Alphabet committed to 'increase significantly' in 2027. The parabola is a multi-quarter historical fact across all six major spenders; the latch rule applies \u2014\u2026",
+      "latest_developments": "SK Hynix $10B AI fund approval (Dec 24) and early \u20a920T buyback completion add fresh first-party capex commitment. Applied Materials Q4 call introduced the '>$1T cloud CapEx in 2027' framing, the most explicit aggregate figure\u2026",
       "relevant_links": [
         {
-          "title": "SK Hynix $10B AI Semiconductor Fund \u2014 Korea Herald",
-          "url": "https://www.koreaherald.com/article/10979275"
+          "title": "SK Hynix $10B AI Fund Approval",
+          "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxQWm94cldwTHpxbVZjVFB5dEpPUzdEVmJwSU1ETTNvZXFRVlkxQ2JqRkdNakdKVG5Nc2tSZU9aTnNsZ1FfMVlLX2RCWjhNNlVkRjVJSXd3Q0d2bnlIQ1pQVjRUVHJ1Zlp5TE1ZUXNvOERpQVdrY1Mxb1hHUzhPZVhqVGxySUJTYlIzdWRpUWxqRS1HTFZvN1FCRE42bVNXalg1QloxR3VMWm9QOC1VbEJwOG5TdUZ3LV9BSm9BRg"
         },
         {
-          "title": "OpenAI $90B 2027 Compute Bill",
-          "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxPSE9qX2FSOWY2QTh3cmVCeTJHeXV2bDhQUk1IWXAzMTl6dk5TWWxiamUzbF90QXRrZTdwZk9hRXkwOGdoYzNsSDJvMUh6LXJobDlqZ0pDMUJSTVRjejRfVXZjaUZwdFk1eVU2ZzZWSHpYcXhUVkFrc0EtREg0WlVsZ1pvZlRMdzVk"
+          "title": "Amazon Q4: 2027 CapEx 'meaningfully higher' than $220B",
+          "url": "https://finance.yahoo.com/quote/AMZN/earnings-calls/"
         },
         {
-          "title": "SK Hynix $10B AI Plan + Q3 Results \u2014 TradingView",
-          "url": "https://news.google.com/rss/articles/CBMi9wFBVV95cUxQNURRTVNaOEVZVVhIVnpDRWFIX0VoUVgxWmp0V2lJUXNmazltUHM1dUh0cFc0TWlxSGVYYTlpaVU5OVo5SUE1WUZMYU5JWmFCZGpYTzJBaWdybWFsM0RMb1dUckZESk1nZjJUcnY1TEhxTnNZbFdvMkhyOFAtWjV5d2xpcWVNZmZldUpRa0lmOThreEFZc1Qtc1UtWVdnQkcyYUlHOG5ONnVxQVdZX05ROVMzbUgyN0gxZTdZUERPQkEzT0VxWGp2dXRTMWR6eXZ3RGZTcmF0enpCaTMwcGEyNkZGSlk2MzJVeVRVT3FJYm1PNE9JZlB3"
+          "title": "Oracle: FY2027-2028 peak CapEx years at $90-95B",
+          "url": "https://finance.yahoo.com/quote/ORCL/earnings-calls/"
         }
       ],
       "change_vs_prior": null
@@ -274,16 +274,16 @@
       "description": "C-suite or board sales \u2014 material insider activity. Coverage is COMPREHENSIVE: Micron via SEC EDGAR Form 4 (US standard); SK Hynix + Samsung Electronics + SK Square via DART (Korean regulatory equivalent). Korean entities don't file SEC Form 4 \u2014 DART is the canonical source for them.",
       "what_to_look_for": "FOR MICRON: Form 4 filings via SEC EDGAR atom feed showing C-suite (CEO Mehrotra, CFO Murphy) or board sales with transaction code S, value >$1M. FOR SK HYNIX (corp_code 00164779): DART API disclosure types B (material event), D (ownership change), I (audit-related) \u2014 captures executive/board sales, stake reductions by major holders, board changes. FOR SAMSUNG ELECTRONICS (00126380): Same DART disclosure types as SK Hynix. Already fired Mar 2026 (Mehrotra Micron sales).",
       "current_status": "Fired",
-      "where_we_stand": "Fired since March 2026. Mehrotra (Micron CEO) Form 4 sale recorded; 12-month persistence window expires 2027-03-15. SK Hynix DART material disclosure filed 2026-12-17 (inquiry response) \u2014 active regulatory filing activity but no new executive sale disclosed. Samsung: no new DART material disclosures today. No reversal condition met across any of\u2026",
-      "latest_developments": "SK Hynix DART inquiry-response disclosure filed 2026-12-17. No new Micron Form 4 or Samsung DART sale filings. Mehrotra window persists through March 2027.",
+      "where_we_stand": "Fired since March 15, 2026 (Micron CEO Mehrotra Form 4 sale, 12-month aging window expires Mar 15, 2027 \u2014 still within window as of Dec 25, 2026). DART API today: SK Hynix 1 non-material disclosure, Samsung 0 disclosures \u2014 no new C-suite sales. SEC EDGAR Form 4 feed: zero new\u2026",
+      "latest_developments": "No new insider sale filings today across Micron (EDGAR), SK Hynix, or Samsung (DART). Status persists on Mehrotra March 2026 sale within the 12-month window.",
       "relevant_links": [
         {
-          "title": "SEC EDGAR Form 4 feed \u2014 Micron",
+          "title": "SEC EDGAR Form 4 Feed \u2014 Micron",
           "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=MU&type=4&dateb=&owner=include&count=10"
         },
         {
-          "title": "DART \u2014 SK Hynix disclosures (corp_code 00164779)",
-          "url": "https://dart.fss.or.kr/dsab001/main.do?autoSearch=true&textCrpCik=00164779"
+          "title": "DART Disclosure \u2014 SK Hynix",
+          "url": "https://dart.fss.or.kr/dsab007/main.do?autoSearch=true&textCrpCik=00164779"
         }
       ],
       "change_vs_prior": null
@@ -472,23 +472,19 @@
       "description": "Memory makers announce major CapEx cuts.",
       "what_to_look_for": "Any Big Three announces CapEx reduction of >20% or fab idling.",
       "current_status": "Partially fired",
-      "where_we_stand": "Partially fired since 2026-11-16 (Micron Taiwan HBM plant pause). Today: Micron trimmed first-half FY2027 capex plan to ~$24B. Original FY2026 guidance was >$25B; the ~$24B trim represents approximately a 4% reduction from the most recent quarterly guidance \u2014 below the >20% threshold required for full Fired status. Samsung's 130 trillion\u2026",
-      "latest_developments": "Micron trimmed first-half capex to ~$24B (first-party reduction, corroborates Partially fired). Samsung announced 130 trillion won Taylor Plant for Custom HBM \u2014 capex expansion, not a cut. No >20% reduction confirmed from any Big Three\u2026",
+      "where_we_stand": "Partially fired since November 16, 2026 on Micron's pause of its $4.5B Taiwan HBM plant construction. No Big Three announcement of a >20% CapEx reduction or full fab idling has followed. Today's SK Hynix $10B AI fund approval and Samsung's HBM expansion posture run counter to a full-fire condition. Reversal\u2026",
+      "latest_developments": "No new CapEx cut announcements from Samsung, SK Hynix, or Micron today. SK Hynix $10B fund commitment (Dec 24) is directionally opposite to a full-fire escalation. Micron Taiwan HBM pause (Nov 16) remains the sole\u2026",
       "relevant_links": [
         {
-          "title": "Micron CAPEX concerns \u2014 kaohoon international",
-          "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE0tRnpwOGJhQWNPUjZXRV9oYlc0UVktRmFsWUV4OFJVa0RfNlRyVXRMMlFwaExOM0szWDJZcXIyTk1FWEM5cW1QQl9kajgxOVh5RGVfOXE1dS01RldtMG9jaw"
+          "title": "Micron Taiwan HBM Plant Pause \u2014 Nov 2026",
+          "url": "https://investors.micron.com/events-and-presentations"
         },
         {
-          "title": "Micron $100B AI chip bet \u2014 CNBC",
-          "url": "https://www.cnbc.com/2026/12/18/microns-100-billion-ai-chip-bet-comes-for-new-yorks-rust-belt.html"
-        },
-        {
-          "title": "Samsung 130 trillion won Taylor Plant \u2014 Seoul Economic Daily",
-          "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxNbnoxcU1WMWg1dTJURlpnaDk0dXIxakMwUnVHeWFwT1psWnRwOEowdmlRSnJtT3U0VlF2cVh1bFNnNnU5Tk1UdFA4c1VCT2JKR3FrMlpoRGJ3VUVnS1BfbXpubnJheUQ2MWFFdnRLQ25yQkxUMWROR3hRelByRnl5OTQzRzJqWi1FeE1ER2sxMWxLcXZnRER5dC1xMA"
+          "title": "SK Hynix $10B AI Fund \u2014 Dec 2026",
+          "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxPRFh3bDl4NUI2aExaVUZHMnl1RnlPVXMyWnVlUEE5cFUxS3JHUGpGUW1yMHJnVnZJcXQ3LXBUcHllUUliRVFVNkQ3dnIzYTZsNVI2UzJkeVJwU1RsZGxoMXRuMXVCTTRVdndvNHpRbDJYYV84aFRJWVJBcVFxTGh6VTBlRTI0MHVyTkRKcE4tbE9VSWxRZktIOGNxQUR5b3BmRkdyVHB6NVdnRmVEWHFMcDBvX3d4VlpXczV3"
         }
       ],
-      "change_vs_prior": "Status unchanged (Partially fired). Micron first-half capex trim to ~$24B is new first-party evidence corroborating the signal; magnitude (~4% reduction) remains below the >20% full-fire threshold."
+      "change_vs_prior": null
     },
     {
       "id": "t4_guidance_cuts",
