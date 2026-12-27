@@ -51,6 +51,7 @@ from src.data.news import NewsItem
 from src.data.estimates import EstimateSnapshot
 from src.data.prices import PerformanceMetrics
 from src.diagnostics import DiagnosticsCollector, SourceFetchStatus
+from src.run_recorder import record, usage_of
 from src.analysis.prose_cache import (
     load_prose_cache,
     save_prose_cache,
@@ -1112,7 +1113,7 @@ def haiku_triage_news(
 
     _relevance_merged = _log_triage_relevance(parsed, triage_path)
 
-    return NewsTriage(
+    triage = NewsTriage(
         relevant_news=parsed.get("relevant_news", []),
         # v3.4.8 — Defensive BrokerAction construction. The previous
         # comprehension `[BrokerAction(**a) for a in ...]` crashed with
@@ -1130,6 +1131,9 @@ def haiku_triage_news(
         # on one map.
         indicator_relevance=_relevance_merged,
     )
+    # v3.47.2 — copy for the silent test; no-op unless it is switched on.
+    record("sorted", lambda: {**asdict(triage), **usage_of(response)})
+    return triage
 
 
 def _log_triage_relevance(parsed: dict, triage_path: str) -> dict:
@@ -2579,6 +2583,7 @@ def sonnet_analyze(
             )
     except Exception:
         pass  # usage logging is non-essential; don't let it fail the run
+    record("usage", lambda: {"step": "write", **usage_of(response)})
 
     raw = _strip_code_fence(response.content[0].text)
     # v3.38.4: same json_repair fallback pattern as Haiku triage. Sonnet
@@ -2759,6 +2764,11 @@ def sonnet_analyze(
                 f"populated Section 5 from {len(_key_news)} Haiku-triaged "
                 "items instead (likely a JSON-break dropping the field)."
             )
+
+    # v3.47.2 — which headlines the report points to; for the silent test only.
+    record("report", lambda: {
+        "key_news": _key_news,
+        "links": {a.id: a.relevant_links for a in assessments}})
 
     return BriefAnalysis(
         executive_summary=exec_summary,
@@ -3307,6 +3317,7 @@ def _call_haiku_json_v3397(client, system_prompt: str, user_msg: str,
     except Exception as e:
         logger.error(f"Haiku call failed (v3.39.7 extraction): {e}")
         return None
+    record("usage", lambda: {"step": "price articles", **usage_of(response)})
     if not response.content:
         return None
     text = response.content[0].text.strip()

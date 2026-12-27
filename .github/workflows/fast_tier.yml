@@ -2,6 +2,9 @@ name: Memory Cycle Brief — Fast Tier (daily delivery)
 
 # Revision history (most recent at top — inline markers throughout the file
 # detail the specific section a revision touched):
+#   v3.47.2   (2026-12-27) — SILENT TEST of leaner news steps: last step of
+#                            the job, after the brief is sent and saved. For
+#                            five complete days; the brief is unchanged.
 #   v3.47.1   (2026-12-27) — FROZEN RUN: the concurrency guard (step 4) no
 #                            longer defers to runs listed as active for more
 #                            than two hours, and never holds back a manual
@@ -398,6 +401,9 @@ jobs:
           # right now" — testing fixes, validating a release, recovering
           # from a botched run — so auto-bypass is the right default.
           FORCE_RUN: ${{ github.event_name == 'workflow_dispatch' && '1' || '' }}
+          # v3.47.2: the run leaves a copy of its news decisions here, for the
+          # silent test at the end of this job. Not part of the repository.
+          NEWS_SHADOW_DIR: ${{ runner.temp }}/news_shadow
         run: |
           python -m src.fast_tier
 
@@ -509,6 +515,34 @@ jobs:
             fi
             echo "Push succeeded on retry."
           fi
+
+      # v3.47.2: silent test of the leaner news steps, see src/news_shadow.py.
+      # Starts only after the report was sent and its state was saved, so it
+      # cannot delay, change or repeat the report, and a fault here does not
+      # fail the job. Stops by itself after five complete days.
+      - name: Silent test of the leaner news steps
+        if: ${{ steps.gate.outputs.run == 'true' && success() }}
+        continue-on-error: true
+        timeout-minutes: 25
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          HAIKU_MODEL_OVERRIDE: ${{ secrets.HAIKU_MODEL_OVERRIDE }}
+          NEWS_SHADOW_DIR: ${{ runner.temp }}/news_shadow
+        run: |
+          python -m src.news_shadow
+          git add state/news_shadow 2>/dev/null || true
+          if git diff --staged --quiet; then
+            echo "Nothing to save."
+            exit 0
+          fi
+          git commit -m "Silent test of the leaner news steps $(date -u +%Y-%m-%d)"
+          for attempt in 1 2 3; do
+            if git pull --rebase origin main && git push; then
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::warning title=Silent test::result not saved, push failed"
 
       - name: Create issue on critical failure
         if: failure()

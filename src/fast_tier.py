@@ -158,6 +158,7 @@ from src.analysis.chart_generator import (
 from src.data.cycle_matrix import evaluate_matrix, MatrixVerdict
 from src.email_module.template import build_email_html
 from src.email_module.sender import send_email
+from src.run_recorder import record
 
 import anthropic
 
@@ -261,6 +262,7 @@ def run_fast_tier() -> int:
     """Execute the fast-tier pipeline. Returns exit code (0 = success)."""
     today = date.today()
     started_at = datetime.now(UTC)
+    record("start", lambda: {})     # v3.47.2 — for the silent test; no-op unless switched on
 
     # ----- Step 0a: Pre-flight state refresh (v3.39.7.4) -----
     # Ensure the local checkout reflects origin/main BEFORE we read

@@ -1,3 +1,26 @@
+# v3.47.2 (2026-12-27) — silent test of leaner news steps
+
+Step 2 of the move to a weekly report, first half: measure before anything
+changes. The daily brief itself is unchanged.
+(1) WHAT RUNS — after the brief is sent and saved, the same headlines go
+through leaner steps (src/analysis/lean_news.py) with the same small model
+and the same scoring rules: 50 headlines per question instead of 10, one line
+per answer without a written reason, every kept headline sorted instead of
+the first 120, all of it as half-price batches. A signal question is asked
+again only if its news block differs from today's.
+(2) WHAT IS KEPT — state/news_shadow/<date>.json and <date>_headlines.jsonl:
+headlines kept, lost and used in the brief, analyst moves, price comments,
+events, all 25 signal statuses, and the cost of both versions as reported by
+the AI service. The brief never reads that folder.
+(3) LIMITS — never at full price, at most $0.30 a day (about 0.10 expected),
+20 minutes, and a fault never fails the job. Ends by itself after five
+complete days, on 31 January at the latest.
+(4) HOW — src/run_recorder.py copies what the live steps saw and answered,
+only when NEWS_SHADOW_DIR is set; only fast_tier.yml sets it.
+- Checked: the complete brief run offline with the old and the new code gives
+  the same email, saved state and AI questions.
+- Tests: +30. Failing set identical (41 known ones).
+
 # v3.47.1 (2026-12-27) — frozen run no longer blocks the brief · research twice a year · start-time test
 
 Step 1 of the move to a weekly report. The daily brief itself is unchanged.

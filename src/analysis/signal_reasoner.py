@@ -52,6 +52,7 @@ from typing import Any, Optional
 from anthropic import Anthropic
 
 from src.config import INDICATORS, COMPANY_SPECIFIC_INDICATORS, HAIKU_MODEL, LLM_TEMPERATURE, Indicator
+from src.run_recorder import record, usage_of
 
 logger = logging.getLogger("memory_cycle_brief.signal_reasoner")
 
@@ -447,6 +448,16 @@ def _parse_l2_message(
     except Exception as e:
         logger.error(f"Layer 2 response parse failed for {indicator.id}: {e}")
         return None
+
+    # v3.47.2 — copy for the silent test; no-op unless it is switched on.
+    record("signal", lambda: {
+        "id": indicator.id,
+        "question": user_msg,
+        "news": [{"title": n.get("title"), "url": n.get("url"), "source": n.get("source")}
+                 for n in ev["relevant_news"]],
+        "status": parsed.get("fired_status", "Not fired"),
+        "reasons": parsed.get("fired_status_evidence", []),
+        **usage_of(resp)})
 
     # v3.4.3 — Layer 2 prompt observability (per-day audit JSONL).
     try:

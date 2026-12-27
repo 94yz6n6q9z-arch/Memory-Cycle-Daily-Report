@@ -44,6 +44,7 @@ except ImportError:  # pragma: no cover
     _dateutil_parser = None
 
 from src.diagnostics import DiagnosticsCollector
+from src.run_recorder import record, usage_of
 
 logger = logging.getLogger(__name__)
 
@@ -1086,6 +1087,7 @@ def score_relevance(
                 max_tokens=800,
                 messages=[{"role": "user", "content": prompt}],
             )
+            record("usage", lambda: {"step": "score", **usage_of(response)})
             raw = response.content[0].text.strip()
             if raw.startswith("```"):
                 raw = raw.split("```")[1]
@@ -1126,6 +1128,11 @@ def filter_relevant_news(
         items, tracked_analysts, tracked_companies, tracked_brokers,
         anthropic_client, haiku_model, tracked_concepts=tracked_concepts,
     )
+    # v3.47.2 — copy for the silent test; no-op unless it is switched on.
+    # Taken here because the loop below rewrites the summaries.
+    record("scored", lambda: {"min_score": min_score, "items": [
+        {**item.to_dict(), "score": score, "reason": reason}
+        for item, score, reason in scored]})
     kept = []
     dropped = []
     for item, score, reason in scored:

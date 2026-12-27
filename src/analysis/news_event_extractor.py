@@ -43,6 +43,7 @@ from src.config import (
     LLM_TEMPERATURE,
     USE_NEWS_EVENT_EXTRACTOR,
 )
+from src.run_recorder import record, usage_of
 
 logger = logging.getLogger(__name__)
 
@@ -322,6 +323,7 @@ def extract_and_log_news_events(
         parsed = json.loads(response.content[0].text)
         now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         entries = _entries_from_extractions(parsed, list(news_items), now_iso)
+        record("events", lambda: {"entries": entries, **usage_of(response)})
 
         today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
         log_path = log_dir / f"extraction_log_{today}.jsonl"
