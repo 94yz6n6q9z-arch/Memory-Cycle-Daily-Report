@@ -1,0 +1,29 @@
+# start_time_test.yml
+#
+# TEMPORARY. Answers one question before the weekly report relies on it:
+# if GitHub gets one start attempt per hour, how soon after Friday 22:00 UTC
+# (US market closed) does one of them really start?
+#
+# Each run writes its start time to its own log and nothing else: no checkout,
+# no secrets, no AI, no email, no saved data. The list of runs is the result.
+#
+# Pauses by itself on 31 January (month field "1,12"). Delete this file once
+# the weekly report has its own start, or it wakes up again next December.
+# Plan: WEEKLY_MIGRATION_PLAN.md, section 7 (branch claude/weekly-migration-plan).
+
+name: Start-time test (temporary, no AI, no email)
+
+on:
+  schedule:
+    - cron: "17 * * 1,12 *"
+
+permissions: {}
+
+jobs:
+  start-time:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Write the start time
+        run: |
+          date -u "+Started: %A %Y-%m-%d %H:%M:%S UTC. Planned: minute 17 of every hour."

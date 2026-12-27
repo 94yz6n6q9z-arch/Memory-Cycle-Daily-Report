@@ -1,3 +1,23 @@
+# v3.47.1 (2026-12-27) — frozen run no longer blocks the brief · research twice a year · start-time test
+
+Step 1 of the move to a weekly report. The daily brief itself is unchanged.
+(1) FROZEN RUN — run #787 (2026-10-07) stayed listed as active until
+2026-11-14. The concurrency guard in the fast_tier gate (step 4) made every
+later run defer to it: 32 publishing days without a brief, all shown as
+successful. Fix: runs listed as active for more than two hours no longer
+count (a real run is stopped after 55 min, plus at most 55 min of waiting);
+an old run that wakes up defers to any newer active one, so there is still
+one email; manual starts are never held back.
+(2) RESEARCH TWICE A YEAR — context length and inference architecture run on
+1 April and 1 October only. Staleness guard 60 -> 150 days, so a start in
+between exits without API calls.
+(3) START-TIME TEST — start_time_test.yml asks for one start per hour and
+logs when GitHub really began. No AI, no email, no saved data. Pauses by
+itself on 31 January.
+- Tests: +14 (the gate from the workflow file is run against a fake Actions
+  API, October case included). Schedule and guard expectations updated,
+  among them one that had been out of date since v3.8.0.
+
 # v3.47.0 (2026-08-12) — deterministic trough scenarios · reversal-gated downgrades
 
 Two defects from the Aug-12 brief (Raul):
