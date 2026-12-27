@@ -1,250 +1,368 @@
-# Weekly migration plan
+# Weekly report plan
 
-*For approval. This file is the only change: no code, workflow, setting or saved data was touched, and the daily report keeps running as before. Written 27 December 2026 against `main` at `1a8d299` (v3.47.0).*
+*For your approval. This file is the only change so far: no code, workflow, setting or saved data was touched, and the daily report keeps running as before. Written 27 December 2026 against `main` at `1a8d299` (v3.47.0). Revised the same day after your answers: cost comes first, one weekly run, no alerts, research twice a year.*
 
-**Contents:** 1 Summary · 2 Decisions · 3 What the history shows · 4 Faults to fix first · 5 The two options compared · 6 Audit of every daily assumption · 7 Target design · 8 The weekly report · 9 Phases, sample, cutover, rollback · 10 Risks · 11 Test baseline · 12 Corrections and open points
+**Contents:** 1 Summary · 2 Decisions · 3 Where the money goes · 4 Core elements to change · 5 What you lose, what stays · 6 Weekly or daily: one setting · 7 Why the report comes late, and the fix · 8 What happened in October · 9 Faults to repair · 10 Audit of every daily assumption · 11 How the weekly run works · 12 The weekly report · 13 Steps, tests, switch, way back · 14 Risks · 15 Test baseline · 16 Corrections and open points
 
 ---
 
 ## 1. Summary
 
-**Goal.** Replace the daily email with one weekly report.
+**Goal.** Bring the running cost down to about one fifth by replacing the daily report with one weekly report, without losing the data that matters. Going back to daily must stay possible.
 
-**Recommended way (not yet decided, see section 2).** Keep collecting data and updating signals every day, without sending anything. On Saturday morning, after the US Friday close, write and email one report about the whole week. In between, send a short alert only when something major breaks.
+| Setup | Cost per month | Compared with today |
+|---|---|---|
+| Today: daily report, research every quarter | about $15 | |
+| Weekly schedule only, nothing else changed | about $6 | 39% |
+| **This plan**, with today's small model | about $3.80 | 1/4 |
+| **This plan**, with the newer small model | about $2.75 | between 1/5 and 1/6 |
+| The same, with research calls at half price | about $2 | 1/7 |
+| Daily again one day, all savings kept | about $6 | 39% |
 
-**Why not simply mute the weekday emails?** Saturday's email would still be a daily brief about Friday. The writing rules tell the model to cover today only (`src/analysis/llm_summarizer.py:1892`), earnings older than two days may not lead (`:520–595`), and the news window is 36 hours. Monday-to-Thursday news would be collected and then left out.
+*Estimates from run logs at the list prices of 27 December 2026, before tax. Research is counted at every six months, except in the first line.*
 
-**What the audit found**
+The schedule alone is not enough. The rest comes from paying less for each run.
 
-1. **There is no alert system today.** `src/priority_alerter.py` exists, but no workflow ever started it. Midweek alerts have to be built, not kept.
-2. **The daily report has live faults that a weekly report would inherit.** Some affect signals: analyst downgrades counted again every day, October capex calls that never reached the capex signal, contract prices not extracted since 8 August. They should be fixed first (section 4).
-3. **Jobs start hours late.** In the last six weeks the overnight job started 6 to 21 hours after its scheduled time. "Saturday morning" needs a Friday-night start and spare attempts.
-4. **A silent outage already cost five weeks.** From 8 October to 13 November no report went out on 32 publishing days, and nothing warned about it. A weekly report needs a watchdog.
-5. **Separating collection from writing is safe.** In 169 recorded runs (4,151 signal verdicts), 18 of the 25 signals never changed after the per-signal step. All 157 differences are in the other seven, whose final status is set by fixed rules in code. Those rules can run without the writing step.
+**What changes, in short**
 
-**Timeline.** The build is roughly three hours of coding-session time. The calendar is set by your reviews and by three trial Saturdays: 16, 23 and 30 January 2027. Proposed switch: **Saturday 6 February 2027**.
+1. One paid run a week, ready early on Saturday, after the US Friday close.
+2. "Last 36 hours", "today" and "yesterday" become one rule: *since the last report that was sent*.
+3. Rules that count runs count trading days instead. The week's closes are replayed from price history.
+4. The news steps, which today cost more than writing the report, become at least 80% cheaper.
+5. Research runs on 1 April and 1 October.
+6. One setting switches between weekly and daily.
 
-**Undo.** One setting switches back to the daily email at the next run. Daily data keeps being saved the whole time.
+**What you lose:** mostly speed. A signal change reaches you after 2.6 days on average, 5 at most (section 5).
+
+**Timing.** About three hours of my working time, spread over seven steps. The calendar depends on your approval of a sample and on two trial weekends, 9 and 16 January 2027. The first weekly report instead of the daily one: **Saturday 23 January 2027** at the earliest.
+
+**Urgent.** The next research round starts by itself on 1 January at 06:00 UTC and costs about $10.50. To skip it, step 1 must be live before then.
 
 ---
 
-## 2. Decisions needed from you
+## 2. Decisions
 
-| # | Question | Recommendation | If you choose otherwise |
+**Settled by your answers:** cost first · everything weekly · no alerts · research every six months · faults get repaired · report early in the morning · a way back to daily.
+
+| # | Still open | My recommendation | If you choose otherwise |
 |---|---|---|---|
-| 1 | Collect daily and report on Saturday, or make everything weekly? | Collect daily | Everything weekly saves a few dollars a month but loses most of the week's news and most daily DRAM price prints (section 5) |
-| 2 | Fix the live faults on the daily report first, even if some signals change? | Yes. You see a before/after for each fix that can move a signal | The weekly report starts with wrong inputs, and later corrections look like market moves |
-| 3 | Which midweek alerts, and where? | Email only, five triggers (section 7.6). On past data: 11 alert days in seven months, 8 of them in July and August | Phone push is possible but needs a separate service |
-| 4 | How firm must Saturday morning be? | Start with GitHub's own scheduler, first attempt Friday 22:17 UTC. If a trial misses Saturday noon (Central European time), add an outside timer | An outside timer from day one is punctual, but a GitHub key is then stored with another service |
-| 5 | Three trial Saturdays next to the daily report, then switch on 6 February? | Yes, and email you the trial reports marked "TRIAL" | Two trials allow 30 January, with less proof |
-| 6 | Detail cards for all eight indicators every week, or only for signals that moved or are close to a trigger? | Only those; the rest get one line each | All eight every week: longer, and mostly unchanged text |
+| 1 | May I start? Step 1 goes live on `main` at once: research twice a year, repair of the stuck-run check, and a start-time test without AI or email. Everything after that is tested first and shown to you | Yes, before 1 January | The January research round runs, about $10.50 |
+| 2 | Move to the newer small model after a side-by-side test? | Yes. It costs about a tenth, and the current one is past its earliest retirement date | About $3.80 a month instead of $2.75, and a forced move later |
+| 3 | Keep a free weekday saver? One or two minutes a day: no AI, no paid proxy, no email. It stores the DRAM spot price and the headlines of the direct news feeds | Yes | About four of five DRAM prices are lost for good, because the page shows only the latest one. So is about a tenth of the useful news |
+| 4 | Report on Saturday, covering Friday close to Friday close? | Yes | Another day is a small change |
 
 **Defaults I will apply unless you object**
 
-- A report week runs from Friday close to Friday close and is named after that Friday.
-- A phase change needs two *different* trading days, in both directions. Today entering Phase 5 needs two runs, which can fall on the same day, and leaving it needs one.
-- If the writing step fails, the weekly report is held and retried. It is never sent half-empty.
-- Weekday runs keep judging signals with the small model, as today.
-- The daily path stays in the code for eight weeks after the switch.
+- Detail cards only for signals that moved, are partially fired or are close to a trigger. The others get one line each.
+- A phase change needs two different trading days, in both directions. Today entering Phase 5 needs two runs, which can fall on the same day, and leaving it needs one.
+- Repairs that can move a signal come with a before/after for you before they go live.
+- If the writing step fails, the report is held and retried. It is never sent half-empty.
+- The old daily path stays untouched for eight weeks after the switch, as the way back.
 
-**One input needed, only if you want SEC filings back:** the SEC expects a contact address in each request. Please name one for this purpose. The private recipient address will not be used by default.
+**Optional**
 
----
-
-## 3. What the history shows
-
-Measured from 180 saved runs on 160 days (17 May to 26 December 2026) and 36 run logs (14 November to 26 December).
-
-| Question | Result | What it means |
-|---|---|---|
-| How often do signals change? | 65 changes: 37 up, 28 down | About two a week |
-| Would a Saturday-to-Saturday comparison catch them? | Not all. Counted once per signal and week, there were 39 moves in 27 comparable weeks: 33 lasted, 6 reversed within the same week | The report must show the path, not only start and end |
-| How many weeks had no change? | 8 of 27 | The report needs a good quiet-week form |
-| How long would a change wait for Saturday? | 2.6 days on average, 5 at most | Acceptable, with alerts for the big ones |
-| Large SK Hynix days (4% or more) since 29 July | 23, of which 16 were not a Friday | A "last session" check would miss most of them |
-| How much of a week's news does a Saturday run catch? | 9–21% of the relevant items the week's runs kept | Saturday-only collection is not enough |
-| New evidence per signal | 86% of daily signal checks had no new matched news or document | Most days confirm; they rarely decide |
-| Google News refusing requests | In 15 of 36 runs; worst day 41 of about 85 searches | Spreading collection over six days protects the week |
-| Saturday delivery, last seven | One at 00:37 UTC, the others between 12:55 and 18:06 UTC | Not yet a morning report |
+- *SEC filings:* the SEC expects a contact address in each request. Name one for this purpose if you want these feeds back. Your private address will not be used by default.
+- *Private repo again:* possible, see section 8.
 
 ---
 
-## 4. Faults to fix first
+## 3. Where the money goes
 
-These exist in the daily report today. "Before weekly" means the weekly report would be wrong or unreliable without the fix.
+### 3.1 Today, step by step
 
-| # | Fault | Evidence | Fix | Before weekly |
+| Step | Per run | Per month | Why so much | Where |
 |---|---|---|---|---|
-| F1 | **The run guard can block every report.** A new run stops if any earlier run still looks active, with no age limit. Manual starts are blocked too, although the log text says they are not (`.github/workflows/fast_tier.yml:239–307`, `:335`). | 8 October to 13 November: every run deferred to stuck run #787 and ended "successfully". 32 publishing days lost, no warning. | Ignore runs older than two hours; let manual starts through; add the watchdog (7.6) | Yes |
-| F2 | **Analyst revisions are counted again every day, and the fixed rule meant to act on the total never works.** Each run adds one more point for the same monthly reading (`src/analysis/signal_scoring.py:444–481`). The rule looks for field names the score does not contain (`src/analysis/computed_verdicts.py:82`), and its test uses the same wrong names. | 210 of 301 stored entries are repeats. Micron stands at −21 against a limit of −15, all from one December reading. Since 21 December the email shows Micron as "FIRED" in section 5b and "Partially fired" in the signal table. | **In this order:** one entry per ticker, month and direction; clean the stored repeats; then repair the rule. The other way round, the signal would fire falsely. | Yes |
-| F3 | **Contract-price extraction crashes.** Two built-in press releases lack a date field (`src/fast_tier.py:2027–2059`). | 35 of 36 runs. Last contract signal: 8 August. The forecast in use dates from 31 March. | Handle missing dates; re-read the missed press releases | Yes |
-| F4 | **The per-signal step never sees the previous status.** It reads field names that are not in the saved file (`src/fast_tier.py:929–932`). | "Unknown" in all 4,151 verdicts. | Read the right fields; compare a few days before and after | Yes |
-| F5 | **October capex calls never reached the capex ledger.** Documents are read for two days only (`src/fast_tier.py:508`), and the outage covered those days. | The documents exist in `state/digests/`. The ledger still shows 7 August for Microsoft and Meta, 11 August for Amazon, 22 July for Alphabet. | Re-read the stored documents once; then read "since last successful run" | Yes |
-| F6 | **The evidence store and the report disagree on two signals.** The store is written before the fixed rules run (`src/fast_tier.py:1076`, rules at `:1111` and `:1312`). | 26 December: competitor "Partially fired" in the store, "Fired" in the report; DRAM price "Not fired" and "Partially fired". | Apply all rules first, then save once (7.2) | Yes |
-| F7 | **DRAM forecasts for 2027 cannot be recorded.** The prompt allows only the four quarters of 2026 (`src/analysis/llm_summarizer.py:3261`). | Read in code; hidden by F3 today. | Build the list from the date | Yes |
-| F8 | **The event calendar is empty.** The hand-kept list ends on 24 September (`src/config.py:2432–2536`). | "0 upcoming events" in all 36 runs. | Fill 2027; take earnings dates from Finnhub, which the code now discards (`src/data/finnhub.py:97–121`) | Yes |
-| F9 | **The cycle chart draws Phase 5 wrongly.** The base-case line runs backwards, from today to a "peak" dot in June drawn at today's price (`src/analysis/chart_generator.py:424–440`, `:534–551`). | Confirmed by rendering it from the saved state. | Draw forward to the expected trough; label it "trough" | Yes |
-| F10 | **News sorting is cut off.** The answer hits its length limit. | 26 of 36 runs. | Split into two smaller calls | Yes |
-| F11 | **The email goes out before the state is saved** (`fast_tier.yml:380`, `:468–482`). If saving fails, the next run sends again. The rescue copy of a failed email is lost. | Read in code. | Save "sending" first, then send, then save "sent" | Yes |
-| F12 | **Prices can be read while US markets are open.** The code does not check. | 34 of 180 runs fell in US trading hours, 11 of 14 in November. | Drop an unfinished US session | Yes |
-| F13 | **Forward P/E has no live values.** The signal stays "Fired" from memory. | All 36 runs. | Show "no live data since …"; find a working source | Show yes, source later |
-| F14 | **SEC filing feeds are refused.** Probable cause: requests go out without the contact details the code prepared (`src/data/news.py:182–186`, `:356`). | 6 feeds, all 36 runs. | Send the prepared header with an address you choose | No |
-| F15 | **Placeholders crowd out documents.** Each run writes "nothing new" files per company (`src/analysis/digester.py:1051–1094`). | 13 of the last 14 documents. | Keep only the newest per company | Yes |
-| F16 | **Base and bull scenarios show 0%.** The price (−58.9% from the high) is already below their expected lows (−57.5% and −50%). | 26 December. | Say "already passed" instead of 0%; whether to move the levels is your call | Wording yes |
-| F17 | Smaller items: LPDDR contract history is never saved (`fast_tier.yml:448`); ties between competitor figures are broken at random (`src/analysis/competitor_aggregator.py:200`, `:205`); no Korean holiday calendar (`src/data/prices.py:146–167`); a failed overnight job is silent; the overnight job lacks the Finnhub key it needs for earnings dates (`deep_tier.yml:218–231`). | LPDDR file absent from `data/`; 25 December prices flagged stale because Korea was closed. | One small fix each | Mostly |
+| Research, two jobs (large model, full price) | $10.50 a round | $3.50 | 21 web-search questions per quarter, with no limit on the number of searches | `src/data/context_length_llm_research.py:671–679`, `src/data/inference_arch_llm_research.py:275–280` |
+| Writing the report (large model, already half price) | $0.130 | $3.37 | 52,000 tokens in, 7,000 out, six days a week | `src/analysis/llm_summarizer.py:2462–2474` |
+| News: sort and tag (full price) | $0.099 | $2.57 | The answer repeats title, link, source and summary of every item. It hit its length limit in 26 of 36 runs | `src/analysis/llm_summarizer.py:855–907`, `:1026–1040` |
+| News: relevance score (full price) | $0.092 | $2.39 | Ten headlines per call, so the same instructions are paid about 23 times a run. Every headline gets a written reason, also those that are dropped | `src/data/news.py:1006–1089` |
+| 25 signal checks (already half price) | $0.084 | $2.19 | 86% of the checks had no new news or document | `src/analysis/signal_reasoner.py:683–692` |
+| News: events (full price) | $0.025 | $0.64 | | `src/analysis/news_event_extractor.py:300–306` |
+| Documents: calls and broker notes | $0.012 | $0.30 | | `src/analysis/digester.py:521–533` |
+| **Total** | **$0.44** plus research | **about $15** | | |
+
+**A second, smaller bill: the paid proxy.** The overnight job loads 17 or 18 Yahoo pages through it every night, about 0.5 GB a month before compression. At the provider's list price of $8 per GB that is at most $4 a month, probably less. Most of it is avoidable: the job lacks the key it needs to look up which companies reported recently, so it checks all of them every time (`.github/workflows/deep_tier.yml:218–231`, `src/data/transcript_sources.py:279–292`).
+
+**GitHub's run time** is free while the repo is public.
+
+### 3.2 The savings
+
+| # | Change | Saves per month | What it takes |
+|---|---|---|---|
+| K1 | One paid run a week instead of six | $7.42 | Sections 4 and 10 |
+| K2 | Research every six months | $1.75 | Two schedule lines, and the "ran recently" guard raised from 60 to 150 days |
+| K3 | Leaner news steps, every step at half price | $2.00 | 50 headlines per call; the answer is a number and a score; only kept headlines get a one-line note; items are referred to by number and never copied; links stay out of the model; all steps use the half-price batch service |
+| K4 | Newer small model | $1.04 | Changes in six files, see below |
+| K5 | Research calls at half price, with a limit on searches | about $0.70 | Before the April round |
+| K6 | Finnhub key in the documents step | part of the proxy bill | One line |
+| K7 | Cost meter and cap | keeps it that way | Section 3.3 |
+
+K1 to K5 add up: $14.96 today, $2.05 after all five.
+
+K3 and K4 are worth more while the report is still daily, about $4.40 and $3 a month. That is why they come before the weekly switch.
+
+**About the newer small model (K4).** It refuses a setting the code sends in nine places, and its answers must be read differently in seven. It counts about 30% more tokens for the same text; the estimates include this. Before the change, both models judge the same inputs during five daily runs. Only the old one counts, and you get the list of differences. The large model stays: its successor would cost about the same here. It will need its own move during 2027.
+
+### 3.3 How we will know it works
+
+- **Cost meter.** Every AI answer reports its real token count, but only two places in the code look at it. The run will add them up, save them in `state/cost_log.jsonl` and print one line at the end of the report, for example "This report $0.24 · last 30 days $1.05".
+- **Cap.** A weekly run stops paid calls at $1 and says so.
+- **Check after four reports.** The meter is compared with the real bill.
+- **Worth doing yourself:** set a monthly limit on the AI provider's billing page.
+
+### 3.4 What I cannot see
+
+Invoices. The estimates come from logs and prompt sizes. With other assumptions about text length, today's figure moves between $14.50 and $15.60 and the target barely moves. If the real bill is clearly higher than about $15 a month, something else is using the same account.
 
 ---
 
-## 5. The two options compared
+## 4. Core elements to change
 
-| | **A. Collect daily, report weekly** (recommended) | **B. Everything weekly** |
+| # | Element | Today | Weekly | Where |
+|---|---|---|---|---|
+| 1 | Start | Six runs a week, planned for 06:33 UTC, starting hours late | One run, first start after Friday 22:00 UTC, retried until Monday | `deep_tier.yml:99–101`, `fast_tier.yml:97–99` · rows W1–W4 |
+| 2 | Time window | News 36 hours; Google searches, documents and earnings two days; Korean filings three days; change list 24 hours | One rule for all: since the last report that was sent | `src/data/news.py:189`, `:462`, `src/fast_tier.py:508`, `src/config.py:2950`, `src/data/dart.py:60`, `src/state.py:182–215` · rows C1–C18 |
+| 3 | Counting | "Two runs in a row", "five runs" | Trading days, replayed from price history | `src/analysis/phase_detector.py:455–491`, `src/data/prices.py:669–683`, `src/analysis/tape_circuit_breaker.py:480–490` · rows R1–R11, S1–S5 |
+| 4 | Comparison | The saved state of the last run | The last report that was sent | `src/fast_tier.py:173–195` · rows G6–G8, C6 |
+| 5 | "Already done?" checks | Once per calendar day | Once per report week | `fast_tier.yml:209–231`, `deep_tier.yml:153–173` · rows G1–G4 |
+| 6 | News steps | Ten headlines per call, full price, long answers | 50 per call, half price, short answers, each story once | K3 · rows L1–L7 |
+| 7 | Small model | Current one | Newer one, after the side-by-side test | K4 |
+| 8 | Text and layout | "Today", "yesterday", new-event labels | The week: what moved, from what to what, with dates | Rows P1–P12, E1–E12, H1–H5 |
+| 9 | Research | Every quarter | 1 April and 1 October | `context_length_research.yml:36`, `inference_arch_research.yml:37` · row W8 |
+| 10 | Switch | None | `REPORT_CADENCE`: `weekly` or `daily` | Section 6 |
+| 11 | Safety | A blocked run looks successful; the email goes out before the state is saved | A missing report shows as a failure; save first, then send; cost meter | F1, F11, K7 |
+
+---
+
+## 5. What you lose, what stays
+
+| | With the weekly report | Basis |
 |---|---|---|
-| Signal quality | Same logic and same rhythm as today | Counters slow down five- to sixfold; several rules lose their meaning (6.1) |
-| DRAM spot prices | Every print kept | The source shows only the latest print, so about four of five are lost for good. Replayed on 30 past weeks, the price matrix would have shown another column in 3 of them |
-| News | Six chances to collect; duplicates removed | One chance. Google searches look back two days; Korean filings and broker notes three |
-| Midweek breaks | Seen the same or the next day | Seen on Saturday, or never if they reverse |
-| If one run fails | One day is lost and flagged | The whole week is lost |
-| Cost | About $8–9 a month | About $4–6 a month (today: about $11) |
-| Complexity | More to build: silent mode, week memory, alerts | Fewer jobs, but almost every time window and counter must be rewritten |
-| Going back to daily | Immediate; daily data is current | Slow; the daily history has gaps |
+| **Speed** | A signal change reaches you after 2.6 days on average, 5 at most | 65 past changes, May to December |
+| **Moves that reverse within the week** | There were 6, against 33 that lasted. Four of the six were relative strength, which is computed from prices and still shown. The other two: a one-day forward P/E flicker and a false layoffs alarm | 27 comparable weeks |
+| **Stock prices** | Nothing lost: every close of the week is available afterwards | Price history |
+| **DRAM spot price** | Nothing lost with the free saver. Without it there is one price a week; in 3 of 30 past weeks the price matrix would have shown another column | The page shows only the latest price |
+| **News** | Most of the week is covered. 123 of 145 news events came from Google searches, which can look back a full week. The direct feeds hold only about two days; the saver covers them | Mid-November to 26 December |
+| **Quiet days** | No loss. 86% of the daily signal checks had nothing new to judge | 36 runs |
+| **Scenario probabilities and texts** | Updated once a week instead of daily | |
 
-Cost does not decide this. A keeps the evidence; B saves a few dollars.
+**What gets better:** each story appears once instead of up to six times, and weekend news is no longer lost on Mondays.
 
-A middle way (collect daily, judge signals only on Saturday) would save another $2 a month and change how signals behave. It can be looked at after a few months of weekly reports.
+Simply muting the weekday emails would not work. With today's 36-hour window, a Saturday run catches only 9–21% of the week's relevant news.
 
 ---
 
-## 6. Audit of every daily assumption
+## 6. Weekly or daily: one setting
+
+`REPORT_CADENCE` is a GitHub repository setting with the values `weekly` and `daily` (Settings → Secrets and variables → Actions → Variables). You can change it in the browser, also on a phone, without touching code. It applies from the next start.
+
+- **Same code for both.** One small module works out the period: from the last sent report to the last finished US session. In daily mode that is one day, or three over a weekend. The news window, the replayed closes, the comparisons and the headings all follow from it.
+- **Cost of going daily again:** about $4 a month for the reports plus the research, thanks to K3 and K4. Today the reports alone cost about $11.50.
+- **No gaps when you switch back.** Price rules are recomputed from history, and DRAM prices are complete thanks to the saver. Only the scenario probabilities and the texts start from the last weekly report.
+- **Safety net.** For eight weeks after the switch the old daily path stays as it is, and the value `daily` brings it back. After that, the new path's own daily mode is tested and takes over.
+
+---
+
+## 7. Why the report comes late, and the fix
+
+The first job of the day is planned for 06:33 UTC. When it really started:
+
+| Period | First start, middle value (UTC) | Range |
+|---|---|---|
+| 1–26 August | 07:44 | 07:06–10:11 |
+| September | 11:54 | 10:48–14:17 |
+| October | 12:57 | 11:02–15:51 |
+| November | 15:44 | 13:23–19:36 |
+| 7–15 December | 23:17 | 18:54–02:30 the next day |
+| 21–26 December | 14:12 | 13:34–15:55 |
+
+GitHub starts timed jobs when it has room, not at the planned minute. The jump began on 27 August, while the repo was still private. It is not a result of going public, and nothing in the code causes it.
+
+**Fix: do not rely on one start time.** GitHub gets one start attempt every hour. Each attempt only looks at the clock and at the list of sent reports. Too early or already sent: it stops within seconds, without AI and without cost. The first attempt that really starts after Friday 22:00 UTC, when the US market has closed, does the work.
+
+Replayed with the delays of the last six weeks, the work would have started 30 minutes after 22:00 UTC in the middle case and 60 minutes after it at worst. A single Friday-night start would have come 10 hours late, and 21.5 at worst. The work itself takes 20 to 60 minutes, so the report should be waiting when you get up on Saturday.
+
+This is a calculation, not proof. Step 1 therefore tests the start attempts alone. If they fail, the next step is a small outside timer.
+
+In daily mode the same attempts are used; the first one after 04:00 UTC does the work.
+
+---
+
+## 8. What happened in October
+
+- **The block.** From 8 October to 13 November the jobs did start every day, but each main run stopped itself. It saw an earlier run, #787 from 7 October, as still active and stepped aside "to avoid duplicate email". GitHub showed all these runs as successful. 32 publishing days had no report.
+- **The restart.** On 14 November at 16:56 UTC the repository settings changed, which fits the move to public. The next two runs were still blocked. Then the stuck run disappeared from GitHub's list, and the run at 17:51 UTC sent a report. So the move most likely cleared the stuck run, and that is why it worked again.
+- **The limit.** The billing page is not visible from here. This repo used about 535 minutes in October; GitHub gives private repos 2,000 free minutes a month, shared across one account. A limit may well have frozen run #787. It did not stop the later runs, because those ran.
+
+**Why it still matters.** The check that blocked five weeks of reports is still in the code (`fast_tier.yml:239–307`). One frozen run can block every following report, in a public repo too. Step 1 repairs it.
+
+**Private again?** Possible after the switch. The plan needs about 1,000 of the 2,000 free minutes a month, most of them for the hourly start attempts. It works the same either way.
+
+---
+
+## 9. Faults to repair
+
+These exist in the daily report today, and a weekly report would inherit them. Repairs marked ◆ can move a signal; you see a before/after first. The steps are those of section 13.
+
+| # | Fault | Evidence | Repair | Step |
+|---|---|---|---|---|
+| F1 | **One frozen run can block every report** (section 8). Manual starts are blocked too, although the log text says they are not (`.github/workflows/fast_tier.yml:239–307`, `:335`) | 32 lost publishing days, no warning | Ignore runs older than two hours; let manual starts through | 1 |
+| F2 | ◆ **Analyst revisions are counted again every day, and the rule meant to act on the total never works.** Each run adds one more point for the same monthly reading (`src/analysis/signal_scoring.py:444–481`). The rule looks for field names the score does not contain (`src/analysis/computed_verdicts.py:82`), and its test uses the same wrong names | 210 of 301 stored entries are repeats. Micron stands at −21 against a limit of −15, all from one December reading. Since 21 December the email shows Micron as "FIRED" in section 5b and "Partially fired" in the signal table | **In this order:** one entry per ticker, month and direction; clean the stored repeats; then repair the rule. The other way round, the signal would fire falsely | 3 |
+| F3 | ◆ **Contract-price extraction crashes.** Two built-in press releases lack a date field (`src/fast_tier.py:2027–2059`) | 35 of 36 runs. Last contract signal: 8 August. The forecast in use dates from 31 March | Handle missing dates; re-read the missed press releases | 3 |
+| F4 | ◆ **The per-signal step never sees the previous status.** It reads field names that are not in the saved file (`src/fast_tier.py:929–932`) | "Unknown" in all 4,151 verdicts | Read the right fields; compare a few days before and after | 3 |
+| F5 | ◆ **October capex calls never reached the capex ledger.** Documents are read for two days only (`src/fast_tier.py:508`), and the outage covered those days | The documents exist in `state/digests/`. The ledger still shows 7 August for Microsoft and Meta, 11 August for Amazon, 22 July for Alphabet | Re-read the stored documents once; then read "since the last report" | 3 |
+| F6 | ◆ **The evidence store and the report disagree on two signals.** The store is written before the fixed rules run (`src/fast_tier.py:1076`, rules at `:1111` and `:1312`) | 26 December: competitor "Partially fired" in the store, "Fired" in the report; DRAM price "Not fired" and "Partially fired" | Apply all rules first, then save once | 3 |
+| F7 | **DRAM forecasts for 2027 cannot be recorded.** The prompt allows only the four quarters of 2026 (`src/analysis/llm_summarizer.py:3261`) | Read in code; hidden by F3 today, and it matters from January on | Build the list from the date | 3 |
+| F8 | **The event calendar is empty.** The hand-kept list ends on 24 September (`src/config.py:2432–2536`) | "0 upcoming events" in all 36 runs | Fill 2027; take earnings dates from Finnhub, which the code now discards (`src/data/finnhub.py:97–121`) | 4 |
+| F9 | **The cycle chart draws Phase 5 wrongly.** The base-case line runs backwards, from today to a "peak" dot in June drawn at today's price (`src/analysis/chart_generator.py:424–440`, `:534–551`) | Confirmed by rendering it from the saved state | Draw forward to the expected trough; label it "trough" | 4 |
+| F10 | **News sorting is cut off.** The answer hits its length limit | 26 of 36 runs | Solved by the leaner step (K3) | 2 |
+| F11 | **The email goes out before the state is saved** (`fast_tier.yml:380`, `:468–482`). If saving fails, the next run sends again | Read in code | Save "sending" first, then send, then save "sent" | 3 |
+| F12 | **Prices can be read while US markets are open.** The code does not check | 34 of 180 runs fell in US trading hours, 11 of 14 in November | Drop an unfinished US session. The Saturday report avoids this anyway | 3 |
+| F13 | **Forward P/E has no live values.** The signal stays "Fired" from memory | All 36 runs | Show "no live data since …"; look for a working source later | 4 |
+| F14 | **SEC filing feeds are refused.** Probable cause: requests go out without the contact details the code prepared (`src/data/news.py:182–186`, `:356`) | 6 feeds, all 36 runs | Send the prepared header with an address you choose | Optional |
+| F15 | **Placeholders crowd out documents.** Each run writes "nothing new" files per company (`src/analysis/digester.py:1051–1094`) | 13 of the last 14 documents | Keep only the newest per company | 3 |
+| F16 | **Base and bull scenarios show 0%.** The price (−58.9% from the high) is already below their expected lows (−57.5% and −50%) | 26 December | Say "already passed" instead of 0%. Whether to move the levels is your call | 4 |
+| F17 | Smaller items: LPDDR contract history is never saved (`fast_tier.yml:448`); ties between competitor figures are broken at random (`src/analysis/competitor_aggregator.py:200`, `:205`) ◆; no Korean holiday calendar (`src/data/prices.py:146–167`); a failed overnight job is silent | LPDDR file absent from `data/`; 25 December prices flagged stale because Korea was closed | One small fix each | 3 |
+| F18 | **Reports arrive hours late** (section 7) | 9.4 hours in the middle case since mid-November, 20.7 at worst | Hourly start attempts | 1 test, 3 build |
+| F19 | **The documents step lacks the Finnhub key** and therefore loads every company through the paid proxy (`deep_tier.yml:218–231`) | Key missing in 35 of 35 logs; 17 or 18 pages a night | Add the key | 2 |
+| F20 | **The warning for missing earnings transcripts never runs.** Its code landed inside a description text (`src/data/transcript_sources.py:1455–1475`), and its test only checks that the words are in the file | In none of 72 logs | Move it into the code; test it with a missing transcript | 3 |
+
+---
+
+## 10. Audit of every daily assumption
 
 **How the pipeline works today.** An overnight job ("deep tier") reads transcripts and broker notes. The main job ("fast tier") then collects news and prices, judges 25 signals with a small model (*per-signal step*), applies fixed rules in code, writes the brief with a large model (*writing step*), emails it and saves its state to the repo.
 
-**How to read the tables.** "A" is daily collection with a weekly report; "B" is everything weekly. References are `file:line` at `1a8d299`.
+**How to read the tables.** References are `file:line` at `1a8d299`. "What breaks" means: if the same code simply ran once a week.
 
-**Coverage.** All 5 workflows and the 41 modules in `src/` that hold time, run or wording logic were read. The other three (two quarterly research jobs and one retired source) do not depend on the rhythm.
+**Coverage.** All 5 workflows and the 41 modules in `src/` that hold time, run or wording logic were read, plus the two research jobs. One retired source does not depend on the rhythm.
 
-### 6.1 Logic that counts runs
+### 10.1 Logic that counts runs
 
-This is the most dangerous group: the code counts how often the job ran, not how much time passed.
+The most dangerous group: the code counts how often the job ran, not how much time passed.
 
-| # | Where | What it does now | What breaks | Proposed treatment |
+| # | Where | What it does now | What breaks | Weekly treatment |
 |---|---|---|---|---|
-| R1 | `src/analysis/phase_detector.py:455–491`, `src/config.py:2779–2814` | Phase 4→5 needs the conditions in two runs in a row. The second run confirms, whatever the gap. | A: two runs on one day count twice. This happened on 8 August (07:47 and 14:33 UTC, same Friday close). B: confirmation takes a week. | Count different trading sessions. Reruns on one session never count. |
-| R2 | `src/analysis/phase_detector.py:358–390` | Phase 5→4 reverts at once, on one run's closing price. | A: one odd close can flip it. B: only Friday's close counts. | Same rule as R1: two different sessions. |
-| R3 | `src/data/prices.py:669–683` | Relative strength is released after "5 consecutive sessions", but the code adds one per run and stores no date. | A: reruns and missed days miscount. B: release takes five weeks. | Recompute the count from price history by date. |
-| R4 | `src/analysis/tape_circuit_breaker.py:480–490`, `:577–592` | The tape alarm changes level on the last close this run saw. "Since" is the run date. | A: a missed day can skip a step. B: an alarm that eased before Friday is never seen. | Replay every session since the last one evaluated, in order. Date levels by session. |
-| R5 | `src/analysis/signal_scoring.py:444–481` | Each run adds a point for the same monthly analyst reading (F2). | A: overcounts as today. B: Micron would fall from −21 to about −4 with no market reason. | One entry per ticker, month and direction. |
-| R6 | `src/data/news.py:2126` | Warns after 75 runs without an LPDDR price direction. | B: 75 runs become 17 months. | Warn after 90 days. |
-| R7 | `src/analysis/news_event_extractor.py:62–63` | Warns after five failed runs. | B: five weeks. | Warn after three days, and note it in the report. |
-| R8 | `src/state.py:1212–1221`, shown at `src/email_module/template.py:2050–2073` | Keeps the last 12 captive-ratio readings and says "over the last N readings". | Twelve readings are two weeks in A and twelve weeks in B. | Keep one per week for 26 weeks; say "weeks". |
-| R9 | `src/config.py:2953`, `src/fast_tier.py:2046` | At most 10 articles per run are read for prices. | B: 10 a week instead of 60. | A: unchanged. |
-| R10 | `src/data/korean_brokers.py:128` | At most 5 broker notes per run. | B: 5 a week instead of up to 30. | A: unchanged. |
-| R11 | `src/analysis/digester.py:1051–1094` | Writes a "nothing new" placeholder per company and run. | A: a week of placeholders in front of the writer. | Keep the newest per company (F15). |
+| R1 | `src/analysis/phase_detector.py:455–491`, `src/config.py:2779–2814` | Phase 4→5 needs the conditions in two runs in a row, whatever the gap. Two runs on one day count twice; this happened on 8 August | Confirmation takes a week | Count trading days. The week's closes are replayed one by one; two different days are enough, also within one report |
+| R2 | `src/analysis/phase_detector.py:358–390` | Phase 5→4 reverts at once, on one run's closing price | Only Friday's close counts | Same rule as R1 |
+| R3 | `src/data/prices.py:669–683` | Relative strength is released after "5 consecutive sessions", but the code adds one per run and stores no date | Release takes five weeks | Recompute the count from price history by date |
+| R4 | `src/analysis/tape_circuit_breaker.py:480–490`, `:577–592` | The tape alarm changes level on the last close this run saw. "Since" is the run date | An alarm that came and went midweek is never seen | Replay every session since the last report, in order. Date levels by session |
+| R5 | `src/analysis/signal_scoring.py:444–481` | Each run adds a point for the same monthly analyst reading (F2) | Fewer runs, fewer points: Micron would fall from −21 to about −4 with no market reason | One entry per ticker, month and direction |
+| R6 | `src/data/news.py:2126` | Warns after 75 runs without an LPDDR price direction | 75 runs become 17 months | Warn after 90 days |
+| R7 | `src/analysis/news_event_extractor.py:62–63` | Warns after five failed runs | Five weeks | Note the first failure in the report |
+| R8 | `src/state.py:1212–1221`, shown at `src/email_module/template.py:2050–2073` | Keeps the last 12 captive-ratio readings and says "over the last N readings" | Twelve readings become twelve weeks | Keep one per week for 26 weeks; say "weeks" |
+| R9 | `src/config.py:2953`, `src/fast_tier.py:2046` | At most 10 articles per run are read for prices | 10 a week instead of 60 | 30 per weekly run, newest first, each story once |
+| R10 | `src/data/korean_brokers.py:128` | At most 5 broker notes per run | 5 a week instead of up to 30 | 15 per weekly run |
+| R11 | `src/analysis/digester.py:1051–1094` | Writes a "nothing new" placeholder per company and run | Still crowds out real documents | Keep the newest per company (F15) |
 
-### 6.2 Logic that counts rows or trading sessions
+### 10.2 Logic that counts rows or trading sessions
 
-| # | Where | What it does now | What breaks | Proposed treatment |
+| # | Where | What it does now | What breaks | Weekly treatment |
 |---|---|---|---|---|
-| S1 | `src/data/prices.py:467–528` | "1W" is five sessions back, "1M" 21. | In holiday weeks "1W" is not "since the last report". | Add a "since last report" column by date; keep the others. |
-| S2 | `src/data/cycle_matrix.py:358`, `:380–389`, `:733` | The 12-week high and weekly change use the last 12 or 2 *rows*. | After a gap the window stretches: it covers 16 weeks right now. | Select by date; say so if a week is missing. |
-| S3 | `src/analysis/llm_summarizer.py:3139–3156`, `src/config.py:2892` | Big movers: 4% or more in the last session. | A Saturday report would show only Friday. | Check every session since the last report; show the date. |
-| S4 | `src/data/prices.py:146–167` | The expected Korean session skips weekends only. | Holiday weeks look like stale data. | Add Korean and US holidays. |
-| S5 | `src/fast_tier.py:546` | Relative strength is checked on the last close only. | A: fine if no day is missed. B: a midweek break is missed. | Replay with R3 and R4. |
+| S1 | `src/data/prices.py:467–528` | "1W" is five sessions back, "1M" 21 | In holiday weeks "1W" is not "since the last report" | Add a "since last report" column by date; keep the others |
+| S2 | `src/data/cycle_matrix.py:358`, `:380–389`, `:733` | The 12-week high and weekly change use the last 12 or 2 *rows* | After a gap the window stretches: it covers 16 weeks right now | Select by date; say so if a week is missing |
+| S3 | `src/analysis/llm_summarizer.py:3139–3156`, `src/config.py:2892` | Big movers: 4% or more in the last session | Only Friday would show. Of 23 such SK Hynix days since 29 July, 16 were not a Friday | Check every session since the last report; show the date |
+| S4 | `src/data/prices.py:146–167` | The expected Korean session skips weekends only | Holiday weeks look like stale data | Add Korean and US holidays |
+| S5 | `src/fast_tier.py:546` | Relative strength is checked on the last close only | A midweek break is missed | Replay with R3 and R4 |
 
-### 6.3 Logic that counts calendar time
+### 10.3 Logic that counts calendar time
 
-| # | Where | What it does now | What breaks | Proposed treatment |
+| # | Where | What it does now | What breaks | Weekly treatment |
 |---|---|---|---|---|
-| C1 | `src/data/news.py:189`, `src/fast_tier.py:411–417` | News from the last 36 hours. | Already loses weekend news on Mondays. B: loses 5½ of 7 days. | Window = since the last successful collection plus 6 hours; remove duplicates by link. |
-| C2 | `src/data/news.py:462` | The Google search itself is limited to two days (`when:2d`). | Raising C1 alone changes nothing here. | Set it from the same window. |
-| C3 | `src/data/news.py:196`, `:757–758`, `:1585–1588` | A spot price older than 36 hours is marked stale and cannot fire a signal. | A late Saturday, Sunday or Monday run would call Friday's price stale although no newer one exists. | Stale only when a newer print should exist (publishing days). |
-| C4 | `src/fast_tier.py:508`, `src/state.py:562–600` | Reads documents from the last two days. | Calls digested Monday to Wednesday miss a Saturday report. Already happened (F5). | Signals: since last collection. Writer: since last report. |
-| C5 | `src/analysis/digester.py:1043–1049` | A document is stored only in the folder of its first day. | Together with C4 it disappears after two days. | Track by document; mark when used in a report. |
-| C6 | `src/state.py:182–215`, `:226–280`, `:372–400` | A 24-hour change log drives banners and the "new today" list. | Weekday changes are gone by Saturday. Simply using 7 days is unsafe: the log drops a second move in the same direction and hides moves that reversed. | Build the week's changes from the new daily signal history (7.3). |
-| C7 | `src/analysis/llm_summarizer.py:520–595`, `src/config.py:2950` | Earnings older than two days may not lead. | Monday-to-Thursday results could not lead on Saturday. | "Since the last report." |
-| C8 | `src/analysis/phase_detector.py:244–262` | Condition A must hold for 5 days; any failing run resets it. | A: works. B: judged on Fridays only. | Keep the days; evaluate per session. |
-| C9 | `src/analysis/signal_scoring.py:338–348`, `:684–688` | "New" analyst actions means the last day. | Saturday would show Friday only. | "Since the last report." |
-| C10 | `src/analysis/signal_scoring.py:397–416` | Price-target changes compare with the target stored before the batch. | B: two cuts by one broker in a week are both measured against the old target. | Process in date order. |
-| C11 | `src/data/dart.py:60`, `:96`; `src/data/korean_brokers.py:527`, `:589` | Korean filings and broker notes: three days back. | B: loses four of seven days. | Since last collection, at least three days. |
-| C12 | `src/analysis/prose_cache.py:47`, `:121–173` | Each signal's text is rewritten every 7 days. | A weekly report could show week-old text as new. | Switch off for the weekly writer. |
-| C13 | `src/analysis/news_event_extractor.py:262`, `:326–345` | Removes duplicates within one day; the event date is the extraction time. | The same event appears on several days of the week. | Remove duplicates across the week; keep the published date. |
-| C14 | `src/data/lab_blog_scrapers.py:333–390`, `:550` | Posts with only month and year are dated to the 1st. | They almost never pass the 36-hour window. | Use the date first seen. |
-| C15 | `src/analysis/signal_reasoner.py:415–418`, `src/config.py:295`, `:377–384` | Rules such as "2 articles in 14 days" or "within 48 hours" go to the model, but article dates do not. | The model cannot check them, and it matters more over a week. | Pass published dates. |
-| C16 | `src/fast_tier.py:1570`, `src/config.py:2539–2562` | Events within 90 days. | The window is fine; the list is empty (F8). | Refill; order by next week, next month, later. |
-| C17 | `src/fast_tier.py:2160–2220` | First-party capex guidance is read from today's log only. | A missed day loses it. | Since last collection. |
+| C1 | `src/data/news.py:189`, `src/fast_tier.py:411–417` | News from the last 36 hours. Already loses weekend news on Mondays | Loses 5½ of 7 days | Since the last sent report, plus 6 hours of overlap; repeats removed by link and title |
+| C2 | `src/data/news.py:462` | The Google search itself is limited to two days (`when:2d`) | Raising C1 alone changes nothing here | Set it from the same period |
+| C3 | `src/data/news.py:196`, `:757–758`, `:1585–1588` | A spot price older than 36 hours is marked stale and cannot fire a signal | A retry on Sunday or Monday would call Friday's price stale although no newer one exists | Stale only when a newer price should exist (publishing days) |
+| C4 | `src/fast_tier.py:508`, `src/state.py:562–600` | Reads documents from the last two days. Already lost calls in October (F5) | Calls from Monday to Wednesday miss the report | Since the last sent report |
+| C5 | `src/analysis/digester.py:1043–1049` | A document is stored only in the folder of its first day | Together with C4 it disappears after two days | Track by document; mark when used in a report |
+| C6 | `src/state.py:182–215`, `:226–280`, `:372–400` | A 24-hour change log drives banners and the "new today" list | Weekday changes are gone. Simply using 7 days is unsafe: the log drops a second move in the same direction and hides moves that reversed | Compute the week's changes from the last sent report and the replayed sessions |
+| C7 | `src/analysis/llm_summarizer.py:520–595`, `src/config.py:2950` | Earnings older than two days may not lead | Monday-to-Thursday results could not lead | "Since the last report" |
+| C8 | `src/analysis/phase_detector.py:244–262` | Condition A must hold for 5 days; any failing run resets it | Judged on Fridays only | Keep the 5 days; judge each session in the replay |
+| C9 | `src/analysis/signal_scoring.py:338–348`, `:684–688` | "New" analyst actions means the last day | Only Friday would show | "Since the last report" |
+| C10 | `src/analysis/signal_scoring.py:397–416` | Price-target changes compare with the target stored before the batch | Two cuts by one broker in a week are both measured against the old target | Process in date order |
+| C11 | `src/data/dart.py:60`, `:96`, `src/data/korean_brokers.py:527`, `:589` | Korean filings and broker notes: three days back | Loses four of seven days | Since the last sent report, at least three days |
+| C12 | `src/analysis/prose_cache.py:47`, `:121–173` | Each signal's text is rewritten every 7 days | Week-old text could appear as new | Off in weekly mode |
+| C13 | `src/analysis/news_event_extractor.py:262`, `:326–345` | Removes duplicates within one day; the event date is the extraction time | The same event counts on several days | Remove duplicates across the week; keep the published date |
+| C14 | `src/data/lab_blog_scrapers.py:333–390`, `:550` | Posts with only month and year are dated to the 1st | They almost never pass the window | Use the date first seen |
+| C15 | `src/analysis/signal_reasoner.py:415–418`, `src/config.py:295`, `:377–384` | Rules such as "2 articles in 14 days" or "within 48 hours" go to the model, but article dates do not | The model cannot check them, and it matters more over a week | Pass published dates |
+| C16 | `src/fast_tier.py:1570`, `src/config.py:2539–2562` | Events within 90 days | The window is fine; the list is empty (F8) | Refill; order by next week, next month, later |
+| C17 | `src/fast_tier.py:2160–2220` | First-party capex guidance is read from today's log only | Loses Monday to Thursday | Since the last sent report |
+| C18 | `src/data/transcript_sources.py:140` | Yahoo is asked for a transcript only in the first 7 days after earnings | A call held just after the Saturday run can fall out before the next one | 14 days |
 
-### 6.4 "Once a day" guards and comparisons with the last run
+### 10.4 "Once a day" guards and comparisons with the last run
 
-| # | Where | What it does now | What breaks | Proposed treatment |
+| # | Where | What it does now | What breaks | Weekly treatment |
 |---|---|---|---|---|
-| G1 | `deep_tier.yml:153–173`, `src/deep_tier.py:99–121` | Stops if it already ran today (UTC date). | In December three runs started after midnight and were filed under the next day. On 16 December that day's own run then skipped, and its DRAM price was never recorded. | Key by the collection slot, not the start date. |
-| G2 | `fast_tier.yml:209–219`, `src/fast_tier.py:283–291`, `src/state.py:118–154` | Stops if today's brief was sent. | A rule like "today is Saturday" could lose a whole week the same way. | Weekly ledger by week-ending Friday; send if still open, until Monday. |
-| G3 | `fast_tier.yml:223–231`, `src/fast_tier.py:302–330` | Skips if the overnight job did not run today. | One failed overnight job would cancel the weekly report. | Use the latest documents and note the gap. |
-| G4 | `fast_tier.yml:239–307` | Defers to any earlier active run (F1). | Can silently cost a week or a month. | Two-hour age limit plus watchdog. |
-| G5 | `src/fast_tier.py:198–257` | Each scheduled run resets the code to `main` before it starts. | Weekly code tested from a branch would silently run the code from `main`. | Reset only when already on `main`. |
-| G6 | `src/fast_tier.py:173–195` | One saved snapshot, overwritten each run, is the only "before". | A Saturday report would compare with Friday. | Separate baseline, saved only after a report is sent. |
-| G7 | `src/analysis/computed_verdicts.py`, applied at `src/fast_tier.py:1041–1051` and `:1366–1376` | The up-only lock (capex) and the reversal rule compare with the last run, before and after writing. | A: works. B: compares with last week. | Keep on the daily side; on the weekly side check only (7.2). |
-| G8 | `src/fast_tier.py:874–904` | Peak coincidence uses the previous run's statuses. | A: none. B: a week old. | A: unchanged. |
-| G9 | `src/analysis/signal_reasoner.py:132–157` | Analyst scores are saved *inside* the per-signal step. | If weekdays ever skip that step, scoring stops too. | Move saving into collection. |
+| G1 | `deep_tier.yml:153–173`, `src/deep_tier.py:99–121` | Stops if it already ran today (UTC date). In December three runs started after midnight and were filed under the next day; on 16 December that day's own run then skipped | The same date trap | Key by report period, not by start date |
+| G2 | `fast_tier.yml:209–219`, `src/fast_tier.py:283–291`, `src/state.py:118–154` | Stops if today's brief was sent | A rule like "today is Saturday" could lose a whole week | A list of sent reports by period; send while the period is open, until Monday |
+| G3 | `fast_tier.yml:223–231`, `src/fast_tier.py:302–330` | Skips if the overnight job did not run today | One failed document step would cancel the report | Use the latest documents and note the gap |
+| G4 | `fast_tier.yml:239–307` | Defers to any earlier active run (F1) | Can silently cost weeks | Two-hour age limit |
+| G5 | `src/fast_tier.py:198–257` | Each scheduled run resets the code to `main` before it starts | Weekly code tested from a branch would silently run the code from `main` | Reset only when already on `main` |
+| G6 | `src/fast_tier.py:173–195` | One saved snapshot, overwritten each run, is the only "before" | A failed or repeated run would shift the comparison | Separate baseline, saved only after a report is sent |
+| G7 | `src/analysis/computed_verdicts.py`, applied at `src/fast_tier.py:1041–1051` and `:1366–1376` | The up-only lock (capex) and the reversal rule compare with the last run, before and after writing | Must compare with the last report | Same rules, against the baseline |
+| G8 | `src/fast_tier.py:874–904` | Peak coincidence uses the previous run's statuses | They would be a week old | Compute it after the signal step, with this run's statuses |
+| G9 | `src/analysis/signal_reasoner.py:132–157` | Analyst scores are saved *inside* the per-signal step | Fine while that step always runs | Move saving into collection |
 
-### 6.5 Schedules and workflows
+### 10.5 Schedules and workflows
 
-| # | Where | What it does now | What breaks | Proposed treatment |
+| # | Where | What it does now | What breaks | Weekly treatment |
 |---|---|---|---|---|
-| W1 | `deep_tier.yml:99–101` | Monday to Saturday 06:33, 07:03, 07:33 UTC. | Starts 6–21 hours late. | Keep Monday to Friday for collection. Add Friday 22:17 UTC for the weekly report; the Saturday slots and one on Sunday become its spares. |
-| W2 | `fast_tier.yml:76`, `:97–99` | Starts after the deep tier; spares 07:03, 07:33, 08:03 UTC. | Same. The link matches the exact workflow name, so renaming a workflow breaks it. | Keep the link and the names. The run decides itself: collect or report (7.1). |
-| W3 | `fast_tier.yml:172`, `:375` | A manual start forces a full run *and an email*. | A test run would send a report. | Manual choices: collect, preview (no email), send. |
-| W4 | `fast_tier.yml:130`, `src/config.py:2713` | 55-minute limit; 8-minute wait for the cheaper batch service. | A weekly run can wait longer. | 30-minute wait for the weekly writer, then a direct call. |
-| W5 | `fast_tier.yml:448`, `deep_tier.yml:269` | Saves `state/` and `data/dram_*.csv`. | LPDDR file is missed (F17). | Add it. |
-| W6 | `fast_tier.yml:489–494` | Opens an issue only when a step fails. | A "successful" skip is silent (F1). | Watchdog (7.6). |
-| W7 | `deploy_from_release.yml:147–153` | Copies a release into `main`, except workflows and state; never deletes. | An old release would overwrite the weekly code. Workflow changes need a direct commit. | Make a new release right after the merge; do not deploy older ones. |
-| W8 | `context_length_research.yml:36`, `inference_arch_research.yml:37` | Quarterly, next on 1 January. | Independent of the rhythm. | None. Avoid switching on that day. |
+| W1 | `deep_tier.yml:99–101`, `fast_tier.yml:97–99` | Monday to Saturday, three planned starts each | Starts hours late | A new workflow with one start attempt every hour (section 7). The old two run only while the setting says `daily` |
+| W2 | `fast_tier.yml:76` | Starts after the overnight job, linked by the exact workflow name | Renaming a workflow breaks the link | The new workflow does documents and report in one job; no link needed |
+| W3 | `fast_tier.yml:172`, `:375` | A manual start forces a full run *and an email* | A test run would send a report | Manual choices: preview (no email) or send |
+| W4 | `fast_tier.yml:130`, `src/config.py:2713` | 55-minute limit; 8-minute wait for the half-price service, then full price | Nothing breaks, but a weekly run can wait longer | Up to an hour per step and 90 minutes in all, then a direct call. None of the last 72 batches needed the fallback |
+| W5 | `fast_tier.yml:448`, `deep_tier.yml:269` | Saves `state/` and `data/dram_*.csv` | LPDDR file is missed (F17) | Add it |
+| W6 | `fast_tier.yml:489–494` | Opens an issue only when a step fails | A "successful" skip is silent (F1) | If no report was sent by Sunday noon UTC, the start check fails and opens one issue |
+| W7 | `deploy_from_release.yml:147–153` | Copies a release into `main`, except workflows and state; never deletes | An old release would overwrite the weekly code. Workflow changes need a direct commit | Make a new release right after the merge; do not deploy older ones |
+| W8 | `context_length_research.yml:36`, `inference_arch_research.yml:37`, guards at `src/data/context_length_llm_research.py:66` and `src/data/inference_arch_llm_research.py:91` | Quarterly, next on 1 January; skipped if the last run is under 60 days old | Nothing depends on the quarter; no code checks the age of the figures | 1 April and 1 October; guard 150 days; correct "bi-monthly" in the first job's name; print the age of the figures in the report |
 
-### 6.6 Collection limits
+### 10.6 Collection limits
 
-| # | Where | Limit now | What breaks | Proposed treatment |
+| # | Where | Limit now | What breaks | Weekly treatment |
 |---|---|---|---|---|
-| L1 | `src/data/news.py:495` | 15 results for each of about 85 searches | B: busy searches overflow | A: unchanged |
-| L2 | `src/data/news.py:1738–1788` | The spot page shows only the latest print | B: about 4 of 5 prints lost for good | A: unchanged; flag missing days |
-| L3 | `src/analysis/llm_summarizer.py:949`, `src/config.py:2606` | 120 items sorted per run, answer often cut off (F10) | B: about 800 kept items a week do not fit | Save each day's sorted result; the weekly writer reads all six |
-| L4 | `src/analysis/llm_summarizer.py:1240`, `:1255`, `:1259` | The writer sees 50 news items, 30 analyst actions, 20 price comments | A week holds far more | Merge duplicates, rank, pass about 80 dated items grouped by theme |
-| L5 | `src/analysis/signal_reasoner.py:123–127`, `:405–414`, `:419` | 20 articles, 10 documents, 8,000 characters per signal | Fine per day | A: unchanged |
-| L6 | `src/analysis/news_event_extractor.py:50–51` | 150 items | B: not enough | A: unchanged |
+| L1 | `src/data/news.py:495` | 15 results for each of about 85 searches | Busy searches overflow | Up to 50 results; duplicates removed before any paid step |
+| L2 | `src/data/news.py:1738–1788` | The spot page shows only the latest price | About 4 of 5 prices lost for good | Free weekday saver |
+| L3 | `src/analysis/llm_summarizer.py:949`, `src/config.py:2606` | 120 items sorted per run, answer often cut off (F10) | A week holds far more | The best 250 of the week, in groups, with short answers |
+| L4 | `src/analysis/llm_summarizer.py:1240`, `:1255`, `:1259` | The writer sees 50 news items, 30 analyst actions, 20 price comments | Too few for a week | Merge duplicates, rank, pass about 80 dated items grouped by theme |
+| L5 | `src/analysis/signal_reasoner.py:123–127`, `:405–414`, `:419` | 20 articles, 10 documents, 8,000 characters per signal | Tight in earnings weeks | Double all three; the estimate includes it |
+| L6 | `src/analysis/news_event_extractor.py:50–51` | 150 items | Not enough | 250 items in two calls |
 | L7 | `src/analysis/llm_summarizer.py:2837–2838` | 2–3 headlines per indicator card | Too few for a week | Up to 5, with dates |
 
-### 6.7 Signals grouped by how they move
+Google refused some searches in 15 of 36 daily runs; on the worst day 41 of about 85. A weekly run has only one chance, so it spaces the searches out, repeats refused ones at the end and prints what is still missing.
 
-| Group | Signals | Weekday need |
+### 10.7 Signals grouped by how they move
+
+| Group | Signals | What a weekly look means |
 |---|---|---|
-| Prices, every session | Relative strength, forward P/E, DRAM price matrix, spot/contract spread, tape alarm, phase | Daily prices are essential |
-| News and events | Efficiency shock, demand cuts, demand-destruction language, lead times, OEM inventory, long-term contracts, insider sales, layoffs | Daily collection; judged daily as now |
-| Earnings and quarterly data | Capex parabolic, capex/cash flow, capex plateau, EPS miss, supplier inventory, equipment orders, capex slashed, guidance cuts, contract decline, negative price prints | Must not depend on a two-day window (C4, C7, C17) |
+| Prices, every session | Relative strength, forward P/E, DRAM price matrix, spot/contract spread, tape alarm, phase | No loss: closes are replayed, DRAM prices come from the saver |
+| News and events | Efficiency shock, demand cuts, demand-destruction language, lead times, OEM inventory, long-term contracts, insider sales, layoffs | Judged once, on the whole week's evidence |
+| Earnings and quarterly data | Capex parabolic, capex/cash flow, capex plateau, EPS miss, supplier inventory, equipment orders, capex slashed, guidance cuts, contract decline, negative price prints | No loss once the windows are "since the last report" (C4, C7, C17) |
 | Rolling sums | EPS revisions (7 and 30 days) | Dates must be the broker's dates, each event once (F2) |
-| Watch items | Captive ratio, competitors, ADR | Recomputed each run; lookbacks of 30 to 180 calendar days are safe |
+| Watch items | Captive ratio, competitors, ADR | No loss: lookbacks of 30 to 180 calendar days |
 
-### 6.8 Prompts
+### 10.8 Prompts
 
-| # | Where | Daily wording or rule | Proposed treatment |
+| # | Where | Daily wording or rule | Weekly treatment |
 |---|---|---|---|
-| P1 | `src/analysis/llm_summarizer.py:1849–1886` | "Daily institutional briefing", "triggers that fired today" | New weekly prompt. The daily one stays untouched for rollback |
+| P1 | `src/analysis/llm_summarizer.py:1849–1886` | "Daily institutional briefing", "triggers that fired today" | New weekly prompt. The daily one stays for the daily setting |
 | P2 | `:1887–1895` | Same-day news only; "covers TODAY" | "Covers the report week"; every item carries its date |
 | P3 | `:1899–1911` | Earnings repeats are not news | Keep, measured against the last *report*, and enforced in code by event ID |
 | P4 | `:1266`, `:1281`, `:1624–1655` | "Big movers today", "yesterday's brief", "change vs yesterday" | "This week", "last report" |
 | P5 | `:1806–1847` | "Transitions, last 24 hours" | The week's change table, computed in code |
 | P6 | `:2024–2069` | Probabilities move per event "today" | One update a week against the last report. Code sets the allowed range and corrects anything outside it |
-| P7 | `:2131–2143` | Peak month "unchanged vs yesterday"; urgent rules | "vs last report"; urgent items become alerts |
-| P8 | `:3058–3136` | If the model is down, sends a near-empty report with May figures | Weekly: hold, retry, warn |
-| P9 | `src/analysis/signal_reasoner.py:237–320` | "Fired today", "prior status (yesterday)" | Stays daily. Correct the previous status (F4) and add article dates (C15) |
-| P10 | `src/analysis/news_event_extractor.py:186–194`, `src/data/news.py:1016` | "Today's feed", "daily brief" | Harmless while collection is daily; reword later |
+| P7 | `:2131–2143` | Peak month "unchanged vs yesterday"; urgent rules | "vs last report"; urgent rules dropped |
+| P8 | `:3058–3136` | If the model is down, sends a near-empty report with May figures | Hold and retry |
+| P9 | `src/analysis/signal_reasoner.py:237–320` | "Fired today", "prior status (yesterday)" | "This period", "last report"; correct previous status (F4), article dates (C15) |
+| P10 | `src/analysis/news_event_extractor.py:186–194`, `src/data/news.py:1016` | "Today's feed", "daily brief" | "This period" |
 | P11 | `src/config.py:801–823`, `:864–866`, `:1204–1207`, `:1261` | Indicator text such as "every day", "computed daily" | Keep the rules; move the display wording into the template |
 | P12 | `src/config.py:530`, `:785`, `:989`, `:2741–2768` | Fixed 2026 earnings dates and May 2026 baseline figures | Take dates from the calendar; show the age of each baseline |
 
 The internal field `evidence_for_change_vs_yesterday` keeps its name. Many tests and saved files use it, and readers never see it.
 
-### 6.9 Email template and wording
+### 10.9 Email template and wording
 
 | # | Where | Now | Weekly |
 |---|---|---|---|
-| E1 | `src/email_module/template.py:223`, `src/fast_tier.py:1702`, `src/email_module/sender.py:49` | "Memory Cycle Daily Brief" in title, subject and plain text | "Memory Cycle Weekly — week ending Fri 5 Feb" |
+| E1 | `src/email_module/template.py:223`, `src/fast_tier.py:1702`, `src/email_module/sender.py:49` | "Memory Cycle Daily Brief" in title, subject and plain text | "Memory Cycle Weekly — week ending Fri 22 Jan" |
 | E2 | `template.py:135` | Time of the run | Week covered, "prices as of", coverage |
 | E3 | `template.py:247–301` | Banners only for changes in the last 24 hours, at most four | Replaced by the "signals that moved" table; the tape alarm stays on top |
 | E4 | `template.py:333` | "Position moves day-to-day" | "vs last week" |
@@ -254,10 +372,10 @@ The internal field `evidence_for_change_vs_yesterday` keeps its name. Many tests
 | E8 | `template.py:1189–1197`, `src/analysis/adr_aggregator.py:281` | ADR text still "expected June–July 2026" | Correct, or hide while nothing is pending |
 | E9 | `template.py:3558–3561` | "New broker actions today" | "Analyst moves this week", dated |
 | E10 | `template.py:454–471` | Full source table for this run | Short coverage line; details only for problems |
-| E11 | `template.py:341`, `:2269`, `:2885–2890` | Charts sit inside the email text. The code's own note says Gmail cuts messages above about 102 KB (`chart_generator.py:463–469`); the cycle chart alone is about 170 KB. | Attach charts as inline images; keep the text below 90 KB, checked by a test |
+| E11 | `template.py:341`, `:2269`, `:2885–2890` | Charts sit inside the email text. The code's own note says Gmail cuts messages above about 102 KB (`chart_generator.py:463–469`); the cycle chart alone is about 170 KB | Attach charts as inline images; keep the text below 90 KB, checked by a test |
 | E12 | `template.py:273–295` | Capex downgrade shown as late-cycle progress when the plateau signal is active | Keep, also in the weekly table |
 
-### 6.10 Charts
+### 10.10 Charts
 
 | # | Where | Issue | Treatment |
 |---|---|---|---|
@@ -267,29 +385,18 @@ The internal field `evidence_for_change_vs_yesterday` keeps its name. Many tests
 | H4 | `:997–1007` | The captive-ratio chart keeps no history | Use the weekly history (R8) |
 | H5 | `:61–103`, `src/fast_tier.py:1530` | A one-year chart is drawn but never shown | Stop drawing it |
 
-### 6.11 Alerts
+### 10.11 Alerts
 
-`src/priority_alerter.py` (267 lines) was never connected to a workflow, and its state file never existed. It covers only broker actions on three stocks, and it changes the shared analyst scores while running. `ROADMAP.md:527` records it as dropped because "12-hour notification latency between fast-tier runs is acceptable". With a weekly email that reason no longer holds. Treatment: retire it and build the small rule-based alert in 7.6.
+You do not want any, and none run today: `src/priority_alerter.py` was never connected to a workflow. It is removed in step 7.
 
-### 6.12 Cost
+### 10.12 Tests that need attention
 
-Estimated from measured prompt sizes at list prices, not from invoices.
-
-| | Per run | Per month |
-|---|---|---|
-| Today | about $0.42 | about $11 |
-| A: silent weekday or Saturday collection | about $0.28 | about $7.50 |
-| A: weekly writer | about $0.25 | about $1 |
-| B: one larger weekly run | about $1 | about $4–6 |
-
-GitHub run time is free for a public repo. The overnight job also loads about 18 pages a day through a paid proxy, which A leaves unchanged. Two quarterly research jobs (about $10.50 a quarter together) are unaffected.
-
-### 6.13 Tests that will need attention
-
-More than 40 test files contain rhythm wording; most only need a weekly twin. The daily tests stay valid while the daily path exists.
+More than 40 test files contain rhythm wording; most only need a weekly twin.
 
 | Test file | Why |
 |---|---|
+| `tests/test_v3_8_0_xaxis_worker.py:477–480`, `tests/test_v3_8_0_yaxis_cost_fixes.py:155–165` | Require the quarterly research schedule and the 60-day guard; change with step 1 |
+| `tests/test_v3_45_0_ledger_taxonomy_dedup.py:102–105` | Requires the 7-day transcript window (C18) and checks the transcript warning only as text (F20) |
 | `tests/test_trigger_log_24h.py` | 24-hour log; add week-change tests |
 | `tests/test_v3_41_5_exec_brief.py:144` | Requires the words "covers TODAY" |
 | `tests/test_v3_41_10_cards_and_banners.py` | Banner rule tied to 24 hours |
@@ -299,134 +406,112 @@ More than 40 test files contain rhythm wording; most only need a weekly twin. Th
 | `tests/test_v3_4_9_cards_restructure_and_workflow.py`, `tests/test_v3_4_4_adr_and_rendering.py` | Require "TODAY" on cards; workflow schedule |
 | `tests/test_v3_42_0_tcb_and_truth.py:142` | Invented field names hide F2 |
 
-### 6.14 Documentation
+### 10.13 Documentation
 
-`README.md` and `SETUP.md` still describe weekday runs, old times, a 30-minute alert job and a missing guide. `ROADMAP.md:769–770` calls the 24-hour log the main feedback channel for signal changes; the weekly change table takes over that role. All are updated in Phase 8, with a new entry in `CLAUDE.md` and `CHANGES.md`.
+`README.md` and `SETUP.md` still describe weekday runs, old times, a 30-minute alert job and a missing guide. `ROADMAP.md:769–770` calls the 24-hour log the main feedback channel for signal changes; the weekly change table takes over that role. All are updated in step 7, with a new entry in `CLAUDE.md` and `CHANGES.md`.
 
-### 6.15 Saved state files
+### 10.14 Saved state files
 
 | File in `state/` | How it is kept today | Weekly treatment |
 |---|---|---|
-| `prior_state.json` | One copy, overwritten each run | Stays for daily comparison; the weekly report gets its own baseline (G6) |
-| `brief_sent_dates.json` | By date, 90 days | Daily only; new weekly ledger (G2) |
-| `trigger_events_24h.json` | 24 hours | Daily only; replaced by the change table (C6) |
-| `indicator_evidence.json` | Updated after the per-signal step | Save after all fixed rules (F6) |
+| `prior_state.json` | One copy, overwritten each run | Stays for the old daily path; the new path has its own baseline (G6) |
+| `brief_sent_dates.json` | By date, 90 days | Same; the new path keeps its own list of sent reports (G2) |
+| `trigger_events_24h.json` | 24 hours | Old daily path only (C6) |
+| `indicator_evidence.json` | Updated after the per-signal step | Save once, after all fixed rules (F6) |
 | `phase_state.json`, `tcb_state.json`, `rel_strength_state.json` | Last result only, dated by run or not at all | Add the last trading session evaluated (R1–R4) |
 | `eps_revisions_running.json` | 60 days, saved inside the per-signal step | Remove repeats (F2); save during collection (G9) |
 | `dhcr_state.json` | Last 12 readings | One per week (R8) |
 | `capex_guidance_ledger.json`, `event_log.json` | By event date | Safe; catch up October (F5) |
-| `indicator_prose_cache.json` | Text reused up to 7 days | Not used by the weekly writer (C12) |
-| `deep_tier_diagnostics.json` | Date of the last overnight run | Key by collection slot (G1) |
+| `indicator_prose_cache.json` | Text reused up to 7 days | Not used in weekly mode (C12) |
+| `deep_tier_diagnostics.json` | Date of the last overnight run | Key by report period (G1) |
 | `digests/<date>/` | One folder per day | Track by document (C4, C5) |
-| `extraction_log_*`, `news_dropped_*`, `layer2_audit_*` | One file per day, 439 files so far | Unchanged; read across the whole week where needed (C17) |
+| `extraction_log_*`, `news_dropped_*`, `layer2_audit_*` | One file per day, 439 files so far | One set per run; read across the whole period where needed (C17) |
 | "Consecutive failures" counters (LPDDR, event extraction) | Count runs | Count days (R6, R7) |
-| Competitor, ADR and quarterly research state | Recomputed or quarterly | Safe |
+| Competitor, ADR and research state | Recomputed, or twice a year | Safe |
 
-### 6.16 Checked, no change needed
+### 10.15 Checked, no change needed
 
 - Tape-alarm calculations (15, 20, 25, 250 sessions) use the full daily price history; only the level steps matter (R4).
 - Transcript comparison, capex ledger rules and quarterly state are keyed by quarter or event date.
 - 30-, 60-, 90- and 180-day pruning, and lookbacks for competitors, ADR and captive ratio.
 - Estimate revisions from Yahoo (rolling 30 days), HBM price trend (90 days), matrix signal lookbacks (4 and 8 weeks, by date).
+- The transcript searches themselves look back ten days, SEC feeds 30 days.
 - Evidence that expires after 35 days (`src/state.py:780–790`).
-- `src/main.py`: old daily entry point, called by no workflow. Remove in Phase 8.
+- `src/main.py`: old daily entry point, called by no workflow. Removed in step 7.
 
 ---
 
-## 7. Target design
+## 11. How the weekly run works
 
-### 7.1 One pipeline, three modes, one switch
+### 11.1 One run, nine steps
 
-| Mode | When | Does | Sends |
-|---|---|---|---|
-| **Collect** | Monday to Friday | Collects, judges signals, applies fixed rules, saves | Nothing, or an alert |
-| **Weekly** | First run from Friday 22:00 UTC, after the US close; retried until Monday | Collects first, then writes from the whole week | The weekly report |
-| **Daily** | Only while the switch says "daily" | Exactly as today | The daily brief |
+1. **Start check.** Clock, `REPORT_CADENCE` and the list of sent reports decide: do nothing, run the free saver, or build the report.
+2. **Documents.** Earnings calls and broker notes since the last report.
+3. **Collect.** Every closing price of the period, DRAM prices, news.
+4. **Lean news steps.** Duplicates out, then score, sort and events (K3). The sorting step writes the one-line note per kept headline, so the signal step still sees why it matters.
+5. **25 signals**, judged once on the whole period's evidence, every article with its date.
+6. **Fixed rules**, all of them, once: replayed closes, up-only lock, reversal rule, tape alarm, phase. After this the statuses are final. Today some rules run before the writing step and some after it (`src/fast_tier.py:1041–1051`, `:1312–1333`, `:1366–1376`).
+7. **Write.** The large model receives final statuses and writes text only.
+8. **Check.** Code compares every status, date and probability in the text with the saved ones. On a mismatch the report is not sent.
+9. **Save and send.** Save "sending", send, save "sent". Only then are the new baseline and the cost entry final.
 
-The switch is a GitHub repository setting, `REPORT_CADENCE`, with the values `daily` and `weekly`. If it is missing, the value is `daily`. You can change it in the browser, without a code change.
+In 169 past runs (4,151 signal verdicts), 18 of the 25 signals never changed after the per-signal step. All 157 differences come from fixed rules in code. So step 6 can safely come before the writing.
 
-One small function decides the mode from the clock, the switch and the ledger of sent reports. It is tested with late starts, midnight, summer time and holidays.
+### 11.2 New files
 
-### 7.2 Signals are final before anything is written
-
-Today some rules run before the writing step and some after it (`src/fast_tier.py:1041–1051`, `:1312–1333`, `:1366–1376`). In the new design all of them run once, before saving. The writing step receives finished statuses and only writes text. Before sending, code compares every status in the report with the saved one and refuses to send on a mismatch.
-
-### 7.3 New records
-
-All additive. Silent runs also keep the daily files current, so a return to daily starts from fresh data. Only the wording and the scenario probabilities would come from the last weekly report.
-
-| Record | Content | Kept |
+| File | Content | Kept |
 |---|---|---|
-| `state/signal_history.jsonl` | One line per collection: trading dates covered, all statuses, phase, tape level, matrix position, scores. Filled backwards from the 180 past runs. | Always |
-| `state/week_news/<friday>.jsonl` | Kept news with published and first-seen dates, category, matched signals | 8 weeks |
-| `state/weekly/baseline.json` | Statuses, probabilities, prices and matrix position at the last *sent* report | Latest, plus 8 older |
-| `state/weekly/reports_sent.json` | Week, sending or sent, time | Always |
-| `state/collection_log.jsonl` | Per run: sources reached, gaps | 26 weeks |
-| `state/alerts_sent.json` | Trigger, value, time | 1 year |
+| `state/report_baseline.json` | Statuses, probabilities, prices and matrix position at the last *sent* report | Latest, plus 8 older |
+| `state/reports_sent.json` | Period, sending or sent, time | Always |
+| `state/cost_log.jsonl` | Tokens and cost per step and run | 1 year |
+| `state/saver/<date>.json` | Weekday DRAM prices and direct-feed headlines | 8 weeks |
 
-"This week" always means "since the last report that was sent". If a report is missed, the next one covers two weeks and says so.
+If a report is missed, the next one covers two weeks and says so.
 
-### 7.4 Dates, late runs and holidays
+### 11.3 Dates, late runs and holidays
 
-- Every calculation gets an explicit "as of" date instead of the computer's clock. A Monday catch-up then still reports Friday's close. Sample reports from past weeks need the same change.
+- Every calculation gets an explicit "as of" date instead of the computer's clock. A retry on Monday still reports Friday's close. Samples from past weeks need the same change.
 - Korean prices are as of the last Korean session, US prices as of the last US session, both printed in the header.
-- If a source was down, the coverage line says which days are missing. A missing day is never treated as "nothing happened".
+- If a source was down, the coverage line says so. A missing source is never treated as "nothing happened".
 
-### 7.5 How the rules in `CLAUDE.md` are kept
+### 11.4 How the rules in `CLAUDE.md` are kept
 
 | Rule | In the weekly design |
 |---|---|
-| "From here" numbers must follow "here" | Scenario lows stay tied to the high. The "from here" figure is computed at Friday's close when the report is built. Week-on-week comparisons use price levels, never last week's percentage. |
-| If one case is computed, all are | Bear, base and bull come from one function and one close. Code checks their order. |
-| Prompt rules decay, code checks do not | Every weekly rule that protects a status or number has a code check: statuses, dates, repeated earnings, probability range, wording. |
-| Both legs need the check | Leg one: the daily save applies the rules. Leg two: the weekly report verifies them and refuses to send on a mismatch. |
-| A downgrade needs a citable reversal | The change table prints the stored `REVERSAL:` text. A quiet week or a missed day can never lower a protected signal. |
-| Derived numbers come from their source fields | "Weeks since", "months to trough" and weekly changes are computed from the dates printed next to them. |
-
-### 7.6 Midweek alerts
-
-Fixed rules only; no model decides or words an alert. At most one alert email a day, repeated only if the situation gets worse.
-
-| Trigger | Past data, 17 May to 26 December |
-|---|---|
-| Tape alarm rises a level | 30 and 31 July |
-| Phase change confirmed | 8 August (10 August at the earliest under the new rule) |
-| SK Hynix or Micron closes 8% or more down in one session | SK Hynix: 3, 6 and 19 August, 25 November, 11 December. Micron could not be replayed here. |
-| A Tier 1, 3 or 4 signal turns "Fired" and still is at the next day's collection. Excluded: relative strength and the watch items. | 21 May (recalibration), 21 July (layoffs, a false alarm; a fixed rule has blocked that case since), 28 August (EPS miss) |
-| Health: no collection for two expected days, or no weekly report by Sunday noon UTC | Would have flagged the October outage within days |
-
-**How fast?** An alert goes out when that day's collection ends. With today's delays that is the same evening or the next day, not within minutes. An outside timer (decision 4) would remove the hours of delay; the run itself takes about 25 minutes.
-
-The health check runs in its own small workflow, so a stuck pipeline cannot silence it.
+| "From here" numbers must follow "here" | Scenario lows stay tied to the high. The "from here" figure is computed at Friday's close when the report is built. Week-on-week comparisons use price levels, never last week's percentage |
+| If one case is computed, all are | Bear, base and bull come from one function and one close. Code checks their order |
+| Prompt rules decay, code checks do not | Every weekly rule that protects a status or a number has a code check: statuses, dates, repeated earnings, probability range, wording |
+| Both legs need the check | Leg one: the fixed rules right after the signals. Leg two: the check before sending |
+| A downgrade needs a citable reversal | The change table prints the stored `REVERSAL:` text. A quiet week or a failed source can never lower a protected signal |
+| Derived numbers come from their source fields | "Weeks since", "months to trough" and weekly changes are computed from the dates printed next to them |
 
 ---
 
-## 8. The weekly report
+## 12. The weekly report
 
-### 8.1 Page order
+### 12.1 Page order
 
-1. **Header.** Week covered, "prices as of", coverage line ("6 of 6 collections, SEC feed down").
+1. **Header.** Week covered, "prices as of", coverage line ("SEC feed down").
 2. **The week in brief.** Five to eight sentences: what changed, why it matters, what did not change.
 3. **Scoreboard vs last report.** Phase, tape alarm, tier counts, three scenarios, each with last week's value.
-4. **Signals that moved.** From → to, date, evidence, reversal text for downgrades. Moves that reversed within the week are listed too.
-5. **Prices.** Week first, then since last report, 1 month, 3 months, 1 year; largest single days with dates.
+4. **Signals that moved.** From → to, date, evidence, reversal text for downgrades. Price-based moves that reversed within the week are listed too.
+5. **Prices.** Week first, then 1 month, 3 months, 1 year; largest single days with dates.
 6. **DRAM spot and contract.** Matrix with last week's position.
 7. **Detail cards.** Only signals that moved, are partially fired, or are close to a trigger. All others one line each.
 8. **News by theme.** Dated, repeats merged, linked to signals.
 9. **Analyst moves.** The week's changes and the running score.
 10. **What to watch next.** Next week's dates, distance to each trigger, what would reverse each fired signal.
-11. **Alerts sent this week**, if any.
-12. **Data health.** One line, longer only when something is wrong.
+11. **Data health and cost.** One line each, longer only when something is wrong.
 
-A quiet week shortens parts 2, 4, 7 and 8. It does not fill them.
+A quiet week shortens parts 2, 4, 7 and 8. It does not fill them. In the past, 8 of 27 weeks had no signal change.
 
-### 8.2 Layout example
+### 12.2 Layout example
 
-Real figures from the saved state for the week ending Friday 25 December 2026. The approval sample comes in Phase 5.
+Real figures from the saved state for the week ending Friday 25 December 2026. The approval sample comes in step 4.
 
 > **Memory Cycle Weekly — week ending Fri 25 Dec 2026**
 >
-> Prices as of Thu 24 Dec (Korea and US closed Friday) · 6 of 6 collections · SEC feed down
+> Prices as of Thu 24 Dec (Korea and US closed Friday) · SEC feed down
 >
 > **No signal changed this week.**
 > - Phase 5 since 8 August
@@ -438,13 +523,13 @@ Real figures from the saved state for the week ending Friday 25 December 2026. T
 >
 > **Next:** dates for the coming week, from the refilled calendar
 
-### 8.3 Keep, merge, drop
+### 12.3 Keep, merge, drop
 
 | Daily section | Weekly |
 |---|---|
 | Top banners | Keep the tape alarm; merge the rest into "signals that moved" |
 | Executive summary | Keep, rewritten for the week |
-| §1 Performance table | Keep, week first, plus "since last report" and largest days |
+| §1 Performance table | Keep, week first, plus largest days |
 | §2 Cycle chart | Keep, corrected, with last week's position |
 | §3 Tier table | Merge into scoreboard and "signals that moved" |
 | §4 Top 8 detail cards | Keep only for moved, partially fired or near-trigger signals |
@@ -456,96 +541,104 @@ Real figures from the saved state for the week ending Friday 25 December 2026. T
 
 ---
 
-## 9. Phases, sample, cutover, rollback
+## 13. Steps, tests, switch, way back
 
-Work happens on a new branch, `weekly-migration`. The daily run saves data to `main` every day, so the branch is brought up to date before each phase. The live daily report changes only in Phase 0 (approved repairs) and Phase 7 (the switch). GitHub starts scheduled and manual jobs only from workflows on `main`, so trials need a merge with the switch still on "daily".
+Dates assume your go before 1 January and quick approvals. Otherwise they move.
 
-### Phase 0 — Repairs on the daily report *(needs decision 2)*
-- Each repair goes to `main` as its own small change, after your OK.
-- **Batch 1, no signal change expected:** F1, F8, F9, F10, F11, F15, the wording for F13 and F16, and F17 except the competitor ties.
-- **Batch 2, may move signals:** F2, F3, F4, F5, F6, F7, F12 and the competitor ties. For each you get a before/after of the last stored days *before* it goes live.
-- **Tests:** each fix gets a test that fails on today's code. The F2 test uses the real score format.
-- **Done when:** each batch has passed two daily runs with only the approved differences.
+| Step | What | When | Live on the daily report? |
+|---|---|---|---|
+| 1 | Small urgent changes | By 31 December | Yes |
+| 2 | Cheaper runs, proven on the daily report | Silent test 31 December to 5 January, live about 7 January | Yes, after your look |
+| 3 | Weekly core | By about 6 January, on a branch | Repairs only |
+| 4 | Weekly text and layout; sample for you | By about 7 January, on a branch | No |
+| 5 | Two trial weekends | Saturday 9 and 16 January | Next to it |
+| 6 | Switch | Friday 22 January, first weekly report 23 January | Replaces it |
+| 7 | Bill check, clean-up, cheaper research | After four weekly reports, before 1 April | |
 
-### Phase 1 — Safety net
-- Tests run on a copy of the state, never on the live files. The network is blocked.
-- The 42 known failures and one import error are listed by name; any new failure stops the work.
-- One command, run automatically on every push to the branch. Library versions are locked.
-- **Reference run:** same inputs, fixed clock, stored model answers. The daily email and saved state must stay identical through Phases 2–4.
+The daily report is the test bench. It gives six real tests a week instead of one, and every saving counts at once. Tests and trials add about $2 of AI cost in total.
 
-### Phase 2 — Week memory
-- Add the records in 7.3 and fill the signal history from the 180 past runs.
-- **Tests:** the history reproduces all 65 past changes, including the six reversals within a week. The daily output is unchanged.
+### Step 1 — Small urgent changes *(needs decision 1)*
+- Research on 1 April and 1 October only; guard 150 days (K2, W8).
+- Stuck-run check: ignore runs older than two hours, never block manual starts (F1).
+- Start-time test: one attempt per hour that only writes its start time to its log. No AI, no email, no saved data.
+- **Tests:** the October situation is replayed and the run goes through. Two real runs at the same time still send one email. The schedule contains April and October only.
 
-### Phase 3 — Time logic
-- R1–R8, S1–S5, C1–C17, G1–G9, and the "as of" date.
-- **Tests:** replaying the past gives the same statuses, except for a short list you approve. Dropping any single day or a whole week ends in the same price-based state. Two runs on one day never count twice.
+### Step 2 — Cheaper runs, proven on the daily report *(needs decision 2)*
+- Leaner news steps, newer small model, cost meter and cap, Finnhub key (K3, K4, K6, K7).
+- For five daily runs the new steps run silently next to the old ones, which costs a few cents. Compared: headlines kept, tags, all 25 statuses, real cost.
+- You get the list of differences. Only then do the new steps take over, from about $0.44 to about $0.16 a run.
+- **Done when** every status difference is explained and the measured cost is within 25% of the estimate.
 
-### Phase 4 — Weekly writer, email, alerts
-- Modes and switch, final statuses before writing, weekly prompt, template, charts, alerts, watchdog, preview without email.
+### Step 3 — Weekly core, on the branch `weekly-migration`
+- **Safety net first.** Tests run on a copy of the state, with the network blocked. The 42 known failures and one import error are listed by name; any new failure stops the work. With the same inputs, a fixed clock and stored model answers, the daily email must stay identical, apart from approved repairs.
+- Period module, start check, new workflow, saver, windows, replay of closes, baseline (rows R, S, C, G, W, L).
+- Repairs F2–F7, F11, F12, F15, F17, F18 and F20. Each goes to `main` as its own small change; those marked ◆ after you have seen the before/after.
+- **Tests:** replaying the 180 past runs gives the same price-based states, except for a short list you approve. Leaving out any single run changes nothing. Two runs on one day never count twice. Each window covers exactly the period, also over holidays, summer time and a missed week. In daily mode the new code gives the same statuses as the daily report.
+
+### Step 4 — Weekly text and layout, sample for your approval
+- Weekly prompt, template, charts, check before sending, preview without email. Repairs F8, F9, F13 and F16.
 - **Tests:** the writer cannot change a status. No "today", "yesterday" or "daily" in the weekly text. Email text below 90 KB. Model down means hold and retry. A failed save never causes a second email.
-
-### Phase 5 — Sample reports for your approval
-Two reports from past data, readable on a phone:
+- **Two samples from past data, readable on a phone:**
 
 | Sample | Why |
 |---|---|
 | **Week ending Fri 31 July 2026** | Busy: six signal changes, including a forward P/E move that reversed the next day, and the tape alarm going to SELL |
 | **Week ending Fri 25 December 2026** | Quiet: no change, Korean holiday |
 
-- **Exact:** signals, phase, tape alarm, DRAM prices, SK Hynix closes and documents come from the saved state.
-- **Rebuilt:** past news was only partly stored, so that section is reconstructed from saved links and event logs and marked as such.
-- **Needs access:** the full price table needs Yahoo Finance, which is blocked in the coding environment. Either you allow it there, or that table is reduced to stored prices.
-- **Text:** the model key exists only in GitHub. The sample text is written in the coding session to the weekly template; the first text from the real pipeline comes in Phase 6.
-- **Done when** you say the format is right. No merge before that.
+- **Exact in the samples:** signals, phase, tape alarm, DRAM prices, SK Hynix closes and documents. **Rebuilt:** the news section, because past news was only partly stored. **Reduced:** the price table, because Yahoo Finance is blocked in the coding environment. **Text:** written in the coding session to the weekly template, because the model key exists only in GitHub.
+- **Done when** you say the format is right. Nothing weekly is merged before that.
 
-### Phase 6 — Trial next to the daily report *(16, 23, 30 January)*
-- Merge with the switch on "daily". The daily email must stay identical. Weekdays stay as they are. On Saturdays the weekly report is also built and emailed to you marked "TRIAL".
-- Compare each week: statuses identical to the daily report, no important story missing, arrival time, size, cost.
-- Late January brings the main earnings week, a good stress test.
+### Step 5 — Two trial weekends *(9 and 16 January)*
+- Merge with the setting on `daily`. A second setting, `WEEKLY_TRIAL`, builds the weekly report next to it and emails it to you marked "TRIAL". It writes only its own files.
+- Compared with the daily report of the same Saturday: statuses, missing stories, arrival time, size, cost.
 - Practise the switch and the way back once, in preview mode without email.
 
-### Phase 7 — Cutover *(proposed 6 February)*
-**Go only if** the last two trials needed no manual help, statuses matched every day, no collection gap is unexplained, the watchdog was tested, and you say yes.
-1. On Friday 5 February, before the US close: set `REPORT_CADENCE` to `weekly`.
-2. Saturday: check arrival, content and the ledger.
-3. Monday to Wednesday: check that the silent runs save their data.
-4. Make a new release from `main`, so no older release can overwrite it.
+### Step 6 — Switch *(Friday 22 January, before the US close)*
+**Go only if** both trials arrived before 06:00 UTC on Saturday without help, every status difference is explained, a run cost less than $0.50, and you say yes.
+1. Set `REPORT_CADENCE` to `weekly`. Daily emails and paid weekday runs stop; the free saver takes over.
+2. Saturday: check arrival, content, the list of sent reports and the cost line.
+3. Make a new release from `main`, so no older release can overwrite the new code.
 
-### Phase 8 — Clean-up *(after four good weeks)*
-Update the documentation and `CLAUDE.md`. Remove dead code: the old alerter, `src/main.py`, unused template parts, the unused chart. The daily path goes after eight weeks, only with your OK.
+### Step 7 — After four weekly reports
+- Compare the cost meter with the real bill.
+- Research at half price with a limit on searches, before 1 April (K5).
+- Remove dead code: the old alerter, `src/main.py`, unused template parts, the unused chart. Update the documentation and `CLAUDE.md`.
+- After eight weeks, with your OK: test the new path's daily mode once and remove the old daily path.
 
-### Rollback
+### Way back
 
 | Situation | Action | Effect |
 |---|---|---|
-| Weekly report is wrong or late | Set `REPORT_CADENCE` back to `daily` | The next scheduled run sends the daily brief, with current data |
-| A code fault in the shared part | Undo the merge | The daily code returns. The new records are extra files it ignores |
-| A Phase 0 repair misbehaves | Undo that one change | Each repair is separate |
+| Weekly report is wrong or late | Set `REPORT_CADENCE` back to `daily` | The next start sends the daily report, with current prices |
+| The newer small model misjudges | Set the model back in the existing setting (`src/config.py:2600`) | Old model at the next run, as long as it is offered |
+| A code fault in the shared part | Undo the merge | The daily code returns; the new files are ignored |
+| A repair misbehaves | Undo that one change | Each repair is separate |
 | Saved data is damaged | Restore the last good version | Every run is a commit |
 
-**Agreed in advance: go back at once if** two weekly reports in a row miss Sunday noon, or a status in the report differs from the saved one.
+**Agreed in advance: go back at once if** two weekly reports in a row miss Saturday noon UTC, or a status in the report differs from the saved one.
 
 ---
 
-## 10. Risks
+## 14. Risks
 
 | Risk | Likelihood | Effect | Protection |
 |---|---|---|---|
-| Scheduler delays push the report to the afternoon | High | Medium | Friday-night start, spare attempts, outside timer as next step |
-| Another silent outage | Medium | High: a full week lost | F1, watchdog in its own workflow, "covers two weeks" rule |
-| Repairs move signals and look like market news | High | Medium | Before/after per repair; the first weekly report says which changes are corrections |
-| Silent weekdays hide faults longer | Medium | Medium | Coverage line, health alert after two missed days |
-| The weekly text misses an important story | Medium | High | Three trials compared with 18 daily briefs; dated news list; themes checked against signal changes |
-| Alerts are too many or too few | Medium | Medium | Limits replayed on past data; at most one a day; review after eight weeks |
-| Code changes break the live daily report | Low | High | Switch defaults to "daily"; reference run must stay identical |
-| An older release is deployed over the new code | Low | High | New release after the merge; documented rule |
-| Sources change during the migration | Medium | Medium | Separate from the migration; shows in the coverage line |
-| Two code paths drift apart | Medium | Medium | Shared collection and rules; the daily path is removed after eight weeks |
+| The hourly start attempts do not help as calculated | Medium | Report arrives later on Saturday | Tested alone in step 1; outside timer as next step |
+| The one weekly run fails | Medium | Report late | Every later attempt retries until Monday; an issue is opened if nothing was sent by Sunday noon UTC |
+| Google refuses part of the searches | High | Gaps in the week's news | Slower pace, second round, coverage line |
+| The newer small model judges differently | Medium | Signals move for a technical reason | Five silent runs side by side; one setting brings the old model back |
+| Shorter answers make the news filter worse | Medium | Relevant headlines dropped | Kept lists compared in step 2; dropped headlines stay in the log |
+| A week's evidence leads to other verdicts than six daily looks | Medium | Statuses differ from the daily report | Compared on two trial Saturdays; fixed rules unchanged |
+| The small model is retired at short notice | Medium | Calls fail | Move early, in step 2 |
+| Repairs move signals and look like market news | High | Confusion | Before/after for each; the first weekly report says which changes are corrections |
+| Real cost is above the estimate | Low | Smaller saving | Cost meter, cap per run, check after four reports |
+| Code changes break the live daily report | Low | High | Separate branch, setting defaults to `daily`, reference run |
+| An older release is deployed over the new code | Low | High | New release after the switch; documented rule |
+| Two code paths drift apart | Medium | Medium | Shared collection and rules; the old path goes after eight weeks |
 
 ---
 
-## 11. Test baseline
+## 15. Test baseline
 
 Run on a separate copy of the repo with Python 3.12, no network and no keys, before anything else.
 
@@ -558,27 +651,41 @@ Run on a separate copy of the repo with Python 3.12, no network and no keys, bef
 | 3 | The test depends on today's date | `test_v3_47_0_scenarios_and_gate.py::test_months_derived_from_window_not_zero`; `test_v3_5_0_event_dedup.py::TestIngestAndEvaluateDedup::test_divergence_detected_on_contradicting_echo`; `test_v3_4_7_lab_blogs_and_curl_cffi.py::TestFetchOrchestrator::test_records_diagnostics_per_blog` |
 | 1 file | Imports a function that no longer exists | `test_v3_4_0_dhcr.py` |
 
-A plain `pytest` stops at the file that cannot be loaded; use `pytest --continue-on-collection-errors`. The suite writes into the live `state/` folder, so run it on a copy until Phase 1 is done. No workflow runs the tests today.
+A plain `pytest` stops at the file that cannot be loaded; use `pytest --continue-on-collection-errors`. The suite writes into the live `state/` folder, so run it on a copy until step 3 is done. No workflow runs the tests today.
 
 ---
 
-## 12. Corrections and open points
+## 16. Corrections and open points
+
+**Compared with the first version of this plan**
+
+| First version | Now |
+|---|---|
+| Collect daily with paid runs, write weekly, plus alerts | One paid run a week, no alerts |
+| "Cost does not decide this" | Wrong priority. Cost is the goal, and the two biggest levers after the schedule, leaner news steps and the newer small model, were missing |
+| October: only the stuck run | The move to public and a possible limit belong to the story (section 8) |
+| Paid proxy: left unchanged | Most of its traffic is avoidable (F19) |
+| 17 faults | 20: late starts, the missing key and the transcript warning that never runs were added |
 
 **Compared with the earlier skim**
 
 | Earlier note | What the code says |
 |---|---|
-| Alert after 3 runs without an LPDDR price direction | The limit is 75 runs since v3.41.8 (`src/data/news.py:2126`). A separate alert uses 5 failed runs (R7). |
-| News window of 36 hours | Correct, but the Google search has its own two-day limit (C2). |
-| Phase flip needs two consecutive runs and five days | Correct, but two runs on the same day count (R1). |
-| Keep immediate alerts | None are running today (6.11). |
-| Schedules, 36-hour spot rule, sent-today guards, state saved to the repo | Confirmed. |
+| Alert after 3 runs without an LPDDR price direction | The limit is 75 runs since v3.41.8 (`src/data/news.py:2126`). A separate alert uses 5 failed runs (R7) |
+| News window of 36 hours | Correct, but the Google search has its own two-day limit (C2) |
+| Phase flip needs two consecutive runs and five days | Correct, but two runs on the same day count (R1) |
+| Keep immediate alerts | None are running today |
+| Schedules, 36-hour spot rule, sent-today guards, state saved to the repo | Confirmed |
+
+**How the cost was estimated.** Prompt and answer sizes from 36 run logs (14 November to 26 December); real token counts where the log shows them, otherwise 3.6 characters per token; 26 daily runs a month; 1,100 different headlines to score per week, checked for 700 to 1,600; list prices; half price for batched calls; the research figures from the workflows' own notes.
 
 **Not verified**
 
-- Delay of a job scheduled for Friday 22:17 UTC. Only the morning slots could be measured; the trials will show it.
-- Micron in the alert replay, because Yahoo Finance is blocked in the coding environment.
-- Real invoices. Costs are estimates from prompt sizes.
-- How the email looks in your mail app. Phase 5 and the trials cover this.
+- Real invoices, for the AI and for the proxy.
+- How many of a week's results Google returns per search. The coding environment cannot reach it; the first trial will show it.
+- That the hourly start attempts work as calculated. Step 1 tests it.
+- How the newer small model judges the 25 signals. Step 2 tests it.
+- How the email looks in your mail app. The trials cover this.
 - The cause of the SEC refusals (F14) is probable, not proven.
+- What froze run #787 in October.
 - One of the three date-dependent test failures (lab blogs) was classified from the code, not by moving the clock.
