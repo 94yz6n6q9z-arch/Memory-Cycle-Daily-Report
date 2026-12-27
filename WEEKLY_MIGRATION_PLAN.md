@@ -1,6 +1,6 @@
 # Weekly report plan
 
-*For your approval. This file is the only change so far: no code, workflow, setting or saved data was touched, and the daily report keeps running as before. Written 27 December 2026 against `main` at `1a8d299` (v3.47.0). Revised the same day after your answers: cost comes first, one weekly run, no alerts, research twice a year, and no compromise on the assessment.*
+*Status 27 December 2026: step 1 is live on `main` (v3.47.1). Everything else is still a plan for your approval, and the daily report keeps running as before. Written against `main` at `1a8d299` (v3.47.0); all line numbers refer to that version. Revised the same day after your answers: cost comes first, one weekly run, no alerts, research twice a year, and no compromise on the assessment.*
 
 **Contents:** 1 Summary · 2 Decisions · 3 Where the money goes · 4 Core elements to change · 5 What you lose, what stays · 6 Weekly or daily: one setting · 7 Why the report comes late, and the fix · 8 What happened in October · 9 Faults to repair · 10 Audit of every daily assumption · 11 How the weekly run works · 12 The weekly report · 13 Steps, tests, switch, way back · 14 Risks · 15 Test baseline · 16 Corrections and open points
 
@@ -36,17 +36,17 @@ The schedule alone is not enough. The rest comes from not paying for text nobody
 
 **Timing.** About three hours of my working time, spread over seven steps. The calendar depends on your approval of a sample and on two trial weekends, 9 and 16 January 2027. The first weekly report instead of the daily one: **Saturday 23 January 2027** at the earliest.
 
-**Urgent.** The next research round starts by itself on 1 January at 06:00 UTC and costs about $10.50. To skip it, step 1 must be live before then.
+**Step 1 is live.** The research round of 1 January, about $10.50, no longer runs. The next one is on 1 April 2027.
 
 ---
 
 ## 2. Decisions
 
-**Settled by your answers:** cost first · everything weekly · no alerts · research every six months · faults get repaired · report early in the morning · a way back to daily.
+**Settled by your answers:** step 1 is live · cost first · everything weekly · no alerts · research every six months · faults get repaired · report early in the morning · a way back to daily.
 
 | # | Still open | My recommendation | If you choose otherwise |
 |---|---|---|---|
-| 1 | May I start? Step 1 goes live on `main` at once: research twice a year, repair of the stuck-run check, and a start-time test without AI or email. Everything after that is tested first and shown to you | Yes, before 1 January | The January research round runs, about $10.50 |
+| 1 | May I start step 2? The leaner news steps run silently next to the old ones for five daily reports. You get the list of differences before anything in the report changes | Yes. The test costs a few cents | The daily report keeps costing about $0.44 a run until the weekly switch |
 | 2 | Keep today's AI models everywhere? | Yes. In a test, a cheaper model gave other answers on four signals | The newer small model, only for sorting headlines, saves about $0.30 a month more |
 | 3 | Keep a free weekday saver? One or two minutes a day: no AI, no paid proxy, no email. It stores the DRAM spot price and the headlines of the direct news feeds | Yes | About four of five DRAM prices are lost for good, because the page shows only the latest one. So is about a tenth of the useful news |
 | 4 | Report on Saturday, covering Friday close to Friday close? | Yes | Another day is a small change |
@@ -90,7 +90,7 @@ The schedule alone is not enough. The rest comes from not paying for text nobody
 | # | Change | Saves per month | What it takes |
 |---|---|---|---|
 | K1 | One paid run a week instead of six | $7.42 | Sections 4 and 10 |
-| K2 | Research every six months | $1.75 | Two schedule lines, and the "ran recently" guard raised from 60 to 150 days |
+| K2 | Research every six months | $1.75 | Live since 27 December. Two schedule lines, and the "ran recently" guard raised from 60 to 150 days |
 | K3 | Leaner news steps at half price | $2.00 | 50 headlines per question instead of ten. The answer is a number and a score; only kept headlines get a one-line note. The AI no longer copies titles and links, the program fills them in. All steps use the half-price batch service |
 | K4 | No question twice | $0.15 | If a signal question is word for word the same as last time, the last answer stays. It is asked again when anything in it changes, and at least every four weeks |
 | K5 | Research calls at half price | about $0.70 | Same questions, same model, longer wait. The search fees are not discounted. Before the April round |
@@ -215,7 +215,7 @@ GitHub starts timed jobs when it has room, not at the planned minute. The jump b
 
 Replayed with the delays of the last six weeks, the work would have started 30 minutes after 22:00 UTC in the middle case and 60 minutes after it at worst. A single Friday-night start would have come 10 hours late, and 21.5 at worst. The work itself takes 20 to 60 minutes, so the report should be waiting when you get up on Saturday.
 
-This is a calculation, not proof. Step 1 therefore tests the start attempts alone. If they fail, the next step is a small outside timer.
+This is a calculation, not proof. A test of the start attempts alone has therefore been running since 27 December. If they fail, the next step is a small outside timer.
 
 In daily mode the same attempts are used; the first one after 04:00 UTC does the work.
 
@@ -227,7 +227,7 @@ In daily mode the same attempts are used; the first one after 04:00 UTC does the
 - **The restart.** On 14 November at 16:56 UTC the repository settings changed, which fits the move to public. The next two runs were still blocked. Then the stuck run disappeared from GitHub's list, and the run at 17:51 UTC sent a report. So the move most likely cleared the stuck run, and that is why it worked again.
 - **The limit.** The billing page is not visible from here. This repo used about 535 minutes in October; GitHub gives private repos 2,000 free minutes a month, shared across one account. A limit may well have frozen run #787. It did not stop the later runs, because those ran.
 
-**Why it still matters.** The check that blocked five weeks of reports is still in the code (`fast_tier.yml:239–307`). One frozen run can block every following report, in a public repo too. Step 1 repairs it.
+**Repaired on 27 December.** The check that blocked five weeks of reports (`fast_tier.yml:239–307`) could have done so again, in a public repo too. It now ignores runs that have been active for more than two hours, and a manual start always goes through.
 
 **Private again?** Possible after the switch. The plan needs about 1,000 of the 2,000 free minutes a month, most of them for the hourly start attempts. It works the same either way.
 
@@ -239,7 +239,7 @@ These exist in the daily report today, and a weekly report would inherit them. R
 
 | # | Fault | Evidence | Repair | Step |
 |---|---|---|---|---|
-| F1 | **One frozen run can block every report** (section 8). Manual starts are blocked too, although the log text says they are not (`.github/workflows/fast_tier.yml:239–307`, `:335`) | 32 lost publishing days, no warning | Ignore runs older than two hours; let manual starts through | 1 |
+| F1 | **One frozen run can block every report** (section 8). Manual starts are blocked too, although the log text says they are not (`.github/workflows/fast_tier.yml:239–307`, `:335`) | 32 lost publishing days, no warning | Ignore runs older than two hours; let manual starts through | 1, live |
 | F2 | ◆ **Analyst revisions are counted again every day, and the rule meant to act on the total never works.** Each run adds one more point for the same monthly reading (`src/analysis/signal_scoring.py:444–481`). The rule looks for field names the score does not contain (`src/analysis/computed_verdicts.py:82`), and its test uses the same wrong names | 210 of 301 stored entries are repeats. Micron stands at −21 against a limit of −15, all from one December reading. Since 21 December the email shows Micron as "FIRED" in section 5b and "Partially fired" in the signal table | **In this order:** one entry per ticker, month and direction; clean the stored repeats; then repair the rule. The other way round, the signal would fire falsely | 3 |
 | F3 | ◆ **Contract-price extraction crashes.** Two built-in press releases lack a date field (`src/fast_tier.py:2027–2059`) | 35 of 36 runs. Last contract signal: 8 August. The forecast in use dates from 31 March | Handle missing dates; re-read the missed press releases | 3 |
 | F4 | ◆ **The per-signal step never sees the previous status.** It reads field names that are not in the saved file (`src/fast_tier.py:929–932`) | "Unknown" in all 4,151 verdicts | Read the right fields; compare a few days before and after | 3 |
@@ -256,10 +256,11 @@ These exist in the daily report today, and a weekly report would inherit them. R
 | F15 | **Placeholders crowd out documents.** Each run writes "nothing new" files per company (`src/analysis/digester.py:1051–1094`) | 13 of the last 14 documents | Keep only the newest per company | 3 |
 | F16 | **Base and bull scenarios show 0%.** The price (−58.9% from the high) is already below their expected lows (−57.5% and −50%) | 26 December | Say "already passed" instead of 0%. Whether to move the levels is your call | 4 |
 | F17 | Smaller items: LPDDR contract history is never saved (`fast_tier.yml:448`); ties between competitor figures are broken at random (`src/analysis/competitor_aggregator.py:200`, `:205`) ◆; no Korean holiday calendar (`src/data/prices.py:146–167`); a failed overnight job is silent | LPDDR file absent from `data/`; 25 December prices flagged stale because Korea was closed | One small fix each | 3 |
-| F18 | **Reports arrive hours late** (section 7) | 9.4 hours in the middle case since mid-November, 20.7 at worst | Hourly start attempts | 1 test, 3 build |
+| F18 | **Reports arrive hours late** (section 7) | 9.4 hours in the middle case since mid-November, 20.7 at worst | Hourly start attempts | 1 test (running), 3 build |
 | F19 | **The documents step lacks the Finnhub key** and therefore loads every company through the paid proxy (`deep_tier.yml:218–231`) | Key missing in 35 of 35 logs; 17 or 18 pages a night | Add the key | 2 |
 | F20 | **The warning for missing earnings transcripts never runs.** Its code landed inside a description text (`src/data/transcript_sources.py:1455–1475`), and its test only checks that the words are in the file | In none of 72 logs | Move it into the code; test it with a missing transcript | 3 |
 | F21 | ◆ **"Demand destruction" shows a wrong status since 12 August.** It fell from "Fired" to "Partially fired" that day. `CHANGES.md` (v3.47.0) calls this an error, and a check now blocks new ones (`src/analysis/computed_verdicts.py:184`), but the old status was never put back | "Partially fired" in every report since; no reversal is on file | Put it back to "Fired", unless a cited reversal turns up | 3 |
+| F22 | **A manual start during a running report sends a second email and loses its data.** It works with the saved data from the moment the button was pressed, because the refresh is skipped for manual starts (`src/fast_tier.py:270–274`) | 14 November: run #989 waited for #988, sent another report, then could not save | Always load the newest saved data first | 3 |
 
 ---
 
@@ -429,7 +430,7 @@ More than 40 test files contain rhythm wording; most only need a weekly twin.
 
 | Test file | Why |
 |---|---|
-| `tests/test_v3_8_0_xaxis_worker.py:477–480`, `tests/test_v3_8_0_yaxis_cost_fixes.py:155–165` | Require the quarterly research schedule and the 60-day guard; change with step 1 |
+| `tests/test_v3_8_0_xaxis_worker.py:477–480`, `tests/test_v3_8_0_yaxis_cost_fixes.py:155–165` | Required the quarterly research schedule and the 60-day guard; changed in step 1 |
 | `tests/test_v3_45_0_ledger_taxonomy_dedup.py:102–105` | Requires the 7-day transcript window (C18) and checks the transcript warning only as text (F20) |
 | `tests/test_trigger_log_24h.py` | 24-hour log; add week-change tests |
 | `tests/test_v3_41_5_exec_brief.py:144` | Requires the words "covers TODAY" |
@@ -582,7 +583,7 @@ Dates assume your go before 1 January and quick approvals. Otherwise they move.
 
 | Step | What | When | Live on the daily report? |
 |---|---|---|---|
-| 1 | Small urgent changes | By 31 December | Yes |
+| 1 | Small urgent changes | Live since 27 December | Yes |
 | 2 | Cheaper runs, proven on the daily report | Silent test 31 December to 5 January, live about 7 January | Yes, after your look |
 | 3 | Weekly core | By about 6 January, on a branch | Repairs only |
 | 4 | Weekly text and layout; sample for you | By about 7 January, on a branch | No |
@@ -592,13 +593,15 @@ Dates assume your go before 1 January and quick approvals. Otherwise they move.
 
 The daily report is the test bench. It gives six real tests a week instead of one, and every saving counts at once. Tests and trials add about $2 of AI cost in total.
 
-### Step 1 — Small urgent changes *(needs decision 1)*
+### Step 1 — Small urgent changes *(live since 27 December)*
 - Research on 1 April and 1 October only; guard 150 days (K2, W8).
-- Stuck-run check: ignore runs older than two hours, never block manual starts (F1).
-- Start-time test: one attempt per hour that only writes its start time to its log. No AI, no email, no saved data.
-- **Tests:** the October situation is replayed and the run goes through. Two real runs at the same time still send one email. The schedule contains April and October only.
+- Stuck-run check: runs that have been active for more than two hours no longer count, and manual starts are never held back (F1).
+- Start-time test: one attempt per hour that only writes its start time to its log. No AI, no email, no saved data. It pauses by itself on 31 January.
+- **Tested:** the October situation was replayed with real run records. The old check stops the report, the new one lets it through. Two real runs at the same time still send one email. The full test suite shows no new failure.
+- **Still to be seen:** the first daily report with the repaired check, and the first start after Friday 22:00 UTC on 1 January.
+- **Way back:** each change is its own commit and can be undone alone.
 
-### Step 2 — Cheaper runs, proven on the daily report *(needs decision 2)*
+### Step 2 — Cheaper runs, proven on the daily report *(needs decisions 1 and 2)*
 - Leaner news steps, no repeated questions, cost meter and cap, Finnhub key (K3, K4, K6, K7). The AI models stay the same.
 - The 38 signal questions and 400 headlines from section 3.3 become a permanent test set.
 - For five daily runs the new steps run silently next to the old ones, which costs a few cents. Compared: headlines kept, tags, all 25 statuses, real cost.
@@ -688,6 +691,8 @@ Run on a separate copy of the repo with Python 3.12, no network and no keys, bef
 
 A plain `pytest` stops at the file that cannot be loaded; use `pytest --continue-on-collection-errors`. The suite writes into the live `state/` folder, so run it on a copy until step 3 is done. No workflow runs the tests today.
 
+**After step 1:** 1,460 passed, 41 failed, 1 file cannot be loaded. The difference is 14 new tests and one outdated schedule test, now corrected.
+
 ---
 
 ## 16. Corrections and open points
@@ -701,7 +706,7 @@ A plain `pytest` stops at the file that cannot be loaded; use `pytest --continue
 | Newer small model for all small steps | Not for judging. In a test it gave other answers on four signals (section 3.3) |
 | October: only the stuck run | The move to public and a possible limit belong to the story (section 8) |
 | Paid proxy: left unchanged | Most of its traffic is avoidable (F19) |
-| 17 faults | 21: late starts, the missing key, the transcript warning that never runs and one wrong signal status were added |
+| 17 faults | 22: late starts, the missing key, the transcript warning that never runs, one wrong signal status and a flaw in manual starts were added |
 
 **Compared with the earlier skim**
 
@@ -721,7 +726,7 @@ A plain `pytest` stops at the file that cannot be loaded; use `pytest --continue
 
 - Real invoices, for the AI and for the proxy.
 - How many of a week's results Google returns per search. The coding environment cannot reach it; the first trial will show it.
-- That the hourly start attempts work as calculated. Step 1 tests it.
+- That the hourly start attempts work as calculated. The test is running.
 - How today's small model does with 50 headlines per question. The test in section 3.3 used the newer model; step 2 checks today's.
 - How the email looks in your mail app. The trials cover this.
 - The cause of the SEC refusals (F14) is probable, not proven.
