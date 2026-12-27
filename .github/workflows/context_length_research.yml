@@ -1,43 +1,41 @@
 # context_length_research.yml
 #
-# Quarterly LLM-driven context length research worker (v3.8.0).
+# Half-yearly LLM-driven context length research worker (v3.8.0, half-yearly since v3.47.1).
 #
 # Replaces the v3.4.14 scraper + aggregator with a single Claude API call
 # that uses web search to triangulate current context length and volume
 # share data from public sources (earnings disclosures, vendor product
 # pages, SimilarWeb / Sacra reports, news coverage).
 #
-# Cadence: 1st of every quarter at 06:00 UTC
-#   - Jan 1, Apr 1, Jul 1, Oct 1
-#   - 4 runs/year (changed from bi-monthly in v3.8.0)
-#   - Quarterly gives more time for context length to shift materially
+# Cadence: Apr 1 and Oct 1 at 06:00 UTC
+#   - 2 runs/year (bi-monthly until v3.8.0, quarterly until v3.47.1)
 #
 # Cost: ~18 LLM calls per run (Path C volume shares dropped in v3.8.0)
-#   ≈ $9/run × 4 runs/year ≈ $36/year (~€33).
-#   Staleness guard (60 days) in the worker prevents cost multiplication
+#   ≈ $9/run × 2 runs/year ≈ $18/year.
+#   Staleness guard (150 days) in the worker prevents cost multiplication
 #   from repeated manual workflow_dispatch triggers.
 #
 # Safety:
-#   - Staleness guard: worker skips if state updated within 60 days
+#   - Staleness guard: worker skips if state updated within 150 days
 #   - Calibration back-test rejects implausible changes before any commits
 #   - Rejected values keep previous state — never silently corrupts
 #   - Workflow failure opens a GitHub Issue automatically
 #
 # Manual trigger: workflow_dispatch is enabled for ad-hoc re-runs.
-#   The 60-day staleness guard means redundant triggers exit immediately.
+#   The 150-day staleness guard means redundant triggers exit immediately.
 #   To bypass the guard (e.g. after a bad result or during testing), check
 #   the "Bypass staleness guard" box in the workflow_dispatch UI.
 
-name: Context Length Research (LLM-driven, bi-monthly)
+name: Context Length Research (LLM-driven, half-yearly)
 
 on:
   schedule:
-    # Quarterly: 06:00 UTC on the 1st of Jan/Apr/Jul/Oct
-    - cron: "0 6 1 1,4,7,10 *"
+    # Half-yearly: 06:00 UTC on the 1st of Apr/Oct
+    - cron: "0 6 1 4,10 *"
   workflow_dispatch:
     inputs:
       force_run:
-        description: "Bypass 60-day staleness guard (use for testing or after a bad result)"
+        description: "Bypass 150-day staleness guard (use for testing or after a bad result)"
         type: boolean
         default: false
 
@@ -124,7 +122,7 @@ jobs:
               repo: context.repo.repo,
               title: `Context length LLM research failed — ${today}`,
               body: [
-                `The bi-monthly context length research workflow failed.`,
+                `The half-yearly context length research workflow failed.`,
                 ``,
                 `**Workflow run:** ${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`,
                 ``,

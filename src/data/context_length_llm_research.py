@@ -38,8 +38,8 @@ KEPT in v3.7.1:
     be numeric — catches outright garbage but doesn't gate on disagreement)
 
 Cost: ~18 LLM calls per run (Path C volume shares dropped in v3.8.0) × ~$0.50/call
-  including web search tool use ≈ $9/run × 4 runs/year ≈ $36/year (~€33).
-  Staleness guard (60 days) prevents redundant manual re-runs from multiplying cost.
+  including web search tool use ≈ $9/run × 2 runs/year ≈ $18/year.
+  Staleness guard (150 days) prevents redundant manual re-runs from multiplying cost.
 """
 
 from __future__ import annotations
@@ -61,9 +61,9 @@ CONTEXT_STATE_FILE = Path("state/context_length_state.json")
 # v3.8.0 — staleness guard. If state was updated within this many days,
 # skip the run entirely. Protects against cost multiplication from
 # repeated manual workflow_dispatch triggers on the same day.
-# Set to 60 days: the quarterly schedule runs every ~90 days, so this
-# allows re-runs 30 days before the next scheduled slot if needed.
-STALENESS_GUARD_DAYS = 60
+# Set to 150 days (v3.47.1): the half-yearly schedule runs every ~182 days,
+# so this allows re-runs 30 days before the next scheduled slot if needed.
+STALENESS_GUARD_DAYS = 150
 
 # v3.7.1 — calibration back-test parameters.
 # The worker independently re-derives the OpenRouter 100T-token study finding

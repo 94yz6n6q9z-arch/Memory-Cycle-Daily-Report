@@ -63,8 +63,8 @@ v3.8.3 history:
     triangulation. Path A with the rigorous prompt is the authoritative path.
   - Plausibility floor raised from 0.1 to 1.0 GB/1M.
 
-Cost: 2 LLM calls per run (calibration + Path A) ≈ $1/run × 4 runs/year ≈ $4/year.
-  Staleness guard (60 days) prevents cost multiplication from repeated
+Cost: 2 LLM calls per run (calibration + Path A) ≈ $1/run × 2 runs/year ≈ $2/year.
+  Staleness guard (150 days) prevents cost multiplication from repeated
   manual workflow_dispatch triggers.
 """
 
@@ -86,9 +86,9 @@ logger = logging.getLogger(__name__)
 ARCH_STATE_FILE = Path("state/inference_arch_state.json")
 
 # v3.8.0 — staleness guard. Skip run if state was updated within this many
-# days. Quarterly schedule runs every ~90 days; 60-day guard allows a manual
-# re-run 30 days before the next slot if genuinely needed.
-STALENESS_GUARD_DAYS = 60
+# days. Half-yearly schedule runs every ~182 days; 150-day guard (v3.47.1)
+# allows a manual re-run 30 days before the next slot if genuinely needed.
+STALENESS_GUARD_DAYS = 150
 
 # Calibration back-test: re-derive DeepSeek V3 KV footprint at FP16.
 # MLA formula: kv_bytes = num_layers × (lora_rank + rope_dim) × bytes_per_element

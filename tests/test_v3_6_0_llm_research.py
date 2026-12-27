@@ -351,11 +351,10 @@ class TestWorkflowFile:
             "context_length_research.yml workflow must exist in v3.6.0 bundle"
         )
 
-    def test_workflow_has_bimonthly_cron(self):
+    def test_workflow_has_half_yearly_cron(self):
         content = self.PATH.read_text()
-        # Cron should fire 1st of Jan/Mar/May/Jul/Sep/Nov
-        assert "cron:" in content
-        assert "1,3,5,7,9,11" in content
+        # Bi-monthly until v3.8.0, quarterly until v3.47.1; now 1st of Apr/Oct
+        assert '- cron: "0 6 1 4,10 *"' in content
 
     def test_workflow_uses_anthropic_api_key_secret(self):
         content = self.PATH.read_text()

@@ -23,7 +23,7 @@ def _make_state(days_ago: int | None) -> dict:
 
 
 def test_staleness_guard_skips_when_recent(tmp_path):
-    """Worker must return immediately without API calls when last_run_at < 60 days."""
+    """Worker must return immediately without API calls when last_run_at < 150 days."""
     state = _make_state(days_ago=5)
     state_file = tmp_path / "context_length_state.json"
     state_file.write_text(json.dumps(state))
@@ -43,8 +43,8 @@ def test_staleness_guard_skips_when_recent(tmp_path):
 
 
 def test_staleness_guard_runs_when_stale(tmp_path):
-    """Worker must NOT skip when last_run_at is older than 60 days."""
-    state = _make_state(days_ago=70)
+    """Worker must NOT skip when last_run_at is older than 150 days."""
+    state = _make_state(days_ago=160)
     state_file = tmp_path / "context_length_state.json"
     state_file.write_text(json.dumps(state))
 
@@ -63,7 +63,7 @@ def test_staleness_guard_runs_when_stale(tmp_path):
         from src.data.context_length_llm_research import research_context_length_inputs
         result = research_context_length_inputs()
 
-    assert result.get("skipped") is not True, "Guard should not have fired for 70-day-old state"
+    assert result.get("skipped") is not True, "Guard should not have fired for 160-day-old state"
 
 
 def test_staleness_guard_runs_when_no_prior_run(tmp_path):
@@ -152,17 +152,17 @@ def test_share_path_c_call_removed_from_research_loop():
     )
 
 
-def test_quarterly_cron_in_workflow():
-    """Verify the context_length_research workflow uses the quarterly cron."""
+def test_half_yearly_cron_in_workflow():
+    """Verify the context_length_research workflow uses the half-yearly cron (v3.47.1)."""
     wf = Path(".github/workflows/context_length_research.yml").read_text()
-    assert "1,4,7,10" in wf, "Quarterly cron (months 1,4,7,10) not found in workflow"
+    assert '"0 6 1 4,10 *"' in wf, "Half-yearly cron (months 4,10) not found in workflow"
     assert "1,3,5,7,9,11" not in wf, "Old bi-monthly cron still present in workflow"
 
 
-def test_staleness_guard_constant_is_sixty():
-    """STALENESS_GUARD_DAYS must be 60."""
+def test_staleness_guard_constant_is_150():
+    """STALENESS_GUARD_DAYS must be 150 (v3.47.1, was 60)."""
     from src.data.context_length_llm_research import STALENESS_GUARD_DAYS
-    assert STALENESS_GUARD_DAYS == 60
+    assert STALENESS_GUARD_DAYS == 150
 
 
 def test_force_run_bypasses_staleness_guard(tmp_path):

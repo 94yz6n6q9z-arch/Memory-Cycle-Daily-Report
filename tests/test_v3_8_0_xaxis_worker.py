@@ -104,7 +104,7 @@ def test_xaxis_staleness_guard_skips_when_recent(tmp_path):
 
 def test_xaxis_staleness_guard_runs_when_stale(tmp_path):
     state = _make_arch_state()
-    ts = (datetime.now(timezone.utc) - timedelta(days=70)).isoformat()
+    ts = (datetime.now(timezone.utc) - timedelta(days=160)).isoformat()
     state["llm_worker_frontier"] = {"last_run_at": ts}
     state_file = tmp_path / "inference_arch_state.json"
     state_file.write_text(json.dumps(state))
@@ -474,10 +474,10 @@ def test_inference_arch_workflow_exists():
     assert wf.exists(), "inference_arch_research.yml not found"
 
 
-def test_inference_arch_workflow_quarterly_cron():
-    """The X-axis workflow must use the quarterly cron."""
+def test_inference_arch_workflow_half_yearly_cron():
+    """The X-axis workflow must use the half-yearly cron (v3.47.1)."""
     wf = Path(".github/workflows/inference_arch_research.yml").read_text()
-    assert "1,4,7,10" in wf
+    assert '"0 7 1 4,10 *"' in wf
 
 
 def test_xaxis_force_run_bypasses_staleness_guard(tmp_path):
