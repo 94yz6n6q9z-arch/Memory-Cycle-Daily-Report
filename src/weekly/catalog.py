@@ -44,8 +44,8 @@ CATALOG = {
         "IDC, Counterpoint or Gartner raise their forecasts"),
     "t2_eps_revisions": Entry(
         "Profit estimates cut (EPS revisions)",
-        "30-day analyst score at −15 or lower for SK Hynix, Micron or Samsung",
-        "More raises than cuts again over 30 days"),
+        "Analyst cuts of one stock add up to more than 15 points in 30 days",
+        "Cuts under 15 points again, and no single cut of more than 10%"),
     "t2_capex_parabolic": Entry(
         "Spending boom (CapEx)",
         "Memory makers and large cloud companies spend at record speed",

@@ -161,8 +161,9 @@ class Report:
     dram_days: list[tuple[date, float]]
     news: list[News] = field(default_factory=list)
     analysts: list[Analyst] = field(default_factory=list)
-    scores: dict[str, float] = field(default_factory=dict)          # 30-day balance per stock
-    scores_before: dict[str, float] = field(default_factory=dict)
+    # Points of analyst cuts and of raises in 30 days, per stock. Cuts are negative.
+    scores: dict[str, tuple[float, float]] = field(default_factory=dict)
+    scores_before: dict[str, tuple[float, float]] = field(default_factory=dict)
     events: list[Event] = field(default_factory=list)
     distances: list[str] = field(default_factory=list)
     down: list[str] = field(default_factory=list)                   # sources that failed

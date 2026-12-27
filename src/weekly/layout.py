@@ -144,7 +144,7 @@ class Page:
         prices = (f"Prices as of {day_text(p.kr_day)}" if same else
                   f"Prices as of {day_text(p.kr_day)} in Korea and {day_text(p.us_day)} in the US")
         first = f"Since the last report of {day_text(p.after)}"
-        lines = [f"{first}. {prices}."] + _closed(p)
+        lines = [f"{first}. {prices}."] + closed_days(p)
         if p.missed:
             lines.append(f"This report covers {p.missed + 1} weeks, because the one before did not go out.")
         if r.down:
@@ -168,7 +168,7 @@ class Page:
         rows = [
             _score("Cycle phase", f"{r.phase} · {_phase(r.phase)}", f"{r.phase_before} · {_phase(r.phase_before)}",
                    f"since {day_text(r.phase_since, weekday=False)}" if r.phase_since else ""),
-            _score("Tape alarm", _alarm(r.alarm_level), _alarm(r.alarm_before),
+            _score("Tape alarm", alarm_text(r.alarm_level), alarm_text(r.alarm_before),
                    f"since {day_text(r.alarm_since, weekday=False)}" if r.alarm_since and r.alarm_level else ""),
         ]
         for tier, name in TIER_NAMES.items():
@@ -238,13 +238,16 @@ class Page:
 
     def prices(self) -> str:
         r = self.r
+        spans = [(name, key) for name, key in (("Week", "week"), ("1 month", "month"),
+                                               ("3 months", "quarter"), ("1 year", "year"))
+                 if any(getattr(p, key) is not None for p in r.prices)]
         rows = []
         for p in r.prices:
             sub = f"{money(p.close, p.currency)}" if p.close is not None else p.note or "—"
             rows.append([f"{escape(p.name)}<br><span style='font-size:12px;color:{GREY}'>{escape(sub)}</span>"]
-                        + [_pct(v) for v in (p.week, p.month, p.quarter, p.year)])
+                        + [_pct(getattr(p, key)) for _, key in spans])
         out = [_h2("Prices"), self._image("price", "SK Hynix closing price with the three expected lows"),
-               _table(rows, ["", "Week", "1 month", "3 months", "1 year"], right=1, size=14)]
+               _table(rows, [""] + [name for name, _ in spans], right=1, size=14)]
         if r.big_days:
             out.append(_p("<b>Largest single days (4% or more)</b>", margin="14px 0 4px"))
             by_day: dict[date, list[dict]] = {}
@@ -359,9 +362,12 @@ class Page:
         if rest:
             out.append(_small(f"{rest} more {'note' if rest == 1 else 'notes'} without a new price target."))
         if r.scores:
-            rows = [[escape(stock), signed(value, 1, ""), signed(r.scores_before.get(stock), 1, "")]
-                    for stock, value in r.scores.items()]
-            out.append(_table(rows, ["30-day balance (on at −15)", "Now", "Last report"], right=1, size=14))
+            rows = [[escape(stock), number(abs(cuts), 1),
+                     number(abs(r.scores_before[stock][0]), 1) if stock in r.scores_before else "—",
+                     number(raises, 1)] for stock, (cuts, raises) in r.scores.items()]
+            out.append(_table(rows, ["Points in 30 days", "Cuts", "Last report", "Raises"], right=1, size=14))
+            out.append(_small("“Profit estimates cut” switches on above 15 points of cuts for one stock. "
+                              "Large brokers and deep cuts count more. Each move counts once."))
         return "".join(out)
 
     # -- 10 next -------------------------------------------------------------
@@ -404,13 +410,13 @@ def title(report: Report) -> str:
     what = ("no signal changed" if not moves else f"{moves} signal{'s' if moves > 1 else ''} changed")
     alarm = ""
     if report.alarm_level != report.alarm_before:
-        alarm = f", tape alarm now {_alarm(report.alarm_level)}"
+        alarm = f", tape alarm now {alarm_text(report.alarm_level)}"
     phase = f", phase {report.phase} begins" if report.phase != report.phase_before else ""
     end = report.period.end
     return f"Memory Cycle Weekly, {end.day} {end:%b}: {what}{phase}{alarm}"
 
 
-def _closed(period) -> list[str]:
+def closed_days(period) -> list[str]:
     kr, us = period.closed("KR"), period.closed("US")
     both = [d for d in kr if d in us]
     out = []
@@ -425,7 +431,7 @@ def _phase(phase: int) -> str:
     return {1: "Trough", 2: "Recovery", 3: "Expansion", 4: "Boom", 5: "Decline"}[phase]
 
 
-def _alarm(level: int) -> str:
+def alarm_text(level: int) -> str:
     return ("0 · Clear", "1 · Alert", "2 · De-risk", "3 · SELL")[level]
 
 
