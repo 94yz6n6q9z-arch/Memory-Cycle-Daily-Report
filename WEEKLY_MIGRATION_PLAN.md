@@ -1,6 +1,6 @@
 # Weekly report plan
 
-*For your approval. This file is the only change so far: no code, workflow, setting or saved data was touched, and the daily report keeps running as before. Written 27 December 2026 against `main` at `1a8d299` (v3.47.0). Revised the same day after your answers: cost comes first, one weekly run, no alerts, research twice a year.*
+*For your approval. This file is the only change so far: no code, workflow, setting or saved data was touched, and the daily report keeps running as before. Written 27 December 2026 against `main` at `1a8d299` (v3.47.0). Revised the same day after your answers: cost comes first, one weekly run, no alerts, research twice a year, and no compromise on the assessment.*
 
 **Contents:** 1 Summary · 2 Decisions · 3 Where the money goes · 4 Core elements to change · 5 What you lose, what stays · 6 Weekly or daily: one setting · 7 Why the report comes late, and the fix · 8 What happened in October · 9 Faults to repair · 10 Audit of every daily assumption · 11 How the weekly run works · 12 The weekly report · 13 Steps, tests, switch, way back · 14 Risks · 15 Test baseline · 16 Corrections and open points
 
@@ -14,14 +14,14 @@
 |---|---|---|
 | Today: daily report, research every quarter | about $15 | |
 | Weekly schedule only, nothing else changed | about $6 | 39% |
-| **This plan**, with today's small model | about $3.80 | 1/4 |
-| **This plan**, with the newer small model | about $2.75 | between 1/5 and 1/6 |
-| The same, with research calls at half price | about $2 | 1/7 |
-| Daily again one day, all savings kept | about $6 | 39% |
+| **This plan**, same AI models as today | about $3.65 | 1/4 |
+| **The same, with research calls at half price** (from April) | about $2.95 | 1/5 |
+| Optional: newer small model, only for sorting headlines | about $2.60 | between 1/5 and 1/6 |
+| Daily again one day, all savings kept | about $7 | 45% |
 
 *Estimates from run logs at the list prices of 27 December 2026, before tax. Research is counted at every six months, except in the first line.*
 
-The schedule alone is not enough. The rest comes from paying less for each run.
+The schedule alone is not enough. The rest comes from not paying for text nobody uses and for questions already answered. The models and rules that judge the signals stay the same (section 3.3).
 
 **What changes, in short**
 
@@ -47,7 +47,7 @@ The schedule alone is not enough. The rest comes from paying less for each run.
 | # | Still open | My recommendation | If you choose otherwise |
 |---|---|---|---|
 | 1 | May I start? Step 1 goes live on `main` at once: research twice a year, repair of the stuck-run check, and a start-time test without AI or email. Everything after that is tested first and shown to you | Yes, before 1 January | The January research round runs, about $10.50 |
-| 2 | Move to the newer small model after a side-by-side test? | Yes. It costs about a tenth, and the current one is past its earliest retirement date | About $3.80 a month instead of $2.75, and a forced move later |
+| 2 | Keep today's AI models everywhere? | Yes. In a test, a cheaper model gave other answers on four signals | The newer small model, only for sorting headlines, saves about $0.30 a month more |
 | 3 | Keep a free weekday saver? One or two minutes a day: no AI, no paid proxy, no email. It stores the DRAM spot price and the headlines of the direct news feeds | Yes | About four of five DRAM prices are lost for good, because the page shows only the latest one. So is about a tenth of the useful news |
 | 4 | Report on Saturday, covering Friday close to Friday close? | Yes | Another day is a small change |
 
@@ -91,26 +91,59 @@ The schedule alone is not enough. The rest comes from paying less for each run.
 |---|---|---|---|
 | K1 | One paid run a week instead of six | $7.42 | Sections 4 and 10 |
 | K2 | Research every six months | $1.75 | Two schedule lines, and the "ran recently" guard raised from 60 to 150 days |
-| K3 | Leaner news steps, every step at half price | $2.00 | 50 headlines per call; the answer is a number and a score; only kept headlines get a one-line note; items are referred to by number and never copied; links stay out of the model; all steps use the half-price batch service |
-| K4 | Newer small model | $1.04 | Changes in six files, see below |
-| K5 | Research calls at half price, with a limit on searches | about $0.70 | Before the April round |
+| K3 | Leaner news steps at half price | $2.00 | 50 headlines per question instead of ten. The answer is a number and a score; only kept headlines get a one-line note. The AI no longer copies titles and links, the program fills them in. All steps use the half-price batch service |
+| K4 | No question twice | $0.15 | If a signal question is word for word the same as last time, the last answer stays. It is asked again when anything in it changes, and at least every four weeks |
+| K5 | Research calls at half price | about $0.70 | Same questions, same model, longer wait. The search fees are not discounted. Before the April round |
 | K6 | Finnhub key in the documents step | part of the proxy bill | One line |
-| K7 | Cost meter and cap | keeps it that way | Section 3.3 |
+| K7 | Cost meter and cap | keeps it that way | Section 3.4 |
 
-K1 to K5 add up: $14.96 today, $2.05 after all five.
+K1 to K5 add up: $14.96 today, $2.94 after all five.
 
-K3 and K4 are worth more while the report is still daily, about $4.40 and $3 a month. That is why they come before the weekly switch.
+K3 and K4 are worth more while the report is still daily, about $4.40 and $1.40 a month. That is why they come before the weekly switch.
 
-**About the newer small model (K4).** It refuses a setting the code sends in nine places, and its answers must be read differently in seven. It counts about 30% more tokens for the same text; the estimates include this. Before the change, both models judge the same inputs during five daily runs. Only the old one counts, and you get the list of differences. The large model stays: its successor would cost about the same here. It will need its own move during 2027.
+### 3.3 What this means for quality
 
-### 3.3 How we will know it works
+**Unchanged:** the 25 questions, their evidence, the fixed rules, and the models that judge the signals, read the documents and write the report.
 
-- **Cost meter.** Every AI answer reports its real token count, but only two places in the code look at it. The run will add them up, save them in `state/cost_log.jsonl` and print one line at the end of the report, for example "This report $0.24 · last 30 days $1.05".
+| Change | Effect on the assessment |
+|---|---|
+| Half price for work that can wait | None. Same model, same question. Most answers arrive within an hour; the service allows itself up to 24 |
+| No more copying of titles and links | None for the report. Today's way even loses content: in 26 of 36 runs the answer hit its length limit, and in 20 of those no analyst move from the news reached the writer |
+| No written reason for rejected headlines | None for the report. Only the score remains, so checking the filter afterwards gets harder |
+| 50 headlines per question instead of ten | Possible: less care per headline. Compared side by side in step 2 before it counts |
+| The one-line note for a kept headline comes from the sorting step | Possible: the words in this note help decide which headlines reach which signal question (`src/analysis/signal_reasoner.py:123–127`). Compared side by side in step 2 before it counts |
+| No question twice | None. 665 past signal questions could be rebuilt word for word from the saved state. Only 38 were different, and a repeated question always got the same status |
+| Weekly instead of daily | You hear about changes later, see section 5 |
+| Research every six months | The figures are up to six months old instead of three |
+
+**Example: sorting one article of 26 December, "SK hynix to invest $10 billion in AI and semiconductors as memory demand surges"**
+
+| | What the AI writes back | Length |
+|---|---|---|
+| Today | The title, a web address of about 260 random characters, the source, a one-line note, the signal names | about 230 tokens, two thirds of them copied |
+| After | `17`, the signal names, the one-line note | about 45 tokens |
+
+The program knows that 17 is this article and adds title and link. The line in the report stays the same.
+
+**A cheaper model was tested and is not used for judging.** On 27 December the newer small model got real past inputs, in the coding environment and without using your account:
+
+| Task | Result | Consequence |
+|---|---|---|
+| 400 headlines: 118 that past reports used as evidence, 282 that were rejected | None of the 118 was lost. It would also keep 130 of the rejected ones, or 82 with a cut-off one point higher | Good enough for sorting. Optional, saves about $0.30 a month |
+| 38 signal questions | 32 answers the same, 6 different, in four signals. Three signals would have dropped from "Fired" to "Partially fired" on the same facts | Not used. It would have saved about $0.25 a month |
+
+The fourth signal exposed an old error in the live report (F21).
+
+**A forced change can still come.** The provider may retire today's small model; the earliest date it named, 15 October 2026, has passed. The 38 questions and 400 headlines are kept as a test set. A new model only judges signals once every difference is explained.
+
+### 3.4 How we will know it works
+
+- **Cost meter.** Every AI answer reports its real token count, but only two places in the code look at it. The run will add them up, save them in `state/cost_log.jsonl` and print one line at the end of the report, for example "This report $0.44 · last 30 days $1.90".
 - **Cap.** A weekly run stops paid calls at $1 and says so.
 - **Check after four reports.** The meter is compared with the real bill.
 - **Worth doing yourself:** set a monthly limit on the AI provider's billing page.
 
-### 3.4 What I cannot see
+### 3.5 What I cannot see
 
 Invoices. The estimates come from logs and prompt sizes. With other assumptions about text length, today's figure moves between $14.50 and $15.60 and the target barely moves. If the real bill is clearly higher than about $15 a month, something else is using the same account.
 
@@ -126,7 +159,7 @@ Invoices. The estimates come from logs and prompt sizes. With other assumptions 
 | 4 | Comparison | The saved state of the last run | The last report that was sent | `src/fast_tier.py:173–195` · rows G6–G8, C6 |
 | 5 | "Already done?" checks | Once per calendar day | Once per report week | `fast_tier.yml:209–231`, `deep_tier.yml:153–173` · rows G1–G4 |
 | 6 | News steps | Ten headlines per call, full price, long answers | 50 per call, half price, short answers, each story once | K3 · rows L1–L7 |
-| 7 | Small model | Current one | Newer one, after the side-by-side test | K4 |
+| 7 | 25 signal checks | Every question is asked again in every run | Same questions and model; an identical question keeps its last answer | K4 |
 | 8 | Text and layout | "Today", "yesterday", new-event labels | The week: what moved, from what to what, with dates | Rows P1–P12, E1–E12, H1–H5 |
 | 9 | Research | Every quarter | 1 April and 1 October | `context_length_research.yml:36`, `inference_arch_research.yml:37` · row W8 |
 | 10 | Switch | None | `REPORT_CADENCE`: `weekly` or `daily` | Section 6 |
@@ -157,7 +190,7 @@ Simply muting the weekday emails would not work. With today's 36-hour window, a 
 `REPORT_CADENCE` is a GitHub repository setting with the values `weekly` and `daily` (Settings → Secrets and variables → Actions → Variables). You can change it in the browser, also on a phone, without touching code. It applies from the next start.
 
 - **Same code for both.** One small module works out the period: from the last sent report to the last finished US session. In daily mode that is one day, or three over a weekend. The news window, the replayed closes, the comparisons and the headings all follow from it.
-- **Cost of going daily again:** about $4 a month for the reports plus the research, thanks to K3 and K4. Today the reports alone cost about $11.50.
+- **Cost of going daily again:** about $5.70 a month for the reports plus the research, thanks to K3 and K4. Today the reports alone cost about $11.50.
 - **No gaps when you switch back.** Price rules are recomputed from history, and DRAM prices are complete thanks to the saver. Only the scenario probabilities and the texts start from the last weekly report.
 - **Safety net.** For eight weeks after the switch the old daily path stays as it is, and the value `daily` brings it back. After that, the new path's own daily mode is tested and takes over.
 
@@ -226,6 +259,7 @@ These exist in the daily report today, and a weekly report would inherit them. R
 | F18 | **Reports arrive hours late** (section 7) | 9.4 hours in the middle case since mid-November, 20.7 at worst | Hourly start attempts | 1 test, 3 build |
 | F19 | **The documents step lacks the Finnhub key** and therefore loads every company through the paid proxy (`deep_tier.yml:218–231`) | Key missing in 35 of 35 logs; 17 or 18 pages a night | Add the key | 2 |
 | F20 | **The warning for missing earnings transcripts never runs.** Its code landed inside a description text (`src/data/transcript_sources.py:1455–1475`), and its test only checks that the words are in the file | In none of 72 logs | Move it into the code; test it with a missing transcript | 3 |
+| F21 | ◆ **"Demand destruction" shows a wrong status since 12 August.** It fell from "Fired" to "Partially fired" that day. `CHANGES.md` (v3.47.0) calls this an error, and a check now blocks new ones (`src/analysis/computed_verdicts.py:184`), but the old status was never put back | "Partially fired" in every report since; no reversal is on file | Put it back to "Fired", unless a cited reversal turns up | 3 |
 
 ---
 
@@ -449,7 +483,7 @@ More than 40 test files contain rhythm wording; most only need a weekly twin.
 2. **Documents.** Earnings calls and broker notes since the last report.
 3. **Collect.** Every closing price of the period, DRAM prices, news.
 4. **Lean news steps.** Duplicates out, then score, sort and events (K3). The sorting step writes the one-line note per kept headline, so the signal step still sees why it matters.
-5. **25 signals**, judged once on the whole period's evidence, every article with its date.
+5. **25 signals**, judged once on the whole period's evidence, every article with its date. A question that is word for word the same as last time keeps its last answer (K4).
 6. **Fixed rules**, all of them, once: replayed closes, up-only lock, reversal rule, tape alarm, phase. After this the statuses are final. Today some rules run before the writing step and some after it (`src/fast_tier.py:1041–1051`, `:1312–1333`, `:1366–1376`).
 7. **Write.** The large model receives final statuses and writes text only.
 8. **Check.** Code compares every status, date and probability in the text with the saved ones. On a mismatch the report is not sent.
@@ -465,6 +499,7 @@ In 169 past runs (4,151 signal verdicts), 18 of the 25 signals never changed aft
 | `state/reports_sent.json` | Period, sending or sent, time | Always |
 | `state/cost_log.jsonl` | Tokens and cost per step and run | 1 year |
 | `state/saver/<date>.json` | Weekday DRAM prices and direct-feed headlines | 8 weeks |
+| `state/signal_answers.json` | Last question and answer per signal, for K4 | Latest |
 
 If a report is missed, the next one covers two weeks and says so.
 
@@ -564,15 +599,16 @@ The daily report is the test bench. It gives six real tests a week instead of on
 - **Tests:** the October situation is replayed and the run goes through. Two real runs at the same time still send one email. The schedule contains April and October only.
 
 ### Step 2 — Cheaper runs, proven on the daily report *(needs decision 2)*
-- Leaner news steps, newer small model, cost meter and cap, Finnhub key (K3, K4, K6, K7).
+- Leaner news steps, no repeated questions, cost meter and cap, Finnhub key (K3, K4, K6, K7). The AI models stay the same.
+- The 38 signal questions and 400 headlines from section 3.3 become a permanent test set.
 - For five daily runs the new steps run silently next to the old ones, which costs a few cents. Compared: headlines kept, tags, all 25 statuses, real cost.
-- You get the list of differences. Only then do the new steps take over, from about $0.44 to about $0.16 a run.
+- You get the list of differences. Only then do the new steps take over, from about $0.44 to about $0.22 a run.
 - **Done when** every status difference is explained and the measured cost is within 25% of the estimate.
 
 ### Step 3 — Weekly core, on the branch `weekly-migration`
 - **Safety net first.** Tests run on a copy of the state, with the network blocked. The 42 known failures and one import error are listed by name; any new failure stops the work. With the same inputs, a fixed clock and stored model answers, the daily email must stay identical, apart from approved repairs.
 - Period module, start check, new workflow, saver, windows, replay of closes, baseline (rows R, S, C, G, W, L).
-- Repairs F2–F7, F11, F12, F15, F17, F18 and F20. Each goes to `main` as its own small change; those marked ◆ after you have seen the before/after.
+- Repairs F2–F7, F11, F12, F15, F17, F18, F20 and F21. Each goes to `main` as its own small change; those marked ◆ after you have seen the before/after.
 - **Tests:** replaying the 180 past runs gives the same price-based states, except for a short list you approve. Leaving out any single run changes nothing. Two runs on one day never count twice. Each window covers exactly the period, also over holidays, summer time and a missed week. In daily mode the new code gives the same statuses as the daily report.
 
 ### Step 4 — Weekly text and layout, sample for your approval
@@ -594,14 +630,14 @@ The daily report is the test bench. It gives six real tests a week instead of on
 - Practise the switch and the way back once, in preview mode without email.
 
 ### Step 6 — Switch *(Friday 22 January, before the US close)*
-**Go only if** both trials arrived before 06:00 UTC on Saturday without help, every status difference is explained, a run cost less than $0.50, and you say yes.
+**Go only if** both trials arrived before 06:00 UTC on Saturday without help, every status difference is explained, a run cost less than $0.60, and you say yes.
 1. Set `REPORT_CADENCE` to `weekly`. Daily emails and paid weekday runs stop; the free saver takes over.
 2. Saturday: check arrival, content, the list of sent reports and the cost line.
 3. Make a new release from `main`, so no older release can overwrite the new code.
 
 ### Step 7 — After four weekly reports
 - Compare the cost meter with the real bill.
-- Research at half price with a limit on searches, before 1 April (K5).
+- Research at half price, before 1 April (K5).
 - Remove dead code: the old alerter, `src/main.py`, unused template parts, the unused chart. Update the documentation and `CLAUDE.md`.
 - After eight weeks, with your OK: test the new path's daily mode once and remove the old daily path.
 
@@ -610,7 +646,7 @@ The daily report is the test bench. It gives six real tests a week instead of on
 | Situation | Action | Effect |
 |---|---|---|
 | Weekly report is wrong or late | Set `REPORT_CADENCE` back to `daily` | The next start sends the daily report, with current prices |
-| The newer small model misjudges | Set the model back in the existing setting (`src/config.py:2600`) | Old model at the next run, as long as it is offered |
+| The leaner news steps miss something | Switch them off with their own setting | The old news steps run again, at the old price |
 | A code fault in the shared part | Undo the merge | The daily code returns; the new files are ignored |
 | A repair misbehaves | Undo that one change | Each repair is separate |
 | Saved data is damaged | Restore the last good version | Every run is a commit |
@@ -626,10 +662,9 @@ The daily report is the test bench. It gives six real tests a week instead of on
 | The hourly start attempts do not help as calculated | Medium | Report arrives later on Saturday | Tested alone in step 1; outside timer as next step |
 | The one weekly run fails | Medium | Report late | Every later attempt retries until Monday; an issue is opened if nothing was sent by Sunday noon UTC |
 | Google refuses part of the searches | High | Gaps in the week's news | Slower pace, second round, coverage line |
-| The newer small model judges differently | Medium | Signals move for a technical reason | Five silent runs side by side; one setting brings the old model back |
-| Shorter answers make the news filter worse | Medium | Relevant headlines dropped | Kept lists compared in step 2; dropped headlines stay in the log |
+| The provider retires today's small model, and the new one judges differently | Medium | Signals move for a technical reason | No voluntary change for judging; the test set from section 3.3 must be passed before a forced one |
+| Shorter answers and bigger groups make the news filter worse | Medium | Relevant headlines dropped | Kept lists compared in step 2; dropped headlines stay in the log |
 | A week's evidence leads to other verdicts than six daily looks | Medium | Statuses differ from the daily report | Compared on two trial Saturdays; fixed rules unchanged |
-| The small model is retired at short notice | Medium | Calls fail | Move early, in step 2 |
 | Repairs move signals and look like market news | High | Confusion | Before/after for each; the first weekly report says which changes are corrections |
 | Real cost is above the estimate | Low | Smaller saving | Cost meter, cap per run, check after four reports |
 | Code changes break the live daily report | Low | High | Separate branch, setting defaults to `daily`, reference run |
@@ -657,15 +692,16 @@ A plain `pytest` stops at the file that cannot be loaded; use `pytest --continue
 
 ## 16. Corrections and open points
 
-**Compared with the first version of this plan**
+**Compared with earlier versions of this plan**
 
-| First version | Now |
+| Earlier | Now |
 |---|---|
 | Collect daily with paid runs, write weekly, plus alerts | One paid run a week, no alerts |
-| "Cost does not decide this" | Wrong priority. Cost is the goal, and the two biggest levers after the schedule, leaner news steps and the newer small model, were missing |
+| "Cost does not decide this" | Wrong priority. Cost is the goal, and the biggest lever after the schedule, leaner news steps, was missing |
+| Newer small model for all small steps | Not for judging. In a test it gave other answers on four signals (section 3.3) |
 | October: only the stuck run | The move to public and a possible limit belong to the story (section 8) |
 | Paid proxy: left unchanged | Most of its traffic is avoidable (F19) |
-| 17 faults | 20: late starts, the missing key and the transcript warning that never runs were added |
+| 17 faults | 21: late starts, the missing key, the transcript warning that never runs and one wrong signal status were added |
 
 **Compared with the earlier skim**
 
@@ -677,14 +713,16 @@ A plain `pytest` stops at the file that cannot be loaded; use `pytest --continue
 | Keep immediate alerts | None are running today |
 | Schedules, 36-hour spot rule, sent-today guards, state saved to the repo | Confirmed |
 
-**How the cost was estimated.** Prompt and answer sizes from 36 run logs (14 November to 26 December); real token counts where the log shows them, otherwise 3.6 characters per token; 26 daily runs a month; 1,100 different headlines to score per week, checked for 700 to 1,600; list prices; half price for batched calls; the research figures from the workflows' own notes.
+**How the cost was estimated.** Prompt and answer sizes from 36 run logs (14 November to 26 December); real token counts where the log shows them, otherwise 3.6 characters per token; 26 daily runs a month; 1,100 different headlines to score per week, checked for 700 to 1,600; list prices; half price for batched calls; the research figures from the workflows' own notes, with about a fifth of them counted as search fees.
+
+**How the test in section 3.3 was done.** The signal questions were rebuilt from the saved state and code; their length matches the logged length exactly. The model answered them in the coding environment, without the headline logs' scores or past verdicts. It shows a tendency, not a final result.
 
 **Not verified**
 
 - Real invoices, for the AI and for the proxy.
 - How many of a week's results Google returns per search. The coding environment cannot reach it; the first trial will show it.
 - That the hourly start attempts work as calculated. Step 1 tests it.
-- How the newer small model judges the 25 signals. Step 2 tests it.
+- How today's small model does with 50 headlines per question. The test in section 3.3 used the newer model; step 2 checks today's.
 - How the email looks in your mail app. The trials cover this.
 - The cause of the SEC refusals (F14) is probable, not proven.
 - What froze run #787 in October.
