@@ -1,6 +1,6 @@
 # Weekly report plan
 
-*Status 27 December 2026: step 1 is live on `main` (v3.47.1). Everything else is still a plan for your approval, and the daily report keeps running as before. Written against `main` at `1a8d299` (v3.47.0); all line numbers refer to that version. Revised the same day after your answers: cost comes first, one weekly run, no alerts, research twice a year, and no compromise on the assessment.*
+*Status 27 December 2026: step 1 is live on `main` (v3.47.1), and so is the silent test of step 2 (v3.47.2). Everything else is still a plan for your approval, and the daily report keeps running as before. Written against `main` at `1a8d299` (v3.47.0); all line numbers refer to that version. Revised the same day after your answers: cost comes first, one weekly run, no alerts, research twice a year, and no compromise on the assessment.*
 
 **Contents:** 1 Summary · 2 Decisions · 3 Where the money goes · 4 Core elements to change · 5 What you lose, what stays · 6 Weekly or daily: one setting · 7 Why the report comes late, and the fix · 8 What happened in October · 9 Faults to repair · 10 Audit of every daily assumption · 11 How the weekly run works · 12 The weekly report · 13 Steps, tests, switch, way back · 14 Risks · 15 Test baseline · 16 Corrections and open points
 
@@ -42,11 +42,11 @@ The schedule alone is not enough. The rest comes from not paying for text nobody
 
 ## 2. Decisions
 
-**Settled by your answers:** step 1 is live · cost first · everything weekly · no alerts · research every six months · faults get repaired · report early in the morning · a way back to daily.
+**Settled by your answers:** step 1 is live · the silent test of step 2 is running · cost first · everything weekly · no alerts · research every six months · faults get repaired · report early in the morning · a way back to daily.
 
 | # | Still open | My recommendation | If you choose otherwise |
 |---|---|---|---|
-| 1 | May I start step 2? The leaner news steps run silently next to the old ones for five daily reports. You get the list of differences before anything in the report changes | Yes. The test costs about $0.10 per report, $0.50 in all | The daily report keeps costing about $0.44 a run until the weekly switch |
+| 1 | May the leaner news steps take over in the daily report? The silent test compares them with today's steps on five reports. You get the list of differences first | Decide when you have that list, about 2 January | The daily report keeps costing about $0.44 a run until the weekly switch |
 | 2 | Keep today's AI models everywhere? | Yes. In a test, a cheaper model gave other answers on four signals | The newer small model, only for sorting headlines, saves about $0.30 a month more |
 | 3 | Keep a free weekday saver? One or two minutes a day: no AI, no paid proxy, no email. It stores the DRAM spot price and the headlines of the direct news feeds | Yes | About four of five DRAM prices are lost for good, because the page shows only the latest one. So is about a tenth of the useful news |
 | 4 | Report on Saturday, covering Friday close to Friday close? | Yes | Another day is a small change |
@@ -584,7 +584,7 @@ Dates assume your go before 1 January and quick approvals. Otherwise they move.
 | Step | What | When | Live on the daily report? |
 |---|---|---|---|
 | 1 | Small urgent changes | Live since 27 December | Yes |
-| 2 | Cheaper runs, proven on the daily report | Silent test 31 December to 5 January, live about 7 January | Yes, after your look |
+| 2 | Cheaper runs, proven on the daily report | Silent test on the reports from 28 December to about 1 January, live after your look | The silent test, yes. The new steps only after your yes |
 | 3 | Weekly core | By about 6 January, on a branch | Repairs only |
 | 4 | Weekly text and layout; sample for you | By about 7 January, on a branch | No |
 | 5 | Two trial weekends | Saturday 9 and 16 January | Next to it |
@@ -601,10 +601,13 @@ The daily report is the test bench. It gives six real tests a week instead of on
 - **Still to be seen:** the first daily report with the repaired check, and the first start after Friday 22:00 UTC on 1 January.
 - **Way back:** each change is its own commit and can be undone alone.
 
-### Step 2 — Cheaper runs, proven on the daily report *(needs decisions 1 and 2)*
+### Step 2 — Cheaper runs, proven on the daily report *(silent test live since 27 December; taking over needs decisions 1 and 2)*
 - Leaner news steps, no repeated questions, cost meter and cap, Finnhub key (K3, K4, K6, K7). The AI models stay the same.
 - The 38 signal questions and 400 headlines from section 3.3 become a permanent test set.
-- For five daily runs the new steps run silently next to the old ones, which costs about $0.10 per report. Compared: headlines kept, tags, all 25 statuses, real cost.
+- **Silent test.** After each daily report is sent and saved, the same headlines go through the new news steps. Compared: headlines kept and lost, among them those the report used; sorting, analyst moves, price comments, events, all 25 statuses, waiting time and real cost. The results are saved in `state/news_shadow/`, which the report never reads.
+- **Its limits.** Half-price calls only, about $0.10 per report and never more than $0.30 a day. It ends by itself after five complete comparisons, on 31 January at the latest. A fault in it cannot stop, change or repeat a report.
+- **What it does not show.** The writing step is not repeated with the new input. Different events are listed, but not passed on to the signal questions.
+- **Tested before it went live:** the complete daily report was run in the coding environment with the old and the new code. Email, saved data and AI questions were the same.
 - You get the list of differences. Only then do the new steps take over, from about $0.44 to about $0.22 a run.
 - **Done when** every status difference is explained and the measured cost is within 25% of the estimate.
 
@@ -727,7 +730,7 @@ A plain `pytest` stops at the file that cannot be loaded; use `pytest --continue
 - Real invoices, for the AI and for the proxy.
 - How many of a week's results Google returns per search. The coding environment cannot reach it; the first trial will show it.
 - That the hourly start attempts work as calculated. The test is running.
-- How today's small model does with 50 headlines per question. The test in section 3.3 used the newer model; step 2 checks today's.
+- How today's small model does with 50 headlines per question. The test in section 3.3 used the newer model; the silent test of step 2 checks today's.
 - How the email looks in your mail app. The trials cover this.
 - The cause of the SEC refusals (F14) is probable, not proven.
 - What froze run #787 in October.
