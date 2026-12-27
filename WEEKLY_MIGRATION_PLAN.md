@@ -46,7 +46,7 @@ The schedule alone is not enough. The rest comes from not paying for text nobody
 
 | # | Still open | My recommendation | If you choose otherwise |
 |---|---|---|---|
-| 1 | May I start step 2? The leaner news steps run silently next to the old ones for five daily reports. You get the list of differences before anything in the report changes | Yes. The test costs a few cents | The daily report keeps costing about $0.44 a run until the weekly switch |
+| 1 | May I start step 2? The leaner news steps run silently next to the old ones for five daily reports. You get the list of differences before anything in the report changes | Yes. The test costs about $0.10 per report, $0.50 in all | The daily report keeps costing about $0.44 a run until the weekly switch |
 | 2 | Keep today's AI models everywhere? | Yes. In a test, a cheaper model gave other answers on four signals | The newer small model, only for sorting headlines, saves about $0.30 a month more |
 | 3 | Keep a free weekday saver? One or two minutes a day: no AI, no paid proxy, no email. It stores the DRAM spot price and the headlines of the direct news feeds | Yes | About four of five DRAM prices are lost for good, because the page shows only the latest one. So is about a tenth of the useful news |
 | 4 | Report on Saturday, covering Friday close to Friday close? | Yes | Another day is a small change |
@@ -604,7 +604,7 @@ The daily report is the test bench. It gives six real tests a week instead of on
 ### Step 2 — Cheaper runs, proven on the daily report *(needs decisions 1 and 2)*
 - Leaner news steps, no repeated questions, cost meter and cap, Finnhub key (K3, K4, K6, K7). The AI models stay the same.
 - The 38 signal questions and 400 headlines from section 3.3 become a permanent test set.
-- For five daily runs the new steps run silently next to the old ones, which costs a few cents. Compared: headlines kept, tags, all 25 statuses, real cost.
+- For five daily runs the new steps run silently next to the old ones, which costs about $0.10 per report. Compared: headlines kept, tags, all 25 statuses, real cost.
 - You get the list of differences. Only then do the new steps take over, from about $0.44 to about $0.22 a run.
 - **Done when** every status difference is explained and the measured cost is within 25% of the estimate.
 
