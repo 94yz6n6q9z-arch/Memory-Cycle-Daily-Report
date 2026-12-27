@@ -2,6 +2,11 @@ name: Memory Cycle Brief — Fast Tier (daily delivery)
 
 # Revision history (most recent at top — inline markers throughout the file
 # detail the specific section a revision touched):
+#   v3.47.1   (2026-12-27) — FROZEN RUN: the concurrency guard (step 4) no
+#                            longer defers to runs listed as active for more
+#                            than two hours, and never holds back a manual
+#                            start. Run #787 had blocked every brief from
+#                            2026-10-08 to 2026-11-13.
 #   v3.39.9   (2026-05-30) — DUPLICATE-RUN FIX: added a deterministic
 #                            concurrency guard to the gate (step 4). On
 #                            2026-05-30 the brief was generated and emailed
@@ -184,7 +189,7 @@ jobs:
           python3 - <<'PY'
           import json
           import os
-          from datetime import datetime, timezone
+          from datetime import datetime, timedelta, timezone
           from pathlib import Path
 
           today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
@@ -238,7 +243,7 @@ jobs:
           # ---- 4. CONCURRENCY GUARD (v3.39.9) ----
           # Deterministic dedup across ALL triggers: workflow_run (which fires
           # once per SUCCESSFUL deep_tier run — including the no-op idempotency
-          # skips, so 3+ times/day), the cron fallbacks, and manual dispatch.
+          # skips, so 3+ times/day) and the cron fallbacks.
           #
           # Why this exists: GitHub's native `concurrency:` group proved
           # unreliable. On 2026-05-30, runs #93/#95/#96/#97 all executed
@@ -264,7 +269,18 @@ jobs:
           # case — a later run whose checkout sees today's sent marker no-ops
           # before reaching here. This guard specifically handles the
           # CONCURRENT case where the winner hasn't written the marker yet.
-          if run:
+          #
+          # v3.47.1 (2026-12-27): ONE FROZEN RUN MUST NOT BLOCK EVERY BRIEF.
+          # Run #787 of 2026-10-07 stayed listed as active for five weeks.
+          # Every later run deferred to it: 32 publishing days without a
+          # brief, all shown as successful. Now:
+          #   - Runs listed as active for more than two hours do not count.
+          #     A real run is stopped after 55 min (timeout-minutes), plus at
+          #     most 55 min of waiting for the run before it.
+          #   - If such an old run wakes up after all, it defers to every
+          #     active run that does count. So still exactly one survives.
+          #   - Manual starts are never held back.
+          if run and not force_run:
               import urllib.request
 
               repo = (os.environ.get("GH_REPO") or "").strip()
@@ -274,7 +290,8 @@ jobs:
               except ValueError:
                   my_num = 0
 
-              earlier_active = []
+              now = datetime.now(timezone.utc)
+              frozen = {}  # active run_number -> active for over two hours?
               if repo and token and my_num:
                   for status in ("in_progress", "queued"):
                       url = (
@@ -292,8 +309,10 @@ jobs:
                               payload = json.loads(resp.read().decode())
                           for r in payload.get("workflow_runs", []):
                               n = r.get("run_number")
-                              if isinstance(n, int) and n < my_num:
-                                  earlier_active.append(n)
+                              began = r.get("run_started_at") or r.get("created_at")
+                              if isinstance(n, int) and began:
+                                  age = now - datetime.fromisoformat(began.replace("Z", "+00:00"))
+                                  frozen[n] = age > timedelta(hours=2)
                       except Exception as e:
                           print(f"WARN: concurrency guard API call failed "
                                 f"({status}): {e}; failing open")
@@ -301,12 +320,18 @@ jobs:
                   print("WARN: concurrency guard skipped "
                         "(missing repo/token/run_number); failing open")
 
-              if earlier_active:
+              i_was_frozen = frozen.pop(my_num, False)
+              ignored = sorted(n for n, old in frozen.items() if old)
+              if ignored:
+                  print(f"::warning::Ignoring fast_tier run(s) {ignored}: "
+                        f"active for more than two hours, probably frozen")
+              blocking = sorted(n for n, old in frozen.items()
+                                if not old and (n < my_num or i_was_frozen))
+              if blocking:
                   run = False
                   reason = (
-                      f"concurrency_guard: earlier fast_tier run(s) "
-                      f"{sorted(set(earlier_active))} active and lower than "
-                      f"this run #{my_num}; deferring to avoid duplicate email"
+                      f"concurrency_guard: fast_tier run(s) {blocking} already "
+                      f"active; this run #{my_num} defers to avoid duplicate email"
                   )
 
           out_path = os.environ["GITHUB_OUTPUT"]
