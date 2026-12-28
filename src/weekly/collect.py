@@ -1,0 +1,392 @@
+"""Fetches everything a report needs, for the whole period instead of one day.
+
+The fetchers are those of the daily report. What differs: the window starts at
+the last report, a search returns up to 50 stories, a story counts once, and a
+source that could not be reached is named instead of passing for "no news".
+"""
+from __future__ import annotations
+
+import json
+import logging
+import math
+import re
+import time
+from dataclasses import dataclass, field
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
+from typing import Any, Callable, Iterable, Optional
+
+import pandas as pd
+
+from src.analysis import digester, signal_scoring, tape_circuit_breaker
+from src.config import (
+    ALL_TICKERS, CORE_TICKERS, EDGAR_FEEDS, EXPECTED_EMPTY_EDGAR_FEEDS, FMP_API_KEY,
+    GOOGLE_NEWS_QUERIES, HYPERSCALERS, IR_SOURCES, MOTLEY_FOOL_TICKERS, RSS_FEEDS,
+    WATCH_GOOGLE_QUERIES, YAHOO_TRANSCRIPT_TICKERS,
+)
+from src.data import (
+    dart, estimates, finnhub, korean_brokers, lab_blog_scrapers, naver_finance, news, prices,
+    transcript_sources,
+)
+from src.data.news import NewsItem
+from src.diagnostics import DiagnosticsCollector
+from src.state import DIGESTS_DIR
+from src.weekly.calendar import COMPANIES
+from src.weekly.layout import day_text
+from src.weekly.period import CLOSED, Period
+from src.weekly.replay import tidy, up_to
+
+logger = logging.getLogger(__name__)
+
+OVERLAP = timedelta(hours=6)            # news feeds deliver some stories late
+RESULTS = 50                            # stories per Google search
+PAUSE, LONG_PAUSE = 2.0, 60.0           # seconds between searches, and before the second round
+SHORT = {"Samsung Electronics": "Samsung"}
+CALL_DAYS = 14                          # a transcript can appear this long after the results
+BROKER_NOTES = 15
+
+
+class Log:
+    """What was not reached, in the words of the report."""
+
+    def __init__(self) -> None:
+        self.down: list[str] = []
+        self.health: list[str] = []
+
+    def attempt(self, name: str, fetch: Callable[[], Any], empty: Any = None) -> Any:
+        try:
+            return fetch()
+        except Exception as error:          # one dead source must not end the run
+            logger.warning(f"{name}: {error!r}")
+            self.missing(name)
+            return empty
+
+    def missing(self, name: str) -> None:
+        if name not in self.down:
+            self.down.append(name)
+
+    def say(self, line: str) -> None:
+        if line and line not in self.health:
+            self.health.append(line)
+
+
+@dataclass
+class Harvest:
+    now: datetime
+    since: datetime                     # stories from here on belong to this report
+    closes: pd.DataFrame                # by name, up to the last day of the period
+    tape: pd.DataFrame                  # SK Hynix with high, low and volume
+    benchmark: Optional[pd.Series]
+    news: list[NewsItem] = field(default_factory=list)
+    searches: tuple[int, int] = (0, 0)  # answered, asked
+    filings: list[NewsItem] = field(default_factory=list)       # SEC, last 30 days
+    disclosures: dict = field(default_factory=dict)             # Korean filings
+    documents: list[dict] = field(default_factory=list)
+    actions: list[signal_scoring.BrokerAction] = field(default_factory=list)
+    pe: dict[str, float] = field(default_factory=dict)
+    cash: dict[str, float] = field(default_factory=dict)        # percent of cash flow
+    results: dict[str, list[date]] = field(default_factory=dict)    # ticker → past and coming
+
+
+# ---------------------------------------------------------------------- news
+
+def hours_since(since: datetime, now: datetime) -> int:
+    return math.ceil((now - since).total_seconds() / 3600)
+
+
+def direct_feeds(hours: int, log: Log) -> list[NewsItem]:
+    """All news that needs no search. The weekday saver keeps the same list."""
+    seen = DiagnosticsCollector()
+    items = list(news.fetch_rss_feeds(RSS_FEEDS, hours, collector=seen))
+    for name, fetch in (("ChosunBiz", news.scrape_chosun_biz),
+                        ("TrendForce news page", news.scrape_trendforce),
+                        ("TrendForce press center", news.scrape_trendforce_presscenter),
+                        ("AI lab blogs", lab_blog_scrapers.fetch_lab_blog_scrapes)):
+        items += log.attempt(name, lambda: fetch(hours_back=hours, collector=seen), []) or []
+    for status in seen.all():
+        if status.health == "fail":
+            log.missing(status.source_name)
+    return items
+
+
+def filings(log: Log) -> list[NewsItem]:
+    """SEC filings of the last 30 days, as in the daily report."""
+    seen = DiagnosticsCollector()
+    items = news.fetch_edgar_feeds(EDGAR_FEEDS, collector=seen,
+                                   expected_empty_feeds=EXPECTED_EMPTY_EDGAR_FEEDS)
+    if any(s.health == "fail" for s in seen.all()):
+        log.missing("SEC filings")
+    return items
+
+
+def google(since: datetime, now: datetime, log: Log,
+           sleep: Callable = time.sleep) -> tuple[list[NewsItem], int]:
+    """Stories of all searches and how many searches were answered.
+
+    One search at a time, with a pause. Those that were refused get a second
+    chance at the end; the ones still missing then are counted in the report.
+    """
+    hours = hours_since(since, now)
+    window = f"{math.ceil(hours / 24)}d"
+    items: list[NewsItem] = []
+    waiting = list(GOOGLE_NEWS_QUERIES)
+    for last_round in (False, True):
+        refused = []
+        for n, query in enumerate(waiting):
+            if n:
+                sleep(PAUSE)
+            seen = DiagnosticsCollector()
+            items += news.fetch_google_news([query], hours, collector=seen,
+                                            watch_queries=WATCH_GOOGLE_QUERIES,
+                                            per_query=RESULTS, window=window)
+            if not all(s.reached for s in seen.all()):
+                refused.append(query)
+        waiting = refused
+        if not waiting:
+            break
+        if not last_round:
+            sleep(LONG_PAUSE)
+    if waiting:
+        some = "; ".join(waiting[:3]) + (" and others" if len(waiting) > 3 else "")
+        log.say(f"News: {len(waiting)} of {len(GOOGLE_NEWS_QUERIES)} Google searches were refused twice "
+                f"({some}).")
+    return items, len(GOOGLE_NEWS_QUERIES) - len(waiting)
+
+
+DATE_IN_ADDRESS = re.compile(r"/(20\d\d)[/-]?([01]\d)[/-]?([0-3]\d)(?=[/_.-]|$)")
+
+
+def published(item: NewsItem) -> Optional[datetime]:
+    """The story's own date, else the one in its address."""
+    if item.published:
+        return item.published if item.published.tzinfo else item.published.replace(tzinfo=timezone.utc)
+    found = DATE_IN_ADDRESS.search(item.url or "")
+    try:
+        return datetime(*map(int, found.groups()), 12, tzinfo=timezone.utc) if found else None
+    except ValueError:
+        return None
+
+
+def headline(item: NewsItem) -> tuple[str, str]:
+    """Title and publisher. Google puts the publisher at the end of the title."""
+    if item.source.startswith("Google News"):
+        title, dash, publisher = item.title.rpartition(" - ")
+        if dash and title and len(publisher) <= 60:
+            return title.strip(), publisher.strip()
+    return item.title.strip(), item.source
+
+
+def keys(title: str, url: str) -> set[str]:
+    """What makes two stories the same: the title, or the address without its tail."""
+    plain = re.sub(r"[^\w]+", " ", title.lower()).strip()
+    address = re.sub(r"^https?://(www\.)?", "", url or "").split("#")[0].split("?")[0].rstrip("/")
+    return {k for k in (f"t:{plain}" if plain else "", f"u:{address}" if "/" in address else "") if k}
+
+
+def each_once(items: Iterable[NewsItem], since: datetime, now: datetime,
+              known: Iterable[str] = ()) -> list[NewsItem]:
+    """Stories of the period, newest first, without repeats.
+
+    `known` are the keys of the stories the last report printed. A story without
+    any date is left out: nobody could say whether it belongs to this period.
+    """
+    met, kept = set(known), []
+    for item in items:
+        day = published(item)
+        if day is None or not since <= day <= now + timedelta(hours=1):
+            continue
+        same = keys(headline(item)[0], item.url)
+        if met & same:
+            continue
+        met |= same
+        item.published = day
+        kept.append(item)
+    return sorted(kept, key=lambda i: i.published, reverse=True)
+
+
+# ------------------------------------------------------------------- numbers
+
+def closing_prices(end: date, log: Log) -> pd.DataFrame:
+    """Closes by name up to `end`, without rows made up for a holiday."""
+    seen = DiagnosticsCollector()
+    frame = tidy(prices.fetch_price_history(ALL_TICKERS, period="3y", collector=seen,
+                                            fmp_api_key=FMP_API_KEY or None))
+    for name in frame:
+        ticker = ALL_TICKERS.get(name, "")
+        closed = CLOSED["KR" if ticker.endswith(".KS") or ticker == "^KS11" else "US"]
+        holiday = pd.Series([stamp.date() in closed for stamp in frame.index], frame.index)
+        frame.loc[holiday & (frame[name] == frame[name].ffill().shift(1)), name] = float("nan")
+    return up_to(frame, end).dropna(how="all")
+
+
+def tape(end: date) -> tuple[pd.DataFrame, Optional[pd.Series]]:
+    """SK Hynix with volume, and the S&P 500, for the tape alarm. Raises without data."""
+    frame = None
+    for period in ("2y", "1y", "6mo"):
+        found = tape_circuit_breaker.fetch_tcb_ohlcv(period=period)
+        frame = found if found is not None else frame
+        if frame is not None and len(frame) >= 200:
+            break
+    if frame is None:
+        raise RuntimeError("no SK Hynix prices with volume")
+    benchmark = tape_circuit_breaker.fetch_benchmark_closes()
+    return up_to(tidy(frame), end), None if benchmark is None else up_to(tidy(benchmark), end)
+
+
+def price_earnings(log: Log) -> dict[str, float]:
+    """Forward P/E by company. The daily report looks these up by ticker and finds none."""
+    found = estimates.fetch_all_estimates(CORE_TICKERS, fmp_api_key=FMP_API_KEY or None,
+                                          collector=DiagnosticsCollector())
+    out = {SHORT.get(name, name): round(float(snap.forward_pe), 2)
+           for name, snap in found.items() if snap.forward_pe}
+    if len(out) < len(CORE_TICKERS):
+        log.missing("P/E values")
+    return out
+
+
+def cash_flow(log: Log) -> dict[str, float]:
+    """Spending in percent of operating cash flow, mean of two quarters, by company."""
+    found = estimates.fetch_all_hyperscaler_capex(HYPERSCALERS, collector=DiagnosticsCollector())
+    out = {}
+    for name, ticker in HYPERSCALERS.items():
+        ratios = [q.capex_ocf_ratio for q in (found.get(ticker) or [])[:2] if q.capex_ocf_ratio is not None]
+        if ratios:
+            out[name] = 100 * sum(ratios) / len(ratios)
+    if len(out) < len(HYPERSCALERS):
+        log.missing("cash flow of the cloud companies")
+    return out
+
+
+def results_dates(end: date, log: Log) -> dict[str, list[date]]:
+    """Confirmed results days per company, from two weeks back to two months ahead."""
+    span = {"from": (end - timedelta(days=CALL_DAYS)).isoformat(),
+            "to": (end + timedelta(days=60)).isoformat()}
+
+    def fetch() -> dict[str, list[date]]:
+        out = {}
+        for ticker in COMPANIES:
+            answer = finnhub._get("calendar/earnings", {"symbol": ticker, **span})
+            days = {date.fromisoformat(e["date"]) for e in (answer or {}).get("earningsCalendar") or []
+                    if e.get("date")}
+            if days:
+                out[ticker] = sorted(days)
+        return out
+    return log.attempt("results calendar (Finnhub)", fetch, {})
+
+
+# ----------------------------------------------------------------- analysts
+
+def analyst_actions(documents: list[dict], log: Log) -> list[signal_scoring.BrokerAction]:
+    """Adds the new analyst moves to the saved list, oldest first, and returns the list.
+
+    A change of a price target is measured against the target before it. So two
+    cuts by one broker in a week must go in one after the other.
+    """
+    naver, meta = naver_finance.fetch_naver_with_retry()
+    if meta.get("status") != "ok":
+        log.missing("Korean analyst targets (Naver)")
+    ratings, meta = finnhub.fetch_finnhub_with_retry()
+    if meta.get("status") != "ok":
+        log.missing("US analyst ratings (Finnhub)")
+
+    single = [(row.get("published_date_iso", ""), name, {**company, "actions": [row]})
+              for name, company in ((naver or {}).get("tickers") or {}).items()
+              for row in company.get("actions", [])]
+    for _, name, company in sorted(single, key=lambda x: x[0]):
+        found = signal_scoring.actions_from_naver({"tickers": {name: company}},
+                                                  signal_scoring.load_running_state())
+        signal_scoring.append_new_actions(found)
+    notes = [d for d in documents if d.get("source_type") == "korean_broker_pdf"]
+    signal_scoring.ingest_and_evaluate(None, ratings, notes)
+    return signal_scoring.load_running_state().actions
+
+
+# ---------------------------------------------------------------- documents
+
+def fetch_documents(period: Period, log: Log) -> None:
+    """Reads new earnings calls and broker notes into state/digests, as the overnight job does."""
+    placeholders = set(DIGESTS_DIR.glob("*/*_GAP.json"))
+    calls, _ = transcript_sources.fetch_transcripts_with_retry(
+        IR_SOURCES, MOTLEY_FOOL_TICKERS, YAHOO_TRANSCRIPT_TICKERS,
+        days_back=max(10, period.days + 3), yahoo_window_days=CALL_DAYS)
+    if calls:
+        digester.digest_transcript_results(calls)
+    else:
+        log.missing("earnings calls")
+    notes, meta = korean_brokers.fetch_mirae_with_retry(
+        days_back=max(3, period.days + 1), limit=BROKER_NOTES)
+    if notes:
+        digester.digest_korean_broker_notes([notes])
+    if meta.get("status") != "ok":
+        log.missing("broker notes (Mirae Asset)")
+    for path in set(DIGESTS_DIR.glob("*/*_GAP.json")) - placeholders:
+        path.unlink()           # "nothing found today" is no document
+
+
+def read_documents(since: datetime) -> list[dict]:
+    """Documents read since the last report, whatever folder they were filed in."""
+    first = since.astimezone(timezone.utc).replace(tzinfo=None).isoformat()
+    out = []
+    for path in sorted(DIGESTS_DIR.glob("*/*.json")):
+        try:
+            document = json.loads(path.read_text(encoding="utf-8"))
+        except ValueError as error:
+            logger.warning(f"{path}: {error}")
+            continue
+        useful = document.get("signal_relevance") or document.get("target_price_action")
+        if useful and str(document.get("digested_at_iso") or "") >= first:
+            out.append(document)
+    return out
+
+
+def missing_calls(end: date, results: dict[str, list[date]]) -> str:
+    """Companies that published results lately, but whose earnings call is not in yet."""
+    missing = []
+    for ticker, days in results.items():
+        last = max((d for d in days if d <= end), default=None)
+        name = COMPANIES[ticker]
+        if last is None or name not in {*MOTLEY_FOOL_TICKERS, *YAHOO_TRANSCRIPT_TICKERS}:
+            continue
+        found = [p for p in DIGESTS_DIR.glob(f"*/transcript_{name.replace(' ', '_')}_*.json")
+                 if p.parent.name >= last.isoformat() and "_GAP" not in p.name and "_materials" not in p.name]
+        if not found:
+            missing.append(f"{name} ({day_text(last, weekday=False)})")
+    return f"No text yet of the earnings call of {', '.join(missing)}." if missing else ""
+
+
+# ---------------------------------------------------------------- everything
+
+def collect(period: Period, since: datetime, now: datetime, log: Log,
+            known: Iterable[str] = (), saved: Iterable[NewsItem] = (),
+            sleep: Callable = time.sleep) -> Harvest:
+    """`since`: when the last report collected its news. `saved`: stories of the weekday saver.
+
+    Raises if there are no prices: without them there is no report.
+    """
+    closes = closing_prices(period.end, log)
+    frame, benchmark = tape(period.end)
+    if benchmark is None:
+        log.missing("S&P 500 for the tape alarm")
+
+    begin = since - OVERLAP
+    found = direct_feeds(hours_since(begin, now), log)
+    stories, answered = google(begin, now, log, sleep)
+    everything = [*found, *saved, *stories]
+    kept = each_once(everything, begin, now, known)
+    logger.info(f"news: {len(everything)} found, {len(kept)} different ones of the period")
+
+    documents = read_documents(since)
+    korean, meta = dart.fetch_dart_with_retry(days_back=max(3, period.days + 1))
+    if meta.get("status") != "ok":
+        log.missing("Korean filings (DART)")
+    results = results_dates(period.end, log)
+    log.say(missing_calls(period.end, results))
+    return Harvest(
+        now=now, since=since, closes=closes, tape=frame, benchmark=benchmark,
+        news=kept, searches=(answered, len(GOOGLE_NEWS_QUERIES)),
+        filings=log.attempt("SEC filings", lambda: filings(log), []),
+        disclosures=korean or {}, documents=documents,
+        actions=log.attempt("analyst moves", lambda: analyst_actions(documents, log), []),
+        pe=log.attempt("P/E values", lambda: price_earnings(log), {}),
+        cash=log.attempt("cash flow of the cloud companies", lambda: cash_flow(log), {}),
+        results=results)

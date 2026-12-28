@@ -136,14 +136,15 @@ SCORING_RULES = (
 _SCORE_LINE = re.compile(r"\W*(\d{1,3})\W+(\d{1,2})(?![\d.,])")
 
 
-def split_by_keywords(items: list) -> tuple[list, list, list]:
+def split_by_keywords(items: list, more_words: tuple[str, ...] = ()) -> tuple[list, list, list]:
     """First pass, free of charge, same rules as news.score_relevance.
 
+    `more_words` (lower case) also lets a headline through to the scoring.
     Returns (kept without a score, to be scored, dropped).
     """
     words = [w.lower() for tracked in (TRACKED_ANALYSTS, TRACKED_BROKERS,
                                        TRACKED_COMPANIES, TRACKED_CONCEPTS)
-             for w in tracked]
+             for w in tracked] + list(more_words)
     kept, to_score, dropped = [], [], []
     for item in items:
         source = item.source.lower()
@@ -271,8 +272,9 @@ def _read_json(text: str) -> dict:
     return data
 
 
-def read_sorted(answers: dict[str, str], kept: list[tuple[Any, int]]) -> dict:
-    """All groups in the shape of llm_summarizer.NewsTriage, best 50 items first."""
+def read_sorted(answers: dict[str, str], kept: list[tuple[Any, int]],
+                limit: int = WRITER_LIMIT) -> dict:
+    """All groups in the shape of llm_summarizer.NewsTriage, the best `limit` items first."""
     known = {ind.id for ind in INDICATORS}
     news: dict[int, dict] = {}
     broker_actions, prices = [], []
@@ -301,7 +303,7 @@ def read_sorted(answers: dict[str, str], kept: list[tuple[Any, int]]) -> dict:
                     seen.add(key)
                     out.append({**row, "source_url": kept[r["n"]][0].url})
 
-    best = set(sorted(news, key=lambda n: (-kept[n][1], n))[:WRITER_LIMIT])
+    best = set(sorted(news, key=lambda n: (-kept[n][1], n))[:limit])
     order = sorted(best) + sorted(set(news) - best)
     relevance: dict[str, list[int]] = {}
     for n in order:

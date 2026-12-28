@@ -1425,6 +1425,7 @@ def fetch_all_transcripts(
     motley_fool_tickers: dict,
     yahoo_tickers: dict,
     days_back: int = 10,
+    yahoo_window_days: int = YAHOO_EARNINGS_WINDOW_DAYS,
 ) -> dict:
     """v3.33: Sequential-cascade aggregator. Motley Fool first → IR fill-ins →
     Yahoo (via residential proxy) ONLY for companies still missing a full
@@ -1568,12 +1569,12 @@ def fetch_all_transcripts(
             continue
 
         # US ticker: apply earnings-window gate
-        if _is_in_yahoo_earnings_window(ticker):
+        if _is_in_yahoo_earnings_window(ticker, window_days=yahoo_window_days):
             yahoo_to_run[company] = ticker
         else:
             logger.info(
                 f"Yahoo skipped for {company} ({ticker}): outside "
-                f"{YAHOO_EARNINGS_WINDOW_DAYS}-day post-earnings window "
+                f"{yahoo_window_days}-day post-earnings window "
                 f"(prior MF status: {cur or 'not seen'})"
             )
 
@@ -1630,15 +1631,17 @@ def fetch_transcripts_with_retry(
     ir_sources: dict,
     motley_fool_tickers: dict,
     yahoo_tickers: dict,
+    **windows: int,
 ) -> tuple[Optional[dict], dict]:
     """Mirror of the old fetch_quartr_with_retry signature, for deep_tier.
 
     Unlike Quartr (which needed an API key), these are free scrapers — there's
     no 'skipped, no key' path. If everything fails, returns a payload with all
     'nothing' rather than None, so the digester still records the gap.
+    `windows` (days_back, yahoo_window_days) widen the search for the weekly report.
     """
     try:
-        payload = fetch_all_transcripts(ir_sources, motley_fool_tickers, yahoo_tickers)
+        payload = fetch_all_transcripts(ir_sources, motley_fool_tickers, yahoo_tickers, **windows)
         return payload, {"status": "ok", "summary": payload["summary"]}
     except Exception as e:
         logger.error(f"Transcript aggregate failed entirely: {e}")
