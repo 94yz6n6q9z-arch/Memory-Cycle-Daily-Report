@@ -192,13 +192,37 @@ def test_the_prices_that_came_are_counted(monkeypatch):
     """The shared step notes 0 for every run, because it counts before the prices are there."""
     days = pd.to_datetime(["2027-01-07", "2027-01-08"])
 
-    def fetch(tickers, period, collector, fmp_api_key):
-        collector.record(SourceFetchStatus("Yahoo Finance batch", "yfinance", True, 0, 900))
+    def fetch(tickers, period, collector=None, fmp_api_key=None):
+        if collector:
+            collector.record(SourceFetchStatus("Yahoo Finance batch", "yfinance", True, 0, 900))
         return pd.DataFrame({"SK Hynix": [1.0, 2.0], "S&P 500": [1.0, 2.0], "ASML": [None, None]}, index=days)
     monkeypatch.setattr(collect.prices, "fetch_price_history", fetch)
     log = Log()
     collect.closing_prices(WEEK.end, log)
     assert [(s.name, s.health, s.items) for s in log.sources] == [("Yahoo Finance batch", "ok", 2)]
+
+
+def test_a_price_that_got_lost_is_asked_again(monkeypatch):
+    days, asked = pd.to_datetime(["2027-01-07", "2027-01-08"]), []
+    first = pd.DataFrame({name: [1.0, 2.0] for name in collect.PRICES if name != "Micron"}
+                         | {"TSMC": [None, None]}, index=days)      # one without a value, one without a column
+
+    def fetch(tickers, period, **more):
+        asked.append(list(tickers))
+        return first if more else pd.DataFrame({name: [7.0, 8.0] for name in tickers}, index=days)
+    monkeypatch.setattr(collect.prices, "fetch_price_history", fetch)
+    got = collect.closing_prices(WEEK.end, Log())
+    assert sorted(asked[1]) == ["Micron", "Nasdaq 100", "S&P 500", "TSMC"] and len(asked) == 2
+    assert got["TSMC"].tolist() == got["Micron"].tolist() == [7.0, 8.0]
+    assert got["S&P 500"].tolist() == [1.0, 2.0]                # what was there stays
+
+    def once(tickers, period, **more):
+        if not more:
+            raise OSError("refused")
+        return first
+    monkeypatch.setattr(collect.prices, "fetch_price_history", once)
+    got = collect.closing_prices(WEEK.end, Log())               # the page names the missing ones
+    assert "Micron" not in got and got["S&P 500"].tolist() == [1.0, 2.0]
 
 
 def test_no_prices_or_no_volume_data_stop_the_report(monkeypatch):

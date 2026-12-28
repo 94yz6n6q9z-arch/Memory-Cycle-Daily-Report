@@ -91,6 +91,20 @@ def test_price_rules_move_on_their_own_day_and_reach_the_phase():
     assert "Micron" in status(out, move.id).reading
 
 
+def test_the_first_report_does_not_sell_its_own_price_rule_as_news():
+    """The daily report goes by a forecast, so it may have had both signals elsewhere on the same day."""
+    world.contract_prices({"2026-06": 39.0, "2026-07": 39.0, **world.PRICES_BY_MONTH})
+    log, now = Log(), {s.id: s.status for s in judge().signals}
+    daily = {signals.DRAM: FIRED, signals.SPREAD: NOT_FIRED}
+    assert all(now[i] != told for i, told in daily.items())
+    out = judge(before=world.before(statuses=daily, daily=True), log=log)
+    assert not [m for m in out.moves if m.id in daily]
+    assert {i: (status(out, i).status, status(out, i).before) for i in daily} == {i: (now[i], now[i]) for i in daily}
+    assert sum("in the daily report, which goes by a forecast" in line for line in log.health) == 2
+    later = judge(before=world.before(statuses=daily))      # after a weekly report every difference is a change
+    assert {m.id for m in later.moves} >= set(daily)
+
+
 def test_a_dram_day_that_came_and_went_is_kept_as_undone():
     days = world.workdays("2026-10-05", "2027-01-08")
     world.spot([(d, 60.0 if d < "2026-12-05" else 30.0 if d == "2027-01-05" else 50.0 if d < "2027-01-06" else 68.0

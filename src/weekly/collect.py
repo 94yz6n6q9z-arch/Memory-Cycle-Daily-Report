@@ -249,6 +249,7 @@ def closing_prices(end: date, log: Log) -> pd.DataFrame:
                                            fmp_api_key=FMP_API_KEY or None)
     except Exception as error:
         raise NotYet("no closing prices") from error
+    frame = _ask_again(frame)
     for status in seen.all():
         if status.source_type == "yfinance":        # the shared step counts too late, so its own note always says 0
             status.items_returned = int(frame.notna().any().sum())
@@ -262,6 +263,20 @@ def closing_prices(end: date, log: Log) -> pd.DataFrame:
         holiday = pd.Series([stamp.date() in closed for stamp in frame.index], frame.index)
         frame.loc[holiday & (frame[name] == frame[name].ffill().shift(1)), name] = float("nan")
     return up_to(frame, end).dropna(how="all")
+
+
+def _ask_again(frame: pd.DataFrame) -> pd.DataFrame:
+    """Now and then Yahoo's library loses one of the many prices it fetches at once. The lost ones are asked again."""
+    lost = [name for name in PRICES if name not in frame or not frame[name].notna().any()]
+    if not lost:
+        return frame
+    logger.warning(f"no prices of {', '.join(lost)}: asked again")
+    asked = dict.fromkeys([BENCHMARK, "Nasdaq 100", *lost])      # the shared step cannot read an answer about one alone
+    try:
+        return frame.combine_first(prices.fetch_price_history({name: PRICES[name] for name in asked}, period="3y"))
+    except Exception as error:              # the page says which ones are missing
+        logger.warning(f"prices: {error!r}")
+        return frame
 
 
 def not_ready(closes: pd.DataFrame, answered: int, period: Period) -> str:
