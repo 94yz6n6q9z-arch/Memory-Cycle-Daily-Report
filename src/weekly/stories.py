@@ -12,7 +12,7 @@ import re
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from pathlib import Path
-from typing import Any, Iterable, Optional
+from typing import Any, Iterable, Sequence
 
 from src.analysis import lean_news as lean
 from src.analysis.capex_ledger import COMPANIES as CLOUD
@@ -197,15 +197,14 @@ def from_filings(harvest: Harvest) -> list[Story]:
 
 # ------------------------------------------------------------ for the writer
 
-def printed(stories: list[Story], after: date, until: date, must: Iterable[Story] = (),
-            limit: int = PRINTED) -> list[News]:
+def printed(stories: list[Story], until: date, must: Sequence[Story] = (), limit: int = PRINTED) -> list[News]:
     """The numbered news of the report: what decided a change first, then the best.
 
-    `until` is the day of collection. Older documents that decided something are
-    kept, everything else must be from the period.
+    `until` is the day of collection. All stories were first seen after the last
+    report. Some are older, such as a call whose text came out late; they keep their date.
     """
-    first = [s for s in must if s.url]
-    rest = [s for s in stories if s.printable and after < s.day <= until and s not in first]
+    first = [s for n, s in enumerate(must) if s.url and s not in must[:n]]
+    rest = [s for s in stories if s.printable and s.day <= until and s not in first]
     rest.sort(key=lambda s: (s.score, bool(s.signals), s.day), reverse=True)
     chosen = sorted((first + rest)[:limit], key=lambda s: s.day, reverse=True)
     return [News(n, s.title, s.source, s.url, s.day, s.signals, s.note) for n, s in enumerate(chosen, 1)]

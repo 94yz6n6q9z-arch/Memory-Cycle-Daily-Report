@@ -137,7 +137,7 @@ def phase(closes: pd.Series, state: dict, until: date,
         new.pop("last_evaluated_iso", None)
         out.append({"day": day, "phase": new["current_phase"],
                     "changed": new["current_phase"] != state.get("current_phase", 4),
-                    "note": new["last_summary_line"]})
+                    "met": [c.name for c in result.condition_evals if c.met]})
         state = new
     return out, state
 

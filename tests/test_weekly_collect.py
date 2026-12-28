@@ -1,6 +1,7 @@
 """Collection for a week: every story once, dates from the period, failures named."""
 import json
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, timezone
+from types import SimpleNamespace as NS
 
 import pandas as pd
 import pytest
@@ -95,18 +96,63 @@ def test_a_made_up_holiday_price_is_removed_and_a_real_one_kept(monkeypatch):
     days = pd.to_datetime(["2026-12-23", "2026-12-24", "2026-12-25", "2026-12-28"])
     monkeypatch.setattr(collect.prices, "fetch_price_history", lambda *a, **k: pd.DataFrame(
         {"SK Hynix": [1204.0, 1178.0, 1178.0, 1190.0], "Micron": [760.0, 760.0, 760.0, 770.0],
-         "TSMC": [300.0, 301.0, 302.0, 303.0]}, index=days))
-    got = collect.closing_prices(date(2026, 12, 25), Log())
+         "TSMC": [300.0, 301.0, 302.0, 303.0], "S&P 500": [6900.0, 6910.0, 6910.0, 6920.0]}, index=days))
+    got = collect.closing_prices(date(2026, 12, 25))
     assert got.index[-1].date() == date(2026, 12, 25)           # nothing after the period
     assert got["SK Hynix"].dropna().index[-1].date() == date(2026, 12, 24)
     assert got["Micron"].notna().tolist() == [True, True, False]        # an unchanged real close stays
     assert got["TSMC"].notna().all()                            # moved on a listed holiday: real
 
 
-def test_no_volume_data_stops_the_report(monkeypatch):
+def test_no_prices_or_no_volume_data_stop_the_report(monkeypatch):
+    def refused(*a, **k):
+        raise OSError("refused")
+    for answer in (refused, lambda *a, **k: pd.DataFrame(), lambda *a, **k: pd.DataFrame({"SK Hynix": [1.0]})):
+        monkeypatch.setattr(collect.prices, "fetch_price_history", answer)
+        with pytest.raises(collect.NotYet):
+            collect.closing_prices(WEEK.end)
     monkeypatch.setattr(collect.tape_circuit_breaker, "fetch_tcb_ohlcv", lambda period: None)
-    with pytest.raises(RuntimeError):
+    with pytest.raises(collect.NotYet):
         collect.tape(WEEK.end)
+
+
+def test_what_a_report_waits_for():
+    days = pd.to_datetime(["2027-01-07", "2027-01-08"])
+    full = pd.DataFrame({"SK Hynix": [1.0, 2.0], "S&P 500": [1.0, 2.0]}, index=days)
+    late = full.assign(**{"S&P 500": [1.0, None]})
+    assert collect.not_ready(full, 50, WEEK) == ""
+    assert collect.not_ready(full, 0, WEEK) == "no Google search was answered"
+    assert collect.not_ready(late, 50, WEEK) == "the last close of S&P 500 is of Thu 7 Jan, not of Fri 8 Jan"
+    christmas = Period(date(2026, 12, 18), date(2026, 12, 25))
+    quiet = full.set_axis(pd.to_datetime(["2026-12-23", "2026-12-24"]))
+    assert collect.not_ready(quiet, 50, christmas) == ""
+
+
+@pytest.fixture
+def sources(monkeypatch):
+    """Every source answers; `calls` notes the paid step."""
+    calls = []
+    days = pd.to_datetime(["2027-01-07", "2027-01-08"])
+    closes = pd.DataFrame({"SK Hynix": [1.0, 2.0], "S&P 500": [1.0, 2.0]}, index=days)
+    for name, value in dict(
+            closing_prices=closes, tape=(closes, closes["S&P 500"]), direct_feeds=[], google=([], 50),
+            results_dates={}, missing_calls="", filings=[], analyst_actions=[], price_earnings={}, cash_flow={},
+            read_documents=[]).items():
+        monkeypatch.setattr(collect, name, lambda *a, value=value, **k: value)
+    monkeypatch.setattr(collect, "fetch_documents", lambda period, log: calls.append(period))
+    monkeypatch.setattr(collect.dart, "fetch_dart_with_retry", lambda days_back: ({}, {"status": "ok"}))
+    return calls
+
+
+def test_nothing_is_paid_while_a_report_has_to_wait(sources, monkeypatch):
+    collect.collect(WEEK, SINCE, NOW, Log())
+    assert sources == [WEEK]
+    monkeypatch.setattr(collect, "google", lambda *a, **k: ([], 0))
+    with pytest.raises(collect.NotYet):
+        collect.collect(WEEK, SINCE, NOW, Log())
+    assert sources == [WEEK]
+    collect.collect(WEEK, SINCE, WEEK.opens + collect.PATIENCE, Log())      # long enough
+    assert sources == [WEEK, WEEK]
 
 
 def test_values_are_found_by_company_name(monkeypatch):
@@ -139,18 +185,62 @@ def test_two_cuts_by_one_broker_are_each_measured_against_the_one_before(monkeyp
     assert log.down == ["US analyst ratings (Finnhub)"]
 
 
-def test_documents_since_the_last_report_whatever_their_folder(monkeypatch, tmp_path):
-    monkeypatch.setattr(collect, "DIGESTS_DIR", tmp_path)
+def document(title, day, at, address=None, relevance=("t1_lead_times",), **more):
+    return {"title": title, "published_date_iso": day, "digested_at_iso": at, "raw_url": address,
+            "signal_relevance": list(relevance), **more}
 
-    def put(folder, name, at, relevance):
-        (tmp_path / folder).mkdir(exist_ok=True)
-        (tmp_path / folder / name).write_text(json.dumps(
-            {"digested_at_iso": at, "signal_relevance": relevance, "title": name}))
-    put("2027-01-01", "before.json", "2027-01-01T20:00:00.1", ["t1"])
-    put("2027-01-01", "same_day_later.json", "2027-01-01T23:30:00.1", ["t1"])
-    put("2027-01-04", "monday.json", "2027-01-04T07:00:00.1", ["t1"])
-    put("2027-01-05", "transcript_Micron_2027-01-05_GAP.json", "2027-01-05T07:00:00.1", [])
-    assert [d["title"] for d in collect.read_documents(SINCE)] == ["same_day_later.json", "monday.json"]
+
+def test_documents_first_read_since_the_last_report(monkeypatch, tmp_path):
+    monkeypatch.setattr(collect, "DIGESTS_DIR", tmp_path)
+    note = "https://broker.example/?messageId=1"
+    general = "https://maker.example/results"
+    for n, d in enumerate([
+            document("before", "2027-01-01", "2027-01-01T20:00:00.1"),
+            document("same day, later", "2027-01-01", "2027-01-01T23:30:00.1"),
+            document("placeholder", "2027-01-05", "2027-01-05T07:00:00.1", relevance=()),
+            document("a new note", "2027-01-04", "2027-01-04T07:00:00.1", note + "2"),
+            document("the note again", "2027-01-05", "2027-01-05T07:00:00.1", note + "2"),
+            document("an old note", "2027-01-01", "2027-01-01T07:00:00.1", note),
+            document("the old one again", "2027-01-04", "2027-01-04T07:00:00.1", note),
+            document("October results", "2026-10-07", "2026-10-07T07:00:00.1", general),
+            document("January results", "2027-01-07", "2027-01-07T07:00:00.1", general)]):
+        folder = tmp_path / d["digested_at_iso"][:10]
+        folder.mkdir(exist_ok=True)
+        (folder / f"{n}.json").write_text(json.dumps(d))
+    assert [d["title"] for d in collect.read_documents(SINCE)] == [
+        "same day, later", "a new note", "January results"]
+
+
+def test_new_documents_are_read_once_and_dated_by_their_list(monkeypatch, tmp_path):
+    monkeypatch.setattr(collect, "DIGESTS_DIR", tmp_path)
+    (tmp_path / "2027-01-04").mkdir()
+    (tmp_path / "2027-01-04" / "old.json").write_text(json.dumps(
+        document("read", "2027-01-04", "2027-01-04T07:00:00.1", "https://b/1", source_type="korean_broker_pdf")))
+    (tmp_path / "2027-01-04" / "transcript_Micron_2027-01-04_GAP.json").write_text("{}")
+    calls = {"results": [
+        {"company": "Micron", "availability": "full_transcript", "source_url": "https://t/micron"},
+        {"company": "TSMC", "availability": "full_transcript", "source_url": "https://t/tsmc"},
+        {"company": "Dell", "availability": "nothing", "source_url": None}]}
+    seen, asked = {"https://t/old", "https://t/micron", "https://t/tsmc"}, []
+
+    def digest_calls(payload):                  # the AI fails on TSMC; a placeholder is left for it
+        (tmp_path / "2027-01-04" / "transcript_TSMC_2027-01-08_GAP.json").write_text("{}")
+        return [NS(raw_url="https://t/micron", source_id="A / Micron"),
+                NS(raw_url="https://t/tsmc", source_id="A / TSMC [GAP: materials_only]")]
+    monkeypatch.setattr(collect.transcript_sources, "fetch_transcripts_with_retry", lambda *a, **k: (calls, {}))
+    monkeypatch.setattr(collect.transcript_sources, "_load_seen_urls", lambda: set(seen))
+    monkeypatch.setattr(collect.transcript_sources, "_save_seen_urls", lambda urls: (seen.clear(), seen.update(urls)))
+    monkeypatch.setattr(collect.digester, "digest_transcript_results", digest_calls)
+    note = {"published_date_iso": "2027-01-08", "listed_date_iso": "2027-01-06"}
+    monkeypatch.setattr(collect.korean_brokers, "fetch_mirae_with_retry", lambda **k: (
+        {"broker": "Mirae", "notes": [{**note, "url": "https://b/1"}, {**note, "url": "https://b/2"}]}, {"status": "ok"}))
+    monkeypatch.setattr(collect.digester, "digest_korean_broker_notes", asked.extend)
+    log = Log()
+    collect.fetch_documents(WEEK, log)
+    assert seen == {"https://t/old", "https://t/micron"}
+    assert log.health == ["The earnings call of TSMC could not be read. The next report tries again."]
+    assert [(n["url"], n["published_date_iso"]) for n in asked[0]["notes"]] == [("https://b/2", "2027-01-06")]
+    assert [p.name for p in tmp_path.glob("*/*_GAP.json")] == ["transcript_Micron_2027-01-04_GAP.json"]
 
 
 def test_a_missing_earnings_call_is_named(monkeypatch, tmp_path):

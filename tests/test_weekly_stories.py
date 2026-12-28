@@ -105,7 +105,7 @@ def test_what_decided_a_change_is_always_printed():
     many = [stories.Story(f"n{n}", "S", f"https://a/{n}", D("2027-01-05"), score=n % 10) for n in range(100)]
     hidden = stories.Story("table", "S", "https://a/t", D("2027-01-05"), printable=False)
     late = stories.Story("next week", "S", "https://a/l", D("2027-01-12"))
-    news = stories.printed([hidden, late, *many], WEEK.after, NOW.date(), must=[old])
+    news = stories.printed([hidden, late, *many], NOW.date(), must=[old, old])
     assert len(news) == stories.PRINTED and news[-1].title == "Old call"
     assert [n.number for n in news] == list(range(1, 81))
     assert not {"table", "next week", "n0"} & {n.title for n in news}

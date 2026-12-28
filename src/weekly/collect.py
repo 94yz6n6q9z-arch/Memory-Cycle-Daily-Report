@@ -34,7 +34,7 @@ from src.state import DIGESTS_DIR
 from src.weekly.calendar import COMPANIES
 from src.weekly.layout import day_text
 from src.weekly.period import CLOSED, Period
-from src.weekly.replay import tidy, up_to
+from src.weekly.replay import BENCHMARK, MAIN, tidy, up_to
 
 logger = logging.getLogger(__name__)
 
@@ -44,6 +44,12 @@ PAUSE, LONG_PAUSE = 2.0, 60.0           # seconds between searches, and before t
 SHORT = {"Samsung Electronics": "Samsung"}
 CALL_DAYS = 14                          # a transcript can appear this long after the results
 BROKER_NOTES = 15
+SAME_DOCUMENT = timedelta(days=75)      # the same address again within these days is a repetition
+PATIENCE = timedelta(hours=14)          # a report waits this long for prices and searches
+
+
+class NotYet(RuntimeError):
+    """Something the report cannot do without is not there. The next start tries again."""
 
 
 class Log:
@@ -206,11 +212,16 @@ def each_once(items: Iterable[NewsItem], since: datetime, now: datetime,
 
 # ------------------------------------------------------------------- numbers
 
-def closing_prices(end: date, log: Log) -> pd.DataFrame:
+def closing_prices(end: date) -> pd.DataFrame:
     """Closes by name up to `end`, without rows made up for a holiday."""
-    seen = DiagnosticsCollector()
-    frame = tidy(prices.fetch_price_history(ALL_TICKERS, period="3y", collector=seen,
-                                            fmp_api_key=FMP_API_KEY or None))
+    try:
+        frame = prices.fetch_price_history(ALL_TICKERS, period="3y", collector=DiagnosticsCollector(),
+                                           fmp_api_key=FMP_API_KEY or None)
+    except Exception as error:
+        raise NotYet("no closing prices") from error
+    if any(name not in frame or not frame[name].notna().any() for name in (MAIN, BENCHMARK)):
+        raise NotYet(f"no closing prices of {MAIN} or the {BENCHMARK}")
+    frame = tidy(frame)
     for name in frame:
         ticker = ALL_TICKERS.get(name, "")
         closed = CLOSED["KR" if ticker.endswith(".KS") or ticker == "^KS11" else "US"]
@@ -219,8 +230,17 @@ def closing_prices(end: date, log: Log) -> pd.DataFrame:
     return up_to(frame, end).dropna(how="all")
 
 
+def not_ready(closes: pd.DataFrame, answered: int, period: Period) -> str:
+    """What is still missing for a complete report, in words. Empty if nothing is."""
+    for name, day in ((MAIN, period.kr_day), (BENCHMARK, period.us_day)):
+        last = closes[name].dropna().index[-1].date()
+        if last < day:
+            return f"the last close of {name} is of {day_text(last)}, not of {day_text(day)}"
+    return "" if answered else "no Google search was answered"
+
+
 def tape(end: date) -> tuple[pd.DataFrame, Optional[pd.Series]]:
-    """SK Hynix with volume, and the S&P 500, for the tape alarm. Raises without data."""
+    """SK Hynix with volume, and the S&P 500, for the tape alarm."""
     frame = None
     for period in ("2y", "1y", "6mo"):
         found = tape_circuit_breaker.fetch_tcb_ohlcv(period=period)
@@ -228,7 +248,7 @@ def tape(end: date) -> tuple[pd.DataFrame, Optional[pd.Series]]:
         if frame is not None and len(frame) >= 200:
             break
     if frame is None:
-        raise RuntimeError("no SK Hynix prices with volume")
+        raise NotYet("no SK Hynix prices with volume")
     benchmark = tape_circuit_breaker.fetch_benchmark_closes()
     return up_to(tidy(frame), end), None if benchmark is None else up_to(tidy(benchmark), end)
 
@@ -303,6 +323,17 @@ def analyst_actions(documents: list[dict], log: Log) -> list[signal_scoring.Brok
 
 # ---------------------------------------------------------------- documents
 
+def _saved_documents() -> list[dict]:
+    """Every document ever read, in the order of reading."""
+    out = []
+    for path in DIGESTS_DIR.glob("*/*.json"):
+        try:
+            out.append(json.loads(path.read_text(encoding="utf-8")))
+        except ValueError as error:
+            logger.warning(f"{path}: {error}")
+    return sorted(out, key=lambda d: (str(d.get("digested_at_iso") or ""), str(d.get("title"))))
+
+
 def fetch_documents(period: Period, log: Log) -> None:
     """Reads new earnings calls and broker notes into state/digests, as the overnight job does."""
     placeholders = set(DIGESTS_DIR.glob("*/*_GAP.json"))
@@ -310,31 +341,52 @@ def fetch_documents(period: Period, log: Log) -> None:
         IR_SOURCES, MOTLEY_FOOL_TICKERS, YAHOO_TRANSCRIPT_TICKERS,
         days_back=max(10, period.days + 3), yahoo_window_days=CALL_DAYS)
     if calls:
-        digester.digest_transcript_results(calls)
+        read = {d.raw_url for d in digester.digest_transcript_results(calls) if "[GAP" not in d.source_id}
+        _try_again(calls, read, log)
     else:
         log.missing("earnings calls")
+
     notes, meta = korean_brokers.fetch_mirae_with_retry(
         days_back=max(3, period.days + 1), limit=BROKER_NOTES)
     if notes:
-        digester.digest_korean_broker_notes([notes])
+        old = {d.get("raw_url") for d in _saved_documents() if d.get("source_type") == "korean_broker_pdf"}
+        fresh = [{**n, "published_date_iso": n["listed_date_iso"]} for n in notes["notes"] if n["url"] not in old]
+        digester.digest_korean_broker_notes([{**notes, "notes": fresh}])
     if meta.get("status") != "ok":
         log.missing("broker notes (Mirae Asset)")
     for path in set(DIGESTS_DIR.glob("*/*_GAP.json")) - placeholders:
         path.unlink()           # "nothing found today" is no document
 
 
+def _try_again(calls: dict, read: set[str], log: Log) -> None:
+    """A call that was downloaded but could not be read by the AI is not marked as read."""
+    lost = [r for r in calls["results"]
+            if r["availability"] in ("full_transcript", "materials_only") and r["source_url"] not in read]
+    if lost:
+        done = transcript_sources._load_seen_urls() - {r["source_url"] for r in lost}
+        transcript_sources._save_seen_urls(done)
+        log.say(f"The earnings call of {', '.join(sorted({r['company'] for r in lost}))} could not be read. "
+                "The next report tries again.")
+
+
 def read_documents(since: datetime) -> list[dict]:
-    """Documents read since the last report, whatever folder they were filed in."""
-    first = since.astimezone(timezone.utc).replace(tzinfo=None).isoformat()
+    """Documents first read since the last report, whatever folder they were filed in.
+
+    The daily report reads a broker note again on every day it is listed, each
+    time with a new date. Only the first copy counts.
+    """
+    begin = since.astimezone(timezone.utc).replace(tzinfo=None).isoformat()
+    met: dict[str, date] = {}
     out = []
-    for path in sorted(DIGESTS_DIR.glob("*/*.json")):
-        try:
-            document = json.loads(path.read_text(encoding="utf-8"))
-        except ValueError as error:
-            logger.warning(f"{path}: {error}")
+    for document in _saved_documents():
+        if not (document.get("signal_relevance") or document.get("target_price_action")):
             continue
-        useful = document.get("signal_relevance") or document.get("target_price_action")
-        if useful and str(document.get("digested_at_iso") or "") >= first:
+        address, day = document.get("raw_url"), date.fromisoformat(document["published_date_iso"][:10])
+        if address in met and day - met[address] < SAME_DOCUMENT:
+            continue
+        if address:
+            met[address] = day
+        if str(document.get("digested_at_iso") or "") >= begin:
             out.append(document)
     return out
 
@@ -361,9 +413,11 @@ def collect(period: Period, since: datetime, now: datetime, log: Log,
             sleep: Callable = time.sleep) -> Harvest:
     """`since`: when the last report collected its news. `saved`: stories of the weekday saver.
 
-    Raises if there are no prices: without them there is no report.
+    What is free comes first. If prices or searches are missing, the report waits
+    for them up to PATIENCE, so nothing is paid for a report that has to wait.
+    After that it goes out with the gap named. Without any price there is no report.
     """
-    closes = closing_prices(period.end, log)
+    closes = closing_prices(period.end)
     frame, benchmark = tape(period.end)
     if benchmark is None:
         log.missing("S&P 500 for the tape alarm")
@@ -374,7 +428,11 @@ def collect(period: Period, since: datetime, now: datetime, log: Log,
     everything = [*found, *saved, *stories]
     kept = each_once(everything, begin, now, known)
     logger.info(f"news: {len(everything)} found, {len(kept)} different ones of the period")
+    missing = not_ready(closes, answered, period)
+    if missing and now < period.opens + PATIENCE:
+        raise NotYet(missing)
 
+    fetch_documents(period, log)
     documents = read_documents(since)
     korean, meta = dart.fetch_dart_with_retry(days_back=max(3, period.days + 1))
     if meta.get("status") != "ok":

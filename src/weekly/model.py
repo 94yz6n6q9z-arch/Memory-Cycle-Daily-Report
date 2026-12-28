@@ -145,11 +145,9 @@ class Report:
     signals: list[Signal]
     moves: list[Move]
     phase: int
-    phase_label: str
     phase_since: Optional[date]
     phase_before: int
     alarm_level: int
-    alarm_action: str
     alarm_since: Optional[date]
     alarm_before: int
     scenarios: list[Scenario]
@@ -170,6 +168,7 @@ class Report:
     down: list[str] = field(default_factory=list)                   # sources that failed
     health: list[str] = field(default_factory=list)
     cost_usd: Optional[float] = None
+    cost_month: Optional[float] = None  # all weekly reports of the last 30 days
     alarm_reason: str = ""              # the figures behind the tape alarm
     phase_reason: str = ""              # what decided a change of phase
     sample: str = ""                    # says on the page that this is a sample

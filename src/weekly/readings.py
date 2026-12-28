@@ -176,6 +176,24 @@ def alarm_reason(parts: dict) -> str:
     return f"{text[0].upper()}{text[1:]}."
 
 
+def phase_reason(day: dict) -> str:
+    """Why the phase changed. `day` is the session of the change, from replay.phase."""
+    rule = PHASE_5_DETECTION
+    if day["phase"] != 5:
+        return ("On two trading days SK Hynix closed at a new 90-day high while fewer than "
+                f"{rule['t3_fire_count_threshold']} Tier 3 signals were fully fired.")
+    below = "SK Hynix is at least {}% below its 90-day high"
+    return {
+        "A": (f"At least {rule['t3_fire_count_threshold']} Tier 3 signals are fully fired and "
+              f"{below.format(number(rule['drawdown_threshold_a_pct']))}, both for "
+              f"{rule['anti_whipsaw_days_a']} days or more."),
+        "B": (f"A Tier 4 signal and at least {rule['t2_total_fire_count_threshold']} Tier 2 signals are fully "
+              f"fired, “Profit estimates cut” among them, and {below.format(number(rule['drawdown_threshold_b_pct']))}."),
+        "C": (f"“Profit estimates cut” is fully fired and {below.format(number(rule['drawdown_threshold_c_pct']))}, "
+              f"a high that is {rule['stale_high_min_days_c']} days old or more."),
+    }[day["met"][0]]
+
+
 def phase_step(phase: int, tier3_on: int, close: float, high_90: Optional[float] = None,
                high_age: Optional[int] = None, estimates_on: bool = False,
                true_since: Optional[date] = None) -> list[str]:

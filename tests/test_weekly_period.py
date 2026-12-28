@@ -23,13 +23,27 @@ def test_a_late_start_still_reports_the_same_week(late):
 
 def test_after_monday_the_week_is_given_up_and_the_next_report_covers_both():
     assert p.due(at("2026-12-29T00:00"), "weekly", {}) is None
-    both = p.due(at("2027-01-01T22:00"), "weekly", {}, last_end=date(2026, 12, 18))
+    both = p.due(at("2027-01-01T22:00"), "weekly", ["2026-12-11", "2026-12-18"])
     assert (both.after, both.end, both.missed) == (date(2026, 12, 18), date(2027, 1, 1), 1)
 
 
-@pytest.mark.parametrize("state", ["sent", "sending"])
-def test_a_report_is_never_built_twice(state):
-    assert p.due(at("2026-12-26T09:00"), "weekly", {"2026-12-25": state}) is None
+def test_a_report_is_never_built_twice():
+    sent = ["2026-12-18", "2026-12-25"]
+    assert p.due(at("2026-12-26T09:00"), "weekly", sent) is None
+    again = p.latest(at("2026-12-26T09:00"), "weekly", sent)            # for a start by hand
+    assert (again.after, again.end) == (date(2026, 12, 18), date(2026, 12, 25))
+
+
+def test_after_a_time_in_daily_mode_the_first_week_is_a_normal_one():
+    assert p.latest(at("2027-04-10T09:00"), "weekly", ["2027-01-15"]).after == date(2027, 4, 2)
+    assert p.latest(at("2027-02-13T09:00"), "weekly", ["2027-01-15"]).after == date(2027, 1, 15)
+
+
+def test_opening_hours():
+    week = p.Period(date(2027, 1, 1), date(2027, 1, 8))
+    assert (week.opens, week.closes) == (at("2027-01-08T22:00"), at("2027-01-12T00:00"))
+    day = p.Period(date(2027, 1, 7), date(2027, 1, 8), p.DAILY)
+    assert (day.opens, day.closes) == (at("2027-01-09T04:00"), at("2027-01-10T04:00"))
 
 
 def test_every_week_has_exactly_one_window():
@@ -51,7 +65,7 @@ def test_daily_mode_has_one_report_per_us_session():
     # Christmas and the weekend: nothing new, then Monday covers everything since.
     for quiet in ("2026-12-26T05:00", "2026-12-27T05:00", "2026-12-28T05:00"):
         assert p.due(at(quiet), "daily", {}) is None
-    monday = p.due(at("2026-12-29T04:00"), "daily", {}, last_end=date(2026, 12, 24))
+    monday = p.due(at("2026-12-29T04:00"), "daily", ["2026-12-24"])
     assert (monday.after, monday.end) == (date(2026, 12, 24), date(2026, 12, 28))
 
 

@@ -11,8 +11,6 @@ from __future__ import annotations
 import json
 import logging
 import time
-from datetime import datetime, timedelta
-from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, Callable, Iterable
 
@@ -20,16 +18,14 @@ import anthropic
 
 from src.analysis.batch_client import run_batch
 from src.config import HAIKU_MODEL, SONNET_MODEL
+from src.weekly.records import RUN_LIMIT
 
 logger = logging.getLogger(__name__)
 
 SMALL, LARGE = (1.0, 5.0), (3.0, 15.0)      # USD per million tokens, in and out
-RUN_LIMIT = 1.00                # USD for one run
-REPORT_LIMIT = 2.00             # USD for all attempts at one report
 STEP_WAIT = 60 * 60             # seconds to wait for the half-price answers of one step
 RUN_WAIT = 90 * 60              # and in the whole run
 PAUSES = (30, 90, 240)          # seconds before a direct question is repeated
-FILE = Path("state/weekly/cost.jsonl")
 
 
 class LimitReached(RuntimeError):
@@ -60,6 +56,13 @@ def worst_case_usd(questions: Iterable[dict], half: bool) -> float:
         size = len(json.dumps(q, ensure_ascii=False).encode())
         usd += (size / 3 * price_in + q["max_tokens"] * price_out) / 1e6
     return usd / 2 if half else usd
+
+
+def is_outage(error: BaseException) -> bool:
+    """The service is down, overloaded or busy: worth another try, unlike a refused question."""
+    return isinstance(error, anthropic.APIConnectionError) or (
+        isinstance(error, anthropic.APIStatusError)
+        and (error.status_code >= 500 or error.status_code in (408, 409, 429)))
 
 
 def text_of(answer: Any) -> str:
@@ -116,9 +119,8 @@ class Meter:
         for pause in (*PAUSES, None):
             try:
                 return self.client.messages.create(**question)
-            except (anthropic.APIConnectionError, anthropic.RateLimitError,
-                    anthropic.InternalServerError) as error:
-                if pause is None:
+            except anthropic.APIError as error:
+                if pause is None or not is_outage(error):
                     raise
                 logger.warning(f"{self.step}: no answer ({error!r}), again in {pause} seconds")
                 self._sleep(pause)
@@ -174,33 +176,3 @@ class _Messages:
     def _cancel(self, batch: str) -> Any:
         self._meter.late += self._open.get(batch, 0.0)
         return self._meter._real.messages.batches.cancel(batch)
-
-
-# ------------------------------------------------------------------- records
-
-def rows(path: Path = FILE) -> list[dict]:
-    if not path.exists():
-        return []
-    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
-
-
-def note(meter: Meter, report: str, mode: str, outcome: str, now: datetime, path: Path = FILE) -> None:
-    """One line per attempt, also for one that ended without a report. Kept for a year."""
-    line = {"at": now.isoformat(timespec="seconds"), "report": report, "mode": mode, "outcome": outcome,
-            "usd": round(meter.total, 4), "steps": {k: round(v, 4) for k, v in meter.bill.items()}}
-    if meter.late:
-        line["perhaps_more"] = round(meter.late, 4)
-    oldest = (now - timedelta(days=366)).isoformat()
-    kept = [r for r in rows(path) if r["at"] >= oldest] + [line]
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("".join(json.dumps(r) + "\n" for r in kept), encoding="utf-8")
-
-
-def spent(now: datetime, days: int = 30, path: Path = FILE) -> float:
-    first = (now - timedelta(days=days)).isoformat()
-    return sum(r["usd"] for r in rows(path) if r["at"] >= first)
-
-
-def spent_on(report: str, path: Path = FILE) -> float:
-    """All attempts at one report. Hourly tries must not add up without end."""
-    return sum(r["usd"] for r in rows(path) if r["report"] == report)

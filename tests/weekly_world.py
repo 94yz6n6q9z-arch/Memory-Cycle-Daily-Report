@@ -23,10 +23,11 @@ from src.analysis import adr_aggregator, adr_filing_detector, competitor_aggrega
 from src.analysis.signal_scoring import BrokerAction
 from src.config import ALL_TICKERS, HAIKU_MODEL
 from src.data.news import NewsItem
-from src.weekly import dram, signals, writer
+from src.weekly import dram, report, signals, stories, writer
 from src.weekly.before import Before
 from src.weekly.catalog import CATALOG
-from src.weekly.collect import Harvest
+from src.weekly.collect import Harvest, Log
+from src.weekly.cost import Meter
 from src.weekly.model import FIRED, NOT_FIRED, PARTIAL, Carry
 from src.weekly.period import Period
 
@@ -241,6 +242,22 @@ class AI:
 
     def kinds(self):
         return [kind for kind, _ in self.asked]
+
+
+def finished(folder, monkeypatch, ai=None, last=None, **collected):
+    """A complete report of the made-up week and its sentences."""
+    enter(folder, monkeypatch)
+    ai = ai or AI(topics={"supply contract": ["t2_ltas_signed", "t4_capex_slashed"]}, opinions={
+        "t4_capex_slashed": {"fired_status": FIRED, "deciding": 1,
+                             "evidence_for_change_vs_yesterday": "Micron stops a second plant."}})
+    meter, log, last = Meter(ai, sleep=lambda s: None), Log(), last or before()
+    got = harvest(**collected)
+    found = stories.read_news(got, meter)
+    outcome = signals.judge(WEEK, last, got, found, "flat", meter, log)
+    page = report.build(WEEK, last, got, outcome, found, log)
+    words = report.write(page, outcome, last.brief, meter, log)
+    page.down, page.health = log.down, log.health
+    return page, words
 
 
 def written(material):

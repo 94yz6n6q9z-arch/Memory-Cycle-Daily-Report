@@ -1,0 +1,209 @@
+"""A whole run in a repository of its own: saved before sent, sent once, and nothing left behind by a failed try."""
+import json
+import subprocess
+from datetime import timedelta
+from types import SimpleNamespace as NS
+
+import anthropic
+import httpx
+import pytest
+
+import weekly_world as world
+from src.weekly import mail, records, repo, run, store
+from src.weekly.collect import NotYet
+from weekly_world import NOW, WEEK
+
+KEY = WEEK.key
+DOWN = anthropic.APIConnectionError(request=httpx.Request("POST", "https://example.com"))
+
+
+def git(folder, *command):
+    return subprocess.run(["git", "-C", str(folder), *command], check=True, capture_output=True, text=True).stdout
+
+
+@pytest.fixture
+def home(tmp_path, monkeypatch):
+    """A checkout with the saved data of the daily report, its server, a clock and a mailbox."""
+    server, folder = tmp_path / "server.git", tmp_path / "checkout"
+    subprocess.run(["git", "init", "-q", "--bare", "-b", "main", server], check=True)
+    subprocess.run(["git", "clone", "-q", server, folder], check=True, capture_output=True)
+    git(folder, "config", "commit.gpgsign", "false")
+    git(folder, "checkout", "-q", "-B", "main")
+    world.enter(folder, monkeypatch)
+    (folder / "state" / "prior_state.json").write_text('{"daily": "report"}\n')
+    git(folder, "add", "-A")
+    git(folder, "-c", "user.name=x", "-c", "user.email=x@example.com", "commit", "-q", "-m", "daily report")
+    git(folder, "push", "-q", "origin", "main")
+
+    here = NS(folder=folder, server=server, mails=[], time=NOW, harvest=world.harvest(), start=git(server, "rev-parse", "main").strip())
+
+    def saved(path):
+        return json.loads(git(server, "show", f"main:{path}"))
+
+    def send(message):
+        here.at_sending = saved("state/weekly/sent.json")[KEY]["state"], bool(saved(f"state/weekly/report_{KEY}.json"))
+        here.mails.append(message)
+
+    def collected(*_):
+        if isinstance(here.harvest, BaseException):
+            raise here.harvest
+        (folder / "state" / "digests" / "2027-01-08").mkdir(parents=True, exist_ok=True)
+        (folder / "state" / "digests" / "2027-01-08" / "note.json").write_text("{}")
+        return here.harvest
+    here.saved, here.send = saved, send
+    here.changed = lambda: git(server, "diff", "--name-only", here.start, "main").split()
+    here.history = lambda: git(server, "log", "--reverse", "--format=%s", f"{here.start}..main").splitlines()
+    monkeypatch.setattr(run, "now", lambda: here.time)
+    monkeypatch.setattr(run.collect, "collect", collected)
+    monkeypatch.setattr(run.dram, "fetch_prices", lambda log: "flat")
+    monkeypatch.setattr(run.dram, "read_articles", lambda stories, meter: 0)
+    monkeypatch.setattr(run.last_report, "last", lambda after: world.before())
+    monkeypatch.setattr(run.mail, "send", lambda message: here.send(message))
+    monkeypatch.setattr(repo, "PAUSES", ())
+    return here
+
+
+def test_the_report_is_saved_before_it_is_sent_and_sent_once(home):
+    assert run.make(WEEK, world.AI()) == "sent"
+    assert home.at_sending == ("sending", True) and len(home.mails) == 1
+    assert home.history() == [f"Weekly report {KEY}: begun", f"Weekly report {KEY}", f"Weekly report {KEY}: sent"]
+    entry = home.saved("state/weekly/sent.json")[KEY]
+    assert (entry["state"], entry["tries"], entry["trial"]) == ("sent", 1, False)
+    changed = home.changed()
+    assert "state/indicator_evidence.json" in changed and "state/digests/2027-01-08/note.json" in changed
+    assert git(home.folder, "status", "--porcelain") == ""
+    page, words, carry = store.load(store.path_of(KEY))
+    assert page.cost_usd == page.cost_month == pytest.approx(records.costs()[0]["usd"], abs=1e-4) and page.cost_usd > 0
+    assert carry.collected_at == home.time and page.sample == ""
+
+
+def test_a_trial_saves_only_its_own_files(home):
+    assert run.make(WEEK, world.AI(), trial=True) == "sent"
+    assert {name.split("/")[1] for name in home.changed()} == {"weekly"}
+    assert home.mails[0]["Subject"].startswith("TRIAL") and "Trial." in store.load(store.path_of(KEY))[0].sample
+    assert git(home.folder, "status", "--porcelain") == ""
+
+
+def test_without_a_saved_state_no_email_goes_out(home, monkeypatch):
+    push, calls = repo.push, []
+
+    def refused(paths, message):
+        calls.append(message)
+        if len(calls) == 2:
+            raise RuntimeError("push refused")
+        push(paths, message)
+    monkeypatch.setattr(repo, "push", refused)
+    with pytest.raises(RuntimeError, match="refused"):
+        run.make(WEEK, world.AI())
+    assert not home.mails and home.saved("state/weekly/sent.json")[KEY]["state"] == "building"
+
+
+def test_if_even_the_first_note_cannot_be_saved_nothing_is_paid(home):
+    git(home.server, "config", "receive.denyCurrentBranch", "refuse")
+    (home.server / "hooks" / "pre-receive").write_text("#!/bin/sh\nexit 1\n")
+    (home.server / "hooks" / "pre-receive").chmod(0o755)
+    ai = world.AI()
+    with pytest.raises(RuntimeError, match="git push"):
+        run.make(WEEK, ai)
+    assert not ai.asked and not home.mails
+
+
+@pytest.mark.parametrize("reason, why", [(NotYet("no Google search was answered"), "no Google search was answered"),
+                                         (DOWN, "APIConnectionError")])
+def test_a_report_that_has_to_wait_leaves_no_trace_but_its_state(home, reason, why):
+    home.harvest = reason
+    assert run.make(WEEK, world.AI()) == "waiting"
+    entry = home.saved("state/weekly/sent.json")[KEY]
+    assert (entry["state"], entry["why"]) == ("waiting", why) and not home.mails
+    assert set(home.changed()) == {"state/weekly/sent.json", "state/weekly/cost.jsonl"}
+    home.harvest = world.harvest()
+    assert run.make(WEEK, world.AI()) == "sent"
+    assert home.saved("state/weekly/sent.json")[KEY]["tries"] == 2
+
+
+def test_an_outage_in_the_middle_keeps_the_documents_that_were_paid_for(home, monkeypatch):
+    monkeypatch.setattr("src.weekly.cost.PAUSES", ())
+    ai = world.AI(fails=["SIGNAL:"])
+    ai_create = ai._create
+
+    def create(**question):
+        try:
+            return ai_create(**question)
+        except ConnectionError:
+            raise DOWN
+    ai.messages.create = create
+    assert run.make(WEEK, ai) == "waiting"
+    changed = home.changed()
+    assert "state/digests/2027-01-08/note.json" in changed
+    assert {n.split("/")[1] for n in changed} == {"weekly", "digests"}      # no half-changed state
+    assert records.costs()[-1]["usd"] > 0 and git(home.folder, "status", "--porcelain") == ""
+
+
+def test_an_error_never_saves_the_text_of_a_source(home):
+    home.harvest = ValueError("https://api.example/v3?apikey=SECRET")
+    with pytest.raises(ValueError):
+        run.make(WEEK, world.AI())
+    assert home.saved("state/weekly/sent.json")[KEY]["why"] == "ValueError"
+    assert "SECRET" not in git(home.server, "log", "-p", f"{home.start}..main")
+
+
+def test_a_refused_email_is_sent_later_without_asking_the_ai_again(home):
+    def refuse(message):
+        raise mail.NotSent("no connection to the mail server (OSError)")
+    home.send, take = refuse, home.send
+    with pytest.raises(mail.NotSent):
+        run.make(WEEK, world.AI())
+    assert home.saved("state/weekly/sent.json")[KEY]["state"] == "failed"
+    home.send, ai = take, world.AI()
+    assert run.make(WEEK, ai) == "sent" and not ai.asked and len(home.mails) == 1
+
+
+def test_an_unclear_end_stays_unclear(home):
+    def broken(message):
+        raise TimeoutError("no reply")
+    home.send = broken
+    with pytest.raises(TimeoutError):
+        run.make(WEEK, world.AI())
+    assert home.saved("state/weekly/sent.json")[KEY]["state"] == "sending"
+
+
+def test_a_preview_sends_nothing_and_saves_only_its_cost(home):
+    assert run.make(WEEK, world.AI(), trial=True, wish="preview") == "preview"
+    assert not home.mails and home.changed() == ["state/weekly/cost.jsonl"]
+    page = run.PREVIEW_PAGE.read_text()
+    assert "Preview. Nothing was sent" in page and page.count("data:image/png;base64,") == 2
+
+
+def test_a_second_run_stays_away_from_a_running_one(home):
+    records.mark(KEY, "building", NOW)
+    home.time = NOW + timedelta(hours=1)
+    ai = world.AI()
+    with pytest.raises(RuntimeError, match="another run"):
+        run.make(WEEK, ai)
+    assert not ai.asked
+
+
+def test_sent_again_by_hand_costs_nothing(home):
+    run.make(WEEK, world.AI())
+    ai = world.AI()
+    assert run.make(WEEK, ai, wish="send") == "sent" and len(home.mails) == 2 and not ai.asked
+
+
+def test_work_pushed_by_others_meanwhile_stays(home, tmp_path):
+    other = tmp_path / "other"
+    subprocess.run(["git", "clone", "-q", home.server, other], check=True)
+    git(other, "config", "commit.gpgsign", "false")
+    (other / "state" / "prior_state.json").write_text('{"daily": "newer"}\n')
+    git(other, "-c", "user.name=x", "-c", "user.email=x@example.com", "commit", "-qam", "daily, a minute later")
+    git(other, "push", "-q", "origin", "main")
+    assert run.make(WEEK, world.AI(), trial=True) == "sent"
+    assert home.saved("state/prior_state.json") == {"daily": "newer"}
+
+
+def test_shared_document_steps_are_booked(home):
+    meter = run.Meter(world.AI())
+    old = run.digester.client
+    with run.booked(meter):
+        assert run.digester.client is meter.client and anthropic.Anthropic(api_key="x") is meter.client
+        assert run.config.BATCH_POLL_CAP_SECONDS == meter.patience()
+    assert run.digester.client is old and anthropic.Anthropic is not None

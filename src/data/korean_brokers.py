@@ -501,6 +501,9 @@ def _fetch_mirae_detail(row: MiraeListingRow) -> Optional[dict]:
         # Fields the digester reads:
         "title": detail.get("title") or row.title,
         "published_date_iso": detail.get("published_date_iso") or row.published_date_iso,
+        # The date from the listing. The detail page often has no readable date,
+        # and then the field above is the day of reading, not of publication.
+        "listed_date_iso": row.published_date_iso,
         "extracted_text": body_text,
         "url": url,
         # Decorative / debugging fields (digester ignores these):

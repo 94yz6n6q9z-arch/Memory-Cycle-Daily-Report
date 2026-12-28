@@ -26,6 +26,7 @@ CASE_NAMES = {"base": "Base", "bull": "Bull", "bear": "Bear"}
 FONT = "-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif"
 SPOT_LABELS = ("At high", "to −5%", "to −10%", "to −20%", "lower")
 SOON = 17               # days: events up to here get a line of their own
+LEAD = 6                # rows of the price table that also show the close
 CONTRACT_LABELS = ("30%+", "20–30%", "10–20%", "5–10%", "under 5%")
 
 
@@ -177,7 +178,7 @@ class Page:
     def scoreboard(self) -> str:
         r = self.r
         rows = [
-            _score("Cycle phase", f"{r.phase} · {_phase(r.phase)}", f"{r.phase_before} · {_phase(r.phase_before)}",
+            _score("Cycle phase", phase_text(r.phase), phase_text(r.phase_before),
                    f"since {day_text(r.phase_since, weekday=False)}" if r.phase_since else ""),
             _score("Tape alarm", alarm_text(r.alarm_level), alarm_text(r.alarm_before),
                    f"since {day_text(r.alarm_since, weekday=False)}" if r.alarm_since and r.alarm_level else ""),
@@ -219,8 +220,8 @@ class Page:
         r = self.r
         out = [_h2("Signals that moved")]
         if r.phase != r.phase_before:
-            out.append(_change(r.phase > r.phase_before, "", "Cycle phase", *(
-                f"{p} · {_phase(p)}" for p in (r.phase_before, r.phase)), "", escape(r.phase_reason)))
+            out.append(_change(r.phase > r.phase_before, day_text(r.phase_since), "Cycle phase",
+                               phase_text(r.phase_before), phase_text(r.phase), "", escape(r.phase_reason)))
         if r.alarm_level != r.alarm_before:
             out.append(_change(r.alarm_level > r.alarm_before, day_text(r.alarm_since), "Tape alarm", *(
                 _chip(alarm_text(a), True, ALARM_CHIP[a]) for a in (r.alarm_before, r.alarm_level)),
@@ -244,8 +245,9 @@ class Page:
         return "".join(out)
 
     def _move(self, m: Move) -> str:
-        words = self.w.moves.get(m.id)
-        text = self.said(words) if words else escape(m.reason)
+        """The sentence always links to the item that decided the change."""
+        words = self.w.moves.get(m.id) or Said(m.reason)
+        text = self.said(Said(words.text, list(dict.fromkeys(m.news + words.news))))
         back = (f"<div style='margin-top:5px;font-size:14px;color:{GREY}'><b>Stepped back because:</b> "
                 f"{escape(m.reversal)}</div>") if m.reversal and not m.up else ""
         place = f"Tier {TIER[m.id]}" if m.id not in WATCH_ONLY else "Watched, not counted"
@@ -260,10 +262,11 @@ class Page:
                                                ("3 months", "quarter"), ("1 year", "year"))
                  if any(getattr(p, key) is not None for p in r.prices)]
         rows = []
-        for p in r.prices:
+        for n, p in enumerate(r.prices):
             close = escape(f"{money(p.close, p.currency)}" if p.close is not None else p.note or "—")
             name = [escape(p.name), close] if len(spans) < 3 else [
-                f"{escape(p.name)}<br><span style='font-size:12px;color:{GREY}'>{close}</span>"]
+                f"{escape(p.name)}<br><span style='font-size:12px;color:{GREY}'>{close}</span>"
+                if n < LEAD or p.close is None else escape(p.name)]
             rows.append(name + [_pct(getattr(p, key)) for _, key in spans])
         out = [_h2("Prices"), self._image("price", "SK Hynix closing price with the three expected lows",
                                           "SK Hynix, closing price in won. Dashed: expected low of each scenario."),
@@ -435,7 +438,8 @@ class Page:
         r = self.r
         lines = list(r.health) or ["All sources answered."]
         if r.cost_usd is not None:
-            lines.append(f"Cost of this report: ${r.cost_usd:.2f}.")
+            month = f" · weekly reports of the last 30 days ${r.cost_month:.2f}" if r.cost_month else ""
+            lines.append(f"AI cost: this report ${r.cost_usd:.2f}{month}.")
         return _h2("Data and cost") + "".join(_p(escape(l), 14, margin="0 0 6px") for l in lines)
 
 
@@ -453,6 +457,14 @@ def title(report: Report) -> str:
     return f"Memory Cycle Weekly, {end.day} {end:%b}: {what}{phase}{alarm}"
 
 
+def headline(report: Report) -> str:
+    """Stands in when the writer has no headline that fits."""
+    names = [CATALOG[m.id].short for m in report.last_moves]
+    if not names:
+        return "No signal changed this week."
+    return f"{len(names)} signal{'s' if len(names) > 1 else ''} changed: {', '.join(names)}."
+
+
 def closed_days(period) -> list[str]:
     kr, us = period.closed("KR"), period.closed("US")
     both = [d for d in kr if d in us]
@@ -464,8 +476,8 @@ def closed_days(period) -> list[str]:
     return out
 
 
-def _phase(phase: int) -> str:
-    return {1: "Trough", 2: "Recovery", 3: "Expansion", 4: "Boom", 5: "Decline"}[phase]
+def phase_text(phase: int) -> str:
+    return ("1 · Trough", "2 · Recovery", "3 · Expansion", "4 · Boom", "5 · Decline")[phase - 1]
 
 
 def alarm_text(level: int) -> str:

@@ -111,7 +111,7 @@ def material(report: Report, notes: dict[str, Note], last_brief: str = "") -> st
         f"PERIOD: {day_text(p.after)} (last report) to {day_text(p.end, year=True)}. "
         f"Prices as of {day_text(p.kr_day)} in Korea, {day_text(p.us_day)} in the US.",
         *layout.closed_days(p),
-        f"Cycle phase: {r.phase} {r.phase_label}, last report {r.phase_before}, "
+        f"Cycle phase: {layout.phase_text(r.phase)}, last report {layout.phase_text(r.phase_before)}, "
         f"since {day_text(r.phase_since, year=True)}.",
         f"Tape alarm: {layout.alarm_text(r.alarm_level)}, last report "
         f"{layout.alarm_text(r.alarm_before)}, since {day_text(r.alarm_since, year=True)}.",
@@ -128,7 +128,8 @@ def material(report: Report, notes: dict[str, Note], last_brief: str = "") -> st
     out += ["", "SIGNALS THAT CHANGED"]
     for m in r.last_moves:
         out.append(f"- {m.id} | {CATALOG[m.id].name} | {day_text(m.day)} | {m.before} → {m.after} | "
-                   f"{m.reason}" + (f" | stepped back because: {m.reversal}" if m.reversal else ""))
+                   f"{m.reason}" + (f" | stepped back because: {m.reversal}" if m.reversal else "")
+                   + (f" | decided by news {m.news[0]}" if m.news else ""))
     for m in (m for m in r.moves if m.undone):
         out.append(f"- changed and changed back: {CATALOG[m.id].name} | {day_text(m.day)} | "
                    f"{m.before} → {m.after} | {m.reason}")
@@ -144,6 +145,8 @@ def material(report: Report, notes: dict[str, Note], last_brief: str = "") -> st
                    f"{s.reading or '—'} | {note.stand} | {note.latest}"
                    + (" | card" if s.id in carded else ""))
 
+    out += ["", "RULES OF THE SIGNALS MARKED “card”"]
+    out += [f"- {s.name}: fully on when: {CATALOG[s.id].fires}. Off when: {CATALOG[s.id].ends}." for s in r.carded]
     near = [f"- {s.name}: {s.near}" for s in r.signals if s.near]
     if near:
         out += ["", "CLOSEST TO A CHANGE", *near]

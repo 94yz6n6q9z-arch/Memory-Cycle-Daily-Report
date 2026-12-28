@@ -1,5 +1,4 @@
 """The cost meter: every answer booked once, half price first, never above the limit."""
-from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace as NS
 
 import anthropic
@@ -99,14 +98,32 @@ def test_without_batches_everything_is_asked_directly():
     assert set(m.ask("news", asked("a", "b"))) == {"a", "b"} and len(ai.direct) == 2
 
 
-def test_a_short_outage_is_waited_out_and_a_long_one_ends_the_run():
-    lost = anthropic.APIConnectionError(request=httpx.Request("POST", "https://example.com"))
-    ai = AI(refuses_batches=True, errors=[lost, lost])
+REQUEST = httpx.Request("POST", "https://example.com")
+LOST = anthropic.APIConnectionError(request=REQUEST)
+
+
+def refused(status, kind=anthropic.APIStatusError):
+    return kind("no", response=httpx.Response(status, request=REQUEST), body=None)
+
+
+@pytest.mark.parametrize("error", [LOST, refused(529), refused(503), refused(429, anthropic.RateLimitError)])
+def test_a_short_outage_is_waited_out_and_a_long_one_ends_the_run(error):
+    ai = AI(refuses_batches=True, errors=[error, error])
     m, clock = meter(ai)
     assert set(m.ask("news", asked("a"))) == {"a"} and clock.slept[-2:] == [30, 90]
-    m, _ = meter(AI(refuses_batches=True, errors=[lost] * 9))
-    with pytest.raises(anthropic.APIConnectionError):
+    m, _ = meter(AI(refuses_batches=True, errors=[error] * 9))
+    with pytest.raises(anthropic.APIError) as last:
         m.ask("news", asked("a"))
+    assert cost.is_outage(last.value)
+
+
+def test_a_refused_question_is_not_repeated():
+    empty = refused(400, anthropic.BadRequestError)         # for example: no credit left
+    ai = AI(refuses_batches=True, errors=[empty, empty])
+    m, clock = meter(ai)
+    with pytest.raises(anthropic.BadRequestError):
+        m.ask("news", asked("a"))
+    assert len(ai.direct) == 1 and not clock.slept and not cost.is_outage(empty)
 
 
 def test_the_limit_stops_a_question_before_it_is_asked():
@@ -148,15 +165,3 @@ def test_shared_functions_get_the_half_price_unchanged():
     got = m.ask_through("prices", {w: lambda c, w=w: job(c, w) for w in ("x", "y")})
     assert got == {"x": "x:batch", "y": "y:batch"} and not ai.direct
     assert [r["params"]["messages"][0]["content"] for r in ai.sent["b1"]] == ["x", "y"]
-
-
-def test_every_attempt_is_written_down_and_old_lines_go(tmp_path):
-    path, now = tmp_path / "cost.jsonl", datetime(2027, 1, 8, 22, 30, tzinfo=timezone.utc)
-    m, _ = meter(AI())
-    m.ask("news", asked("a"))
-    cost.note(m, "2025-12-26", "weekly", "sent", now - timedelta(days=400), path)
-    cost.note(m, "2027-01-08", "weekly", "held", now - timedelta(hours=1), path)
-    cost.note(m, "2027-01-08", "weekly", "sent", now, path)
-    assert [r["outcome"] for r in cost.rows(path)] == ["held", "sent"]
-    assert cost.spent_on("2027-01-08", path) == pytest.approx(2 * m.total, abs=1e-3)
-    assert cost.spent(now, path=path) == cost.spent_on("2027-01-08", path)

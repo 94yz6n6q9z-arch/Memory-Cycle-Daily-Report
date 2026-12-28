@@ -4,13 +4,13 @@ Every calculation of the weekly report gets its dates from here, never from the
 computer's clock, so a report that is built late on Sunday still ends on Friday.
 
 A period begins after the day the last sent report ended on. If a report was
-missed, the next one simply covers two weeks.
+missed, the next one simply covers two weeks. Needs only the standard library.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta, timezone
-from typing import Optional
+from typing import Iterable, Optional
 
 WEEKLY, DAILY = "weekly", "daily"
 
@@ -38,6 +38,7 @@ CALENDAR_UNTIL = date(2027, 12, 31)
 READY = time(22, 0)              # UTC; New York closes at 20:00 or 21:00
 DAILY_FROM = time(4, 0)          # UTC, on the day after the session
 OPEN_FOR = timedelta(days=3, hours=2)    # weekly: Friday 22:00 until Tuesday 00:00
+FORGET = timedelta(days=35)      # an older report is no starting point any more
 
 
 def is_session(day: date, market: str) -> bool:
@@ -67,6 +68,16 @@ class Period:
     def key(self) -> str:
         """Name of the report in the list of sent reports."""
         return self.end.isoformat()
+
+    @property
+    def opens(self) -> datetime:
+        """From here on the report may be built."""
+        return _at(self.end, READY) if self.cadence == WEEKLY else _at(self.end + timedelta(days=1), DAILY_FROM)
+
+    @property
+    def closes(self) -> datetime:
+        """After this moment it is given up, and the next report covers its days too."""
+        return self.opens + (OPEN_FOR if self.cadence == WEEKLY else timedelta(days=1))
 
     @property
     def us_day(self) -> date:
@@ -99,28 +110,28 @@ def friday_of(now: datetime) -> date:
     return day if now >= _at(day, READY) else day - timedelta(days=7)
 
 
-def due(now: datetime, cadence: str, sent: dict[str, str],
-        last_end: Optional[date] = None) -> Optional[Period]:
-    """The report to build now, or None.
+def latest(now: datetime, cadence: str = WEEKLY, sent: Iterable[str] = ()) -> Period:
+    """The newest finished period, whether its report was sent or not.
 
-    `sent` maps a report's key to its state. A report counts as handled when it
-    was sent, and also while it is marked "sending": after a crash nobody knows
-    whether the email went out, and a second one must never be automatic.
-    `last_end` is the day the last sent report ended on.
+    `sent` are the keys of the reports that went out. The period begins where the
+    last of them before it ended. After five weeks without a weekly report, for
+    example in daily mode, it begins as if there had never been one.
     """
-    now = now.astimezone(timezone.utc)
     if cadence == WEEKLY:
         end = friday_of(now)
-        opens, closes = _at(end, READY), _at(end, READY) + OPEN_FOR
-        after = last_end or end - timedelta(days=7)
+        usual = end - timedelta(days=7)
     else:
         end = last_session((now - timedelta(days=1)).date(), "US")
-        opens = _at(end + timedelta(days=1), DAILY_FROM)
-        closes = opens + timedelta(days=1)
-        after = last_end or last_session(end - timedelta(days=1), "US")
-    if not opens <= now < closes or end.isoformat() in sent or after >= end:
-        return None
-    return Period(after, end, cadence)
+        usual = last_session(end - timedelta(days=1), "US")
+    earlier = [day for day in map(date.fromisoformat, sent) if end - FORGET <= day < end]
+    return Period(max(earlier, default=usual), end, cadence)
+
+
+def due(now: datetime, cadence: str = WEEKLY, sent: Iterable[str] = ()) -> Optional[Period]:
+    """The report to build now, or None."""
+    now = now.astimezone(timezone.utc)
+    found = latest(now, cadence, sent)
+    return found if found.opens <= now < found.closes and found.key not in sent else None
 
 
 def _at(day: date, clock: time) -> datetime:

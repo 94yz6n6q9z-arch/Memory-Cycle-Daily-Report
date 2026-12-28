@@ -2,8 +2,8 @@
 
 One file per report in state/weekly/, the latest nine are kept. It has three
 parts: the report, its sentences, and what the next run has to know. The next
-report compares itself with the newest file, so there is no second record of
-"how things stood last time" that could disagree with what was sent.
+report compares itself with the file of the last one that was sent, so there is
+no second record of "how things stood last time" that could disagree with it.
 """
 from __future__ import annotations
 
@@ -16,9 +16,9 @@ from pathlib import Path
 from typing import Any, Optional
 
 from src.weekly.model import Carry, Report
+from src.weekly.records import FOLDER
 from src.weekly.words import Words
 
-FOLDER = Path("state/weekly")
 KEEP = 9
 
 
@@ -59,9 +59,13 @@ def build(kind: Any, value: Any) -> Any:
     return kind(value) if kind in (int, float, str, bool) else value
 
 
+def path_of(key: str, folder: Path = FOLDER) -> Path:
+    return folder / f"report_{key}.json"
+
+
 def save(report: Report, words: Words, carry: Carry, folder: Path = FOLDER) -> Path:
     folder.mkdir(parents=True, exist_ok=True)
-    path = folder / f"report_{report.period.key}.json"
+    path = path_of(report.period.key, folder)
     path.write_text(f'{{"report": {dump(report)},\n"words": {dump(words)},\n"carry": {dump(carry)}}}\n',
                     encoding="utf-8")
     for old in reports(folder)[:-KEEP]:

@@ -17,7 +17,7 @@ from src.weekly import store
 from src.weekly.ask import ASIDE, ASKED
 from src.weekly.collect import keys
 from src.weekly.layout import day_text
-from src.weekly.model import CASES, Carry, Dram, Report
+from src.weekly.model import CASES, Analyst, Carry, Dram, Report
 from src.weekly.words import Words
 
 DAILY = "state/prior_state.json"
@@ -39,14 +39,19 @@ class Before:
     carry: Carry
     dram: Optional[Dram] = None
     scores: dict[str, tuple[float, float]] = field(default_factory=dict)
+    analysts: Optional[list[Analyst]] = None            # moves the last report showed
     known: set[str] = field(default_factory=set)        # stories the reader has seen
     brief: str = ""                                     # what the last report said
 
 
 def last(after: date, folder: Path = store.FOLDER, repo: Path = Path(".")) -> Before:
-    """The newest weekly report, else the daily report of the session on `after`."""
-    saved = store.reports(folder)
-    return from_weekly(*store.load(saved[-1])) if saved else from_daily(after, repo)
+    """The weekly report that ended on `after`, else the daily report of that session.
+
+    A newer report that was built but never sent does not count: the reader has
+    not seen it.
+    """
+    path = store.path_of(after.isoformat(), folder)
+    return from_weekly(*store.load(path)) if path.exists() else from_daily(after, repo)
 
 
 def from_weekly(report: Report, words: Words, carry: Carry) -> Before:
@@ -58,7 +63,7 @@ def from_weekly(report: Report, words: Words, carry: Carry) -> Before:
         windows={s.case: s.window for s in report.scenarios},
         phase=report.phase, phase_since=report.phase_since,
         alarm=report.alarm_level, alarm_since=report.alarm_since, carry=carry,
-        dram=report.dram, scores=report.scores,
+        dram=report.dram, scores=report.scores, analysts=report.analysts,
         known={k for n in report.news for k in keys(n.title, n.url)}, brief=" ".join(told))
 
 
