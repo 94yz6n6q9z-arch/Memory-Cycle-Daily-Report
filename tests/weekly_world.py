@@ -223,6 +223,11 @@ def table(path, rows):
 
 # ----------------------------------------------------------------------- AI
 
+DOCUMENT = {"key_metrics": {"dram_asp": "+9% QoQ", "competitor_signals": {"samsung_hbm4_share_pct": 30}},
+            "signal_relevance": ["t2_eps_revision_flip"], "key_quotes": ["HBM demand stays firm"],
+            "target_price_action": None, "fired_status_evidence": "neutral"}
+
+
 class AI:
     """Stands in for the AI service and notes every question.
 
@@ -277,6 +282,8 @@ class AI:
             return "second", self.second(text) if callable(self.second) else self.second
         if text.startswith("SIGNAL:"):
             return "signal", self._opinion(text)
+        if text.startswith("Document to digest:"):
+            return "document", DOCUMENT
         if text.startswith("<signal>"):
             return "check", self._check(text)
         if text.startswith("TrendForce (DRAMeXchange) sets the fixed contract price"):

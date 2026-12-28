@@ -20,6 +20,7 @@ SENT, COST = FOLDER / "sent.json", FOLDER / "cost.jsonl"
 RUN_LIMIT = 1.00            # USD for one run
 REPORT_LIMIT = 2.00         # USD for all tries at one report
 TRIES = 24                  # starts at one report, also those that cost nothing
+NOTES = "notes"             # a cost line for the broker notes of a weekday; it is no try at a report
 DONE = ("sending", "sent")  # “sending” counts as sent: a second email must never be automatic
 
 
@@ -66,7 +67,11 @@ def spent(now: datetime, days: int = 30) -> float:
 
 def spent_on(report: str) -> list[float]:
     """The cost of every try at a report, without previews."""
-    return [r["usd"] for r in costs() if r["report"] == report and r["mode"] != "preview"]
+    return [r["usd"] for r in costs() if r["report"] == report and r["mode"] not in ("preview", NOTES)]
+
+
+def spent_on_notes(report: str) -> float:
+    return sum(r["usd"] for r in costs() if r["report"] == report and r["mode"] == NOTES)
 
 
 def may_try(report: str) -> bool:

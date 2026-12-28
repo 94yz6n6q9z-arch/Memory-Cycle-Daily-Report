@@ -13,6 +13,7 @@ import re
 import time
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta, timezone
+from types import SimpleNamespace
 from typing import Any, Callable, Iterable, Optional
 
 import pandas as pd
@@ -27,7 +28,7 @@ from src.data import (
 )
 from src.data.news import NewsItem
 from src.diagnostics import DiagnosticsCollector, status_from_retry_meta
-from src.state import DIGESTS_DIR, Criticality, fetch_with_retry
+from src.state import DIGESTS_DIR, Criticality, fetch_with_retry, write_digest
 from src.weekly.calendar import AHEAD, COMPANIES
 from src.weekly.catalog import INSIDERS
 from src.weekly.layout import SALES, day_text
@@ -474,10 +475,15 @@ def _saved_documents() -> list[dict]:
     return sorted(out, key=lambda d: (str(d.get("digested_at_iso") or ""), str(d.get("title"))))
 
 
+def broker_notes_read() -> set[str]:
+    """The addresses of all broker notes the AI has read so far, also for the daily report."""
+    return {d.get("raw_url") for d in _saved_documents() if d.get("source_type") == "korean_broker_pdf"}
+
+
 def fetch_documents(period: Period, log: Log, readings: Iterable[dict] = ()) -> None:
     """Reads new earnings calls and broker notes into state/digests, as the overnight job does.
 
-    `readings`: the broker notes of the weekday saver. At the weekend their page is closed.
+    `readings`: the broker notes the weekday saver has read. At the weekend their page is closed.
     """
     placeholders = set(DIGESTS_DIR.glob("*/*_GAP.json"))
     calls, meta = transcript_sources.fetch_transcripts_with_retry(
@@ -491,17 +497,28 @@ def fetch_documents(period: Period, log: Log, readings: Iterable[dict] = ()) -> 
         log.missing("earnings calls")
 
     readings = list(readings)
-    notes = {n["url"]: n for reading in readings for n in reading["notes"]}
+    notes = {n["raw_url"]: n for reading in readings for n in reading["notes"]}
     log.answered("Broker notes of Mirae Asset", "broker_pdf", readings, {"status": "ok"}, len(notes),
                  "" if readings else NOT_OPEN)
-    old = {d.get("raw_url") for d in _saved_documents() if d.get("source_type") == "korean_broker_pdf"}
-    fresh = [{**n, "published_date_iso": n["listed_date_iso"]} for url, n in notes.items() if url not in old]
-    digester.digest_korean_broker_notes([{"broker": BROKER, "notes": fresh}])
+    old = broker_notes_read()
+    for url, note in notes.items():
+        if url not in old:
+            _file(note)
     if not readings:
         log.missing("broker notes (Mirae Asset)")
         log.say(NOT_OPEN)
     for path in set(DIGESTS_DIR.glob("*/*_GAP.json")) - placeholders:
         path.unlink()           # "nothing found today" is no document
+
+
+def _file(note: dict) -> None:
+    """Puts a broker note the weekday saver has read where the overnight job puts its own. The saved answer of the AI
+    goes through the shared step again, which also notes what it says about rivals and AI models."""
+    answer = SimpleNamespace(content=[SimpleNamespace(text=json.dumps(note))])
+    day, title = note["published_date_iso"], note["title"]
+    read = digester._parse_digest_response(answer, note["source_id"], note["source_type"], day, title, "", note["raw_url"])
+    name = re.sub(r"[^A-Za-z0-9._-]", "_", f"broker_{BROKER}_{day}_{title[:40]}")
+    write_digest(name, {**read.to_dict(), "char_count_input": note["char_count_input"]})
 
 
 def _try_again(calls: dict, read: set[str], log: Log) -> None:

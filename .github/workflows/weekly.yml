@@ -24,6 +24,7 @@ on:
     # for Friday noon. It does the work. The others stop after a few seconds.
     # On weekdays one of them saves prices and headlines that would be gone by Friday, and one
     # reads Mirae Asset's notes while its page is open to visitors from abroad (Korean office hours).
+    # Both are free, except about a cent for the AI when there is a new note.
     #
     # Do not replace them by one timer for all hours ("17 * * * *"): GitHub keeps only one
     # start of a timer waiting, and what falls due meanwhile is lost. In the test of
@@ -126,6 +127,8 @@ jobs:
 
       - name: Save the day
         if: steps.plan.outputs.job == 'saver'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: python -m src.weekly.run saver
 
       - name: Build, save and send the report
