@@ -72,7 +72,7 @@ def balance(actions: list[BrokerAction], day: date) -> dict[str, tuple[float, fl
 
 
 def in_period(actions: list[BrokerAction], after: date, until: date) -> list[Analyst]:
-    """Broker notes of the period on the three memory makers, largest first."""
+    """Broker notes of the period on the three memory makers, by day, largest first."""
     out = []
     for a in each_once(actions):
         day = date.fromisoformat(a.action_date_iso[:10])
@@ -81,4 +81,4 @@ def in_period(actions: list[BrokerAction], after: date, until: date) -> list[Ana
         out.append(Analyst(day, broker_name(a), STOCKS[a.ticker], a.target_price_prior,
                            a.target_price_new, "$" if a.ticker == "MU" else "₩",
                            a.rating_change_label or "", a.score))
-    return sorted(out, key=lambda x: (-abs(x.points), x.day))
+    return sorted(out, key=lambda x: (x.day, -abs(x.points)))

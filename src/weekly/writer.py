@@ -117,8 +117,15 @@ def material(report: Report, notes: dict[str, Note], last_brief: str = "") -> st
         f"{layout.alarm_text(r.alarm_before)}, since {day_text(r.alarm_since, year=True)}.",
         f"SK Hynix: {money(main.close)}, {signed(main.week)} since the last report, "
         f"{signed((main.close / r.high - 1) * 100)} from the high of {money(r.high)} on "
-        f"{day_text(r.high_day, year=True)}.",
-        "", "SIGNALS THAT CHANGED"]
+        f"{day_text(r.high_day, year=True)}."]
+    if r.swing:
+        (first, start), (last, stop) = r.swing
+        out.append(f"Within the period SK Hynix went from {money(start)} on {day_text(first)} to "
+                   f"{money(stop)} on {day_text(last)}, {signed((stop / start - 1) * 100)}.")
+    out += [f"{name}: {why}" for name, why, new in (
+        ("Why the phase changed", r.phase_reason, r.phase != r.phase_before),
+        ("Why the alarm changed", r.alarm_reason, r.alarm_level != r.alarm_before)) if new and why]
+    out += ["", "SIGNALS THAT CHANGED"]
     for m in r.last_moves:
         out.append(f"- {m.id} | {CATALOG[m.id].name} | {day_text(m.day)} | {m.before} → {m.after} | "
                    f"{m.reason}" + (f" | stepped back because: {m.reversal}" if m.reversal else ""))
@@ -136,6 +143,10 @@ def material(report: Report, notes: dict[str, Note], last_brief: str = "") -> st
         out.append(f"- {s.id} | {s.name} | {tier} | {s.status} | {day_text(s.since, year=True)} | "
                    f"{s.reading or '—'} | {note.stand} | {note.latest}"
                    + (" | card" if s.id in carded else ""))
+
+    near = [f"- {s.name}: {s.near}" for s in r.signals if s.near]
+    if near:
+        out += ["", "CLOSEST TO A CHANGE", *near]
 
     out += ["", "PRICES (since last report, 1 month, 3 months, 1 year)"]
     out += [f"- {x.name}: {money(x.close, x.currency)} | " + " | ".join(
@@ -167,6 +178,8 @@ def material(report: Report, notes: dict[str, Note], last_brief: str = "") -> st
             f"{money(a.after, a.currency)}"
             + (f" ({signed((a.after / a.before - 1) * 100, 0)})" if a.before and a.after else "")
             + f" | {a.label} | {signed(a.points, 1, '')}" for a in r.analysts]
+    if r.target_changes:
+        out.append(f"Price targets changed: {r.target_changes}")
     out += ["Points in 30 days, on above 15 points of cuts: " + ", ".join(
         f"{stock} cuts {number(abs(cuts), 1)}"
         + (f" (last report {number(abs(r.scores_before[stock][0]), 1)})" if stock in r.scores_before else "")

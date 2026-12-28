@@ -18,6 +18,7 @@ from src.weekly.period import Period
 FIRED, PARTIAL, NOT_FIRED = "Fired", "Partially fired", "Not fired"
 RANK = {NOT_FIRED: 0, PARTIAL: 1, FIRED: 2}
 CASES = ("base", "bull", "bear")
+SWING = 0.05            # how much longer than the weekly change a swing must be to be shown
 
 
 @dataclass
@@ -169,6 +170,8 @@ class Report:
     down: list[str] = field(default_factory=list)                   # sources that failed
     health: list[str] = field(default_factory=list)
     cost_usd: Optional[float] = None
+    alarm_reason: str = ""              # the figures behind the tape alarm
+    phase_reason: str = ""              # what decided a change of phase
     sample: str = ""                    # says on the page that this is a sample
 
     def signal(self, signal_id: str) -> Signal:
@@ -179,11 +182,39 @@ class Report:
         """Changes that still stand at the end of the period."""
         return [m for m in self.moves if not m.undone]
 
+    @property
+    def target_changes(self) -> str:
+        """Counted by code: "SK Hynix 8 cut, 2 raised; Samsung 2 cut"."""
+        out = []
+        for stock in dict.fromkeys(a.stock for a in self.analysts):
+            steps = [a.after - a.before for a in self.analysts if a.stock == stock and a.before and a.after]
+            said = [f"{n} {word}" for n, word in ((sum(s < 0 for s in steps), "cut"),
+                                                  (sum(s > 0 for s in steps), "raised")) if n]
+            if said:
+                out.append(f"{stock} {', '.join(said)}")
+        return "; ".join(out)
+
     def tier_count(self, tier: int, before: bool = False) -> tuple[int, int, int]:
         """(fired or partially fired, of these partially, all) among counted signals."""
         states = [(s.before or NOT_FIRED) if before else s.status
                   for s in self.signals if s.tier == tier and s.counted]
         return (sum(s != NOT_FIRED for s in states), states.count(PARTIAL), len(states))
+
+    @property
+    def swing(self) -> Optional[tuple[tuple[date, float], tuple[date, float]]]:
+        """Highest and lowest SK Hynix close of the period, in date order.
+
+        None unless the way between them is much longer than the change over the
+        whole period, so that a crash with a rebound cannot hide in a small number.
+        """
+        before = [c for c in self.main_closes if c[0] <= self.period.after][-1:]
+        path = before + [c for c in self.main_closes if self.period.contains(c[0])]
+        if len(path) < 3:
+            return None
+        ends = sorted((max(path, key=lambda c: c[1]), min(path, key=lambda c: c[1])))
+        whole = path[-1][1] / path[0][1] - 1
+        way = ends[1][1] / ends[0][1] - 1
+        return (ends[0], ends[1]) if abs(way) - abs(whole) >= SWING else None
 
     @property
     def carded(self) -> list[Signal]:

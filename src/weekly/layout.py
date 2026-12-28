@@ -11,7 +11,7 @@ from html import escape
 from typing import Optional
 
 from src.data.cycle_matrix import MATRIX
-from src.weekly.catalog import CATALOG, TIER_NAMES
+from src.weekly.catalog import CATALOG, TIER, TIER_NAMES, WATCH_ONLY
 from src.weekly.model import (FIRED, NOT_FIRED, PARTIAL, Event, Move, Price, Report,
                               Scenario, Signal)
 from src.weekly.words import Said, Words
@@ -20,9 +20,12 @@ PURPLE, INK, GREY, LINE, PAPER = "#534AB7", "#2c2c2a", "#6b6a66", "#e3e1d9", "#f
 UP, DOWN = "#0F6E56", "#A32D2D"
 CHIP = {FIRED: ("#B91C1C", "#ffffff"), PARTIAL: ("#FAC775", INK), NOT_FIRED: ("#C0DD97", INK)}
 CELL = {FIRED: "#F6CFCF", PARTIAL: "#FAE3BB", NOT_FIRED: "#E4F0D3"}
+ALARM_CHIP = (NOT_FIRED, PARTIAL, PARTIAL, FIRED)       # colours of the four alarm levels
 CASE_NAMES = {"base": "Base", "bull": "Bull", "bear": "Bear"}
-FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif"
-SPOT_LABELS = ("At high", "−0–5%", "−5–10%", "−10–20%", "−20%+")
+# No quotes in here: styles stand in single quotes, a second one would end them early.
+FONT = "-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif"
+SPOT_LABELS = ("At high", "to −5%", "to −10%", "to −20%", "lower")
+SOON = 17               # days: events up to here get a line of their own
 CONTRACT_LABELS = ("30%+", "20–30%", "10–20%", "5–10%", "under 5%")
 
 
@@ -51,6 +54,14 @@ def money(value: Optional[float], currency: str = "₩") -> str:
     return f"{currency}{number(value, 0 if value >= 1000 else 2)}"
 
 
+def short_money(value: float, currency: str = "₩") -> str:
+    """Price targets: ₩4.2M, ₩550K, $1,700."""
+    for size, letter in ((1e6, "M"), (1e3, "K")):
+        if currency == "₩" and value >= size:
+            return f"₩{f'{value / size:.2f}'.rstrip('0').rstrip('.')}{letter}"
+    return money(value, currency)
+
+
 def _color(value: Optional[float]) -> str:
     return GREY if not value else UP if value > 0 else DOWN
 
@@ -59,8 +70,8 @@ def _pct(value: Optional[float], digits: int = 1) -> str:
     return f"<span style='color:{_color(value)};white-space:nowrap'>{signed(value, digits)}</span>"
 
 
-def _chip(status: str, small: bool = False) -> str:
-    back, front = CHIP[status]
+def _chip(status: str, small: bool = False, like: str = "") -> str:
+    back, front = CHIP[like or status]
     return (f"<span style='display:inline-block;background:{back};color:{front};border-radius:10px;"
             f"padding:{'1px 7px' if small else '2px 9px'};font-size:{12 if small else 13}px;"
             f"font-weight:600;white-space:nowrap'>{status}</span>")
@@ -111,7 +122,7 @@ class Page:
             f"<title>{escape(title(self.r))}</title></head>"
             f"<body style='margin:0;padding:0;background:{PAPER}'>"
             f"<div style='max-width:640px;margin:0 auto;padding:18px 16px 36px;font-family:{FONT};"
-            f"font-size:16px;line-height:1.5;color:{INK}'>{''.join(parts)}</div></body></html>")
+            f"font-size:16px;line-height:1.4;color:{INK}'>{''.join(parts)}</div></body></html>")
 
     # -- links ---------------------------------------------------------------
 
@@ -174,7 +185,7 @@ class Page:
         for tier, name in TIER_NAMES.items():
             rows.append(_score(f"Tier {tier}", _tier(r.tier_count(tier)), _tier(r.tier_count(tier, True)), name))
         out = [_h2("Scoreboard"), _table(rows, ["", "Now", "Last report"])]
-        out.append(_small("Tiers show how many signals are on. “Partly” means partially fired; these are included."))
+        out.append(_small("Tiers show how many signals are on, partially fired ones included."))
         out.append(self._scenarios())
         return "".join(out)
 
@@ -196,7 +207,10 @@ class Page:
                 + _table(rows, ["", "Chance", "Expected low", f"Time of the {verb}"])
                 + _small(f"Close {money(close.close)}, {signed(fall)} from the high of "
                          f"{money(r.high)} on {day_text(r.high_day, weekday=False)}. "
-                         "Lows are fixed distances from that high: base −57.5%, bull −50%, bear −65%.")
+                         "Lows are fixed distances from that high: base −57.5%, bull −50%, bear −65%."
+                         + (" A new high would lift them." if r.phase < 5 else "")
+                         + (" “Already passed” means the price is below that level, so this case no "
+                            "longer says how far it can fall." if any(s.from_here >= 0 for s in r.scenarios) else ""))
                 + (_p(escape(self.w.chance_reason)) if self.w.chance_reason else ""))
 
     # -- 4 moved -------------------------------------------------------------
@@ -204,6 +218,13 @@ class Page:
     def moved(self) -> str:
         r = self.r
         out = [_h2("Signals that moved")]
+        if r.phase != r.phase_before:
+            out.append(_change(r.phase > r.phase_before, "", "Cycle phase", *(
+                f"{p} · {_phase(p)}" for p in (r.phase_before, r.phase)), "", escape(r.phase_reason)))
+        if r.alarm_level != r.alarm_before:
+            out.append(_change(r.alarm_level > r.alarm_before, day_text(r.alarm_since), "Tape alarm", *(
+                _chip(alarm_text(a), True, ALARM_CHIP[a]) for a in (r.alarm_before, r.alarm_level)),
+                "", escape(r.alarm_reason)))
         for move in r.last_moves:
             out.append(self._move(move))
         undone = [m for m in r.moves if m.undone]
@@ -213,7 +234,7 @@ class Page:
                 steps = [m for m in undone if m.id == signal_id]
                 path = "; ".join(f"{day_text(m.day)} {m.before} → {m.after}" for m in steps)
                 out.append(_p(f"{escape(CATALOG[signal_id].name)}: {path}. {escape(steps[-1].reason)}", 15))
-        if not r.moves:
+        if r.quiet:
             out.append(_p("None. " + _last_change(r)))
         near = [s for s in r.signals if s.near]
         if near:
@@ -227,12 +248,9 @@ class Page:
         text = self.said(words) if words else escape(m.reason)
         back = (f"<div style='margin-top:5px;font-size:14px;color:{GREY}'><b>Stepped back because:</b> "
                 f"{escape(m.reversal)}</div>") if m.reversal and not m.up else ""
-        color = CHIP[FIRED][0] if m.up else "#7FA650"
-        return (f"<div style='border-left:4px solid {color};padding:2px 0 2px 12px;margin:0 0 16px'>"
-                f"<div style='font-size:13px;color:{GREY}'>{day_text(m.day)} · Tier {_tier_of(m.id)}</div>"
-                f"<div style='font-weight:700;margin:1px 0 4px'>{escape(CATALOG[m.id].name)}</div>"
-                f"<div style='margin:0 0 5px'>{_chip(m.before, True)} → {_chip(m.after, True)}</div>"
-                f"<div style='font-size:15px'>{text}</div>{back}</div>")
+        place = f"Tier {TIER[m.id]}" if m.id not in WATCH_ONLY else "Watched, not counted"
+        return _change(m.up, day_text(m.day), CATALOG[m.id].name, _chip(m.before, True),
+                       _chip(m.after, True), place, text + back)
 
     # -- 5 prices ------------------------------------------------------------
 
@@ -243,11 +261,18 @@ class Page:
                  if any(getattr(p, key) is not None for p in r.prices)]
         rows = []
         for p in r.prices:
-            sub = f"{money(p.close, p.currency)}" if p.close is not None else p.note or "—"
-            rows.append([f"{escape(p.name)}<br><span style='font-size:12px;color:{GREY}'>{escape(sub)}</span>"]
-                        + [_pct(getattr(p, key)) for _, key in spans])
-        out = [_h2("Prices"), self._image("price", "SK Hynix closing price with the three expected lows"),
-               _table(rows, [""] + [name for name, _ in spans], right=1, size=14)]
+            close = escape(f"{money(p.close, p.currency)}" if p.close is not None else p.note or "—")
+            name = [escape(p.name), close] if len(spans) < 3 else [
+                f"{escape(p.name)}<br><span style='font-size:12px;color:{GREY}'>{close}</span>"]
+            rows.append(name + [_pct(getattr(p, key)) for _, key in spans])
+        out = [_h2("Prices"), self._image("price", "SK Hynix closing price with the three expected lows",
+                                          "SK Hynix, closing price in won. Dashed: expected low of each scenario."),
+               _table(rows, ([""] if len(spans) > 2 else ["", "Close"]) + [name for name, _ in spans],
+                      right=1, size=14)]
+        if r.swing:
+            (first, start), (last, stop) = r.swing
+            out.append(_p(f"<b>SK Hynix within the week:</b> {money(start)} on {day_text(first)}, "
+                          f"{money(stop)} on {day_text(last)}, {_pct((stop / start - 1) * 100)}.", 15))
         if r.big_days:
             out.append(_p("<b>Largest single days (4% or more)</b>", margin="14px 0 4px"))
             by_day: dict[date, list[dict]] = {}
@@ -258,12 +283,12 @@ class Page:
                 out.append(_p(f"{day_text(day)}: {names}", 15, margin="0 0 5px"))
         return "".join(out)
 
-    def _image(self, name: str, text: str) -> str:
+    def _image(self, name: str, text: str, caption: str) -> str:
         if name not in self.images:
             return ""
         return (f"<img src='{self.images[name]}' alt='{escape(text, quote=True)}' width='608' "
-                "style='display:block;width:100%;max-width:608px;height:auto;margin:4px 0 12px;"
-                "border-radius:6px'>")
+                "style='display:block;width:100%;max-width:608px;height:auto;margin:4px 0 0;"
+                f"border-radius:6px'>{_small(escape(caption), '4px 0 10px')}")
 
     # -- 6 dram --------------------------------------------------------------
 
@@ -279,7 +304,9 @@ class Page:
                f"{d.contract_age_days} days old.")
         return "".join([
             _h2("DRAM spot and contract"),
-            self._image("dram", "DDR5 spot price with the level that turns the matrix red"),
+            self._image("dram", "DDR5 spot price with the level that turns the signal fully on",
+                        "DDR5 16Gb spot price in dollars. Dashed: 20% below the 12-week high. A weekly "
+                        "average under this line turns the signal fully on."),
             _table(rows, ["", "Now", "Last report", "Change"], right=1, size=14),
             _matrix(d.cell, d.cell_before),
             _small(f"● now &nbsp; ○ last report. {age} {escape(d.note)}"),
@@ -300,9 +327,12 @@ class Page:
                 rows.append([f"<span style='font-size:12px;font-weight:600;color:{GREY}'>"
                              f"{f'TIER {group}' if group else 'WATCHED, NOT COUNTED'}</span>", ""])
                 tier = group
-            since = f"<br><span style='font-size:12px;color:{GREY}'>since {day_text(s.since, weekday=False)}</span>" if s.since else ""
-            reading = f"<br><span style='font-size:13px;color:{GREY}'>{escape(s.reading)}</span>" if s.reading else ""
-            rows.append([escape(s.name) + reading, _chip(s.status, True) + since])
+            facts = [f"Since {day_text(s.since, weekday=False)}." if s.since else "",
+                     f"{escape(s.reading)}." if s.reading else "",
+                     _off(s) if s.status != NOT_FIRED else ""]
+            facts = " ".join(f for f in facts if f)
+            rows.append([escape(s.name) + (f"<div style='font-size:12.5px;color:{GREY}'>{facts}</div>"
+                                           if facts else ""), _chip(s.status, True)])
         out.append(_table(rows, right=1))
         return "".join(out)
 
@@ -317,8 +347,9 @@ class Page:
             body.append(f"<div style='margin:6px 0 0'>{self.said(card.stand)}</div>")
         if card and card.week.text:
             body.append(f"<div style='margin:6px 0 0'><b>This week:</b> {self.said(card.week)}</div>")
-        rule = (f"<b>On when:</b> {escape(entry.fires)}." if s.status != FIRED else
-                f"<b>Off when:</b> {escape(entry.ends)}.")
+        rule = " ".join(part for part in (
+            f"<b>{'Fully on' if s.status == PARTIAL else 'On'} when:</b> {escape(entry.fires)}."
+            if s.status != FIRED else "", _off(s) if s.status != NOT_FIRED else "") if part)
         body.append(f"<div style='margin:7px 0 0;font-size:13px;color:{GREY}'>{rule}</div>")
         return (f"<div style='background:#ffffff;border:1px solid {LINE};border-radius:10px;"
                 f"padding:12px 14px;margin:0 0 12px;font-size:15px'>"
@@ -342,8 +373,8 @@ class Page:
         ids = dict.fromkeys(i for n in said.news for i in self.news[n].signals)
         if not ids:
             return ""
-        return (f"<div style='font-size:12px;color:{GREY}'>Signal: "
-                f"{escape(', '.join(CATALOG[i].name for i in ids))}</div>")
+        return (f"<div style='font-size:12px;color:{GREY}'>→ "
+                f"{escape(', '.join(CATALOG[i].short for i in list(ids)[:2]))}</div>")
 
     # -- 9 analysts ----------------------------------------------------------
 
@@ -354,13 +385,19 @@ class Page:
         if self.w.analysts:
             out.append(_p(escape(self.w.analysts)))
         if changed:
-            rows = [[f"{day_text(a.day, weekday=False)}", f"{escape(a.broker)}<br><span style='font-size:12px;color:{GREY}'>{escape(a.stock)}</span>",
-                     f"{money(a.before, a.currency)} → {money(a.after, a.currency)}",
+            rows = [[f"<span style='white-space:nowrap'>{day_text(a.day, weekday=False)}</span>",
+                     f"{escape(a.broker)}<br><span style='font-size:12px;color:{GREY}'>{escape(a.stock)}</span>",
+                     f"<span style='white-space:nowrap'>{short_money(a.before, a.currency)} → "
+                     f"{short_money(a.after, a.currency)}</span>",
                      _pct((a.after / a.before - 1) * 100, 0)] for a in changed]
             out.append(_table(rows, ["", "Broker", "Price target", ""], right=3, size=14))
         rest = len(r.analysts) - len(changed)
+        counted = [f"Price targets: {r.target_changes}."] if r.target_changes else []
         if rest:
-            out.append(_small(f"{rest} more {'note' if rest == 1 else 'notes'} without a new price target."))
+            counted.append(f"{rest} {'more ' if changed else ''}{'note' if rest == 1 else 'notes'} "
+                           "without a new price target.")
+        if counted:
+            out.append(_small(escape(" ".join(counted))))
         if r.scores:
             rows = [[escape(stock), number(abs(cuts), 1),
                      number(abs(r.scores_before[stock][0]), 1) if stock in r.scores_before else "—",
@@ -377,19 +414,19 @@ class Page:
         out = [_h2("What to watch next")]
         if self.w.next:
             out.append(self._bullets(self.w.next))
-        if r.events:
+        soon = [e for e in r.events if (e.day - r.period.end).days <= SOON]
+        if soon:
             rows = [[_event_day(e), f"<b>{escape(e.title)}</b><br><span style='font-size:13px;color:{GREY}'>"
-                     f"{escape(e.why)}</span>"] for e in r.events]
-            out.append(_table(rows))
+                     f"{escape(e.why)}</span>"] for e in soon]
+            out.append(_table(rows, size=14))
+        later = [e for e in r.events if e not in soon]
+        if later:
+            out.append(_small("<b>Later:</b> " + escape("; ".join(
+                f"{'' if e.exact else 'about '}{day_text(e.day, weekday=False)} {e.title}" for e in later)) + "."))
         if r.distances:
             out.append(_p("<b>Distance to the next step</b>", margin="16px 0 4px"))
             out.append("<ul style='margin:0 0 10px;padding-left:20px'>" + "".join(
                 f"<li style='margin:0 0 6px'>{escape(d)}</li>" for d in r.distances) + "</ul>")
-        fired = [s for s in r.signals if s.status != NOT_FIRED and s.counted]
-        if fired:
-            rows = [[escape(s.name), escape(CATALOG[s.id].ends)] for s in fired]
-            out.append(_p("<b>What would switch each active signal off</b>", margin="16px 0 4px"))
-            out.append(_table(rows, size=13))
         return "".join(out)
 
     # -- 11 health -----------------------------------------------------------
@@ -437,12 +474,22 @@ def alarm_text(level: int) -> str:
 
 def _tier(count: tuple[int, int, int]) -> str:
     on, partly, total = count
-    return f"{on} of {total}" + (f" ({partly} partly)" if partly else "")
+    return f"{on} of {total}" + (f" · {partly} partly" if partly else "")
 
 
-def _tier_of(signal_id: str) -> int:
-    from src.weekly.catalog import TIER
-    return TIER[signal_id]
+def _off(s: Signal) -> str:
+    ends = escape(CATALOG[s.id].ends)
+    return f"{ends}." if ends.startswith("Stays on") else f"<b>Off when:</b> {ends}."
+
+
+def _change(up: bool, day: str, name: str, before: str, after: str, place: str, text: str) -> str:
+    """One entry of "Signals that moved": red bar for a step up, green for a step back."""
+    return (f"<div style='border-left:4px solid {CHIP[FIRED][0] if up else '#7FA650'};"
+            "padding:2px 0 2px 12px;margin:0 0 16px'>"
+            f"<div style='font-size:13px;color:{GREY}'>{' · '.join(x for x in (day, place) if x)}</div>"
+            f"<div style='font-weight:700;margin:1px 0 4px'>{escape(name)}</div>"
+            f"<div style='margin:0 0 5px'>{before} → {after}</div>"
+            f"<div style='font-size:15px'>{text}</div></div>")
 
 
 def _place(s: Signal) -> str:
@@ -450,10 +497,13 @@ def _place(s: Signal) -> str:
 
 
 def _score(name: str, now: str, before: str, note: str = "") -> list[str]:
-    changed = now != before
+    def two_lines(text: str) -> str:
+        first, _, second = escape(text).partition(" · ") if "partly" in text else (escape(text), "", "")
+        return first + (f"<br><span style='font-size:12px;color:{GREY};font-weight:400'>{second}</span>"
+                        if second else "")
     sub = f"<br><span style='font-size:12px;color:{GREY}'>{escape(note)}</span>" if note else ""
-    mark = f"<b style='color:{PURPLE}'>{escape(now)}</b>" if changed else escape(now)
-    return [f"{escape(name)}{sub}", mark, f"<span style='color:{GREY}'>{escape(before)}</span>"]
+    mark = f"<b style='color:{PURPLE}'>{two_lines(now)}</b>" if now != before else two_lines(now)
+    return [f"{escape(name)}{sub}", mark, f"<span style='color:{GREY}'>{two_lines(before)}</span>"]
 
 
 def _window(window: tuple[str, str]) -> str:

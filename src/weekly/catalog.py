@@ -16,6 +16,11 @@ class Entry(NamedTuple):
     fires: str
     ends: str
 
+    @property
+    def short(self) -> str:
+        """The name without the part in brackets, for tight places."""
+        return self.name.partition(" (")[0]
+
 
 CATALOG = {
     "t1_spot_decline": Entry(
@@ -115,7 +120,7 @@ CATALOG = {
         "Shown for direction only, never counted",
         "—"),
     "t1_competitor_dynamics": Entry(
-        "Competitors: CXMT, Samsung, Micron, HBF",
+        "Competitors (CXMT, Samsung, Micron, HBF)",
         "Rivals would cost SK Hynix 20% of its profit, or one of the four parts fires",
         "All four parts calm and less than 10% of profit at risk"),
     "t1_us_adr_event": Entry(

@@ -32,7 +32,7 @@ LISTED = [
     _on("2026-12-31", "US approvals for the Korean fabs in China end",
         "Samsung in Xi'an, SK Hynix in Wuxi and Dalian need new ones to bring in US equipment"),
     _on("2027-01-02", "US chip export act becomes law at the latest",
-        "China has announced an answer; Samsung and SK Hynix run large fabs there"),
+        "China has warned it will respond; Samsung and SK Hynix run large fabs there"),
     _on("2027-01-06", "CES in Las Vegas, until 9 January", "Samsung and SK Hynix show new memory chips"),
     _about("2027-01-08", "Samsung: first figures for the fourth quarter", MEMORY),
     _on("2027-01-14", "TSMC: fourth-quarter results", "Its spending plan is the first hint for AI chip demand in 2027"),

@@ -107,27 +107,57 @@ def alarm_release(level: int, close: float, average: Optional[float], high: floa
     if not level:
         return ""
     back = high * (1 + DEESC_DD_RECOVERY)
-    now = f" ({money(average)}, now {signed((average / close - 1) * 100)} away)" if average else ""
+    now = f" ({money(round(average, -3))}, {_from_close(average, close)})" if average else ""
     return (f"The tape alarm steps down when SK Hynix closes {DEESC_SESSIONS_ABOVE_MA50} sessions in "
             f"a row above its 50-day average{now} and is back above {money(round(back, -3))}, "
             f"{number(-DEESC_DD_RECOVERY * 100)}% below its high.")
 
 
+def _from_close(level: float, close: float) -> str:
+    far = (level / close - 1) * 100
+    return f"{number(abs(far), 1)}% {'above' if far > 0 else 'below'} the last close"
+
+
+def alarm_reason(parts: dict) -> str:
+    """The figures behind the tape alarm, from its own components."""
+    fall, shock, average = (parts.get(k) or {} for k in ("drawdown", "shock", "trend_break"))
+    said = []
+    if fall.get("fired"):
+        said.append(f"SK Hynix is {number(abs(fall['drawdown_pct']), 1)}% below its high of "
+                    f"{day_text(date.fromisoformat(fall['peak_date']), weekday=False)}")
+    if average.get("fired"):
+        said.append(f"it closed under a falling 50-day average ({money(round(average['ma50'], -3))})")
+    if shock.get("fired") and shock.get("worst_day"):
+        said.append(f"it lost {number(abs(shock['worst_ret_pct']), 1)}% on "
+                    f"{day_text(date.fromisoformat(shock['worst_day']), weekday=False)} alone")
+    if (parts.get("distribution") or {}).get("fired"):
+        said.append("it fell on several days of heavy trading")
+    if not said:
+        return ""
+    text = said[0] if len(said) == 1 else f"{', '.join(said[:-1])}, and {said[-1]}"
+    return f"{text[0].upper()}{text[1:]}."
+
+
 def phase_step(phase: int, tier3_on: int, close: float, high_90: Optional[float] = None,
-               high_age: Optional[int] = None) -> str:
-    """What ends phase 5 or, in phase 4, what starts it. Same rules as phase_detector."""
+               high_age: Optional[int] = None, estimates_on: bool = False,
+               true_since: Optional[date] = None) -> list[str]:
+    """What ends phase 5 or, in phase 4, what starts it. Same rules as phase_detector.
+
+    `true_since` is the first day on which the first way was met.
+    """
     rule = PHASE_5_DETECTION
     if phase == 5:
-        far = (f" ({money(round(high_90, -3))}, now {signed((high_90 / close - 1) * 100)} away)"
-               if high_90 else "")
-        return (f"Phase 5 ends when SK Hynix makes a new 90-day high{far} on two trading days while "
+        far = f" ({money(round(high_90, -3))}, {_from_close(high_90, close)})" if high_90 else ""
+        return [f"Phase 5 ends when SK Hynix makes a new 90-day high{far} on two trading days while "
                 f"fewer than {rule['t3_fire_count_threshold']} Tier 3 signals are fully fired "
-                f"(now {tier3_on}).")
-    fall = f" (now {signed((close / high_90 - 1) * 100)})" if high_90 else ""
-    age = f" (now {high_age})" if high_age is not None else ""
-    return (f"Phase 5 begins when {rule['t3_fire_count_threshold']} Tier 3 signals are fully fired "
-            f"for {rule['anti_whipsaw_days_a']} days (now {tier3_on}) with SK Hynix "
-            f"{number(rule['drawdown_threshold_a_pct'])}% below its 90-day high{fall}. Or when "
-            f"“Profit estimates cut” is fully fired, the price is "
-            f"{number(rule['drawdown_threshold_c_pct'])}% below that high and the high is "
-            f"{rule['stale_high_min_days_c']} days old{age}.")
+                f"(now {tier3_on})."]
+    fall = f", now {signed((close / high_90 - 1) * 100)}" if high_90 else ""
+    age = f", now {high_age}" if high_age is not None else ""
+    met = f" Both are true since {day_text(true_since, weekday=False)}." if true_since else ""
+    return [
+        f"Phase 5, the decline, begins when {rule['t3_fire_count_threshold']} Tier 3 signals are "
+        f"fully fired (now {tier3_on}) and SK Hynix is {number(rule['drawdown_threshold_a_pct'])}% "
+        f"below its 90-day high{fall}. Both must hold for {rule['anti_whipsaw_days_a']} days.{met}",
+        f"It also begins when “Profit estimates cut” is fully fired (now {'yes' if estimates_on else 'no'}), "
+        f"the price is {number(rule['drawdown_threshold_c_pct'])}% below that high and the high is "
+        f"{rule['stale_high_min_days_c']} days old{age}."]

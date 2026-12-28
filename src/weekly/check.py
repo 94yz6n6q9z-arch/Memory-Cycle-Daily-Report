@@ -45,8 +45,13 @@ class Problem:
 
 
 def problems(report: Report, words: Words, given: str) -> list[Problem]:
-    """`given` is the text the writer worked from; every figure must be in it."""
-    out, known, pool = [], {n.number for n in report.news}, figures(given)
+    """`given` is the text the writer worked from; every figure must be in it.
+
+    The chances are the writer's own proposal. They count once code has settled
+    them, so a sentence with a chance that was corrected fails.
+    """
+    out, known = [], {n.number for n in report.news}
+    pool = figures(given) + [float(s.chance) for s in report.scenarios]
     for place, said in words.sentences():
         def add(what: str, drop: bool = True) -> None:
             out.append(Problem(place, said.text, what, drop))
