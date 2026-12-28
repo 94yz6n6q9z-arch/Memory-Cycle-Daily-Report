@@ -2,8 +2,8 @@
 
 Three sources: dates a company has confirmed for this quarter (Finnhub), events
 that return every month, and the list below. Entries marked `about` follow last
-year's pattern and are shown as "about". `gap` says when the list needs new
-entries, so it cannot run empty unnoticed.
+year's pattern and are shown as "about". `gap` says when this list, or the one
+of market holidays, needs new entries, so neither can run empty unnoticed.
 """
 from __future__ import annotations
 
@@ -11,9 +11,10 @@ from datetime import date, timedelta
 from typing import Optional
 
 from src.weekly.model import Event
+from src.weekly.period import CALENDAR_UNTIL
 
 AHEAD = 45              # days shown
-SOON = 28               # `gap` speaks up when the list ends earlier than this
+SOON = 28               # `gap` speaks up when a list ends earlier than this
 
 
 def _on(day: str, title: str, why: str) -> Event:
@@ -113,8 +114,7 @@ def _less(event: Event, name: str) -> Event:
 
 
 def gap(day: date) -> str:
-    """A line for the report when the list is about to run out."""
-    last = max(e.day for e in LISTED)
-    if last - day > timedelta(days=SOON):
-        return ""
-    return f"The list of events ends on {last.day} {last:%B %Y} and needs new entries."
+    """A line for the report when a list is about to run out."""
+    lists = {"events": max(e.day for e in LISTED), "market holidays": CALENDAR_UNTIL}
+    return " ".join(f"The list of {name} ends on {last.day} {last:%B %Y} and needs new entries."
+                    for name, last in lists.items() if last - day <= timedelta(days=SOON))

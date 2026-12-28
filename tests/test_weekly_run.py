@@ -159,6 +159,16 @@ def test_a_refused_email_is_sent_later_without_asking_the_ai_again(home):
     assert run.make(WEEK, ai) == "sent" and not ai.asked and len(home.mails) == 1
 
 
+def test_a_chart_that_fails_is_an_error_and_not_an_email_on_its_way(home, monkeypatch):
+    def broken(report):
+        raise ValueError("no such colour")
+    monkeypatch.setitem(mail.CHARTS, "price", broken)
+    with pytest.raises(ValueError):
+        run.make(WEEK, world.AI())
+    assert home.saved("state/weekly/sent.json")[KEY]["state"] == "error" and not home.mails
+    assert records.costs()[-1]["usd"] > 0 and git(home.folder, "status", "--porcelain") == ""
+
+
 def test_an_unclear_end_stays_unclear(home):
     def broken(message):
         raise TimeoutError("no reply")

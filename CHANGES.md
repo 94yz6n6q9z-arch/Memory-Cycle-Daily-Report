@@ -1,3 +1,37 @@
+# v3.48.0 (2026-12-28) — weekly report, not switched on
+
+Steps 3 and 4 of the move to a weekly report (WEEKLY_MIGRATION_PLAN.md). New
+code in src/weekly/ and weekly.yml. Nothing runs until the repository variable
+REPORT_CADENCE or WEEKLY_TRIAL is set; how to use them: SETUP.md.
+(1) PERIOD — a report covers the time since the last one that was sent, up to
+the last finished US session. A missed week goes into the next report.
+(2) RULES — tape alarm, cycle phase, relative strength and DRAM price are
+judged on every trading day of the period with the rule functions of the daily
+brief. A phase change needs two different trading days in both directions.
+(3) SIGNALS — asked once per report, with dated articles and the status of the
+last report. A change is read a second time and needs the item that decides
+it; a step back needs its REVERSAL. Statuses, phase and alarm are final before
+a sentence is written.
+(4) TEXT — the writer only writes. Code settles the chances within fixed limits
+per signal change, compares every figure, level and date with the material,
+has faults corrected once and leaves out what still does not fit.
+(5) COST — half-price batches, one meter for all AI calls, at most $1 per run
+and $2 per report. Free sources come first, so waiting for prices costs nothing.
+(6) SENDING — state and report are pushed before the email goes out. An
+uncertain end is reported in an issue and never sent again by itself.
+(7) BACK TO DAILY — each weekly report fills the four files the daily brief
+continues from (src/weekly/handover.py).
+(8) SHARED CODE — the daily brief behaves as before. New optional parameters
+with the old defaults in news.fetch_google_news, dart, korean_brokers,
+transcript_sources, lean_news, competitor_aggregator and
+_ingest_capex_guidance_evidence; broker notes carry listed_date_iso as well.
+The daily workflows skip scheduled starts while REPORT_CADENCE is weekly.
+- Checked: complete brief run offline with the old and the new code gives the
+  same email, saved state and AI questions. The weekly DRAM rule gives the same
+  status in all 173 saved runs with data. After a weekly report the daily brief,
+  run offline, starts from all 25 statuses of that report.
+- Tests: +TESTS. Failing set identical (41 known ones).
+
 # v3.47.2 (2026-12-27) — silent test of leaner news steps
 
 Step 2 of the move to a weekly report, first half: measure before anything

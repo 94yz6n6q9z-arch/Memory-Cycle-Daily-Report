@@ -47,3 +47,10 @@ def test_the_list_speaks_up_before_it_runs_out(week):
 def test_every_entry_can_be_printed():
     for e in calendar.LISTED:
         assert e.title and e.why and not e.why.endswith(".") and e.day.weekday() < 5 or "becomes law" in e.title
+
+
+def test_the_report_asks_for_new_market_holidays_in_december():
+    last = max(e.day for e in calendar.LISTED)
+    assert "market holidays" not in calendar.gap(last)
+    line = calendar.gap(D("2027-12-10"))
+    assert "The list of market holidays ends on 31 December 2027 and needs new entries." in line

@@ -115,6 +115,7 @@ def make(period: Period, client: Any, trial: bool = False, wish: str = "") -> st
     meter = Meter(client)
     try:
         page, words, carry = build(period, now(), meter, BANNER.get(mode, ""))
+        mail.message(page, words, trial)            # a chart that cannot be drawn must show here, not while sending
     except BaseException as error:
         repo.drop(() if mode != "weekly" else PAID)
         waits = isinstance(error, NotYet) or is_outage(error)
@@ -145,10 +146,11 @@ def make(period: Period, client: Any, trial: bool = False, wish: str = "") -> st
 def deliver(key: str, trial: bool) -> str:
     """Sends the saved report. If “sending” cannot be saved, no email goes out."""
     page, words, _ = store.load(store.path_of(key))
+    message = mail.message(page, words, trial)
     records.mark(key, "sending", now(), trial=trial, why="")
     repo.push(OWN if trial else ALL, f"Weekly report {key}")
     try:
-        mail.send(mail.message(page, words, trial))
+        mail.send(message)
     except mail.NotSent as error:
         records.mark(key, "failed", now(), why=str(error))
         repo.push(OWN, f"Weekly report {key}: not sent")
