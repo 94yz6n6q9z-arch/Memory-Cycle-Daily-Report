@@ -6,8 +6,9 @@ tests/test_weekly_look.py fails if the two drift apart. The colours of badges,
 tiers, chart boxes and event categories come from the daily template itself.
 
 OWN is what the weekly page adds. On a phone the wide tables of the daily email
-squeeze five columns into the width of a hand, so there each row becomes a block
-with its labels inside. On a computer they stay the tables they are.
+squeeze five columns into the width of a hand, so there, and in any window too
+narrow for the tables, each row becomes a block with its labels inside. On a
+computer they stay the tables they are. A figure or a badge never breaks.
 """
 from __future__ import annotations
 
@@ -80,12 +81,13 @@ OWN = """
 .p { font-size: 13px; margin: 8px 0; }
 .nt { font-size: 12px; color: #5F5E5A; margin-top: 0; }
 .nb { white-space: nowrap; }
+.n, .tg td, .status-badge, .source-status-badge { word-break: normal; overflow-wrap: normal; }
 .ic td { line-height: 1.45; }
 .links-list { margin-top: 6px; }
 .bx { width: 25%; border: 4px solid #fafaf7; }
 .pic { border: none; padding: 0 4px; }
 .card { border: 1px solid #e0ddd4; border-radius: 6px; margin: 8px 0; padding: 14px 18px; background: #fff; }
-@media only screen and (max-width: 600px) {
+@media only screen and (max-width: 760px) {
 body { padding: 12px !important; }
 .exec-summary, .exec-brief, .urgent-banner, .card { padding: 12px !important; }
 .st, .st tbody, .st tr, .st td { display: block !important; width: auto !important; }

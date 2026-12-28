@@ -155,6 +155,14 @@ def test_the_bar_of_the_captive_ratio_has_the_parts_of_the_owners_sketch():
     assert [tuple(t.replace("\u00a0", " ") for t in zone[1:]) for zone in layout.SPECTRUM] == list(zip(*texts))
 
 
+def test_figures_and_badges_stay_whole(page):
+    """The daily rule for cells breaks a long word anywhere, a price as well: "1,178,0 / 00 KRW"."""
+    whole = next(names for names, body in rules(look.OWN) if "word-break: normal" in body)
+    assert whole == ".n, .tg td, .status-badge, .source-status-badge"
+    assert "word-break: break-word" in dict(rules(look.SHARED))["td"] and "(max-width: 760px)" in look.OWN
+    assert page.count("<table class='tg'") >= 1
+
+
 def test_no_table_is_wider_than_a_phone(page):
     """Each table either turns into blocks or has at most seven narrow columns, one of them hidden."""
     for attributes, body in re.findall(r"<table([^>]*)>(.*?)</table>", page, re.S):
