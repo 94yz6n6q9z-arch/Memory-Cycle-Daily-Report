@@ -1,3 +1,25 @@
+# v3.48.1 (2026-12-28) — weekly report: trial on
+
+The weekly report runs next to the daily one, with TRIAL in the subject and
+only to the mailbox it is sent from. The daily brief is unchanged.
+(1) TWO REPORTS — the week to 25 December and the week to 1 January. Then the
+trial ends by itself (LAST_TRIAL in src/weekly/start.py). Only the free weekday
+saver goes on, so the first real report finds its prices and headlines.
+(2) SETTINGS — WEEKLY_TRIAL = off ends the trial at once. REPORT_CADENCE =
+weekly makes the switch: the daily brief stops, the weekly report goes to
+everybody. Both are repository variables; see SETUP.md.
+(3) FIRST REPORT — it compares itself with the daily brief, which judges DRAM
+prices by a forecast. “DRAM Price Evolution” and “Spot/contract inverted” now
+start where the monthly contract price had them on that day. Otherwise the first
+report would have announced as news of the week what only the other rule changed.
+(4) CONTRACT PRICE — the preview of 28 December found November's $51.00 by
+itself, but by a web search it did not need: the pages of the Korean press had
+it already. The model now gets those pages first and searches the web only if
+they do not settle it.
+(5) LOST PRICES — Yahoo's library lost one of 21 prices in that run (TSMC,
+“database is locked”). Lost ones are now asked again.
+- Tests: +5. Failing set identical to the known one.
+
 # v3.48.0 (2026-12-28) — weekly report, not switched on
 
 Steps 3 and 4 of the move to a weekly report (WEEKLY_MIGRATION_PLAN.md). New

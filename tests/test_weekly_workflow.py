@@ -65,7 +65,8 @@ def test_one_report_at_a_time():
         assert workflow(name)[0]["jobs"][job]["if"] == \
             "vars.REPORT_CADENCE != 'weekly' || github.event_name == 'workflow_dispatch'"
     assert workflow("weekly")[0]["jobs"]["weekly"]["if"] == (
-        "github.event_name == 'workflow_dispatch' || vars.REPORT_CADENCE == 'weekly' || vars.WEEKLY_TRIAL != ''")
+        "github.event_name == 'workflow_dispatch' || vars.REPORT_CADENCE == 'weekly' || vars.WEEKLY_TRIAL != 'off'")
+    assert workflow("weekly")[0]["jobs"]["weekly"]["env"]["WEEKLY_TRIAL"] == "${{ vars.WEEKLY_TRIAL || 'on' }}"
 
 
 def test_a_run_is_stopped_before_another_one_takes_over():

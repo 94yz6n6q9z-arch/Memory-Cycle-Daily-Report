@@ -26,7 +26,7 @@ from src.state import (
 from src.weekly import analysts, ask, captive, changes, contracts, dram, readings, replay
 from src.weekly.before import Before
 from src.weekly.catalog import (
-    BELOW_LAST_YEAR, CAPTIVE, CATALOG, DRAM, ESTIMATES, FIRST_FALL, INSIDERS, PLATEAU, RIVALS, SPREAD, TIER,
+    BELOW_LAST_YEAR, CAPTIVE, CATALOG, DRAM, ESTIMATES, FIRST_FALL, INSIDERS, LABEL, PLATEAU, RIVALS, SPREAD, TIER,
 )
 from src.weekly.changes import Step
 from src.weekly.collect import Harvest, Log
@@ -71,6 +71,8 @@ class Outcome:
 def judge(period: Period, before: Before, harvest: Harvest, stories: list[Story],
           mobile: Optional[str], meter, log: Log) -> Outcome:
     """`mobile`: direction of the LPDDR contract prices, from dram.fetch_prices."""
+    if before.daily:
+        _start_prices(before, log)
     store = load_indicator_evidence_store()
     for signal_id in set(store) & set(before.statuses):     # one last status, that of the last report
         store[signal_id].current_status = before.statuses[signal_id]
@@ -129,6 +131,17 @@ def judge(period: Period, before: Before, harvest: Harvest, stories: list[Story]
         decided={m.id: found[m.id].decided_by for m in moves if found[m.id].decided_by},
         dram=picture, scores=scores, phase_days=phase_days, phase=phase,
         alarm_days=alarm_days, alarm=alarm, captive=ratio)
+
+
+def _start_prices(before: Before, log: Log) -> None:
+    """For the first weekly report. The daily one judges prices by TrendForce's forecast for a quarter. What only the
+    other rule changes is no news of this week, so both signals start from what this rule said on that day."""
+    for signal_id, rule in ((DRAM, dram.steps), (SPREAD, dram.spread)):
+        daily = before.statuses[signal_id]
+        before.statuses[signal_id], before.since[signal_id] = dram.standing(rule, before.end)
+        if before.statuses[signal_id] != daily:
+            log.say(f"{LABEL[signal_id]} on {day_text(before.end)}: {before.statuses[signal_id]} by the monthly "
+                    f"contract price, {daily} in the daily report, which goes by a forecast.")
 
 
 def _assessments(statuses: dict[str, str]) -> list[SimpleNamespace]:

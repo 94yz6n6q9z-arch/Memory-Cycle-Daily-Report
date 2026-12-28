@@ -7,7 +7,7 @@ daily report takes TrendForce's forecast for the quarter, and from April to Dece
 from __future__ import annotations
 
 from datetime import date, datetime, time, timedelta, timezone
-from typing import Any, Optional
+from typing import Any, Callable, Optional
 
 import pandas as pd
 
@@ -142,6 +142,13 @@ def spread(period: Period) -> list[Step]:
         status = FIRED if spot < price.usd else PARTIAL if fall <= FALLING and price.in_a_month > 0 else NOT_FIRED
         out.append(Step(day, status, readings.spread_reason(status, spot, price, fall)))
     return out
+
+
+def standing(rule: Callable[[Period], list[Step]], day: date) -> tuple[str, Optional[date]]:
+    """What a price rule says on `day`, and since when. None if that began before the twelve weeks."""
+    steps = rule(Period(day - timedelta(weeks=WEEKS), day))
+    began = [new.day for old, new in zip(steps, steps[1:]) if new.status != old.status]
+    return steps[-1].status, began[-1] if began else None
 
 
 def gaps(day: date) -> str:

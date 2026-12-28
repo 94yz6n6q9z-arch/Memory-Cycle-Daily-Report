@@ -6,7 +6,7 @@ The brief is delivered ~13:00 CEST weekdays — at least 1 hour before US market
 
 ## Daily or weekly
 
-The brief can come once a week instead of every day. The weekly report covers everything since the last one that was sent, judges the price rules on every trading day in between, and costs about 33 cents per report. One repository variable switches between the two, in both directions. Until it is set, only the daily brief runs. How to switch, try it out and go back: `SETUP.md`, section "Weekly report".
+The brief can come once a week instead of every day. The weekly report covers everything since the last one that was sent, judges the price rules on every trading day in between, and costs about 33 cents per report. One repository variable switches between the two, in both directions. Since 28 December 2026 the weekly report runs as a trial next to the daily brief. How to switch, end the trial and go back: `SETUP.md`, section "Weekly report".
 
 ## What's new in v3
 

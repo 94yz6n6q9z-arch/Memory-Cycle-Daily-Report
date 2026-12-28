@@ -42,6 +42,7 @@ class Before:
     known: set[str] = field(default_factory=set)        # stories the reader has seen
     brief: str = ""                                     # what the last report said
     sources: list[Source] = field(default_factory=list)
+    daily: bool = False                                 # it was a daily report: the first weekly one follows it
 
     def dated(self, now: list[Source]) -> list[Source]:
         """The sources of this run. One that is empty again keeps the day on which that began, so that a broken
@@ -128,4 +129,5 @@ def from_daily(after: date, repo: Path = Path(".")) -> Before:
         carry=Carry(
             collected_at=saved, notes=notes,
             alarm={"level": int(alarm["level"]), "level_since": alarm["level_since"], "through": seen},
-            phase={**phase, "through": seen}, captive=captive["current"]["position_score"]))
+            phase={**phase, "through": seen}, captive=captive["current"]["position_score"]),
+        daily=True)

@@ -51,7 +51,6 @@ def test_the_first_start_after_friday_evening_builds_the_report():
     saver_done(FRIDAY)
     assert weekly(at("2027-01-08T21:59")).job == "nothing"
     assert weekly(FRIDAY).job == "report"
-    assert decide(FRIDAY, trial=True).job == "report"
     records.mark(KEY, "building", FRIDAY)
     assert weekly(FRIDAY + timedelta(hours=1)).job == "nothing"         # a second start stays away
     records.mark(KEY, "sending", FRIDAY)
@@ -59,6 +58,19 @@ def test_the_first_start_after_friday_evening_builds_the_report():
     records.mark(KEY, "sent", FRIDAY)
     assert weekly(at("2027-01-09T09:17")).job == "nothing"
     assert weekly(at("2027-01-15T22:17")).job == "report"               # and the next week
+
+
+def test_the_trial_ends_by_itself():
+    """Two emails are agreed. After them only the free saver goes on, so a later switch misses nothing."""
+    assert decide(at("2026-12-28T17:17"), trial=True).job == "report"
+    records.mark("2026-12-25", "sent", at("2026-12-28T17:40"))
+    assert decide(at("2027-01-01T22:17"), trial=True).job == "report"
+    records.mark("2027-01-01", "sent", at("2027-01-01T22:40"))
+    assert decide(at("2027-01-06T11:17"), trial=True).job == "saver"
+    assert decide(FRIDAY, trial=True).job == "saver"
+    saver_done(FRIDAY)
+    assert decide(FRIDAY, trial=True) == start.Plan(why="the trial is over")
+    assert weekly(FRIDAY).job == "report"                               # unless the weekly report is switched on
 
 
 def test_a_run_that_was_cut_off_or_had_to_wait_is_tried_again():
