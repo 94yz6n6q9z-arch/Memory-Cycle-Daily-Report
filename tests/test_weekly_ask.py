@@ -167,6 +167,36 @@ def test_a_check_that_disagrees_or_says_nothing_leaves_the_status(answer):
     assert out.status == NOT_FIRED and out.held
 
 
+def test_a_reason_with_a_figure_from_nowhere_is_left_out():
+    """The next reports repeat an assessment until there is news on the signal."""
+    said = {"consensus_direction": "Micron warns.", "fired_status_evidence": [
+        "Profit falls 31.5%.", "Evidence [1] (01-05): Micron warns on profit"]}
+    out = ask.ask(WARNING, world.before().statuses, {}, WEEK,
+                  Meter(world.AI(opinions={"t4_guidance_cuts": said}), sleep=lambda s: None))["t4_guidance_cuts"]
+    assert out.summary == "Micron warns." and out.reasons == ["Micron warns on profit"] and out.rests == WARNING
+
+
+SOURCES = [Story("Plans for 2027 rise to $1.7 trillion", "Reuters", "u1", D("2027-01-05")),
+           Story("Samsung and SK Hynix extend supply contracts to seven years", "BigGo", "u2", D("2027-01-06")),
+           Story("Micron: earnings call", "Yahoo", "u3", D("2027-01-07"), facts='{"beat": "3.7%"}')]
+
+
+@pytest.mark.parametrize("text, found", [
+    ("Evidence [1] (01-05): plans rise.", [0]), ("Plans rise (items 1, 3).", [0, 2]), ("Plans rise [2, 9].", [1]),
+    ("Banks see plans of $1.7 trillion.", [0]), ("Plans of $1.7 trillion [2].", [0]),        # the figure says more than the number
+    ("Micron beat by 3.7%.", [2]), ("SK Hynix and Samsung extend their supply contracts.", [1]),
+    ("No inventory data.", []), ("Samsung extends its line.", []), ("Banks see 9.9%.", []), ("", [])])
+def test_a_sentence_is_traced_back_to_its_article(text, found):
+    assert ask.sources_of(text, SOURCES) == [SOURCES[n] for n in found]
+
+
+def test_the_numbers_of_the_items_do_not_reach_the_page():
+    plain = lambda text: ask.NUMBERED.sub("", text).strip(" :")
+    assert plain("Evidence [14] (12-22): Three makers build.") == "Three makers build."
+    assert plain("Micron is sold out (items 1, 2, 5), SK Hynix as well [7, 8].") == "Micron is sold out, SK Hynix as well."
+    assert plain("Spot fell (3 weeks in a row).") == "Spot fell (3 weeks in a row)."
+
+
 def test_what_is_known_already_goes_with_new_evidence_but_is_none():
     known = Story("Micron earned 3.7% more than expected", "Finnhub", "", D("2026-12-17"), standing=True,
                   signals=["t4_guidance_cuts", "t3_eps_miss_guidance"])

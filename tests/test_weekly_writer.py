@@ -2,6 +2,7 @@
 import json
 from dataclasses import replace
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -9,6 +10,7 @@ import weekly_world as world
 from src.weekly import check, store, writer
 from src.weekly.catalog import BY_CODE, CATALOG, DEEP, RIVALS
 from src.weekly.model import FIRED, PARTIAL, Move
+from src.weekly.stories import Story
 from src.weekly.words import Said
 from weekly_world import D
 
@@ -40,6 +42,16 @@ def test_the_material_holds_everything_that_is_settled(july):
         " + ".join(writer.wanted(july, s)) or "nothing" for s in july.signals]
     pe = next(s for s in july.signals if s.id == "t2_pe_compressed")
     assert f"| {pe.reading}. {pe.fresh} |" in next(row for row in rows if pe.id in row)     # what the reader sees beside it
+
+
+def test_the_writer_sees_from_which_news_an_assessment_comes(july):
+    item, note = july.news[3], "Cuts pile up."
+    known = [Story(n.title, n.source, n.url, n.day) for n in (item, july.news[0])]
+    gone = Story("Not printed", "S", "u", item.day)
+    given = writer.material(july, {"t4_layoffs": writer.Note(note, rests=[known[0], gone, known[1]])}, "Calm.")
+    assert f"| {note} (from news {item.number}, {july.news[0].number}) | " in given
+    proven = writer.material(july, {}, "Calm.", news=False)
+    assert note not in proven and item.title in given and "\nNEWS (" not in proven and "ANALYST MOVES (" in proven
 
 
 def test_the_cases_and_the_listing_are_not_mentioned(december):
@@ -139,85 +151,89 @@ def test_a_late_report_says_until_when_its_news_go(december):
     assert "The news go on" not in writer.material(replace(december, news=news), {})
 
 
-# ------------------------------------------------------------ the second try
+# -------------------------------------------------------- the second reading
 
-def writing(monkeypatch, tmp_path, *answers):
+def writing(monkeypatch, tmp_path, *answers, second=None):
     """Has the made-up week written; the writer gives these answers one after the other."""
     left = list(answers)
 
     def told(text):
         change = left.pop(0)
         return change if isinstance(change, str) else {**world.written(text), **change}
-    ai = world.AI(report=told)
+    ai = world.AI(report=told, second=second)
     page, words = world.finished(tmp_path, monkeypatch, ai)
-    return page, words, [t for kind, t in ai.asked if kind == "report"]
+    assert not left
+    return page, words, {kind: [t for k, t in ai.asked if k == kind] for kind in ("report", "second")}
 
 
 BAD_NEXT = {"next": {"text": "Targets fell overnight.", "news": []}}
 
 
-def test_a_wrong_sentence_is_sent_back_once(monkeypatch, tmp_path):
-    page, words, asked = writing(monkeypatch, tmp_path, {"headline": "SK Hynix fell 77% today."}, {})
-    assert words.headline == "Memory prices fell a little further." and len(asked) == 2
-    assert "A first version failed these checks" in asked[1] and "figure that was not in the material: 77" in asked[1]
+def corrects(place, text, verdict="changed", news=()):
+    return {"texts": [{"place": place, "unproven": "x", "verdict": verdict, "text": text, "news": list(news)}]}
+
+
+def test_every_text_is_read_a_second_time(monkeypatch, tmp_path):
+    page, words, asked = writing(monkeypatch, tmp_path, {})
+    assert len(asked["report"]) == len(asked["second"]) == 1 and "<faults>\nnone\n</faults>" in asked["second"][0]
+    assert words.headline == "Memory prices fell a little further." and not any("Text check" in line for line in page.health)
+
+
+def test_a_wrong_sentence_is_corrected(monkeypatch, tmp_path):
+    page, words, asked = writing(monkeypatch, tmp_path, {"headline": "SK Hynix fell 77% today."},
+                                 second=corrects("headline", "SK Hynix fell."))
+    assert words.headline == "SK Hynix fell." and "figure that was not in the material: 77 in: SK Hynix" in asked["second"][0]
     assert not any("Text check" in line for line in page.health)
 
 
 def test_what_is_still_wrong_is_left_out_and_said(monkeypatch, tmp_path):
-    bad = {"headline": "SK Hynix fell 77%.", **BAD_NEXT}
-    page, words, asked = writing(monkeypatch, tmp_path, bad, bad)
-    assert len(asked) == 2 and words.headline == "No signal changed this week." and words.next.text == ""
+    page, words, _ = writing(monkeypatch, tmp_path, {"headline": "SK Hynix fell 77%.", **BAD_NEXT},
+                             second=corrects("headline", "SK Hynix fell 78%."))
+    assert words.headline == "No signal changed this week." and words.next.text == ""
     assert "Text check: 2 sentences did not fit the figures and were left out." in page.health
 
 
-def test_the_better_of_two_answers_is_used(monkeypatch, tmp_path):
-    bad = {"headline": "SK Hynix fell 77%."}
-    _, words, asked = writing(monkeypatch, tmp_path, bad, {**bad, **BAD_NEXT})
-    assert len(asked) == 2 and words.headline == "No signal changed this week." and words.next.text
+def test_a_text_that_nothing_proves_is_dropped(monkeypatch, tmp_path):
+    page, words, _ = writing(monkeypatch, tmp_path, {}, second=corrects("next", "", "drop"))
+    assert words.next.text == "" and words.headline and not any("Text check" in line for line in page.health)
 
 
-def test_a_fault_further_down_is_not_worth_a_second_answer(monkeypatch, tmp_path):
-    page, words, asked = writing(monkeypatch, tmp_path, BAD_NEXT)
-    assert len(asked) == 1 and words.headline and not words.next.text
-    assert "Text check: 1 sentence did not fit the figures and was left out." in page.health
-
-
-def test_a_sentence_lost_in_one_answer_comes_from_the_other(monkeypatch, tmp_path):
-    def told(wrong_stand, **more):
-        def answer(text):
-            plain = {**world.written(text), **more}
-            first, *others = plain["stands"]
-            return plain | {"stands": [first | {"text": wrong_stand}, *others]}
-        return answer
-    answers = [told("Stocks cover 77 weeks.", **BAD_NEXT), told("Stocks are low.", headline="Down 77%.", **BAD_NEXT)]
-    answers[0] = told("Stocks cover 77 weeks.", headline="Down 78%.")
-    ai = world.AI(report=lambda text: answers.pop(0)(text))
-    page, words = world.finished(tmp_path, monkeypatch, ai)
-    assert not answers and "Stocks are low." in [s.text for s in words.stands.values()]
-    assert "Text check: 1 sentence did not fit the figures and was left out." in page.health       # only the headline
-
-
-def test_a_forgotten_text_is_asked_for_again(monkeypatch, tmp_path):
-    """The form no longer has a place for each of them."""
+def test_a_forgotten_text_is_added(monkeypatch, tmp_path):
+    """The form has no place of its own for each of them."""
     left_out = []
 
     def told(text):
         plain = world.written(text)
-        if not left_out:
-            left_out.append(plain["stands"].pop(0)["signal"])
+        left_out.append(plain["stands"].pop(0)["signal"])
         return plain
-    ai = world.AI(report=told)
+    ai = world.AI(report=told, second=lambda text: corrects(f"stands/{left_out[0]}", "Stocks are low."))
     _, words = world.finished(tmp_path, monkeypatch, ai)
-    asked = [t for kind, t in ai.asked if kind == "report"]
-    assert len(asked) == 2 and f"- stands/{left_out[0]}: has no text" in asked[1]
-    assert words.stands[left_out[0]].text == "It stands where it stood."
+    asked = [t for kind, t in ai.asked if kind == "second"]
+    assert len(asked) == 1 and f"\nstands/{left_out[0]}: has no text\n" in asked[0]
+    assert words.stands[left_out[0]].text == "Stocks are low."
+
+
+def test_without_a_second_reading_the_check_by_code_still_holds(monkeypatch, tmp_path):
+    page, words, _ = writing(monkeypatch, tmp_path, BAD_NEXT, second="I cannot do that.")
+    assert words.headline == "Memory prices fell a little further." and not words.next.text
+    assert "The second reading of the texts brought no usable answer." in page.health
+    assert "Text check: 1 sentence did not fit the figures and was left out." in page.health
 
 
 def test_an_answer_that_is_no_report_is_asked_again(monkeypatch, tmp_path):
     _, words, asked = writing(monkeypatch, tmp_path, "I cannot do that.", {})
-    assert words.headline and "Answer with the complete JSON" in asked[1]
+    assert words.headline and "Answer with the complete JSON" in asked["report"][1] and len(asked["second"]) == 1
     with pytest.raises(RuntimeError, match="no usable text"):
         writing(monkeypatch, tmp_path / "again", "No.", "No.")
+
+
+def test_an_answer_that_was_cut_off_is_asked_again(monkeypatch, tmp_path):
+    ai = world.AI()
+    create = ai._create
+    ai._create = lambda **q: SimpleNamespace(**{**vars(create(**q)), **(
+        {"stop_reason": "max_tokens"} if q.get("system") == writer.RULES and ai.kinds().count("report") == 1 else {})})
+    _, words = world.finished(tmp_path, monkeypatch, ai)
+    assert words.headline and ai.kinds().count("report") == 2 and ai.kinds().count("second") == 1
 
 
 def test_without_a_summary_there_is_no_report(monkeypatch, tmp_path):
@@ -229,7 +245,7 @@ def test_without_a_summary_there_is_no_report(monkeypatch, tmp_path):
 def test_a_story_is_told_once_and_too_many_entries_are_cut(monkeypatch, tmp_path):
     say = lambda text, *news: {"text": text, "news": list(news)}
     wordy = {"points": [say(f"Point {n}: x.", 1) for n in "abcdef"], "news": [say("Again: x.", 1), say("New: y.", 2), say("Same: z.", 2)]}
-    _, words, _ = writing(monkeypatch, tmp_path, wordy, wordy)
+    _, words, _ = writing(monkeypatch, tmp_path, wordy)
     assert [s.text for s in words.points] == ["Point a: x.", "Point b: x.", "Point c: x.", "Point d: x."]
     assert [s.text for s in words.news] == ["New: y."]
 

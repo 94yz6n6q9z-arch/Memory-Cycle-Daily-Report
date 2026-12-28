@@ -6,8 +6,8 @@ plain material, answers with text only, and refers to news by number.
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
-from typing import Any, Optional
+from dataclasses import dataclass, field
+from typing import Any
 
 import json_repair
 
@@ -16,6 +16,7 @@ from src.weekly import layout, readings
 from src.weekly.catalog import BY_CODE, CATALOG, DEEP, LABEL, WATCH_ONLY
 from src.weekly.layout import day_text, money, number, signed
 from src.weekly.model import Report, Signal
+from src.weekly.stories import Story
 from src.weekly.words import Said, Words
 
 MAX_TOKENS = 5000
@@ -36,8 +37,10 @@ two or three words.
 again in a few words, because it says what was new on that signal.
 - Say what is new this week. Do not present old facts as news.
 - Use only facts from the material. Every figure you write must appear there. Do not calculate new ones.
-- Put the number of the news item in "news" when a sentence rests on it. Never write a source, a \
-link or a news number inside the text.
+- Put the number of the news item in "news" when a sentence rests on it. Take every fact of this week from the \
+items themselves: an assessment can be wrong. Never write a source, a link or a news number inside the text.
+- Name the firm when you speak of an analyst, a downgrade or a target. Authors on Seeking Alpha, The Motley Fool \
+and similar sites are private persons, no analysts. Two articles about one event are one event.
 - Use weekdays or dates like 22 Dec. Never write today, yesterday, tomorrow, overnight or daily.
 - Do not write signal ids, matrix codes or other internal terms, such as reversal condition, firing evidence \
 or Scenario B. Put the names of signals in quotes: “Guidance cuts”.
@@ -66,7 +69,8 @@ signal each of them could move.
 program prints the name, the old and the new status before it.
 - stands, for every signal marked "stand": at most 20 words, printed under "Where we stand" beside "on when". \
 The lasting fact or figure that shows how near the signal is to it, with its date if it is older than this \
-week. For a partially fired signal also what is still missing. The next reports print it again until something \
+week: the figure that was measured or forecast, not the limit from "on when". For a partially fired signal also \
+what is still missing. The next reports print it again until something \
 changes, so never write "this week", and leave the story of the week to "lines".
 - lines, for every signal marked "line": at most 16 words, printed under "New this week": the event that \
 matters to the signal. For a signal marked "card" at most 30 words. Repeat no figure that is printed beside it. \
@@ -120,9 +124,10 @@ def schema(report: Report) -> dict:
 
 @dataclass
 class Note:
-    """What the signal step wrote about one signal."""
+    """What the signal step wrote about one signal, and the articles it took that from."""
     stand: str
     latest: str = ""
+    rests: list[Story] = field(default_factory=list)
 
 
 def wanted(report: Report, signal: Signal) -> list[str]:
@@ -140,9 +145,10 @@ def wanted(report: Report, signal: Signal) -> list[str]:
 
 # ------------------------------------------------------------------ material
 
-def material(report: Report, notes: dict[str, Note], last_brief: str = "") -> str:
+def material(report: Report, notes: dict[str, Note], last_brief: str = "", news: bool = True) -> str:
     """Everything the writer may use, as plain text."""
     r, p = report, report.period
+    numbers = {(n.title, n.url): n.number for n in r.news}
     main = next(x for x in r.prices if x.name == "SK Hynix")
     until = max((n.day for n in r.news), default=p.end)
     out = [
@@ -183,8 +189,10 @@ def material(report: Report, notes: dict[str, Note], last_brief: str = "") -> st
     for s in r.signals:
         note, rule = notes.get(s.id, Note("")), CATALOG[s.id]
         printed = ". ".join(x for x in (s.reading or s.stand.rstrip("."), s.fresh) if x)
+        rests = [str(numbers[k]) for k in ((x.title, x.url) for x in note.rests) if k in numbers]
+        source = f" (from news {', '.join(rests)})" if rests else ""
         out.append(f"- {s.id} | {s.name} | {f'Tier {s.tier}' if s.counted else 'watched, not counted'} | "
-                   f"{s.status} | {day_text(s.since, year=True)} | {printed or '—'} | {note.stand or '—'} | "
+                   f"{s.status} | {day_text(s.since, year=True)} | {printed or '—'} | {note.stand or '—'}{source} | "
                    f"{note.latest or '—'} | {rule.fires} | {rule.ends} | {' + '.join(wanted(r, s)) or 'nothing'}")
 
     out += ["", "PRICES (last day, since the last report, 1 month, 3 months, 6 months, 1 year)"]
@@ -198,9 +206,10 @@ def material(report: Report, notes: dict[str, Note], last_brief: str = "") -> st
             f"{money(d.average, '$')}, {signed(d.fall)} from its 12-week high of {money(d.high, '$')} "
             f"(last report {signed(d.fall_before)}). {readings.contract_price(d.contract)}."]
 
-    out += ["", "NEWS (number | date | source | title | what it says | signals)"]
-    out += [f"{n.number} | {day_text(n.day)} | {n.source} | {n.title} | {n.why} | "
-            f"{', '.join(LABEL[i] for i in n.signals)}" for n in r.news]
+    if news:
+        out += ["", "NEWS (number | date | source | title | what it says | signals)"]
+        out += [f"{n.number} | {day_text(n.day)} | {n.source} | {n.title} | {n.why} | "
+                f"{', '.join(LABEL[i] for i in n.signals)}" for n in r.news]
     out += ["", "ANALYST MOVES (date | broker | stock | target before → after | what | points)"]
     out += [f"- {day_text(a.day)} | {a.broker} | {a.stock} | {money(a.before, a.currency)} → "
             f"{money(a.after, a.currency)}"
@@ -218,13 +227,12 @@ def material(report: Report, notes: dict[str, Note], last_brief: str = "") -> st
     return "\n".join(out)
 
 
-def request(report: Report, given: str, wrong: Optional[list[str]] = None) -> dict[str, Any]:
-    """The question. On a second try it lists what was wrong with the first."""
+def request(report: Report, given: str, wrong: str = "") -> dict[str, Any]:
+    """The question. `wrong`: why the first answer could not be used."""
     text = f"<material>\n{given}\n</material>\n\nWrite the report. One entry for each of these signals:"
     text += "".join(f"\n- {part}: {', '.join(ids) or 'none'}" for part, ids in per_signal(report).items())
     if wrong:
-        text += ("\n\nA first version failed these checks. Avoid them:\n"
-                 + "\n".join(f"- {w}" for w in wrong))
+        text += f"\n\nA first answer could not be used: {wrong}"
     return {
         "model": SONNET_MODEL, "max_tokens": MAX_TOKENS, "temperature": LLM_TEMPERATURE,
         "system": RULES, "messages": [{"role": "user", "content": text}],

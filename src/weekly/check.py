@@ -10,9 +10,13 @@ from __future__ import annotations
 import re
 from collections import Counter
 from dataclasses import dataclass, replace
-from typing import Callable
+from typing import Callable, Optional
 
+from src.config import BROKER_AUTHORITY_TIERS, TRACKED_BROKERS
+from src.data.naver_finance import KOREAN_TO_ENGLISH_BROKER
+from src.weekly.analysts import short_name
 from src.weekly.catalog import CATALOG, DEEP, INSIDERS, LABEL
+from src.weekly.figures import MONTH, exact, figures, unknown
 from src.weekly.model import Report
 from src.weekly.words import Said, Words, sentences
 from src.weekly.writer import wanted
@@ -27,9 +31,16 @@ STATUS = re.compile(r"\b(not fired|partially fired|fully fired|fired)\b", re.I)
 NOTHING = re.compile(r"\bno (?:signal|status)\w*(?: status)? (?:has |have )?(?:chang|mov)|"
                      r"\bnone of the signals? (?:chang|mov)", re.I)
 PHASE = re.compile(r"\bphase (\d)\b", re.I)
-MONTH = r"(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*"
 THIS_WEEK = re.compile(r"\b(?:this|last|the past) week\b", re.I)
 FIRST_TIME = re.compile(r"\bfor the first time\b|\bfirst[- ]ever\b|\bnever before\b", re.I)
+# “Two analysts downgraded Micron” was one private author on Seeking Alpha and an article about him (fourth preview).
+CALL = re.compile(r"\bdowngrad\w*|\bsell[- ]side\b|\banalysts? (?:warn|say|said|see|cut|slash|rais|lower|lift)\w*|"
+                  r"\b(?:an|one|two|three|several|some|many|most|unnamed) (?:\w+ )?(?:analysts?|brokers?)\b", re.I)
+FIRMS = {short_name(name).lower() for name in (*TRACKED_BROKERS, *BROKER_AUTHORITY_TIERS, *KOREAN_TO_ENGLISH_BROKER)} | {
+    f.strip() for f in """argus, baird, barclays, benchmark, bnp paribas, cantor, cfra, clsa, counterpoint, cowen, daiwa,
+    davidson, dbs, evercore, gartner, idc, jefferies, keybanc, kgi, loop capital, melius, morningstar, needham,
+    new street, nomura, omdia, oppenheimer, piper sandler, raymond james, rbc, redburn, rosenblatt, semianalysis, stifel,
+    summit insights, techinsights, trendforce, truist, wedbush, wells fargo, william blair, wolfe, yole""".split(",")}
 NO_NEWS = re.compile(r"\W*(?:there (?:is|are|was|were) )?(?:no|none|nothing)\b", re.I)       # as the first words
 ALARM = re.compile(rf"\balarm\b[^.;]{{0,30}}?\b([0-3])\b(?![.,]?\d| ?%| {MONTH}| (?:sessions?|days?|weeks?)\b)", re.I)
 
@@ -37,11 +48,6 @@ ALARM = re.compile(rf"\balarm\b[^.;]{{0,30}}?\b([0-3])\b(?![.,]?\d| ?%| {MONTH}|
 # have a card in section 4.
 LIMITS = {"headline": 25, "points": 35, "next": 38, "moves": 44, "stands": 26, "lines": 21, "cards": 38, "news": 26}
 POINTS, NEWS = 4, 5                 # as many of them are shown
-TOP = ("all", "headline", "points", "moves", "stands")      # a text missing here is worth a second try
-MANY = 3                                                    # and so are this many missing ones elsewhere
-UNITS = {"k": 1e3, "thousand": 1e3, "m": 1e6, "mn": 1e6, "million": 1e6, "b": 1e9, "bn": 1e9,
-         "billion": 1e9, "t": 1e12, "tn": 1e12, "trillion": 1e12}
-FIGURE = re.compile(r"(?<![\w.])(\d[\d,]*(?:\.\d+)?)\s?(k|mn?|bn?|tn?|thousand|million|billion|trillion)?\b", re.I)
 
 
 @dataclass(frozen=True)
@@ -50,12 +56,10 @@ class Problem:
     text: str
     what: str
     drop: bool = True           # False: no reason to remove it
+    story: bool = True          # False: the title of its news may not stand in for the sentence either
 
-
-def worth_a_try(found: list[Problem]) -> bool:
-    """A second try costs as much as the first. For the story of one signal it is not worth it."""
-    missing = [p.place.partition("/")[0] for p in found if p.drop or not p.text]
-    return len(missing) >= MANY or any(place in TOP for place in missing)
+    def __str__(self) -> str:
+        return f"{self.place}: {self.what}" + (f" in: {self.text}" if self.text else "")
 
 
 # ------------------------------------------------------------ too much of it
@@ -67,10 +71,10 @@ def tidy(report: Report, words: Words) -> Words:
     “Where we stand” is printed again in later reports and so names no week.
     """
     # Of a share sale the line may repeat the amount: the sale itself is the news.
-    beside = {s.id: _exact(f"{s.reading} {s.fresh}") for s in report.signals if s.id != INSIDERS}
+    beside = {s.id: exact(f"{s.reading} {s.fresh}") for s in report.signals if s.id != INSIDERS}
 
     def new(signal_id: str) -> Callable[[str], bool]:
-        return lambda s: not NO_NEWS.match(s) and not _exact(s) & beside.get(signal_id, set())
+        return lambda s: not NO_NEWS.match(s) and not exact(s) & beside.get(signal_id, set())
 
     def timeless(said: Said) -> Said:
         return replace(said, text=re.sub(rf",?\s*{THIS_WEEK.pattern}(?!['’]),?", "", said.text, flags=re.I))
@@ -89,20 +93,19 @@ def _cut(said: Said, limit: int, good: Callable[[str], bool] = lambda s: True) -
     return Said(" ".join(every[n] for n in kept), news)
 
 
-def _exact(text: str) -> set[float]:
-    """The figures of a text that are no small counts and no years."""
-    values = {digits: float(digits.replace(",", "")) for digits, _ in FIGURE.findall(_plain(text))}
-    return {v for digits, v in values.items() if "." in digits or v >= 100 and not 2015 <= v <= 2040}
-
-
 # ----------------------------------------------------------- what is not true
 
-def problems(report: Report, words: Words, given: str) -> list[Problem]:
-    """`given` is the text the writer worked from; every figure must be in it."""
+def problems(report: Report, words: Words, given: str, proven: Optional[str] = None) -> list[Problem]:
+    """`given` is the text the writer worked from; every figure must be in it.
+
+    `proven` is the part of it that needs no source. An assessment can be wrong, so a sentence about this week has its
+    figures from there or from the news it names.
+    """
     out, known, pool = [], {n.number for n in report.news}, figures(given)
+    sure = pool if proven is None else figures(proven)
     for place, said in words.sentences():
-        def add(what: str, drop: bool = True) -> None:
-            out.append(Problem(place, said.text, what, drop))
+        def add(what: str, drop: bool = True, story: bool = True) -> None:
+            out.append(Problem(place, said.text, what, drop, story))
 
         text = said.text
         for n in said.news:
@@ -119,6 +122,8 @@ def problems(report: Report, words: Words, given: str) -> list[Problem]:
         if FIRST_TIME.search(text) and not any(
                 "first" in f"{n.title} {n.why}".lower() for n in report.news if n.number in said.news):
             add("says “for the first time”, but none of its news does")
+        for call in _nameless(text):
+            add(f"does not name the firm: “{call}”", story=False)
         if place == "news" and not known & set(said.news):
             add("rests on no news item")
         if NOTHING.search(text) and report.signal_moves:
@@ -133,8 +138,14 @@ def problems(report: Report, words: Words, given: str) -> list[Problem]:
             add(what)
         if place.startswith("stands/") and THIS_WEEK.search(text):
             add("later reports print this sentence again, so it cannot say “this week”")
-        for shown in _unknown(text, pool):
+        lost = unknown(text, pool)
+        for shown in lost:
             add(f"figure that was not in the material: {shown}")
+        if place != "headline" and not place.startswith("stands/"):
+            named = figures(" ".join(f"{n.title} {n.why}" for n in report.news if n.number in said.news))
+            for shown in unknown(text, sure + named):
+                if shown not in lost:
+                    add(f"figure that none of its news gives: {shown}")
         longest = _limit(place)
         if len(text.split()) > longest:
             add(f"longer than {longest} words", drop=False)
@@ -151,6 +162,7 @@ def _limit(place: str) -> int:
 def without(words: Words, found: list[Problem]) -> Words:
     """The same words without the sentences that failed. Of a line its sources stay, so the page can name the story."""
     bad = {(p.place, p.text) for p in found if p.drop}
+    hollow = {(p.place, p.text) for p in found if p.drop and not p.story}
 
     def clean(place: str, said: Said) -> Said:
         return Said("") if (place, said.text) in bad else said
@@ -162,11 +174,21 @@ def without(words: Words, found: list[Problem]) -> Words:
         headline=clean("headline", Said(words.headline)).text, points=keep("points"), next=clean("next", words.next),
         moves={i: s for i, s in words.moves.items() if i in CATALOG and (f"moves/{i}", s.text) not in bad},
         stands={i: s for i, s in words.stands.items() if i in CATALOG and s.text and (f"stands/{i}", s.text) not in bad},
-        lines={i: Said("", s.news) if (f"lines/{i}", s.text) in bad else s for i, s in words.lines.items()
-               if i in CATALOG}, news=keep("news"))
+        lines={i: Said("", [] if (f"lines/{i}", s.text) in hollow else s.news) if (f"lines/{i}", s.text) in bad else s
+               for i, s in words.lines.items() if i in CATALOG}, news=keep("news"))
 
 
 # --------------------------------------------------------------- single rules
+
+def _nameless(text: str) -> list[str]:
+    """Calls of analysts without the name of a firm. Each half of a sentence stands for itself."""
+    out = []
+    for part in re.split(r"[;.]\s", text):
+        hit = CALL.search(part)
+        if hit and not any(re.search(rf"\b{re.escape(firm)}\b", part.lower()) for firm in FIRMS):
+            out.append(hit[0])
+    return out
+
 
 def _statuses(report: Report, place: str, said: Said) -> list[str]:
     """Status words must fit the signal the sentence is about."""
@@ -185,36 +207,3 @@ def _statuses(report: Report, place: str, said: Said) -> list[str]:
             allowed.update({signal.status.lower(), (signal.before or signal.status).lower()})
             allowed.update(s.lower() for m in report.moves if m.id == signal.id for s in (m.before, m.after))
     return [f"status “{word}” does not fit" for word in found if not allowed[word]]
-
-
-def figures(text: str) -> list[float]:
-    """Every number of a text, once as written and once with its unit."""
-    out = []
-    for digits, unit in FIGURE.findall(_plain(text)):
-        value = float(digits.replace(",", ""))
-        out += [value, value * UNITS[unit.lower()]] if unit else [value]
-    return out
-
-
-def _unknown(text: str, pool: list[float]) -> list[str]:
-    """Figures of a sentence that the material does not contain.
-
-    Rounding is fine: “about 59%” fits 58.85%. Small counts, years and days of
-    the month are not checked.
-    """
-    out = []
-    plain = re.sub(rf"\b\d{{1,2}} {MONTH}\b|\b{MONTH} \d{{1,2}}\b", " ", _plain(text))
-    for digits, unit in FIGURE.findall(plain):
-        value = float(digits.replace(",", ""))
-        if not unit and (value == int(value) and (value <= 12 or 2015 <= value <= 2040)):
-            continue
-        slack = 0.5 * 10 ** -len(digits.partition(".")[2]) * 1.02
-        factor = UNITS[unit.lower()] if unit else 1.0
-        if not any(abs(value - known) <= slack or abs(value * factor - known) <= slack * factor
-                   for known in pool):
-            out.append(f"{digits}{unit}")
-    return out
-
-
-def _plain(text: str) -> str:
-    return re.sub(r"[−–—~₩$€%×+]", " ", text)

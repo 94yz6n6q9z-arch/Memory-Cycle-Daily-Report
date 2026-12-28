@@ -1,0 +1,47 @@
+"""Numbers in sentences: which ones a text holds, and which of them another text does not know."""
+from __future__ import annotations
+
+import re
+
+MONTH = r"(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*"
+UNITS = {"k": 1e3, "thousand": 1e3, "m": 1e6, "mn": 1e6, "million": 1e6, "b": 1e9, "bn": 1e9,
+         "billion": 1e9, "t": 1e12, "tn": 1e12, "trillion": 1e12}
+FIGURE = re.compile(r"(?<![\w.])(\d[\d,]*(?:\.\d+)?)\s?(k|mn?|bn?|tn?|thousand|million|billion|trillion)?\b", re.I)
+DAY = re.compile(rf"\b\d{{4}}-\d\d-\d\d\b|\b\d{{1,2}} {MONTH}\b|\b{MONTH} \d{{1,2}}\b")
+
+
+def figures(text: str) -> list[float]:
+    """Every number of a text, once as written and once with its unit."""
+    out = []
+    for digits, unit in FIGURE.findall(_plain(text)):
+        value = float(digits.replace(",", ""))
+        out += [value, value * UNITS[unit.lower()]] if unit else [value]
+    return out
+
+
+def unknown(text: str, pool: list[float]) -> list[str]:
+    """Figures of a sentence that the pool does not contain.
+
+    Rounding is fine: “about 59%” fits 58.85%. Small counts, years and dates are not checked.
+    """
+    out = []
+    for digits, unit in FIGURE.findall(_plain(DAY.sub(" ", text))):
+        value = float(digits.replace(",", ""))
+        if not unit and (value == int(value) and (value <= 12 or 2015 <= value <= 2040)):
+            continue
+        slack = 0.5 * 10 ** -len(digits.partition(".")[2]) * 1.02
+        factor = UNITS[unit.lower()] if unit else 1.0
+        if not any(abs(value - known) <= slack or abs(value * factor - known) <= slack * factor
+                   for known in pool):
+            out.append(f"{digits}{unit}")
+    return out
+
+
+def exact(text: str) -> set[float]:
+    """The figures of a text that are no small counts and no years."""
+    values = {digits: float(digits.replace(",", "")) for digits, _ in FIGURE.findall(_plain(text))}
+    return {v for digits, v in values.items() if "." in digits or v >= 100 and not 2015 <= v <= 2040}
+
+
+def _plain(text: str) -> str:
+    return re.sub(r"[−–—~₩$€%×+]", " ", text)

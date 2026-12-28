@@ -36,9 +36,24 @@ on it.
 figure beside it. “For the first time” needs a source that says so. At most
 three sources follow a sentence. Mirae Asset and the Korean analyst targets are
 named as not reachable if only an error came back.
-(10) WRITING ROUNDS — a second one only if a text that matters does not fit.
-Too long or repeated sentences are now cut by code, which saves up to 5 cents.
-- Tests: +44. Failing set identical to the known one.
+(10) TWO READERS — in the fourth preview five sentences said more than their
+sources: one private author on Seeking Alpha had become “two sell-side
+downgrades”, a sum of money stood beside articles on something else. Now the
+model reads every text a second time, claim by claim, against the articles it
+names, and corrects it (src/weekly/editor.py). That takes the place of a second
+version of the whole text and costs the same. Code then holds back a figure that
+no named article gives, and the call of an analyst without the name of the firm.
+(11) ASSESSMENTS — a reason with a figure that does not stand in the evidence is
+left out, and each reason is traced back to its article. That article is in the
+news list, which now takes turns among the signals: SK Hynix's HBM4E alone had
+filled a third of it.
+(12) ANSWER FORM — the service refused the writer's form as too large (third
+preview). It is now the same small one whatever the week brings. If a form is
+refused all the same, the question is asked again without it.
+(13) MIRAE ASSET — since 23 December its page answers visitors from abroad only
+on Korean working days from 7:30 to 18:00. The weekday saver now reads its notes
+in these hours, every day, and the report takes them from there.
+- Tests: +90. Failing set identical to the known one.
 
 # v3.48.0 (2026-12-28) — weekly report, not switched on
 

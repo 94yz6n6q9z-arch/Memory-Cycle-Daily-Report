@@ -23,7 +23,7 @@ from src.analysis import competitor_aggregator
 from src.analysis.signal_scoring import BrokerAction
 from src.config import HAIKU_MODEL
 from src.data.news import NewsItem
-from src.weekly import captive, contracts, dram, report, signals, stories, writer
+from src.weekly import captive, contracts, dram, editor, report, signals, stories, writer
 from src.weekly.before import Before
 from src.weekly.catalog import CAPTIVE, CATALOG, TIER
 from src.weekly.collect import PRICES, Harvest, Log
@@ -233,12 +233,14 @@ class AI:
     scores    piece of a headline → score; else 8 for memory makers and memory words, 1 for others
     price     the answer to the question about a missing contract price; else none was found
     fails     words of a question that gets no answer
+    second    the answer of the second reader, or a function of its question; else every text is right
     """
     MEMORY = re.compile(r"hynix|micron|samsung|dram|hbm|nand|memory|chip", re.I)
 
     def __init__(self, opinions=None, topics=None, events=None, scores=None, report=None, price=None, fails=(),
-                 checks=None):
+                 checks=None, second=None):
         self.opinions, self.topics, self.checks = opinions or {}, topics or {}, checks or {}
+        self.second = second or {"texts": []}
         self.events, self.scores, self.report = events or {}, scores or {}, report
         self.price = price or {"prices": {}, "source": ""}
         self.fails, self.asked, self.batches, self.read = fails, [], {}, {}
@@ -271,6 +273,8 @@ class AI:
     def _answer(self, system, text):
         if system == writer.RULES:
             return "report", self.report(text) if callable(self.report) else self.report or written(text)
+        if system == editor.RULES:
+            return "second", self.second(text) if callable(self.second) else self.second
         if text.startswith("SIGNAL:"):
             return "signal", self._opinion(text)
         if text.startswith("<signal>"):

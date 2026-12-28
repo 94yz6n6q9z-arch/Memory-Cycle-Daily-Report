@@ -29,8 +29,11 @@ GROUPS = ("Samsung", "SK", "KB", "DB", "LS", "iM", "Hyundai Motor")     # would 
 
 
 def broker_name(action: BrokerAction) -> str:
+    return short_name((action.broker_raw_name or action.broker_canonical or "").strip())
+
+
+def short_name(raw: str) -> str:
     """One English name per broker, so two spellings cannot count twice."""
-    raw = (action.broker_raw_name or action.broker_canonical or "").strip()
     name = KOREAN_TO_ENGLISH_BROKER.get(raw, raw)
     for word in (" & Securities", " Securities", " Financial"):
         name = name.replace(word, "")

@@ -65,6 +65,8 @@ def test_an_error_is_shown_without_addresses_and_keys():
 def test_publisher_of_a_search_result():
     assert collect.headline(item("Memory - what next - Reuters", source="Google News (dram)")) \
         == ("Memory - what next", "Reuters")
+    assert collect.headline(item("SK hynix boosts output - 매일경제", source="Google News (hbm)")) \
+        == ("SK hynix boosts output", "Maeil Business")
     assert collect.headline(item("DDR5 - a guide", source="Tom's Hardware RAM")) \
         == ("DDR5 - a guide", "Tom's Hardware RAM")
 
@@ -283,7 +285,7 @@ def sources(monkeypatch):
             results_dates={}, missing_calls="", share_sales=[], analyst_actions=[], price_earnings={}, cash_flow={},
             read_documents=[], beats=[]).items():
         monkeypatch.setattr(collect, name, lambda *a, value=value, **k: value)
-    monkeypatch.setattr(collect, "fetch_documents", lambda period, log: calls.append(period))
+    monkeypatch.setattr(collect, "fetch_documents", lambda period, log, notes: calls.append(period))
     monkeypatch.setattr(collect.dart, "fetch_dart_with_retry", lambda days_back: ({}, {"status": "ok"}))
     return calls
 
@@ -389,23 +391,22 @@ def test_new_documents_are_read_once_and_dated_by_their_list(monkeypatch, tmp_pa
     monkeypatch.setattr(collect.transcript_sources, "_load_seen_urls", lambda: set(seen))
     monkeypatch.setattr(collect.transcript_sources, "_save_seen_urls", lambda urls: (seen.clear(), seen.update(urls)))
     monkeypatch.setattr(collect.digester, "digest_transcript_results", digest_calls)
-    note = {"published_date_iso": "2027-01-08", "listed_date_iso": "2027-01-06"}
-    monkeypatch.setattr(collect.korean_brokers, "fetch_mirae_with_retry", lambda **k: (
-        {"broker": "Mirae", "notes": [{**note, "url": "https://b/1"}, {**note, "url": "https://b/2"}]}, {"status": "ok"}))
+    note = {"title": "SK Hynix", "listed_date_iso": "2027-01-06", "extracted_text": "Text"}
     monkeypatch.setattr(collect.digester, "digest_korean_broker_notes", asked.extend)
     log = Log()
-    collect.fetch_documents(WEEK, log)
+    collect.fetch_documents(WEEK, log, [{"notes": [{**note, "url": "https://b/1"}, {**note, "url": "https://b/2"}]},
+                                        {"notes": [{**note, "url": "https://b/2"}]}, {"notes": []}])
     assert seen == {"https://t/old", "https://t/micron"}
     assert log.health == ["The earnings call of TSMC could not be read. The next report tries again."]
     assert [(n["url"], n["published_date_iso"]) for n in asked[0]["notes"]] == [("https://b/2", "2027-01-06")]
     assert [p.name for p in tmp_path.glob("*/*_GAP.json")] == ["transcript_Micron_2027-01-04_GAP.json"]
-    assert log.down == []
+    assert asked[0]["broker"] == "Mirae Asset Securities"
+    assert log.down == [] and (log.sources[-1].name, log.sources[-1].items) == ("Broker notes of Mirae Asset", 2)
 
-    monkeypatch.setattr(collect.korean_brokers, "fetch_mirae_with_retry", lambda **k: (
-        {"broker": "Mirae", "notes": [], "error": "list page: ReadTimeout"}, {"status": "ok"}))
     log = Log()
-    collect.fetch_documents(WEEK, log)
+    collect.fetch_documents(WEEK, log)              # the page was never open when the saver came by
     assert log.down == ["broker notes (Mirae Asset)"] and log.sources[-1].health == "fail"
+    assert log.health[-1].startswith("The notes of Mirae Asset could not be read. Since 23 December 2026")
 
 
 def test_a_missing_earnings_call_is_named(monkeypatch, tmp_path):

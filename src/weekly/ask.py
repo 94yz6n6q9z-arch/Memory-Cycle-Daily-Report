@@ -29,6 +29,7 @@ from src.fast_tier import _T4_GATE_MEMORY_TERMS as MEMORY_WORK
 from src.weekly.catalog import BY_CODE, CATALOG
 from src.weekly.catalog import PLATEAU          # asked for figures; its status follows from the guidance ledger
 from src.weekly.cost import Meter, text_of
+from src.weekly.figures import exact, figures, unknown
 from src.weekly.layout import day_text
 from src.weekly.model import FIRED, NOT_FIRED, PARTIAL, RANK
 from src.weekly.period import Period
@@ -43,6 +44,7 @@ MAX_TOKENS = 2000
 BRIEFLY = 1000                      # the same in the check of a change, for documents the change does not rest on
 CHECK_TOKENS = 600
 QUOTED = 3                          # words a proof must have at least
+RESTS = 5                           # articles an assessment is traced back to
 
 WEEKLY = """
 
@@ -167,6 +169,7 @@ class Verdict:
     texts: list[str] = field(default_factory=list)      # every reading in full, for the guidance ledger
     asked: bool = True                  # False: nothing new, so the last assessment stands
     held: str = ""                      # why a change that was proposed did not hold
+    rests: list[Story] = field(default_factory=list)    # the articles the reasons come from
 
 
 # ---------------------------------------------------------------- questions
@@ -305,13 +308,42 @@ def _texts_of(reading: dict) -> str:
                                       reading.get("evidence_for_change_vs_yesterday")) if x)
 
 
-def _verdict(reading: dict) -> Verdict:
+def _verdict(signal_id: str, reading: dict, asked: str, items: list[Story]) -> Verdict:
+    """`asked` is the question: a reason with a figure that does not stand in it is left out, for the next reports
+    would repeat it."""
     change = REVERSAL.sub(r"\1", str(reading.get("evidence_for_change_vs_yesterday") or "")).strip()
-    return Verdict(reading["fired_status"], [str(r) for r in reading.get("fired_status_evidence") or []],
-                   "" if change.lower().rstrip(".") in ("none", "n/a", "") else change,
-                   summary=str(reading.get("consensus_direction") or ""),
+    known, reasons, rests = figures(asked), [], []
+    for text in map(str, [reading.get("consensus_direction") or "", *(reading.get("fired_status_evidence") or [])]):
+        lost = unknown(text, known)
+        if lost:
+            logger.warning(f"{signal_id}: left out, no source gives {', '.join(lost)}: “{text}”")
+        rests += [s for s in sources_of(text, items) if s not in rests] if not lost else []
+        reasons.append("" if lost else NUMBERED.sub("", text).strip(" :"))
+    return Verdict(reading["fired_status"], [r for r in reasons[1:] if r],
+                   "" if change.lower().rstrip(".") in ("none", "n/a", "") else change, summary=reasons[0],
                    sources=[str(s) for s in reading.get("evidence_sources") or []],
-                   texts=[_texts_of(reading)])
+                   texts=[_texts_of(reading)], rests=rests[:RESTS])
+
+
+# The reading names its items as “Evidence [14] (12-22): …” or “… (items 1, 2, 5)”. The reader has another list.
+NUMBERED = re.compile(r"\s*\((?:items?|evidence)\s+\d[^()]*\)|\s*(?:\b(?:evidence|items?)\s*)?\[(?:items?\s*)?(\d[\d, ]*)\]"
+                      r"(?:\s*\(\d\d-\d\d\))?", re.I)
+ALIKE = 4                           # words a sentence and its source share at least
+
+
+def sources_of(text: str, items: list[Story]) -> list[Story]:
+    """The items a sentence comes from: those it numbers, else the one that shares its figures or most of its words."""
+    def words(s: str) -> set[str]:
+        return {w for w in re.findall(r"[^\W_]+", s.lower()) if len(w) > 2}
+
+    mine, values = words(NUMBERED.sub("", text)), exact(NUMBERED.sub("", text))
+    rated = [(len(values & exact(f"{s.text} {s.facts}")), len(mine & words(s.text)), s) for s in items]
+    numbers = {int(n) for hit in NUMBERED.finditer(text) for n in re.findall(r"\d+", hit[1] or hit[0])}
+    named = [r for n, r in enumerate(rated, 1) if n in numbers]
+    if named and (not values or any(figure for figure, _, _ in named)):
+        return [s for _, _, s in named]
+    figure, shared, best = max(rated, key=lambda r: (r[0], r[1], r[2].day), default=(0, 0, None))
+    return [best] if figure or shared >= ALIKE and shared * 2 >= len(mine) else []
 
 
 def ask(stories: list[Story], prior: dict[str, str], store: dict[str, Any], period: Period, meter: Meter,
@@ -339,7 +371,7 @@ def ask(stories: list[Story], prior: dict[str, str], store: dict[str, Any], peri
         i.id, proposal(i, prior[i.id], store.get(i.id), items[i.id], first[i.id])) for i in new])
 
     out = {i.id: Verdict(prior.get(i.id, NOT_FIRED), asked=False) for i in ASKED}
-    out |= {i: _verdict(r) for i, r in first.items()}
+    out |= {i: _verdict(i, r, requests[i]["params"]["messages"][0]["content"], items[i]) for i, r in first.items()}
     out |= {i.id: decide(i.id, prior[i.id], first[i.id], _checked(answers[i.id], prior[i.id]), items[i.id]) for i in new}
     if plans:
         out[PLATEAU].texts.append(_texts_of(_read(answers[PLATEAU])))

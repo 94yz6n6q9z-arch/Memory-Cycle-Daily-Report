@@ -6,7 +6,8 @@ import pytest
 
 from src.weekly import store
 from src.weekly.catalog import DRAM, INSIDERS, LABEL, RIVALS, SPREAD
-from src.weekly.check import LIMITS, Problem, figures, problems, tidy, without, worth_a_try
+from src.weekly.check import LIMITS, Problem, problems, tidy, without
+from src.weekly.figures import figures, unknown
 from src.weekly.model import FIRED, PARTIAL, Move
 from src.weekly.words import Said, Words, sentences
 from src.weekly.writer import material
@@ -75,6 +76,39 @@ def test_figures_may_be_rounded_but_not_invented(december):
 
 def test_figures_are_read_with_their_unit():
     assert figures("$1.5bn, ₩4,200,000 and 3%") == [1.5, 1.5e9, 4_200_000, 3]
+    assert unknown("On 2026-12-28, 28 Dec and Dec 27 it was 31.5%, in 2027 the 12 will see 77.", []) == ["31.5", "77"]
+
+
+def test_a_figure_of_this_week_comes_from_its_news_and_not_from_an_assessment(december):
+    """Fourth preview: $1.7 trillion stood in an assessment and beside the numbers of three articles on something else."""
+    report = replace(december[0], news=[replace(n, title="Plans rise to $1.7 trillion" if n.number == 2 else "A fund of $10B",
+                                                why="") for n in december[0].news])
+    given, proven = "Assessment: plans rise to $1.7 trillion. Spot −4.2%.", "Spot −4.2%."
+    wrong = lambda **parts: [(p.place, p.what) for p in problems(report, Words(**{"headline": "", "points": [], **parts}), given, proven)
+                             if p.drop]
+    text = lambda *news: Said("Plans rise to $1.7 trillion, spot fell 4.2%.", list(news))
+    what = "figure that none of its news gives: 1.7trillion"
+    assert wrong(lines={"t4_layoffs": text(2)}) == wrong(stands={"t4_layoffs": text()}) == wrong(headline=text().text) == []
+    for news in ((1,), (1, 3), ()):
+        assert wrong(lines={"t4_layoffs": text(*news)}) == [("lines/t4_layoffs", what)]
+        assert wrong(points=[text(*news)]) == [("points", what)]
+
+
+@pytest.mark.parametrize("text, call", [
+    ("Two sell-side downgrades on 28 Dec cited the narrow beat.", "sell-side"),
+    ("Two analysts downgraded Micron to Sell; Bank of America raised its target.", "Two analysts"),
+    ("Several brokers cut their targets.", "Several brokers"), ("Micron: analysts warn of a peak.", "analysts warn"),
+    ("Two analysts downgraded Samsung.", "Two analysts"),
+    ("Bernstein downgraded Micron on 7 Dec.", ""), ("Samsung Securities: its analysts cut the target.", ""),
+    ("Micron earned 1.1% more than analysts expected.", ""), ("Analyst comments are no guidance.", ""),
+    ("Counterpoint analysts say Samsung will lead.", "")])
+def test_a_call_of_an_analyst_names_the_firm(december, text, call):
+    """Fourth preview: the two sell-side analysts were one private author and an article about him."""
+    given = "1.1 7 28"
+    assert one(december[0], text, given=given) == ([f"does not name the firm: “{call}”"] if call else [])
+    words = Words("", [], lines={"t2_eps_revisions": Said(text, [2])})
+    left = without(words, problems(december[0], words, given)).lines["t2_eps_revisions"]
+    assert left == (Said("") if call else Said(text, [2]))              # nor does the title of the story stand in
 
 
 def test_status_words_must_fit(december, july):
@@ -125,16 +159,6 @@ def test_words_of_the_signal_step_are_pointed_out_but_stay(december):
     wrong, = [p for p in problems(report, replace(words, points=[Said("Micron: this met the reversal condition.")]), "")
               if p.place == "points"]
     assert "reversal condition" in wrong.what and not wrong.drop
-
-
-@pytest.mark.parametrize("places, again", [
-    ([], False), (["next"], False), (["lines/t4_layoffs", "lines/t2_ltas_signed"], False), (["headline"], True),
-    (["points"], True), (["moves/t4_layoffs"], True), (["stands/t4_layoffs"], True), (["next", "news", "news"], True)])
-def test_what_is_worth_a_second_try(places, again):
-    assert worth_a_try([Problem(p, "x", "wrong") for p in places]) is again
-    assert worth_a_try([Problem(p, "", "has no text", drop=False) for p in places]) is again
-    assert not worth_a_try([Problem(p, "x", "too long", drop=False) for p in places])
-    assert worth_a_try([Problem("all", "", "cut off", drop=False)])
 
 
 def test_a_change_and_the_state_of_a_signal_must_have_a_text(december, july):

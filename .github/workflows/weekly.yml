@@ -22,7 +22,8 @@ on:
     # A timer for each hour of the day. GitHub starts them late, by up to 21 hours at the
     # end of 2026, so the first one that begins after Friday 22:00 UTC was often planned
     # for Friday noon. It does the work. The others stop after a few seconds.
-    # On weekdays one of them saves prices and headlines that would be gone by Friday.
+    # On weekdays one of them saves prices and headlines that would be gone by Friday, and one
+    # reads Mirae Asset's notes while its page is open to visitors from abroad (Korean office hours).
     #
     # Do not replace them by one timer for all hours ("17 * * * *"): GitHub keeps only one
     # start of a timer waiting, and what falls due meanwhile is lost. In the test of

@@ -21,6 +21,11 @@ from src.weekly.period import WEEKLY, due, latest
 PREVIEW, SEND = "preview", "send"           # the choices of a start by hand
 SAVER = records.FOLDER / "saver"
 SAVER_FROM = time(10, 30)                   # UTC, when TrendForce has the prices of the day
+# Since 23 December 2026 Mirae Asset answers visitors from abroad only on Korean working days
+# from 7:30 to 18:00. The report is built at the weekend, so its notes are read on weekdays.
+KOREA = timezone(timedelta(hours=9))
+NOTES = SAVER / "notes"
+NOTES_FROM, NOTES_TO = time(7, 35), time(17, 45)
 BUSY = timedelta(hours=2, minutes=45)       # the workflow stops a run after two and a half hours
 UNSURE = timedelta(hours=1)
 SUNDAY_NOON = timedelta(days=1, hours=14)   # after the opening on Friday 22:00 UTC
@@ -33,6 +38,16 @@ class Plan:
     why: str = ""
     alarm: str = ""                         # title of an issue; one title is opened only once
     advice: str = ""                        # its text
+
+
+def day_due(now: datetime) -> bool:
+    return now.weekday() < 5 and now.time() >= SAVER_FROM and not (SAVER / f"{now:%Y-%m-%d}.json").exists()
+
+
+def notes_due(now: datetime) -> bool:
+    korea = now.astimezone(KOREA)
+    return (korea.weekday() < 5 and NOTES_FROM <= korea.time() < NOTES_TO
+            and not (NOTES / f"{korea:%Y-%m-%d}.json").exists())
 
 
 def decide(now: datetime, wish: str = "", cadence: str = "daily", trial: bool = False) -> Plan:
@@ -63,8 +78,10 @@ def decide(now: datetime, wish: str = "", cadence: str = "daily", trial: bool = 
                         alarm=f"Weekly report {period.key}: not sent yet",
                         advice=advice.replace("goes on trying until Monday night", "has stopped trying"))
         return Plan("report", f"the report of {period.key} is due", alarm, advice if late else "")
-    if now.weekday() < 5 and now.time() >= SAVER_FROM and not (SAVER / f"{now:%Y-%m-%d}.json").exists():
+    if day_due(now):
         return Plan("saver", "the prices and headlines of today are not saved yet")
+    if notes_due(now):
+        return Plan("saver", "the broker notes of today are not read yet")
     return Plan(why="the trial is over" if over else f"the report of {period.key} is {state or 'not due'}")
 
 

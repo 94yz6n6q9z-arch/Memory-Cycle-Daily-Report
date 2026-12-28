@@ -127,6 +127,17 @@ def test_what_decided_a_change_is_always_printed():
     assert not {"table", "next week", "n0"} & {n.title for n in news}
 
 
+def test_a_loud_story_does_not_crowd_out_the_others():
+    story = lambda title, score, *signals: stories.Story(title, "S", f"https://a.com/{title}", D("2027-01-06"), signals=list(signals),
+                                                 score=score)
+    loud = [story(f"HBM {n}", 9, "t2_ltas_signed") for n in range(9)]
+    quiet = [story("Stocks", 6, "t1_oem_inventory"), story("Law", 5), story("Both", 6, "t4_layoffs", "t1_oem_inventory")]
+    must = story("Proof", 1, "t2_ltas_signed")
+    news = stories.printed([*loud, *quiet, must], NOW.date(), [must], limit=6)
+    assert sorted(n.title for n in news) == ["Both", "HBM 0", "HBM 1", "Law", "Proof", "Stocks"]
+    assert [n.number for n in news] == [1, 2, 3, 4, 5, 6] and len(stories.printed([*loud, *quiet], NOW.date())) == 12
+
+
 def test_the_price_table_is_evidence_for_the_price_signals():
     from src.weekly import dram
     story = stories.price_table(dram.story(WEEK))

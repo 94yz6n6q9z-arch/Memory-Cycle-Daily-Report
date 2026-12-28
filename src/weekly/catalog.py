@@ -63,7 +63,7 @@ CATALOG = {
         "Long-term contracts (LTAs): buyers lock in memory for three years or more, as they do late in a boom",
         "A long contract is cancelled, or sold-out capacity becomes free"),
     "t2_insider_sales": Entry(
-        "Top managers of the memory makers sell own shares worth more than $1M",
+        "Managers or directors of the memory makers sell own shares worth more than $1M",
         "12 months without a new sale"),
     "t2_pe_compressed": Entry(
         "A very low P/E, the sign of peak profits: under 5 (SK Hynix), 6 (Samsung) or 8 (Micron)",

@@ -33,7 +33,7 @@ from src.weekly.collect import Log, NotYet
 from src.weekly.cost import LimitReached, Meter, is_outage
 from src.weekly.model import Carry, Report
 from src.weekly.period import WEEKLY, Period, latest
-from src.weekly.start import BUSY, PREVIEW, SEND
+from src.weekly.start import BUSY, PREVIEW, SEND, notes_due
 from src.weekly.words import Words
 
 logger = logging.getLogger(__name__)
@@ -72,9 +72,12 @@ def build(period: Period, begun: datetime, meter: Meter, banner: str = "") -> tu
     log = Log()
     before = last_report.last(period.after)
     since = before.carry.collected_at
+    if notes_due(begun):
+        saver.save_notes(begun)
     meter.keep = FOR_SIGNALS
     with booked(meter):
-        harvest = collect.collect(period, since, begun, log, before.known, saver.stories(since))
+        harvest = collect.collect(period, since, begun, log, before.known, saver.stories(since),
+                                  saver.notes(since))
     mobile = dram.fetch_prices(log)
     contracts.update(period.end, meter, log)
     found = stories.read_news(harvest, meter)

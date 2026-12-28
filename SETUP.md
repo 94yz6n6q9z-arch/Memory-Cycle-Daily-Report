@@ -62,7 +62,7 @@ Deep tier `permissions: contents: write` so it can commit `state/digests/` and `
 - *not sent yet*: nothing went out by Sunday noon UTC, or the tries or the money are used up. The text names the last state.
 - *did it arrive?*: the run ended while the email was being sent. There is never an automatic second email. If it did not arrive, start the workflow with `send`.
 
-**Weekday saver.** On weekdays one short start keeps the DRAM prices of the day and the direct news feeds, which would be gone by Friday. No AI, no email.
+**Weekday saver.** On weekdays one short start keeps the DRAM prices of the day and the direct news feeds, which would be gone by Friday. Another reads the notes of Mirae Asset: since 23 December 2026 its page is open to visitors from abroad only on Korean working days from 7:30 to 18:00. Both go to `state/weekly/saver/`. No AI, no email.
 
 **Every December.** Add the market holidays of the coming year in `src/weekly/period.py` and the known dates in `src/weekly/calendar.py`. The report says so when a list runs out.
 

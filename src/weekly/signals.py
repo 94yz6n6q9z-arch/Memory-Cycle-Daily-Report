@@ -172,7 +172,8 @@ def _read(verdict: ask.Verdict, period: Period) -> Found:
     """A change is dated by the item that decided it, if that is from the period."""
     item = verdict.decided_by
     day = item.day if item and period.contains(item.day) else period.end
-    note = Note(" ".join([verdict.summary, *verdict.reasons]).strip(), verdict.change)
+    sentences = [t if t.endswith((".", "!", "?")) else f"{t}." for t in (verdict.summary, *verdict.reasons) if t]
+    note = Note(" ".join(sentences), verdict.change, verdict.rests)
     reason = verdict.change or verdict.summary
     return Found([Step(day, verdict.status, reason, verdict.reversal)], note=note, decided_by=item)
 

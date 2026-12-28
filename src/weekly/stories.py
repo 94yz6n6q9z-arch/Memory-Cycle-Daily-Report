@@ -11,6 +11,7 @@ import logging
 import re
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
+from itertools import zip_longest
 from pathlib import Path
 from typing import Any, Iterable, Sequence
 
@@ -217,13 +218,22 @@ def from_results(harvest: Harvest, last: date) -> list[Story]:
 # ------------------------------------------------------------ for the writer
 
 def printed(stories: list[Story], until: date, must: Sequence[Story] = (), limit: int = PRINTED) -> list[News]:
-    """The numbered news of the report: what decided a change first, then the best.
+    """The numbered news of the report: `must` first, then the best on every signal in turn.
 
+    In the fourth preview a third of the list told one story, SK Hynix's new HBM4E, and what the assessments of other
+    signals rested on was missing.
     `until` is the day of collection. All stories were first seen after the last
     report. Some are older, such as a call whose text came out late; they keep their date.
     """
-    first = [s for n, s in enumerate(must) if s.url and s not in must[:n]]
-    rest = [s for s in stories if s.printable and s.day <= until and s not in first]
+    rest = [s for s in stories if s.printable and s.day <= until]
     rest.sort(key=lambda s: (s.score, bool(s.signals), s.day), reverse=True)
-    chosen = sorted((first + rest)[:limit], key=lambda s: s.day, reverse=True)
+    lanes: dict[str, list[Story]] = {}
+    for s in rest:
+        for signal_id in s.signals or [""]:
+            lanes.setdefault(signal_id, []).append(s)
+    chosen: list[Story] = []
+    for s in [s for s in must if s.url] + [s for turn in zip_longest(*lanes.values()) for s in turn if s]:
+        if s not in chosen and len(chosen) < limit:
+            chosen.append(s)
+    chosen.sort(key=lambda s: s.day, reverse=True)
     return [News(n, s.title, s.source, s.url, s.day, s.signals, s.note) for n, s in enumerate(chosen, 1)]
