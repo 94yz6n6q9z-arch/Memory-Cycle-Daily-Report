@@ -1,6 +1,6 @@
 # Weekly report plan
 
-*Status 28 December 2026: step 1 is live on `main` (v3.47.1), and so is the silent test of step 2 (v3.47.2). The weekly report itself (steps 3 and 4) is built and tested on the branch `weekly-migration` and waits for your look at two samples. Nothing weekly is live, and the daily report keeps running as before. All line numbers refer to `main` at `1a8d299` (v3.47.0). Your answers set the frame: cost comes first, one weekly run, no alerts, research twice a year, and no compromise on the assessment.*
+*Status 28 December 2026: step 1 is live on `main` (v3.47.1), and so is the silent test of step 2 (v3.47.2). The weekly report itself (steps 3 and 4) is built and tested on the branch `weekly-migration`. Its page has the format of the daily email, and two samples wait for your look. Nothing weekly is live, and the daily report keeps running as before. All line numbers refer to `main` at `1a8d299` (v3.47.0). Your answers set the frame: cost comes first, one weekly run, no alerts, research twice a year, no compromise on the assessment, and the email keeps its format.*
 
 **Contents:** 1 Summary · 2 Decisions · 3 Where the money goes · 4 Core elements to change · 5 What you lose, what stays · 6 Weekly or daily: one setting · 7 Why the report comes late, and the fix · 8 What happened in October · 9 Faults to repair · 10 Audit of every daily assumption · 11 How the weekly run works · 12 The weekly report · 13 Steps, tests, switch, way back · 14 Risks · 15 Test baseline · 16 Corrections and open points
 
@@ -14,12 +14,12 @@
 |---|---|---|
 | Today: daily report, research every quarter | about $15 | |
 | Weekly schedule only, nothing else changed | about $6 | 39% |
-| **This plan**, same AI models as today | about $3.65 | 1/4 |
-| **The same, with research calls at half price** (from April) | about $2.95 | 1/5 |
-| Optional: newer small model, only for sorting headlines | about $2.60 | between 1/5 and 1/6 |
+| **This plan**, same AI models as today | about $3.75 | 1/4 |
+| **The same, with research calls at half price** (from April) | about $3.05 | 1/5 |
+| Optional: newer small model, only for sorting headlines | about $2.70 | between 1/5 and 1/6 |
 | Daily again one day, all savings kept | about $7 | 45% |
 
-*Estimates from run logs at the list prices of 27 December 2026, before tax. Research is counted at every six months, except in the first line.*
+*Estimates from run logs at the list prices of 27 December 2026, before tax. Research is counted at every six months, except in the first line. The three lines of this plan include about $0.10 a month for the page in the format of the daily email, because it has a text for every signal.*
 
 The schedule alone is not enough. The rest comes from not paying for text nobody uses and for questions already answered. The models and rules that judge the signals stay the same (section 3.3).
 
@@ -31,6 +31,7 @@ The schedule alone is not enough. The rest comes from not paying for text nobody
 4. The news steps, which today cost more than writing the report, become at least 80% cheaper.
 5. Research runs on 1 April and 1 October.
 6. One setting switches between weekly and daily.
+7. The email keeps its format: same order, headings, colours, boxes, tables and words (section 12).
 
 **What you lose:** mostly speed. A signal change reaches you after 2.6 days on average, 5 at most (section 5).
 
@@ -42,7 +43,7 @@ The schedule alone is not enough. The rest comes from not paying for text nobody
 
 ## 2. Decisions
 
-**Settled by your answers:** step 1 is live · the silent test of step 2 is running · the weekly report is built, with two samples · cost first · everything weekly · no alerts · research every six months · faults get repaired · report early in the morning · a way back to daily.
+**Settled by your answers:** step 1 is live · the silent test of step 2 is running · the weekly report is built, with two samples · cost first · the email keeps its format · everything weekly · no alerts · research every six months · faults get repaired · report early in the morning · a way back to daily.
 
 | # | Still open | My recommendation | If you choose otherwise |
 |---|---|---|---|
@@ -50,12 +51,12 @@ The schedule alone is not enough. The rest comes from not paying for text nobody
 | 2 | Keep today's AI models everywhere? | Yes. In a test, a cheaper model gave other answers on four signals | The newer small model, only for sorting headlines, saves about $0.30 a month more |
 | 3 | Keep a free weekday saver? One or two minutes a day: no AI, no paid proxy, no email. It stores the DRAM spot price and the headlines of the direct news feeds | Yes | About four of five DRAM prices are lost for good, because the page shows only the latest one. So is about a tenth of the useful news |
 | 4 | Report on Saturday, covering Friday close to Friday close? | Yes | Another day is a small change |
-| 5 | Is the format of the samples right, and may the two trial weekends start? | Yes. First one preview without email, then two emails marked TRIAL next to the daily report, about $1.40 in all | Wording, order and length are small changes. The trials wait for them |
+| 5 | Is the format of the samples right, and may the two trial weekends start? | Yes. First one preview without email, then two emails marked TRIAL next to the daily report, only to the mailbox they are sent from. About $1.40 in all | Wording, order and length are small changes. The trials wait for them |
 | 6 | Repair the faults of section 9 in the daily report as well? | No. The weekly report has these repairs, and the daily one ends with the switch | I bring them over one by one, and those marked ◆ only after a before/after for you |
 
 **Defaults I will apply unless you object**
 
-- Detail cards only for signals that moved, are partially fired or are close to a trigger. The others get one line each.
+- The page keeps the format of the daily email. Section 12.2 lists what differs on purpose; each point can be undone.
 - A phase change needs two different trading days, in both directions. Today entering Phase 5 needs two runs, which can fall on the same day, and leaving it needs one.
 - Repairs that can move a signal come with a before/after for you before they go live. For the weekly report the trial weekends show it: every status that differs from the daily report, with the reason.
 - If the writing step fails, the report is held and retried. It is never sent half-empty.
@@ -99,7 +100,7 @@ The schedule alone is not enough. The rest comes from not paying for text nobody
 | K6 | Finnhub key in the documents step | part of the proxy bill | One line |
 | K7 | Cost meter and cap | keeps it that way | Section 3.4 |
 
-K1 to K5 add up: $14.96 today, $2.94 after all five.
+K1 to K5 add up: $14.96 today, $2.94 after all five. The page in the format of the daily email adds about $0.10, two to three cents a report.
 
 K3 and K4 are worth more while the report is still daily, about $4.40 and $1.40 a month. That is why they come before the weekly switch.
 
@@ -165,7 +166,7 @@ Invoices. The estimates come from logs and prompt sizes. With other assumptions 
 | 5 | "Already done?" checks | Once per calendar day | Once per report week | `fast_tier.yml:209–231`, `deep_tier.yml:153–173` · rows G1–G4 |
 | 6 | News steps | Ten headlines per call, full price, long answers | 50 per call, half price, short answers, each story once | K3 · rows L1–L7 |
 | 7 | 25 signal checks | Every question is asked again in every run | Same questions and model; a signal without news keeps its status, a change is read twice | K4 |
-| 8 | Text and layout | "Today", "yesterday", new-event labels | The week: what moved, from what to what, with dates | Rows P1–P12, E1–E12, H1–H5 |
+| 8 | Text and layout | "Today", "yesterday", new-event labels | The same page, worded for the week: what moved, from what to what, with dates | Rows P1–P12, E1–E12, H1–H5 |
 | 9 | Research | Every quarter | 1 April and 1 October | `context_length_research.yml:36`, `inference_arch_research.yml:37` · row W8 |
 | 10 | Switch | None | `REPORT_CADENCE`: `weekly` or `daily` | Section 6 |
 | 11 | Safety | A blocked run looks successful; the email goes out before the state is saved | A missing report shows as a failure; save first, then send; cost meter | F1, F11, K7 |
@@ -181,6 +182,7 @@ Invoices. The estimates come from logs and prompt sizes. With other assumptions 
 | **Stock prices** | Nothing lost: every close of the week is available afterwards | Price history |
 | **DRAM spot price** | Nothing lost with the free saver. Without it there is one price a week; in 3 of 30 past weeks the price matrix would have shown another column | The page shows only the latest price |
 | **News** | Most of the week is covered. 123 of 145 news events came from Google searches, which can look back a full week. The direct feeds hold only about two days; the saver covers them | Mid-November to 26 December |
+| **Length of the email** | About half the text, with shorter rules and every story once. Gmail cuts emails off at 102 KB; the daily one has 176 KB, the weekly one about 92 KB | Email of 26 December, both samples |
 | **Quiet days** | No loss. 86% of the daily signal checks had nothing new to judge | 36 runs |
 | **Scenario probabilities and texts** | Updated once a week instead of daily | |
 
@@ -240,7 +242,7 @@ The old daily path keeps its present start times. The new path's own daily mode 
 
 ## 9. Faults to repair
 
-All of these are in the daily report today, except F1, which is repaired. **The weekly report is built without them**, with two exceptions: the SEC feeds stay out for now (F14), and it takes over the wrong status of F21 as its starting point. Repairs marked ◆ can move a signal, and the trial weekends show you each such difference. The steps are those of section 13. F23 to F27 came to light while building.
+All of these are in the daily report today, except F1, which is repaired. **The weekly report is built without them**, with two exceptions: the SEC feeds stay out for now (F14), and it takes over the wrong status of F21 as its starting point. Repairs marked ◆ can move a signal, and the trial weekends show you each such difference. The steps are those of section 13. F23 to F32 came to light while building.
 
 | # | Fault | Evidence | Repair | Step |
 |---|---|---|---|---|
@@ -248,19 +250,19 @@ All of these are in the daily report today, except F1, which is repaired. **The 
 | F2 | ◆ **Analyst revisions are counted again every day, and the rule meant to act on the total never works.** Each run adds one more point for the same monthly reading (`src/analysis/signal_scoring.py:444–481`). The rule looks for field names the score does not contain (`src/analysis/computed_verdicts.py:82`), and its test uses the same wrong names | 210 of 301 stored entries are repeats. Micron stands at −21 against a limit of −15, all from one December reading. Since 21 December the email shows Micron as "FIRED" in section 5b and "Partially fired" in the signal table | **In this order:** one entry per ticker, month and direction; clean the stored repeats; then repair the rule. The other way round, the signal would fire falsely | 3 |
 | F3 | ◆ **Contract-price extraction crashes.** Two built-in press releases lack a date field (`src/fast_tier.py:2027–2059`) | 35 of 36 runs. Last contract signal: 8 August. The forecast in use dates from 31 March and says +57.5% a quarter. The one of 27 November says +10–15% for the fourth quarter and +3–8% for the first of 2027. With it, today's spot price gives "Fired" instead of "Partially fired" | Handle missing dates; re-read the missed press releases | 3 |
 | F4 | ◆ **The per-signal step never sees the previous status.** It reads field names that are not in the saved file (`src/fast_tier.py:929–932`) | "Unknown" in all 4,151 verdicts | Read the right fields; compare a few days before and after | 3 |
-| F5 | ◆ **October capex calls never reached the capex ledger.** Documents are read for two days only (`src/fast_tier.py:508`), and the outage covered those days | The documents exist in `state/digests/`. The ledger still shows 7 August for Microsoft and Meta, 11 August for Amazon, 22 July for Alphabet. In October Microsoft lowered its plan from $175B to $170B and Amazon kept $220B. The signal "cloud spending levelling off" may therefore go from "Partially fired" to "Fired" | Re-read the stored documents once; then read "since the last report" | 3 |
+| F5 | ◆ **October capex calls never reached the capex ledger.** Documents are read for two days only (`src/fast_tier.py:508`), and the outage covered those days | The documents exist in `state/digests/`. The ledger still shows 7 August for Microsoft and Meta, 11 August for Amazon, 22 July for Alphabet. In October Microsoft lowered its plan from $175B to $170B and Amazon kept $220B. The signal "cloud spending levelling off" may therefore go from "Partially fired" to "Fired". SK Hynix's results of 28 October were never read either, so "profit miss, outlook kept" still rests on those of 29 July. It would stay on: the beat was about 8%, and the rule asks for 10% | Re-read the stored documents once; then read "since the last report" | 3 |
 | F6 | ◆ **The evidence store and the report disagree on two signals.** The store is written before the fixed rules run (`src/fast_tier.py:1076`, rules at `:1111` and `:1312`) | 26 December: competitor "Partially fired" in the store, "Fired" in the report; DRAM price "Not fired" and "Partially fired" | Apply all rules first, then save once | 3 |
 | F7 | **DRAM forecasts for 2027 cannot be recorded.** The prompt allows only the four quarters of 2026 (`src/analysis/llm_summarizer.py:3261`) | Read in code; hidden by F3 today, and it matters from January on | Build the list from the date | 3 |
 | F8 | **The event calendar is empty.** The hand-kept list ends on 24 September (`src/config.py:2432–2536`) | "0 upcoming events" in all 36 runs | Fill 2027; take earnings dates from Finnhub, which the code now discards (`src/data/finnhub.py:97–121`) | 4 |
 | F9 | **The cycle chart draws Phase 5 wrongly.** The base-case line runs backwards, from today to a "peak" dot in June drawn at today's price (`src/analysis/chart_generator.py:424–440`, `:534–551`) | Confirmed by rendering it from the saved state | A new chart: one year of closes with the expected low of each scenario | 4 |
 | F10 | **News sorting is cut off.** The answer hits its length limit | 26 of 36 runs | Solved by the leaner step (K3) | 2 |
 | F11 | **The email goes out before the state is saved** (`fast_tier.yml:380`, `:468–482`). If saving fails, the next run sends again | Read in code | Save "sending" first, then send, then save "sent" | 3 |
-| F12 | **Prices can be read while US markets are open.** The code does not check | 34 of 180 runs fell in US trading hours, 11 of 14 in November. On 22 December the email gave Applied Materials −7.4% in the middle of trading; the close was −5.6% | Closing prices only | 3 |
+| F12 | **Prices can be read while US markets are open.** The code does not check | 34 of 180 runs fell in US trading hours, 11 of 14 in November. On 22 December the email gave Applied Materials −7.4% in the middle of trading; the close was −5.6%. The email of Saturday 25 July showed the US closes of Thursday without saying so | Closing prices only | 3 |
 | F13 | **Forward P/E values arrive but get lost.** The code looks them up by ticker in a list kept by company name (`src/fast_tier.py:592–595`). The signal stays "Fired" from memory | All 36 runs. The values are in the run logs, and with them the status is "Fired" as well | Look them up by name | 4 |
 | F14 | **SEC filing feeds are refused.** Probable cause: requests go out without the contact details the code prepared (`src/data/news.py:182–186`, `:356`) | 6 feeds, all 36 runs | Send the prepared header with an address you choose | Optional |
 | F15 | **Placeholders crowd out documents.** Each run writes "nothing new" files per company (`src/analysis/digester.py:1051–1094`) | 13 of the last 14 documents | Keep only the newest per company | 3 |
 | F16 | **Base and bull scenarios show 0%.** The price (−58.9% from the high) is already below their expected lows (−57.5% and −50%) | 26 December | Say "already passed" instead of 0%. Whether to move the levels is your call | 4 |
-| F17 | Smaller items: LPDDR contract history is never saved (`fast_tier.yml:448`); ties between competitor figures are broken at random (`src/analysis/competitor_aggregator.py:200`, `:205`) ◆; no Korean holiday calendar (`src/data/prices.py:146–167`); a failed overnight job is silent | LPDDR file absent from `data/`; 25 December prices flagged stale because Korea was closed | One small fix each | 3 |
+| F17 | Smaller items: LPDDR contract history is never saved (`fast_tier.yml:448`); ties between competitor figures are broken at random (`src/analysis/competitor_aggregator.py:200`, `:205`) ◆; no Korean holiday calendar (`src/data/prices.py:146–167`); a failed overnight job is silent; wrong dates in the text | LPDDR file absent from `data/`; 25 December prices flagged stale because Korea was closed; Micron's results of 17 December dated the 21st, SK Hynix's of 29 July dated 27 August | One small fix each | 3 |
 | F18 | **Reports arrive hours late** (section 7) | 9.4 hours in the middle case since mid-November, 20.7 at worst | Hourly start attempts | 1 test (running), 3 built |
 | F19 | **The documents step lacks the Finnhub key** and therefore loads every company through the paid proxy (`deep_tier.yml:218–231`) | Key missing in 35 of 35 logs; 17 or 18 pages a night | Add the key | 2 |
 | F20 | **The warning for missing earnings transcripts never runs.** Its code landed inside a description text (`src/data/transcript_sources.py:1455–1475`), and its test only checks that the words are in the file | In none of 72 logs | Move it into the code; test it with a missing transcript | 3 |
@@ -271,6 +273,11 @@ All of these are in the daily report today, except F1, which is repaired. **The 
 | F25 | **A wrong figure for the profit at risk from rivals.** The text of the email gives about 11.5%; its own table adds up to 32.5% | 18 to 26 December | The figure comes from the table, in code | 4 |
 | F26 | **An earnings call is ticked off before the AI has read it** (`src/data/transcript_sources.py:1600–1605`). If the AI fails, that call is never read again | Read in code | Tick it off only once it has been read | 3 |
 | F27 | ◆ **Broker notes carry the day they were read, not the day they came out** (`src/data/korean_brokers.py:354`, `:503`), and are read again on the following days | 24 of 27 notes were read more than once, up to four times, each time with a new date. That feeds the double counting in F2 | Take the date from the list of notes; read each note once | 3 |
+| F28 | **Tier 3 is counted out of five, but it has six signals** (`src/analysis/llm_summarizer.py:280`) | 26 December: "T3: 2/5 fired" above a table with six | Count the list itself | 4 |
+| F29 | **The sanity check of the HBM card always reports "0 items" of substitution news.** It reads a field that no code fills (`src/fast_tier.py:673`) | Every report | Show only the two signs that have data | 4 |
+| F30 | ◆ **The US-listing card shows wrong facts.** Any later news overwrites the pricing day and the size (`src/analysis/adr_aggregator.py:188–195`). Purchases and sales by Micron's managers count as insider sales at SK Hynix, without the 90-day limit the email names (`:197–203`, `:230–233`). Estimates typed in before the filing still stand beside them | The saved size went from $26.5B to $29B, $93.5B and $26B; $26.5B is right. "Insider sales $17.4M" are a purchase of $3.4M and a sale at Micron of $14.0M | Filing, demand and status only; insider sales at SK Hynix within 90 days. One part falls to "Not fired", the signal stays "Fired" | 4 |
+| F31 | ◆ **Korean brokers get the lowest weight.** The price table gives short names ("미래에셋"), the list of weights only knows the full ones (`src/config.py:1516–1535`, `src/analysis/signal_scoring.py:102–127`) | A cut by Mirae Asset counts once instead of three times. In 169 past runs no status would have been different | Translate the short name first | 3 |
+| F32 | **The rivals card names other limits than the code uses,** 50% and 70% for Samsung's share of NVIDIA's HBM4 (`src/email_module/template.py:889–890`) instead of 25% and 50% (`src/analysis/competitor_aggregator.py:318–328`). The market shares in it were typed in on 22 May and have not changed since | Read in code and in the saved file | The card says what the code does, and from when the shares are | 4 |
 
 ---
 
@@ -407,28 +414,28 @@ The internal field `evidence_for_change_vs_yesterday` keeps its name. Many tests
 
 | # | Where | Now | Weekly |
 |---|---|---|---|
-| E1 | `src/email_module/template.py:223`, `src/fast_tier.py:1702`, `src/email_module/sender.py:49` | "Memory Cycle Daily Brief" in title, subject and plain text | "Memory Cycle Weekly, 25 Dec: no signal changed" |
-| E2 | `template.py:135` | Time of the run | Week covered, "prices as of", coverage |
-| E3 | `template.py:247–301` | Banners only for changes in the last 24 hours, at most four | Replaced by the "signals that moved" table; the tape alarm stays on top |
-| E4 | `template.py:333` | "Position moves day-to-day" | "vs last week" |
-| E5 | `template.py:346` | "Tier indicators — daily status" | "Scoreboard, vs last report" |
-| E6 | `template.py:508–577`, `:971`, `:1318` | "NEW TRIGGER EVENT", "No new trigger events today", "No new developments today" | Drop; a quiet signal gets one line |
-| E7 | `template.py:1639`, `:1692`, `:2016`, `:2072` | "Today's score", "TODAY" | "As of Friday", with last week's value |
-| E8 | `template.py:1189–1197`, `src/analysis/adr_aggregator.py:281` | ADR text still "expected June–July 2026" | Correct, or hide while nothing is pending |
-| E9 | `template.py:3558–3561` | "New broker actions today" | "Analyst moves this week", dated |
-| E10 | `template.py:454–471` | Full source table for this run | Short coverage line; details only for problems |
-| E11 | `template.py:341`, `:2269`, `:2885–2890` | Charts sit inside the email text. The code's own note says Gmail cuts messages above about 102 KB (`chart_generator.py:463–469`); the cycle chart alone is about 170 KB | Two charts as inline images. The samples have 59 and 68 KB of text; a test keeps it below 95 KB |
-| E12 | `template.py:273–295` | Capex downgrade shown as late-cycle progress when the plateau signal is active | Keep, also in the weekly table |
+| E1 | `src/email_module/template.py:223`, `src/fast_tier.py:1702`, `src/email_module/sender.py:49` | "Memory Cycle Daily Brief" in title, subject and plain text | "Memory Cycle Weekly Brief". The subject names the week and how many signals changed |
+| E2 | `template.py:135` | Time of the run | Week covered, "prices as of", sources that were not reached |
+| E3 | `template.py:247–301` | Banners only for changes in the last 24 hours, at most four | The same boxes for the changes of the week, at most four; the tape alarm stays on top |
+| E4 | `template.py:333` | "Position moves day-to-day" | The note says how the phases are placed |
+| E5 | `template.py:346` | "Tier indicators — daily status" | "Tier indicators — weekly status" |
+| E6 | `template.py:508–577`, `:971`, `:1318` | "NEW TRIGGER EVENT", "No new trigger events today", "No new developments today" | The same labels, worded for the week |
+| E7 | `template.py:1639`, `:1692`, `:2016`, `:2072` | "Today's score", "TODAY" | The score at the end of the week, with that of the last report |
+| E8 | `template.py:1189–1197`, `src/analysis/adr_aggregator.py:281` | ADR text still "expected June–July 2026" | The stage from the saved data: "Done, the shares trade" |
+| E9 | `template.py:3558–3561` | "New broker actions today" | "New broker actions this week", dated |
+| E10 | `template.py:454–471` | Full source table for this run | All sources counted; a row only for those that failed or came back empty |
+| E11 | `template.py:341`, `:2269`, `:2885–2890` | Charts sit inside the email text. The code's own note says Gmail cuts messages above about 102 KB (`chart_generator.py:463–469`); the cycle chart alone is about 170 KB | Five pictures travel with the email. The samples have 92 KB of text; the program keeps it below 95 KB |
+| E12 | `template.py:273–295` | Capex downgrade shown as late-cycle progress when the plateau signal is active | Kept, with its own box |
 
 ### 10.10 Charts
 
 | # | Where | Issue | Treatment |
 |---|---|---|---|
-| H1 | `src/analysis/chart_generator.py:424–440`, `:534–551` | Phase 5 base line runs backwards (F9) | New chart: one year of closes, with the expected low of each scenario |
-| H2 | `:583`, `:755`, `:865`, `:1324` | "TODAY", "current" | No such words; the last point carries its value |
-| H3 | `:938` | Fixed text "spot peaked early Feb 2026" | New DRAM chart, drawn from the data alone |
-| H4 | `:997–1007` | The captive-ratio chart keeps no history | One line of text with the value; the history is kept (R8) |
-| H5 | `:61–103`, `src/fast_tier.py:1530` | A one-year chart is drawn but never shown | Stop drawing it |
+| H1 | `src/analysis/chart_generator.py:424–440`, `:534–551` | Phase 5 base line runs backwards (F9) | Redrawn with the same five phases. Phase 5 begins at the high, and the low of each scenario is a bar |
+| H2 | `:583`, `:755`, `:865`, `:1324` | "TODAY", "current" | "now", with value and date |
+| H3 | `:938` | Fixed text "spot peaked early Feb 2026" | Redrawn from the data alone |
+| H4 | `:997–1007` | The captive-ratio chart keeps no history | Matrix and spectrum bar stay. The history is kept (R8), and the card names the last score |
+| H5 | `:61–103`, `src/fast_tier.py:1530` | A one-year chart is drawn but never shown | Not drawn |
 
 ### 10.11 Alerts
 
@@ -554,55 +561,54 @@ If a report is missed, the next one covers two weeks and says so.
 
 ## 12. The weekly report
 
+The page has the format of the daily email: order and section numbers, headings, colours, boxes, tables, badges and words. It was built next to the real email of 26 December and the format decisions noted since May. A test compares style rules, headings and signal names with the daily template, so the two cannot drift apart unnoticed.
+
 ### 12.1 Page order
 
-1. **Header.** Week covered, "prices as of", sources that could not be reached.
-2. **The week in brief.** Five to eight sentences: what changed, why it matters, what did not change.
-3. **Scoreboard vs last report.** Phase, tape alarm, tier counts, three scenarios, each with last week's value.
-4. **Signals that moved.** From → to, date, evidence, reversal text for downgrades. Price-based moves that reversed within the week are listed too.
-5. **Prices.** Week first, then 1 month, 3 months, 1 year; largest single days with dates.
-6. **DRAM spot and contract.** Matrix with last week's position.
-7. **Detail cards.** Only signals that moved, are partially fired, or are close to a trigger. All others one line each.
-8. **News by theme.** Dated, repeats merged, linked to signals.
-9. **Analyst moves.** The week's changes and the running score.
-10. **What to watch next.** Next week's dates, distance to each trigger, what would reverse each fired signal.
-11. **Data health and cost.** One line each, longer only when something is wrong.
+1. **Header.** Week covered, "prices as of", holidays, sources that could not be reached.
+2. **Boxes.** The tape alarm, then one box for each change of the week, at most four. Relative strength, profit estimates and the end of the spending boom keep boxes of their own.
+3. **Executive summary.** Phase and tier counts, the changes, the base case, the three cases, the anchor, and one paragraph of five to eight sentences with links to the sections.
+4. **§1 Performance overview.** The price table and the largest single days.
+5. **§2 Where we stand in the cycle.** The chart with its five phases and the lists of fired signals. New: what is closest to a change.
+6. **§3 Tier indicators, weekly status.** Every signal with its rule, status, figures, news and links.
+7. **§4 Top 8 indicators, deep dive.** The same eight cards in the same order, with both matrices, the spot chart and the spectrum bar.
+8. **§5 Latest news.** By theme, each story once, with its signals.
+9. **§5b EPS Revisions Watch.** Points per stock and the broker actions of the week.
+10. **§6 Calendar of events.** Ninety days, with the signals each date informs. New: what to watch first.
+11. **§7 Data source assessment**, and the cost of the report.
 
-A quiet week shortens parts 2, 4, 7 and 8. It does not fill them. In the past, 8 of 27 weeks had no signal change.
+A quiet week gets fewer sentences, not filler. In the past, 8 of 27 weeks had no signal change.
 
-### 12.2 Layout example
+### 12.2 What differs on purpose
 
-The short form of the quiet sample, week ending Friday 25 December 2026. The samples show the whole page.
+| Daily email | Weekly report | Why |
+|---|---|---|
+| Subject with the date only | The week and the number of changes | You see in the inbox whether something moved |
+| 176 KB of text, 24-hour changes | About 92 KB, shorter rules and texts, changes of the week with their dates | Gmail cuts emails off at 102 KB |
+| Wide tables, squeezed on a phone | On a computer the same tables; on a phone each row becomes a block | Readable without zooming |
+| Columns 1D and 1W | 1W, and a line with the largest single days | One day says little about a week |
+| Four charts inside the text | Five pictures sent along with the email | Gmail does not show pictures built into the text |
+| Spectrum bar made of text | The same bar as a picture | Its labels were cut off on a phone |
+| Phase 5 of the cycle chart begins in the future | It begins at the high | F9 |
+| Lists for Tier 1, Tier 2 and the signals to watch | One more for Tiers 3 and 4 | They confirm the decline that has begun |
+| Tier 3 counted out of five | Out of six | F28 |
+| Sanity check with three signs | With two | F29: the third never had data |
+| A row for each of 161 sources | All counted, a row only for those with a problem | Length |
 
-> **Memory Cycle Weekly, 25 Dec: no signal changed**
+### 12.3 The top of the quiet sample
+
+> **Memory Cycle Brief — week to Fri 25 Dec: no signal changed**
 >
-> Prices as of Thu 24 Dec (Korea and US closed Friday)
+> Week ending Friday, December 25, 2026 · since the last report of Fri 18 Dec · prices as of Thu 24 Dec
 >
-> **No signal changed this week.**
-> - Phase 5 since 8 August
-> - Tape alarm SELL since 31 July
-> - SK Hynix ₩1,178,000: −3.8% on the week, −58.9% from the June high
-> - DRAM spot $49.17: −4.2% on the week. The weekly average is 17.7% below its 12-week high (last week 13.3%)
+> 🛑 **TAPE CIRCUIT BREAKER — LEVEL 3: SELL**
+> Cycle peak ₩2,862,938 on 22 Jun; last close ₩1,178,000 (24 Dec) = **−58.9%** from peak
 >
-> **Near a trigger:** the DRAM price matrix moves to its last column at −20%
+> **We are currently in Phase 5 (Decline since 8 Aug).** T1: 5/6 fired (2 partial) | T2: 7/7 fired (1 partial) | T3: 2/6 fired (1 partial) | T4: 1/4 fired (1 partial)
 >
-> **Next:** dates for the coming week, from the refilled calendar
-
-### 12.3 Keep, merge, drop
-
-| Daily section | Weekly |
-|---|---|
-| Top banners | Keep the tape alarm; merge the rest into "signals that moved" |
-| Executive summary | Keep, rewritten for the week |
-| §1 Performance table | Keep, week first, plus largest days |
-| §2 Cycle chart | Replaced: one year of SK Hynix closes, with the expected low of each scenario |
-| §3 Tier table | Merge into scoreboard and "signals that moved" |
-| §4 Top 8 detail cards | Keep only for moved, partially fired or near-trigger signals |
-| §5 News | Keep, by theme, dated, repeats merged |
-| §5b EPS revisions | Merge into "analyst moves" |
-| §6 Calendar | Promote to "what to watch next" |
-| §7 Source table | Shrink to one line; details only for problems |
-| "New trigger event" labels, "no new developments today" | Drop |
+> *No new trigger events this week.* The last change was on Tue 15 Dec
+>
+> Bear case (29%): trough in 2mo, downside −15% · Base case (50%): trough in 9mo, low already passed · Bull case (21%): trough in 17mo, low already passed
 
 ---
 
@@ -647,9 +653,9 @@ Tests and trials add about $2 of AI cost in total.
 | Checked | Result |
 |---|---|
 | **The daily report is unchanged.** Complete run without network, old and new code, same inputs | Same email, same AI questions, same saved data |
-| **Test suite** | 383 new tests pass. The 41 known failures are the same, by name; no new one |
+| **Test suite** | 499 new tests pass, those of step 4 included. The 41 known failures are the same, by name; no new one |
 | **DRAM price rule** on the 173 past runs that have data | Same status in all of them |
-| **Analyst rule** on 169 past runs | Same status in 140. The other 29 are explained: in 11 the daily rule never worked (F2), in 10 the AI had been stricter than the rule and in 8 milder |
+| **Analyst rule** on 169 past runs | Same status in 140. The other 29 are explained: in 11 the daily rule never worked (F2), in 10 the AI had been stricter than the rule and in 8 milder. The same with the repaired weights (F31) |
 | **Tape alarm, phase, relative strength** on made-up prices | One weekly replay gives the same as one daily run per session. How often the report runs no longer matters |
 | **Report weeks** with late starts, holidays and a missed week | Every week has exactly one report window; a missed one is covered by the next report |
 | **Way back**: switch on six past Fridays | Same alarm and relative strength as without a switch. The complete daily report then starts from all 25 weekly statuses |
@@ -658,8 +664,8 @@ Tests and trials add about $2 of AI cost in total.
 - **What cannot be tested before the trials:** real sources, real AI answers and the real mail server together. The keys exist only in GitHub.
 
 ### Step 4 — Weekly text and layout *(built 28 December; the samples wait for your approval)*
-- Text rules, page, charts, check before sending, preview without email. Repairs F8, F9, F13, F16 and F25.
-- **Checked:** the writer cannot change a status. No "today", "yesterday" or "daily" in the text. The page stays below the size at which Gmail cuts emails.
+- Text rules, the page in the format of the daily email, five pictures, check before sending, preview without email. Repairs F8, F9, F13, F16, F25, F28 to F30 and F32.
+- **Checked:** the writer cannot change a status. No "today", "yesterday" or "daily" in the text. The page stays below the size at which Gmail cuts emails. Both samples were looked at from top to bottom, at computer and at phone width.
 - **Two samples from past data, readable on a phone:**
 
 | Sample | Why |
@@ -667,18 +673,19 @@ Tests and trials add about $2 of AI cost in total.
 | **Week ending Fri 31 July 2026** | Busy: three signals moved, the tape alarm went to SELL, and SK Hynix swung by 30% in one day |
 | **Week ending Fri 25 December 2026** | Quiet: no change, Korean holiday |
 
-- **Exact in the samples:** signals, phase, tape alarm, DRAM prices, SK Hynix closes and documents. **Rebuilt:** the news section, because past news was only partly stored. **Reduced:** the price table, because Yahoo Finance is blocked in the coding environment. **Text:** written in the coding session to the weekly rules, because the model key exists only in GitHub.
+- **Exact in the samples:** signals, phase, tape alarm, DRAM prices, documents, and the stock prices, which come from the daily emails of the same days. **Rebuilt:** the news section, because past news was only partly stored. **Looked up on the web:** the two indices, because Yahoo Finance is blocked in the coding environment. **Text:** written in the coding session to the weekly rules, because the model key exists only in GitHub.
 - **Done when** you say the format is right. Nothing weekly goes to `main` before that.
 
 ### Step 5 — Two trial weekends *(2 and 9 January)*
 - Merge with the setting on `daily`, after the full test suite has run on the merged code.
-- One preview by hand: real sources and real AI, no email. It shows faults that no test here can show.
-- A second setting, `WEEKLY_TRIAL`, then builds the weekly report next to the daily one and emails it to you marked "TRIAL". It writes only its own files.
+- One preview by hand (Actions → Weekly report → Run workflow): real sources and real AI, no email. It shows faults that no test here can show.
+- A second setting, `WEEKLY_TRIAL`, then builds the weekly report next to the daily one. The email is marked "TRIAL" and goes only to the mailbox it is sent from. It writes only its own files.
+- These settings cannot be read or changed from the coding environment. Either you set `WEEKLY_TRIAL` in the browser, or one line in `weekly.yml` turns it on for the two weekends.
 - Compared with the daily report of the same Saturday: statuses, missing stories, arrival time, size, cost. You get a short list of the differences and their reasons.
 
 ### Step 6 — Switch *(Friday 15 January, before the US close)*
 **Go only if** both trials arrived before 06:00 UTC on Saturday without help, every status difference is explained, a run cost less than $0.60, and you say yes.
-1. Set `REPORT_CADENCE` to `weekly`. Daily emails and paid weekday runs stop; the free saver takes over.
+1. You set `REPORT_CADENCE` to `weekly` in the browser. Daily emails and paid weekday runs stop; the free saver takes over.
 2. Saturday: check arrival, content, the list of sent reports and the cost line.
 3. Make a new release from `main`, so no older release can overwrite the new code.
 
@@ -713,6 +720,7 @@ Tests and trials add about $2 of AI cost in total.
 | The provider retires today's small model, and the new one judges differently | Medium | Signals move for a technical reason | No voluntary change for judging; the test set from section 3.3 must be passed before a forced one |
 | Shorter answers and bigger groups make the news filter worse | Medium | Relevant headlines dropped | Kept lists compared in step 2; dropped headlines stay in the log |
 | A week's evidence leads to other verdicts than six daily looks | Medium | Statuses differ from the daily report | Compared on two trial Saturdays; fixed rules unchanged |
+| The mail app shows the page differently from the browser | Medium | Layout suffers, facts do not | Built only with rules that Gmail and Apple Mail know; the trials go to a real mailbox first |
 | Repairs move signals and look like market news | High | Confusion | Before/after for each; the first weekly report says which changes are corrections |
 | Real cost is above the estimate | Low | Smaller saving | Cost meter, caps per run and report, check after four reports |
 | Code changes break the live daily report | Low | High | Separate branch, setting defaults to `daily`, reference run |
@@ -738,7 +746,7 @@ A plain `pytest` stops at the file that cannot be loaded; use `pytest --continue
 
 **After step 1:** 1,460 passed, 41 failed, 1 file cannot be loaded. The difference is 14 new tests and one outdated schedule test, now corrected.
 
-**On the branch `weekly-migration`:** 1,873 passed, 383 of them new. The same 41 failed.
+**On the branch `weekly-migration`:** 1,989 passed, 499 of them new. The same 41 failed.
 
 ---
 
@@ -753,11 +761,13 @@ A plain `pytest` stops at the file that cannot be loaded; use `pytest --continue
 | Newer small model for all small steps | Not for judging. In a test it gave other answers on four signals (section 3.3) |
 | October: only the stuck run | The move to public and a possible limit belong to the story (section 8) |
 | Paid proxy: left unchanged | Most of its traffic is avoidable (F19) |
-| 17 faults | 27: late starts, the missing key, the transcript warning that never runs, one wrong signal status, a flaw in manual starts, and five more found while building (F23 to F27) |
+| 17 faults | 32: late starts, the missing key, the transcript warning that never runs, one wrong signal status, a flaw in manual starts, and ten more found while building (F23 to F32) |
 | An identical question keeps its last answer (K4) | Simpler: a signal without news is not asked, and a change is read twice |
 | A separate file with the state of the last report | Every report is saved whole, and the next one reads it |
 | Switching back starts from recomputed prices and the last texts | The daily report would have started from its own, weeks-old statuses. Every weekly report now fills the files it starts from |
 | Forward P/E: no live values | They arrive but are looked up under the wrong name (F13) |
+| A page of my own design: a scoreboard, detail cards for some signals only, two charts | Wrong. I had read the template but never looked at a real email. The page now has the format of the daily one (section 12) |
+| About $2.95 a month from April | About $3.05, because the page has a text for every signal |
 
 **Compared with the earlier skim**
 
