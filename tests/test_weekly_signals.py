@@ -1,0 +1,194 @@
+"""Every status is final before a sentence is written, and the store says what the report says."""
+import json
+from datetime import timedelta
+
+import pytest
+
+import weekly_world as world
+from src.analysis import capex_ledger
+from src.state import load_indicator_evidence_store
+from src.weekly import signals, stories
+from src.weekly.collect import Log
+from src.weekly.cost import Meter
+from src.weekly.model import FIRED, NOT_FIRED, PARTIAL
+from weekly_world import D, NEWS, WEEK, action, closes, path
+
+
+@pytest.fixture(autouse=True)
+def folder(tmp_path, monkeypatch):
+    world.enter(tmp_path, monkeypatch)
+    return tmp_path
+
+
+def judge(ai=None, before=None, news=None, log=None, **changes):
+    meter, harvest = Meter(ai or world.AI(), sleep=lambda s: None), world.harvest(**changes)
+    found = stories.read_news(harvest, meter) if news is None else news
+    return signals.judge(WEEK, before or world.before(), harvest, found, "flat", meter, log or Log())
+
+
+def status(outcome, signal_id):
+    return next(s for s in outcome.signals if s.id == signal_id)
+
+
+def test_a_quiet_week_changes_nothing_and_asks_little():
+    ai = world.AI(topics={"contract": ["t2_ltas_signed"]})
+    out = judge(ai)
+    assert out.moves == [] and len(out.signals) == 26
+    assert {s.id: s.status for s in out.signals} == world.before().statuses
+    assert all(s.since == D("2026-10-01") for s in out.signals)
+    assert ai.kinds().count("signal") == 1                  # only the signal with new evidence
+    assert out.notes["t2_ltas_signed"].stand.startswith("Assessment of t2_ltas_signed.")
+    assert out.notes["t1_lead_times"].stand == "Lead times stay long."      # the last assessment stands
+    assert out.phase_days[-1]["phase"] == 5 and out.alarm["level"] == 3
+
+
+def test_a_change_needs_two_readings_and_is_dated_by_the_story_behind_it():
+    ai = world.AI(topics={"supply contract": ["t4_capex_slashed"]}, opinions={"t4_capex_slashed": {
+        "fired_status": FIRED, "deciding": 1, "evidence_for_change_vs_yesterday": "Micron stops a second plant."}})
+    out = judge(ai)
+    move, = out.moves
+    assert (move.id, move.before, move.after, move.day) == ("t4_capex_slashed", PARTIAL, FIRED, D("2027-01-07"))
+    assert move.reason == "Micron stops a second plant."
+    assert out.decided["t4_capex_slashed"].title == NEWS[3].title
+    assert status(out, "t4_capex_slashed").since == D("2027-01-07")
+    assert ai.kinds().count("signal") == 2
+
+
+def test_the_store_says_what_the_report_says(folder):
+    """F6: the daily report saves it before the last rules have run."""
+    ai = world.AI(topics={"spot": ["t1_oem_inventory"]}, opinions={"t1_oem_inventory": {
+        "fired_status": PARTIAL, "deciding": 1,
+        "evidence_for_change_vs_yesterday": "REVERSAL: Suppliers now hold six weeks of stock."}})
+    out = judge(ai)
+    store = load_indicator_evidence_store()
+    assert {i: e.current_status for i, e in store.items()} == {s.id: s.status for s in out.signals}
+    entry = store["t1_oem_inventory"].evidence_log[-1]
+    assert entry.value == "Fired → Partially fired: Suppliers now hold six weeks of stock."
+    assert entry.date == "2027-01-06" and entry.reversal_condition.startswith("Suppliers under 3 weeks")
+    assert out.moves[0].reversal == "Suppliers now hold six weeks of stock."
+
+
+def test_price_rules_move_on_their_own_day_and_reach_the_phase():
+    crash = path(("2024-06-03", 125.0), ("2026-06-22", 1300.0), ("2027-01-04", 760.0), ("2027-01-06", 560.0), ("2027-01-12", 555.0))
+    out = judge(closes=closes(Micron=crash))
+    move, = [m for m in out.moves if m.id == "t3_relative_strength"]
+    assert move.after == FIRED and move.day == D("2027-01-05") and "Micron" in move.reason
+    assert out.notes["t3_relative_strength"].stand == "" and "Micron" in status(out, move.id).reading
+
+
+def test_a_dram_day_that_came_and_went_is_kept_as_undone():
+    days = world.workdays("2026-10-05", "2027-01-08")
+    world.spot([(d, 60.0 if d < "2026-12-05" else 30.0 if d == "2027-01-05" else 50.0 if d < "2027-01-06" else 68.0
+                 if d == "2027-01-08" else 60.0) for d in days])
+    out = judge()
+    dram = [m for m in out.moves if m.id == "t1_spot_decline"]
+    assert dram and all(m.day > WEEK.after for m in dram)
+    assert status(out, "t1_spot_decline").status == dram[-1].after
+
+
+def test_analyst_cuts_count_from_the_day_they_come_in():
+    cuts = [action("2027-01-05", -33.0, -9.0), action("2027-01-06", -20.0, -8.0, broker="KB Securities", new=1_800_000)]
+    out = judge(actions=cuts)
+    move, = out.moves
+    assert (move.id, move.after, move.day) == ("t2_eps_revisions", FIRED, D("2027-01-06"))
+    assert move.reason == "SK Hynix has 17.0 points of analyst cuts in 30 days, the limit is 15"
+
+
+def test_missing_values_never_switch_a_signal(folder):
+    log, before = Log(), world.before()
+    before.carry.pe, before.carry.pe_day = {"SK Hynix": 2.2, "Micron": 3.7, "Samsung": 2.4}, WEEK.after
+    out = judge(before=before, log=log, pe={"Micron": 9.5}, cash={"Microsoft": 10.0}, actions=[])
+    assert out.moves == []
+    assert "SK Hynix 2.2, Micron 9.5" in status(out, "t2_pe_compressed").reading
+    assert "figures of 1 Jan" in status(out, "t2_pe_compressed").reading
+    assert status(out, "t2_hyperscaler_capex_revenue").reading == ""
+    assert log.down == ["cash flow of the cloud companies"]
+    assert judge(before=before, pe={}).moves == []
+
+
+# ------------------------------------------------ cloud spending levelling off
+
+LINES = {"Amazon": "LEDGER_UPDATE: Amazon | CY2026 | 220 | 2027-01-06 | prior=220 | verb=reiterated | the call",
+         "Meta": "LEDGER_UPDATE: Meta | CY2027 | 150-160 | 2027-01-06 | prior=155 | verb=held | the call"}
+
+
+def transcript(folder, company, day):
+    target = folder / "state" / "digests" / day
+    target.mkdir(parents=True, exist_ok=True)
+    (target / f"transcript_{company}_{day}.json").write_text(json.dumps({
+        "source_id": f"Motley Fool / {company} / {day}", "source_type": "earnings_transcript",
+        "published_date_iso": day, "title": f"{company} results", "raw_url": f"https://fool.example/{company}",
+        "key_metrics": {"capex_usd_b": 220}, "key_quotes": ["We keep our plan."], "signal_relevance": []}))
+
+
+def plateau(folder, *readings, log=None):
+    transcript(folder, "Amazon", "2027-01-06")
+    transcript(folder, "Meta", "2027-01-06")
+    say = lambda text: {"fired_status": NOT_FIRED, "fired_status_evidence": [text]}
+    ai = world.AI(opinions={"t3_capex_plateau": [say(r) for r in readings]})
+    return judge(ai, log=log), ai
+
+
+def test_three_held_plans_turn_the_signal_on_whatever_the_model_thinks(folder):
+    both = f"First. {LINES['Amazon']} And {LINES['Meta']}"
+    out, ai = plateau(folder, both, both)
+    move, = out.moves
+    assert (move.id, move.before, move.after, move.day) == ("t3_capex_plateau", PARTIAL, FIRED, D("2027-01-06"))
+    assert move.reason == ("Amazon held its plan: $220B for CY2026 after $220B (call of 6 Jan). "
+                           "Meta held its plan: $150–160B for CY2027 after $155B (call of 6 Jan).")
+    assert "Microsoft, Amazon, Meta" in status(out, "t3_capex_plateau").reading
+    assert out.decided["t3_capex_plateau"].url == "https://fool.example/Amazon"
+    assert capex_ledger.load_ledger()["Amazon"]["event_date"] == "2027-01-06"
+
+
+def test_figures_of_only_one_reading_stay_out_of_the_ledger(folder):
+    log = Log()
+    out, _ = plateau(folder, LINES["Amazon"], LINES["Amazon"].replace("220 |", "240 |", 1), log=log)
+    assert out.moves == [] and capex_ledger.load_ledger()["Amazon"]["event_date"] < "2026-09"
+    assert "Spending plans of Amazon: two readings gave different figures" in log.health[0]
+
+
+def test_a_call_that_is_in_the_ledger_does_not_count_again(folder):
+    raised = {"Amazon": {"period": "CY2026", "low": 220.0, "high": 220.0, "event_date": "2027-01-05"}}
+    assert signals.agreed([LINES["Amazon"]] * 2, raised) == ([], [])
+    old = {"Amazon": {**raised["Amazon"], "event_date": "2026-10-29"}}
+    assert signals.agreed([LINES["Amazon"]] * 2, old) == ([LINES["Amazon"]], [])
+    assert signals.agreed([LINES["Amazon"].replace("2027-01-06", "2027-13-41")] * 2, raised) == ([], [])
+
+
+# ------------------------------------------------------------------ composites
+
+def test_a_rival_event_of_the_week_counts_in_the_same_report():
+    ai = world.AI(events={"HBM output": {"competitor_signals": {"cxmt_oem_mainstream_win": "Dell"}}})
+    move, = judge(ai).moves
+    assert (move.id, move.before, move.after) == ("t1_competitor_dynamics", NOT_FIRED, FIRED)
+    assert move.reason.startswith("Rivals would cost SK Hynix about") and "CXMT" in move.reason
+
+
+def test_the_listing_is_judged_after_all_others(monkeypatch):
+    seen = {}
+
+    def late(tier_assessments, dhcr_snapshot):
+        seen.update({a.id: a.current_status for a in tier_assessments}, score=dhcr_snapshot["position_score"])
+        return True
+    monkeypatch.setattr(signals, "cycle_phase_4_late_from_indicators", late)
+    ai = world.AI(topics={"supply contract": ["t4_capex_slashed"]}, opinions={"t4_capex_slashed": {
+        "fired_status": FIRED, "deciding": 1, "evidence_for_change_vs_yesterday": "New."}})
+    judge(ai)
+    assert seen["t4_capex_slashed"] == FIRED and seen["t1_competitor_dynamics"] == NOT_FIRED and seen["score"] == 52
+
+
+def test_the_real_captive_ratio_takes_these_arguments(monkeypatch):
+    from src.analysis.dhcr import compute_dhcr_snapshot
+    monkeypatch.setattr(signals, "compute_dhcr_snapshot", compute_dhcr_snapshot)
+    found, score = signals._captive_ratio("falling", 50, WEEK)
+    assert 0 <= score <= 100 and found.steps[0].status in (FIRED, PARTIAL, NOT_FIRED)
+    assert found.line[0].startswith(f"{score} of 100")
+
+
+def test_the_alarm_and_the_phase_are_replayed_from_the_last_session():
+    before = world.before()
+    before.carry.alarm["through"] = before.carry.phase["through"] = (WEEK.after - timedelta(days=2)).isoformat()
+    out = judge(before=before)
+    assert [d["day"] for d in out.alarm_days] == [D(f"2027-01-0{n}") for n in (4, 5, 6, 7, 8)]
+    assert out.alarm["through"] == out.phase["through"] == "2027-01-08"

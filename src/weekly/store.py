@@ -1,7 +1,8 @@
 """Saves reports as JSON and reads them back.
 
-One file per sent report in state/weekly/, the latest nine are kept. The next
-report compares itself with the newest one, so there is no second record of
+One file per report in state/weekly/, the latest nine are kept. It has three
+parts: the report, its sentences, and what the next run has to know. The next
+report compares itself with the newest file, so there is no second record of
 "how things stood last time" that could disagree with what was sent.
 """
 from __future__ import annotations
@@ -10,11 +11,11 @@ import dataclasses
 import json
 import types
 import typing
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 from typing import Any, Optional
 
-from src.weekly.model import Report
+from src.weekly.model import Carry, Report
 from src.weekly.words import Words
 
 FOLDER = Path("state/weekly")
@@ -51,32 +52,28 @@ def build(kind: Any, value: Any) -> Any:
     if dataclasses.is_dataclass(kind):
         types_of = typing.get_type_hints(kind)
         return kind(**{k: build(types_of[k], v) for k, v in value.items() if k in types_of})
-    if kind is date:
-        return date.fromisoformat(value)
+    if kind in (date, datetime):
+        return kind.fromisoformat(value)
     if kind is dict:            # big_days: name, day, pct
         return {k: date.fromisoformat(v) if k == "day" else v for k, v in value.items()}
     return kind(value) if kind in (int, float, str, bool) else value
 
 
-def save(report: Report, words: Words, folder: Path = FOLDER) -> Path:
+def save(report: Report, words: Words, carry: Carry, folder: Path = FOLDER) -> Path:
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / f"report_{report.period.key}.json"
-    path.write_text(f'{{"report": {dump(report)},\n"words": {dump(words)}}}\n', encoding="utf-8")
+    path.write_text(f'{{"report": {dump(report)},\n"words": {dump(words)},\n"carry": {dump(carry)}}}\n',
+                    encoding="utf-8")
     for old in reports(folder)[:-KEEP]:
         old.unlink()
     return path
 
 
-def load(path: Path) -> tuple[Report, Words]:
+def load(path: Path) -> tuple[Report, Words, Carry]:
     raw = json.loads(Path(path).read_text(encoding="utf-8"))
-    return build(Report, raw["report"]), build(Words, raw["words"])
+    return build(Report, raw["report"]), build(Words, raw["words"]), build(Carry, raw["carry"])
 
 
 def reports(folder: Path = FOLDER) -> list[Path]:
     """Saved reports, oldest first."""
     return sorted(folder.glob("report_*.json"))
-
-
-def last_report(folder: Path = FOLDER) -> Optional[Report]:
-    paths = reports(folder)
-    return load(paths[-1])[0] if paths else None

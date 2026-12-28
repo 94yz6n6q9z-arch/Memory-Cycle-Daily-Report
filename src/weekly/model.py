@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, datetime
 from typing import Optional
 
 from src.config import PHASE5_TROUGH_ANCHORS_FROM_PEAK
@@ -29,7 +29,6 @@ class Signal:
     since: Optional[date] = None        # day the present status began
     reading: str = ""                   # the computed figure behind it, if there is one
     near: str = ""                      # what little is missing to the next status
-    evidence: list[int] = field(default_factory=list)      # numbers of news items
 
     @property
     def name(self) -> str:
@@ -58,6 +57,7 @@ class Move:
     reason: str = ""                    # what the signal step or the rule recorded
     reversal: str = ""                  # downgrades: the stored reason for stepping back
     undone: bool = False                # the week ended where it began
+    news: list[int] = field(default_factory=list)          # the item that decided it, by number
 
     @property
     def up(self) -> bool:
@@ -227,6 +227,18 @@ class Report:
     def quiet(self) -> bool:
         return not self.moves and self.phase == self.phase_before \
             and self.alarm_level == self.alarm_before
+
+
+@dataclass
+class Carry:
+    """What the next run needs and no page shows. Saved in the same file as the report."""
+    collected_at: datetime              # stories up to this moment were seen
+    alarm: dict                         # level, level_since and through (last session judged)
+    phase: dict                         # state of the phase rule, also with through
+    notes: dict[str, str] = field(default_factory=dict)         # the last assessment of each signal
+    pe: dict[str, float] = field(default_factory=dict)          # the last live P/E values
+    pe_day: Optional[date] = None
+    captive: Optional[int] = None       # score of “HBM demand vs efficiency gains”
 
 
 def in_order(signals: list[Signal]) -> list[Signal]:

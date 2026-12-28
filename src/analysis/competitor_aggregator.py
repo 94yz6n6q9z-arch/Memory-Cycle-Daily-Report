@@ -128,7 +128,20 @@ def _save_state(state: dict) -> None:
     tmp.replace(STATE_FILE)
 
 
-def _apply_extraction_to_state(state: dict, entries: list[dict]) -> tuple[dict, list[str]]:
+def _best(observations: list[tuple], newest_first: bool):
+    """The value of the best source. Between equal sources the newest one counts.
+
+    Without `newest_first` the order between equal sources is a hash, which
+    differs from run to run.
+    """
+    if newest_first:
+        observations = sorted(observations, key=lambda o: o[2], reverse=True)
+        return min(observations, key=lambda o: o[1])[0]
+    return min(observations, key=lambda o: (o[1], -hash(o[2])))[0]
+
+
+def _apply_extraction_to_state(state: dict, entries: list[dict],
+                               newest_first: bool = False) -> tuple[dict, list[str]]:
     """Walk extraction entries; update state's current_state fields per sub.
     Returns (updated_state, list_of_change_descriptions).
 
@@ -169,6 +182,8 @@ def _apply_extraction_to_state(state: dict, entries: list[dict]) -> tuple[dict, 
         source = entry.get("source", "")
         tier = _source_tier(source)
         ts = entry.get("date") or entry.get("extracted_at") or entry.get("timestamp", "")
+        if newest_first:
+            ts = str(entry.get("published_date_iso") or ts)
 
         for field_name, value in sigs.items():
             if value is None:
@@ -197,13 +212,11 @@ def _apply_extraction_to_state(state: dict, entries: list[dict]) -> tuple[dict, 
     # Resolve numeric values: highest tier wins; same tier → most recent
     resolved_numeric = {}
     for field_name, observations in numeric_field_observations.items():
-        observations.sort(key=lambda x: (x[1], -hash(x[2])))  # tier asc; ts desc within
-        resolved_numeric[field_name] = observations[0][0]
+        resolved_numeric[field_name] = _best(observations, newest_first)
 
     resolved_enum = {}
     for field_name, observations in enum_field_observations.items():
-        observations.sort(key=lambda x: (x[1], -hash(x[2])))
-        resolved_enum[field_name] = observations[0][0]
+        resolved_enum[field_name] = _best(observations, newest_first)
 
     # Map each field to its sub-indicator key in state
     field_to_sub = {
@@ -372,7 +385,8 @@ def _evaluate_sub_status(sub_key: str, sub_state: dict, thresholds: dict) -> tup
     return ("Not fired", 0.0)
 
 
-def aggregate_competitor_extractions(lookback_days: Optional[int] = None) -> dict:
+def aggregate_competitor_extractions(lookback_days: Optional[int] = None,
+                                     newest_first: bool = False) -> dict:
     """Main entry point. Reads extraction logs, updates state, re-evaluates
     sub statuses, persists state file, returns updated state dict.
 
@@ -392,7 +406,7 @@ def aggregate_competitor_extractions(lookback_days: Optional[int] = None) -> dic
     try:
         entries = _iter_extraction_log_entries(lookback_days)
         if entries:
-            state, changes = _apply_extraction_to_state(state, entries)
+            state, changes = _apply_extraction_to_state(state, entries, newest_first)
             logger.info(
                 f"Competitor aggregator: {len(entries)} extraction entries in "
                 f"trailing {lookback_days}d; {len(changes)} state changes."

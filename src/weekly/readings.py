@@ -8,8 +8,9 @@ from __future__ import annotations
 from datetime import date
 from typing import Optional
 
-from src.config import EPS_SCORING_THRESHOLDS, PHASE_5_DETECTION
+from src.analysis.capex_ledger import company_stance
 from src.analysis.tape_circuit_breaker import DEESC_DD_RECOVERY, DEESC_SESSIONS_ABOVE_MA50
+from src.config import EPS_SCORING_THRESHOLDS, PHASE_5_DETECTION
 from src.data.cycle_matrix import MATRIX
 from src.weekly.layout import day_text, money, number, signed
 from src.weekly.model import FIRED, PARTIAL, RANK, Dram
@@ -93,8 +94,45 @@ def levelling_off(holding: list[str], status: str) -> Line:
     return reading, "one more of the four turns it on" if len(holding) == 2 else ""
 
 
-def competitors(share: float, status: str) -> Line:
-    reading = f"Rivals would cost SK Hynix about {number(share, 1)}% of its profit"
+def spending_plans(ledger: dict[str, dict]) -> dict[str, str]:
+    """One sentence per cloud company about its own newest plan."""
+    said = {"accelerating": "raised its plan", "stable": "held its plan", "cutting": "cut its plan",
+            "awaiting print": "gave no figure"}
+    out = {}
+    for company, plan in ledger.items():
+        text = f"{company} {said[company_stance(plan)[0]]}"
+        if plan.get("mid"):
+            low, high = plan["low"], plan["high"]
+            text += f": ${low:g}{f'–{high:g}' if high != low else ''}B for {plan['period']}"
+            if plan.get("prior_mid"):
+                text += f" after ${plan['prior_mid']:g}B"
+        if plan.get("event_date"):
+            text += f" (call of {day_text(date.fromisoformat(plan['event_date']), weekday=False)})"
+        out[company] = text + "."
+    return out
+
+
+def captive_ratio(score: int, before: Optional[int]) -> Line:
+    text = f"{score} of 100, where 100 means that AI needs ever more HBM"
+    if before is not None:
+        text += ", unchanged" if score == before else f", last report {before}"
+    return text, ""
+
+
+def listing(stage: str, at_peak: bool) -> Line:
+    text = {"pre_event": "Not filed yet", "f1_filed": "Filed", "roadshow": "On offer to investors",
+            "pricing": "Priced", "trading": "Done, the shares trade", "completed": "Done, the shares trade",
+            "canceled": "Called off"}[stage]
+    return text + (". It landed at the peak of the cycle" if at_peak else ""), ""
+
+
+def competitors(parts: dict[str, float], status: str) -> Line:
+    """Share of SK Hynix's profit that each rival would cost, in percent."""
+    share = sum(parts.values())
+    largest = ", ".join(f"{name} {number(value, 1)}" for name, value in
+                        sorted(parts.items(), key=lambda p: -p[1]) if value >= 1)
+    reading = (f"Rivals would cost SK Hynix about {number(share, 1)}% of its profit"
+               + (f" ({largest})" if largest else ""))
     limit = RIVALS_ON if share >= RIVALS_PARTLY else RIVALS_PARTLY
     word = "on" if limit == RIVALS_ON else "partly on"
     return reading, f"{word} at {number(limit)}%" if limit - share <= 3 and status != FIRED else ""
