@@ -10,8 +10,9 @@ that reads the answers. Nothing here writes files or calls the AI.
           and price comments come first, so a cut-off answer cannot lose them.
   events  same question and answer format as news_event_extractor.
 
-The report does not use this module yet. src/news_shadow.py runs it silently
-next to today's steps and lists every difference.
+The daily report does not use this module yet. src/news_shadow.py runs it
+silently next to today's steps and lists every difference. The weekly report
+(src/weekly/stories.py) is built on it.
 """
 from __future__ import annotations
 

@@ -1,0 +1,1468 @@
+{"report": {
+ "period": {
+  "after": "2026-12-18",
+  "end": "2026-12-25",
+  "cadence": "weekly"
+ },
+ "signals": [
+  {
+   "id": "t1_spot_decline",
+   "status": "Partially fired",
+   "before": "Partially fired",
+   "since": "2026-12-15",
+   "reading": "Weekly average −17.7% from its 12-week high, contract growth about +58% per quarter",
+   "near": "“Fired” at a weekly average of $48.54, now $49.92"
+  },
+  {
+   "id": "t1_lead_times",
+   "status": "Not fired",
+   "before": "Not fired",
+   "since": null,
+   "reading": "",
+   "near": ""
+  },
+  {
+   "id": "t1_price_cuts_no_demand",
+   "status": "Fired",
+   "before": "Fired",
+   "since": null,
+   "reading": "",
+   "near": ""
+  },
+  {
+   "id": "t1_oem_inventory",
+   "status": "Fired",
+   "before": "Fired",
+   "since": null,
+   "reading": "",
+   "near": ""
+  },
+  {
+   "id": "t1_efficiency_shock",
+   "status": "Fired",
+   "before": "Fired",
+   "since": null,
+   "reading": "",
+   "near": ""
+  },
+  {
+   "id": "t1_demand_destruction",
+   "status": "Partially fired",
+   "before": "Partially fired",
+   "since": "2026-08-12",
+   "reading": "",
+   "near": ""
+  },
+  {
+   "id": "t2_eps_revisions",
+   "status": "Partially fired",
+   "before": "Partially fired",
+   "since": "2026-11-21",
+   "reading": "Points of analyst cuts in 30 days: SK Hynix 2.0, Micron 1.0, Samsung 2.5",
+   "near": ""
+  },
+  {
+   "id": "t2_capex_parabolic",
+   "status": "Fired",
+   "before": "Fired",
+   "since": "2026-08-08",
+   "reading": "",
+   "near": ""
+  },
+  {
+   "id": "t2_ltas_signed",
+   "status": "Fired",
+   "before": "Fired",
+   "since": null,
+   "reading": "",
+   "near": ""
+  },
+  {
+   "id": "t2_insider_sales",
+   "status": "Fired",
+   "before": "Fired",
+   "since": null,
+   "reading": "",
+   "near": ""
+  },
+  {
+   "id": "t2_pe_compressed",
+   "status": "Fired",
+   "before": "Fired",
+   "since": "2026-07-29",
+   "reading": "P/E on next year's profit: SK Hynix 2.2, Samsung 2.4, Micron 3.7",
+   "near": ""
+  },
+  {
+   "id": "t2_hyperscaler_capex_revenue",
+   "status": "Fired",
+   "before": "Fired",
+   "since": null,
+   "reading": "115% of operating cash flow over two quarters (Amazon 176%, Alphabet 118%, Meta 99%, Microsoft 66%)",
+   "near": ""
+  },
+  {
+   "id": "t2_spot_contract_spread",
+   "status": "Fired",
+   "before": "Fired",
+   "since": null,
+   "reading": "",
+   "near": ""
+  },
+  {
+   "id": "t3_contract_decline",
+   "status": "Not fired",
+   "before": "Not fired",
+   "since": null,
+   "reading": "",
+   "near": ""
+  },
+  {
+   "id": "t3_supplier_inventory_rebuild",
+   "status": "Not fired",
+   "before": "Not fired",
+   "since": null,
+   "reading": "",
+   "near": ""
+  },
+  {
+   "id": "t3_relative_strength",
+   "status": "Not fired",
+   "before": "Not fired",
+   "since": "2026-12-07",
+   "reading": "On 22 December against the S&P 500 over 5 and 20 days: SK Hynix −3.7 and +10.1 points, Micron −4.9 and +5.2 points",
+   "near": ""
+  },
+  {
+   "id": "t3_capex_plateau",
+   "status": "Partially fired",
+   "before": "Partially fired",
+   "since": "2026-08-10",
+   "reading": "2 of 4 hold or cut their guidance: Microsoft, Meta",
+   "near": "one more of the four turns it on"
+  },
+  {
+   "id": "t3_wfe_orders_crack",
+   "status": "Not fired",
+   "before": "Not fired",
+   "since": null,
+   "reading": "",
+   "near": ""
+  },
+  {
+   "id": "t3_eps_miss_guidance",
+   "status": "Fired",
+   "before": "Fired",
+   "since": "2026-08-27",
+   "reading": "",
+   "near": ""
+  },
+  {
+   "id": "t4_yoy_asp_negative",
+   "status": "Not fired",
+   "before": "Not fired",
+   "since": null,
+   "reading": "",
+   "near": ""
+  },
+  {
+   "id": "t4_guidance_cuts",
+   "status": "Not fired",
+   "before": "Not fired",
+   "since": null,
+   "reading": "",
+   "near": ""
+  },
+  {
+   "id": "t4_capex_slashed",
+   "status": "Partially fired",
+   "before": "Partially fired",
+   "since": "2026-11-16",
+   "reading": "",
+   "near": ""
+  },
+  {
+   "id": "t4_layoffs",
+   "status": "Not fired",
+   "before": "Not fired",
+   "since": "2026-07-24",
+   "reading": "",
+   "near": ""
+  },
+  {
+   "id": "t1_competitor_dynamics",
+   "status": "Fired",
+   "before": "Fired",
+   "since": "2026-07-14",
+   "reading": "Rivals would cost SK Hynix about 32.5% of its profit (CXMT 22.0, Samsung 10.0)",
+   "near": ""
+  },
+  {
+   "id": "t1_us_adr_event",
+   "status": "Fired",
+   "before": "Fired",
+   "since": "2026-07-13",
+   "reading": "",
+   "near": ""
+  }
+ ],
+ "moves": [],
+ "phase": 5,
+ "phase_since": "2026-08-08",
+ "phase_before": 5,
+ "alarm_level": 3,
+ "alarm_since": "2026-07-31",
+ "alarm_before": 3,
+ "scenarios": [
+  {
+   "case": "base",
+   "chance": 50,
+   "chance_before": 50,
+   "window": [
+    "Q3 2027",
+    "Q4 2027"
+   ],
+   "window_before": [
+    "Q3 2027",
+    "Q4 2027"
+   ],
+   "from_high": -57.5,
+   "level": 1216748.4375000002,
+   "from_here": 3.289341044142624
+  },
+  {
+   "case": "bull",
+   "chance": 21,
+   "chance_before": 21,
+   "window": [
+    "Q1 2028",
+    "Q3 2028"
+   ],
+   "window_before": [
+    "Q1 2028",
+    "Q3 2028"
+   ],
+   "from_high": -50.0,
+   "level": 1431468.75,
+   "from_here": 21.51687181663837
+  },
+  {
+   "case": "bear",
+   "chance": 29,
+   "chance_before": 29,
+   "window": [
+    "Q4 2026",
+    "Q2 2027"
+   ],
+   "window_before": [
+    "Q4 2026",
+    "Q2 2027"
+   ],
+   "from_high": -65.0,
+   "level": 1002028.1249999999,
+   "from_here": -14.938189728353146
+  }
+ ],
+ "prices": [
+  {
+   "name": "SK Hynix",
+   "close": 1178000.0,
+   "currency": "₩",
+   "day": "2026-12-24",
+   "week": -3.8367346938775526,
+   "month": null,
+   "quarter": null,
+   "year": null,
+   "note": ""
+  },
+  {
+   "name": "Micron",
+   "close": 760.19,
+   "currency": "$",
+   "day": "2026-12-24",
+   "week": -5.726899562235688,
+   "month": null,
+   "quarter": null,
+   "year": null,
+   "note": ""
+  },
+  {
+   "name": "Samsung",
+   "close": 183700.0,
+   "currency": "₩",
+   "day": "2026-12-24",
+   "week": 3.1443009545199407,
+   "month": null,
+   "quarter": null,
+   "year": null,
+   "note": ""
+  },
+  {
+   "name": "S&P 500",
+   "close": 7430.93,
+   "currency": "",
+   "day": "2026-12-24",
+   "week": 1.78,
+   "month": null,
+   "quarter": null,
+   "year": null,
+   "note": ""
+  },
+  {
+   "name": "KOSPI",
+   "close": 5246.43,
+   "currency": "",
+   "day": "2026-12-24",
+   "week": 1.8629331635109825,
+   "month": null,
+   "quarter": null,
+   "year": null,
+   "note": ""
+  }
+ ],
+ "big_days": [
+  {
+   "name": "Samsung",
+   "day": "2026-12-21",
+   "pct": 4.2
+  },
+  {
+   "name": "SK Hynix",
+   "day": "2026-12-22",
+   "pct": -5.212510024057737
+  },
+  {
+   "name": "AMD",
+   "day": "2026-12-22",
+   "pct": -5.8
+  },
+  {
+   "name": "Applied Materials",
+   "day": "2026-12-22",
+   "pct": -5.6
+  },
+  {
+   "name": "NVIDIA",
+   "day": "2026-12-22",
+   "pct": -4.6
+  },
+  {
+   "name": "NVIDIA",
+   "day": "2026-12-23",
+   "pct": 4.4
+  }
+ ],
+ "main_closes": [
+  [
+   "2026-06-22",
+   2862937.5
+  ],
+  [
+   "2026-07-29",
+   1374092.3047276465
+  ],
+  [
+   "2026-07-31",
+   1685003.982528263
+  ],
+  [
+   "2026-08-03",
+   1536904.0981500514
+  ],
+  [
+   "2026-08-04",
+   1546712.0375128468
+  ],
+  [
+   "2026-08-05",
+   1635964.2857142857
+  ],
+  [
+   "2026-08-06",
+   1466286.934737924
+  ],
+  [
+   "2026-08-07",
+   1394688.977389517
+  ],
+  [
+   "2026-08-10",
+   1392727.3895169578
+  ],
+  [
+   "2026-08-11",
+   1397631.3591983556
+  ],
+  [
+   "2026-08-12",
+   1475114.08016444
+  ],
+  [
+   "2026-08-13",
+   1562404.7404933197
+  ],
+  [
+   "2026-08-14",
+   1613406.0251798562
+  ],
+  [
+   "2026-08-18",
+   1630079.5220966085
+  ],
+  [
+   "2026-08-19",
+   1471190.9044193218
+  ],
+  [
+   "2026-08-20",
+   1658522.5462487154
+  ],
+  [
+   "2026-08-21",
+   1696773.5097636178
+  ],
+  [
+   "2026-08-24",
+   1638906.6675231243
+  ],
+  [
+   "2026-08-25",
+   1645772.2250770812
+  ],
+  [
+   "2026-08-26",
+   1655580.1644398766
+  ],
+  [
+   "2026-08-27",
+   1696773.520686096
+  ],
+  [
+   "2026-08-28",
+   1621603.8908399893
+  ],
+  [
+   "2026-08-31",
+   1642205.029199118
+  ],
+  [
+   "2026-09-01",
+   1660844.154381187
+  ],
+  [
+   "2026-09-02",
+   1582363.627298792
+  ],
+  [
+   "2026-09-03",
+   1565686.5152937828
+  ],
+  [
+   "2026-09-04",
+   1615717.8513088098
+  ],
+  [
+   "2026-09-07",
+   1749134.7473488816
+  ],
+  [
+   "2026-09-08",
+   1758944.813234181
+  ],
+  [
+   "2026-09-09",
+   1820748.228311567
+  ],
+  [
+   "2026-09-10",
+   1817805.2085459772
+  ],
+  [
+   "2026-09-11",
+   1777583.9384162498
+  ],
+  [
+   "2026-09-14",
+   1664768.1807353068
+  ],
+  [
+   "2026-09-15",
+   1657901.134615597
+  ],
+  [
+   "2026-09-16",
+   1725590.589224163
+  ],
+  [
+   "2026-09-17",
+   1711856.4969847437
+  ],
+  [
+   "2026-09-18",
+   1821729.234900097
+  ],
+  [
+   "2026-09-21",
+   1832520.3073739263
+  ],
+  [
+   "2026-09-22",
+   1805052.122895088
+  ],
+  [
+   "2026-09-23",
+   1826634.2678427466
+  ],
+  [
+   "2026-09-28",
+   1734419.6485209323
+  ],
+  [
+   "2026-09-29",
+   1731476.6287553424
+  ],
+  [
+   "2026-09-30",
+   1742267.7012291718
+  ],
+  [
+   "2026-10-01",
+   1798185.0767753783
+  ],
+  [
+   "2026-10-02",
+   1806033.1294836178
+  ],
+  [
+   "2026-10-06",
+   1739324.681463582
+  ],
+  [
+   "2026-10-07",
+   1690274.3520370852
+  ],
+  [
+   "2026-11-13",
+   1192904.011652406
+  ],
+  [
+   "2026-11-16",
+   1098727.3791535317
+  ],
+  [
+   "2026-11-17",
+   1077145.2342058732
+  ],
+  [
+   "2026-11-18",
+   1122271.5372782503
+  ],
+  [
+   "2026-11-19",
+   1160530.794230918
+  ],
+  [
+   "2026-11-20",
+   1091860.3330338222
+  ],
+  [
+   "2026-11-23",
+   1064392.148554984
+  ],
+  [
+   "2026-11-24",
+   1136005.6295176696
+  ],
+  [
+   "2026-11-25",
+   1010436.7861858374
+  ],
+  [
+   "2026-11-26",
+   1033000.0
+  ],
+  [
+   "2026-11-27",
+   1110000.0
+  ],
+  [
+   "2026-12-02",
+   1286000.0
+  ],
+  [
+   "2026-12-03",
+   1337000.0
+  ],
+  [
+   "2026-12-04",
+   1253000.0
+  ],
+  [
+   "2026-12-07",
+   1234000.0
+  ],
+  [
+   "2026-12-08",
+   1270000.0
+  ],
+  [
+   "2026-12-10",
+   1268000.0
+  ],
+  [
+   "2026-12-11",
+   1165000.0
+  ],
+  [
+   "2026-12-15",
+   1137000.0
+  ],
+  [
+   "2026-12-16",
+   1154000.0
+  ],
+  [
+   "2026-12-17",
+   1224000.0
+  ],
+  [
+   "2026-12-18",
+   1225000.0
+  ],
+  [
+   "2026-12-21",
+   1247000.0
+  ],
+  [
+   "2026-12-22",
+   1182000.0
+  ],
+  [
+   "2026-12-23",
+   1177000.0
+  ],
+  [
+   "2026-12-24",
+   1178000.0
+  ]
+ ],
+ "high": 2862937.5,
+ "high_day": "2026-06-22",
+ "dram": {
+  "spot": 49.167,
+  "spot_day": "2026-12-24",
+  "spot_before": 51.333,
+  "average": 49.92,
+  "high": 60.68,
+  "high_week": "2026-11-29",
+  "fall": -17.74,
+  "fall_before": -13.26,
+  "growth": 57.5,
+  "growth_before": 57.5,
+  "contract_source": "a TrendForce forecast of 31 March",
+  "contract_age_days": 269,
+  "cell": [
+   1,
+   4
+  ],
+  "cell_before": [
+   1,
+   4
+  ],
+  "note": ""
+ },
+ "dram_days": [
+  [
+   "2026-10-01",
+   57.933
+  ],
+  [
+   "2026-10-02",
+   58.0
+  ],
+  [
+   "2026-10-05",
+   58.067
+  ],
+  [
+   "2026-10-06",
+   58.167
+  ],
+  [
+   "2026-10-07",
+   58.4
+  ],
+  [
+   "2026-11-13",
+   60.267
+  ],
+  [
+   "2026-11-16",
+   60.333
+  ],
+  [
+   "2026-11-17",
+   60.333
+  ],
+  [
+   "2026-11-19",
+   60.667
+  ],
+  [
+   "2026-11-20",
+   60.667
+  ],
+  [
+   "2026-11-23",
+   60.7
+  ],
+  [
+   "2026-11-24",
+   60.833
+  ],
+  [
+   "2026-11-25",
+   60.767
+  ],
+  [
+   "2026-11-26",
+   60.767
+  ],
+  [
+   "2026-11-27",
+   60.333
+  ],
+  [
+   "2026-11-30",
+   60.0
+  ],
+  [
+   "2026-12-02",
+   59.333
+  ],
+  [
+   "2026-12-03",
+   58.3
+  ],
+  [
+   "2026-12-04",
+   57.833
+  ],
+  [
+   "2026-12-07",
+   57.1
+  ],
+  [
+   "2026-12-08",
+   56.5
+  ],
+  [
+   "2026-12-09",
+   56.167
+  ],
+  [
+   "2026-12-10",
+   55.833
+  ],
+  [
+   "2026-12-11",
+   54.833
+  ],
+  [
+   "2026-12-14",
+   54.0
+  ],
+  [
+   "2026-12-15",
+   53.2
+  ],
+  [
+   "2026-12-17",
+   52.0
+  ],
+  [
+   "2026-12-18",
+   51.333
+  ],
+  [
+   "2026-12-21",
+   50.833
+  ],
+  [
+   "2026-12-22",
+   50.167
+  ],
+  [
+   "2026-12-23",
+   49.5
+  ],
+  [
+   "2026-12-24",
+   49.167
+  ]
+ ],
+ "news": [
+  {
+   "number": 1,
+   "title": "Trump says he will sign chip-focused Export Controls Modernization Act",
+   "source": "SiliconANGLE",
+   "url": "https://siliconangle.com/2026/12/24/trump-says-he-will-sign-chip-focused-export-controls-modernization-act/",
+   "day": "2026-12-24",
+   "signals": [
+    "t3_wfe_orders_crack",
+    "t1_competitor_dynamics"
+   ],
+   "why": "Limits sales of chipmaking tools and AI chips to China. Senate passed it without a vote against on 20 December, the House 331 to 0 on 21 December. President Trump said on 24 December he will sign it; it becomes law on 2 January even without his signature"
+  },
+  {
+   "number": 2,
+   "title": "Why Micron stock dropped on Tuesday",
+   "source": "The Motley Fool",
+   "url": "https://www.fool.com/investing/2026/12/22/why-micron-stock-dropped-on-tuesday/",
+   "day": "2026-12-22",
+   "signals": [
+    "t3_relative_strength"
+   ],
+   "why": "Micron and other chip stocks fell after Congress passed the export package"
+  },
+  {
+   "number": 3,
+   "title": "South Korea stocks fall over 2%, US chip export restrictions hit tech stocks",
+   "source": "SMM",
+   "url": "https://news.metal.com/newscontent/CPDIK4D3ZTW564QRW6MGUOXPW5BIUCGIMWAAVRA-south-korea-stocks-fall-over-2-us-chip-export-restrictions-hit-tech-stocks",
+   "day": "2026-12-22",
+   "signals": [
+    "t3_relative_strength"
+   ],
+   "why": "KOSPI −2.2%, Samsung −3.6%, SK Hynix −5.2% on 22 December"
+  },
+  {
+   "number": 4,
+   "title": "China summons chipmakers over threat from new US export controls, FT reports",
+   "source": "Business Recorder",
+   "url": "https://www.brecorder.com/news/40454787",
+   "day": "2026-12-22",
+   "signals": [
+    "t1_competitor_dynamics"
+   ],
+   "why": "China's state planner met the memory makers CXMT and YMTC to discuss countermeasures"
+  },
+  {
+   "number": 5,
+   "title": "US and China extend trade truce until July 2027 despite tensions over chip restrictions",
+   "source": "Euronews",
+   "url": "https://euronews.com/2026/12/24/us-and-china-extend-trade-truce-until-july-2027-despite-tensions-over-chip-restrictions",
+   "day": "2026-12-24",
+   "signals": [],
+   "why": "Six more months, until 10 July 2027. Export controls are not part of it"
+  },
+  {
+   "number": 6,
+   "title": "2027 AI server shipment growth forecast cut to 28–29% amid tighter US export controls",
+   "source": "TrendForce",
+   "url": "https://www.trendforce.com/presscenter/news/20261223-13370.html",
+   "day": "2026-12-23",
+   "signals": [
+    "t1_demand_destruction"
+   ],
+   "why": "Growth in 2027 cut from about 36% (forecast of October) and about 30% (early December); about 8% for 2028"
+  },
+  {
+   "number": 7,
+   "title": "Memory spot price update: DDR5 2Gx8 prices slide 16% since early December",
+   "source": "TrendForce",
+   "url": "https://www.trendforce.com/news/2026/12/23/insights-memory-spot-price-update-dram-selling-pressure-mounts-as-ddr5-2gx8-prices-slide-16-since-early-december/",
+   "day": "2026-12-23",
+   "signals": [
+    "t1_spot_decline",
+    "t2_spot_contract_spread"
+   ],
+   "why": "Sellers clear stock before the end of the year, buyers wait. DDR5 2Gx8 fell 16% between early December and 22 December. NAND shows first signs of a floor"
+  },
+  {
+   "number": 8,
+   "title": "Memory Outlook 2027: BIS curbs strain LTAs",
+   "source": "TrendForce",
+   "url": "https://www.trendforce.com/research/download/RP261223JX",
+   "day": "2026-12-24",
+   "signals": [
+    "t2_ltas_signed"
+   ],
+   "why": "Tighter US rules make some Chinese cloud companies buy less memory in 2027 and renegotiate long contracts. NAND suppliers have not agreed"
+  },
+  {
+   "number": 9,
+   "title": "Memory chip contracts under strain: Alibaba, ByteDance, Tencent reportedly seek cuts",
+   "source": "Tech Times",
+   "url": "https://www.techtimes.com/articles/332816/20261221/memory-chip-contracts-under-strain-alibaba-bytedance-tencent-reportedly-seek-cuts.htm",
+   "day": "2026-12-21",
+   "signals": [
+    "t2_ltas_signed",
+    "t1_demand_destruction"
+   ],
+   "why": "Unconfirmed report of The Information: Alibaba and Tencent want lower volumes in their contracts with SK Hynix, ByteDance in its contract with Samsung"
+  },
+  {
+   "number": 10,
+   "title": "Samsung and SK Hynix extend maximum memory contract terms to 7 years",
+   "source": "TechPowerUp",
+   "url": "https://www.techpowerup.com/356069/samsung-and-sk-hynix-extend-maximum-memory-contract-terms-to-7-years",
+   "day": "2026-12-23",
+   "signals": [
+    "t2_ltas_signed"
+   ],
+   "why": "Longest contract now seven years instead of five"
+  },
+  {
+   "number": 11,
+   "title": "NAND oversupply builds and DRAM prices ease in 2027",
+   "source": "TechPowerUp",
+   "url": "https://www.techpowerup.com/356076/report-nand-oversupply-builds-and-dram-prices-ease-in-2027",
+   "day": "2026-12-23",
+   "signals": [
+    "t3_contract_decline"
+   ],
+   "why": "NAND contract prices 0 to −5% in the first quarter of 2027"
+  },
+  {
+   "number": 12,
+   "title": "Omdia lifts 2027 DRAM price growth forecast to 40.9%",
+   "source": "EconoTimes",
+   "url": "https://econotimes.com/Omdia-Lifts-2027-DRAM-Price-Growth-Forecast-to-40-9-1788310",
+   "day": "2026-12-21",
+   "signals": [
+    "t3_contract_decline",
+    "t4_yoy_asp_negative"
+   ],
+   "why": "Up from 31.5%. Average $2.36 per gigabit in 2027 after $1.67 in 2026, then $2.21 in 2028"
+  },
+  {
+   "number": 13,
+   "title": "HBM profit share at Samsung and SK Hynix to fall below 10% in 2026",
+   "source": "TrendForce",
+   "url": "https://www.trendforce.com/news/2026/12/22/news-hbm-profit-share-at-samsung-and-sk-hynix-reportedly-to-fall-below-10-in-2026-will-2027-mark-a-turning-point/",
+   "day": "2026-12-22",
+   "signals": [
+    "t1_competitor_dynamics",
+    "t2_pe_compressed"
+   ],
+   "why": "HBM brings less than 10% of operating profit at both makers in 2026"
+  },
+  {
+   "number": 14,
+   "title": "Samsung forecast to lead HBM shipments with 40% share in 2027",
+   "source": "The Elec",
+   "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE40ZG5JYk5yNi1oYU51MnRYdTlnRm1TMEdWb09GTGtJdkpicjJqTkh0cHZsMmRrdnYtQXlqOTB1UHZhYTFpUS1MNF9IZlVieTMyMGZmMldJZEk4NGNfczRHM2tyR0lZY28",
+   "day": "2026-12-22",
+   "signals": [
+    "t1_competitor_dynamics"
+   ],
+   "why": "KB Securities expects 40% for Samsung in 2027, now about 28 to 30%"
+  },
+  {
+   "number": 15,
+   "title": "Samsung targets 160,000 wafers per month for HBM4E production by 2027",
+   "source": "TechPowerUp",
+   "url": "https://www.techpowerup.com/356000/samsung-targets-160-000-wafers-per-month-for-hbm4e-production-by-2027",
+   "day": "2026-12-21",
+   "signals": [
+    "t1_competitor_dynamics"
+   ],
+   "why": "HBM4E capacity of up to 160,000 wafers a month by the end of 2027, according to industry sources. Samsung has not confirmed it"
+  },
+  {
+   "number": 16,
+   "title": "Samsung, SK Hynix plan USD 90 billion chip investment surge, 60% jump in spending",
+   "source": "New Kerala",
+   "url": "https://www.newkerala.com/news/a/samsung-sk-hynix-plan-usd-90-billion-chip-782.htm",
+   "day": "2026-12-21",
+   "signals": [
+    "t2_capex_parabolic",
+    "t4_capex_slashed"
+   ],
+   "why": "Together about $90 billion in 2026, about 60% more than in 2025. Spending is expected to rise again in 2027"
+  },
+  {
+   "number": 17,
+   "title": "SK Hynix sets up $10 billion AI and semiconductor fund",
+   "source": "The Korea Herald",
+   "url": "https://www.koreaherald.com/article/10979275",
+   "day": "2026-12-24",
+   "signals": [
+    "t2_capex_parabolic"
+   ],
+   "why": "Board approved about $10 billion for AI and chips in 2027"
+  },
+  {
+   "number": 18,
+   "title": "SK Hynix reportedly builds US testbed to validate memory with NVIDIA and AMD AI chips",
+   "source": "TrendForce",
+   "url": "https://www.trendforce.com/news/2026/12/24/news-sk-hynix-reportedly-builds-u-s-testbed-to-validate-memory-with-nvidia-amd-ai-chips-amid-custom-hbm-push/",
+   "day": "2026-12-24",
+   "signals": [
+    "t1_lead_times"
+   ],
+   "why": "Reported test site in the US for custom HBM with NVIDIA and AMD chips"
+  },
+  {
+   "number": 19,
+   "title": "OpenAI faces a $90B compute bill in 2027, The Information reports",
+   "source": "The Next Web",
+   "url": "https://thenextweb.com/news/openai-compute-bill-90-billion-2027-ipo",
+   "day": "2026-12-23",
+   "signals": [
+    "t2_capex_parabolic"
+   ],
+   "why": "OpenAI could owe at least $90 billion for computing in 2027. That may push it to go public sooner"
+  },
+  {
+   "number": 20,
+   "title": "5-star analyst's Micron stock cut hides a major 2027 signal",
+   "source": "TheStreet",
+   "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxNbkh1cUhNcU5Jc29Kckh3VmNuOGhWZjAwTklUSVRLeURrV3liMTBOdW4wdDdtREZObEM3WEJfVi1XU0dzRHF6UWQ5UjZKZlpEWEF4WlEzS2JZM0R3YkllckRHUi1WaWZZZHRCdXpfQ09ZSHlpbXZPdEJhWnFWclhOWFlhTFEyQkVBMkhuSkRhWVMwZlc2dENj",
+   "day": "2026-12-22",
+   "signals": [
+    "t2_eps_revisions"
+   ],
+   "why": "An analyst cut his view on Micron and pointed to a possible peak of the cycle in 2027"
+  },
+  {
+   "number": 21,
+   "title": "Smartphone production down 19.9% in the third quarter of 2026",
+   "source": "TrendForce",
+   "url": "https://www.trendforce.com/presscenter/news/20261217-13359.html",
+   "day": "2026-12-17",
+   "signals": [
+    "t1_demand_destruction"
+   ],
+   "why": "263 million phones, 19.9% fewer than a year ago. Published on 17 December, one day before this week"
+  }
+ ],
+ "analysts": [
+  {
+   "day": "2026-12-21",
+   "broker": "Yuanta",
+   "stock": "SK Hynix",
+   "before": 3700000,
+   "after": 3700000,
+   "currency": "₩",
+   "label": "PT ₩3,700,000 → ₩3,700,000",
+   "points": 0.0
+  },
+  {
+   "day": "2026-12-21",
+   "broker": "Yuanta",
+   "stock": "Samsung",
+   "before": 690000,
+   "after": 690000,
+   "currency": "₩",
+   "label": "PT ₩690,000 → ₩690,000",
+   "points": 0.0
+  },
+  {
+   "day": "2026-12-22",
+   "broker": "Daol",
+   "stock": "Samsung",
+   "before": 300000,
+   "after": 300000,
+   "currency": "₩",
+   "label": "PT ₩300,000 → ₩300,000",
+   "points": 0.0
+  },
+  {
+   "day": "2026-12-23",
+   "broker": "Korea Investment",
+   "stock": "SK Hynix",
+   "before": 3200000,
+   "after": 3200000,
+   "currency": "₩",
+   "label": "PT ₩3,200,000 → ₩3,200,000",
+   "points": 0.0
+  },
+  {
+   "day": "2026-12-23",
+   "broker": "IBK",
+   "stock": "Samsung",
+   "before": 350000,
+   "after": 350000,
+   "currency": "₩",
+   "label": "PT ₩350,000 → ₩350,000",
+   "points": 0.0
+  },
+  {
+   "day": "2026-12-23",
+   "broker": "Korea Investment",
+   "stock": "Samsung",
+   "before": 440000,
+   "after": 440000,
+   "currency": "₩",
+   "label": "PT ₩440,000 → ₩440,000",
+   "points": 0.0
+  }
+ ],
+ "scores": {
+  "SK Hynix": [
+   -2.0,
+   0
+  ],
+  "Micron": [
+   -1.0,
+   0
+  ],
+  "Samsung": [
+   -2.5,
+   0
+  ]
+ },
+ "scores_before": {
+  "SK Hynix": [
+   -4.0,
+   0
+  ],
+  "Micron": [
+   -1.0,
+   0
+  ],
+  "Samsung": [
+   -2.5,
+   0
+  ]
+ },
+ "events": [
+  {
+   "day": "2026-12-31",
+   "title": "TrendForce contract prices of the month",
+   "why": "Decides “Contract prices falling” and feeds the DRAM matrix",
+   "exact": false
+  },
+  {
+   "day": "2026-12-31",
+   "title": "US approvals for the Korean fabs in China end",
+   "why": "Samsung in Xi'an, SK Hynix in Wuxi and Dalian need new ones to bring in US equipment",
+   "exact": true
+  },
+  {
+   "day": "2027-01-01",
+   "title": "Korean exports of the past month",
+   "why": "Chip exports are the first hard figure on volume and price",
+   "exact": true
+  },
+  {
+   "day": "2027-01-02",
+   "title": "US chip export act becomes law at the latest",
+   "why": "China has warned it will respond; Samsung and SK Hynix run large fabs there",
+   "exact": true
+  },
+  {
+   "day": "2027-01-06",
+   "title": "CES in Las Vegas, until 9 January",
+   "why": "Samsung and SK Hynix show new memory chips",
+   "exact": true
+  },
+  {
+   "day": "2027-01-08",
+   "title": "Samsung: first figures for the fourth quarter",
+   "why": "Outlook, prices and stocks: “Memory maker cuts its outlook” and “Profit miss, outlook kept”",
+   "exact": false
+  },
+  {
+   "day": "2027-01-14",
+   "title": "TSMC: fourth-quarter results",
+   "why": "Its spending plan is the first hint for AI chip demand in 2027",
+   "exact": true
+  },
+  {
+   "day": "2027-01-27",
+   "title": "ASML: fourth-quarter results",
+   "why": "Orders decide “Chip equipment orders falling”",
+   "exact": false
+  },
+  {
+   "day": "2027-01-28",
+   "title": "Microsoft and Meta: results",
+   "why": "Spending plans decide “Cloud spending levelling off” and “Cloud spending vs cash flow”",
+   "exact": false
+  },
+  {
+   "day": "2027-01-28",
+   "title": "SK Hynix: fourth-quarter results",
+   "why": "Outlook, prices and stocks: “Memory maker cuts its outlook” and “Profit miss, outlook kept”",
+   "exact": false
+  },
+  {
+   "day": "2027-01-29",
+   "title": "Samsung: full fourth-quarter results",
+   "why": "Outlook, prices and stocks: “Memory maker cuts its outlook” and “Profit miss, outlook kept”",
+   "exact": false
+  }
+ ],
+ "distances": [
+  "Phase 5 ends when SK Hynix makes a new 90-day high on two trading days while fewer than 2 Tier 3 signals are fully fired (now 1).",
+  "The tape alarm steps down when SK Hynix closes 10 sessions in a row above its 50-day average (₩1,221,000, 3.7% above the last close) and is back above ₩2,433,000, 15% below its high."
+ ],
+ "down": [
+  "SEC filings"
+ ],
+ "health": [
+  "DRAM contract prices: the figure in use is nine months old. TrendForce's newer forecast of 27 November (10 to 15% for this quarter, 3 to 8% for the next) is not read because of a fault. With it, “DRAM price” would be fired, not partially fired.",
+  "News: 9 of the 21 stories linked here were thrown away unread by the filter of the daily report, because their headlines name no company it knows. The export law was one of them.",
+  "Two signals are shown as the daily report saved them, although a fault holds them back. “PC, phone and server demand cuts” would be fired by the written rules. “Cloud spending levelling off” still rests on the calls of summer; with those of October it may turn fired.",
+  "Only in this sample: the price table lacks the columns 1 month, 3 months and 1 year, and both lines have gaps, because the daily reports did not save those prices. The closes of Micron, Samsung and the indices were looked up on the web.",
+  "Cost: a real report prints its AI cost here. Planned are about 45 cents."
+ ],
+ "cost_usd": null,
+ "cost_month": null,
+ "alarm_reason": "",
+ "phase_reason": "",
+ "sample": "Sample, built on 28 December 2026 from past data. Signals, phase, alarm and chances are those of the daily reports. The sentences follow the weekly writing rules. Nothing was emailed."
+},
+"words": {
+ "headline": "No signal changed, but a new US export law shook memory stocks: SK Hynix fell 5.2% on Tuesday, and DRAM spot prices kept sliding.",
+ "changed": [
+  {
+   "text": "Congress passed a law that limits sales of chipmaking tools and AI chips to China. President Trump said on Thursday he will sign it.",
+   "news": [
+    1
+   ]
+  },
+  {
+   "text": "The DDR5 spot price fell 4.2% to $49.17. The DRAM signal turns fully on at a weekly average of $48.54; this week it was $49.92.",
+   "news": []
+  },
+  {
+   "text": "TrendForce now expects AI server shipments to grow 28–29% in 2027. In October it expected about 36%.",
+   "news": [
+    6
+   ]
+  }
+ ],
+ "matters": [
+  {
+   "text": "The law cuts both ways for SK Hynix. It slows Chinese rivals such as CXMT, but it may also cost orders from Chinese customers and make its fabs in China harder to supply.",
+   "news": [
+    4,
+    8
+   ]
+  },
+  {
+   "text": "Falling spot prices and weaker AI server forecasts fit the decline phase. The next step would be a first fall in contract prices, which has not happened yet.",
+   "news": []
+  },
+  {
+   "text": "SK Hynix is 58.9% below its June high, already lower than the base and the bull case expected. Only the bear case still shows a lower price.",
+   "news": []
+  }
+ ],
+ "same": [
+  {
+   "text": "Phase 5, the SELL alarm and the chances of the three scenarios stay as they were. Memory makers still plan to spend more.",
+   "news": [
+    16
+   ]
+  }
+ ],
+ "moves": {},
+ "cards": {
+  "t1_spot_decline": {
+   "stand": {
+    "text": "Spot prices are falling, while contract prices still count as rising fast. But the contract figure is from March, so the real picture is probably weaker than this status.",
+    "news": []
+   },
+   "week": {
+    "text": "Spot fell in every session, from $51.33 to $49.17. TrendForce sees sellers clearing stock before the end of the year while buyers wait.",
+    "news": [
+     7
+    ]
+   }
+  },
+  "t1_demand_destruction": {
+   "stand": {
+    "text": "Demand for PCs and phones is weak, while AI servers still grow. That growth was the reason for stepping the signal back in August.",
+    "news": []
+   },
+   "week": {
+    "text": "TrendForce cut its AI server forecast for 2027. Phone production in the third quarter was 19.9% below last year.",
+    "news": [
+     6,
+     21
+    ]
+   }
+  },
+  "t2_eps_revisions": {
+   "stand": {
+    "text": "The one large cut is from 9 December: Samsung Securities lowered its target for SK Hynix from ₩3.0M to ₩2.2M. All three stocks are far below the limit of 15 points.",
+    "news": []
+   },
+   "week": {
+    "text": "No Korean broker changed a target. TheStreet reports one analyst's cut for Micron.",
+    "news": [
+     20
+    ]
+   }
+  },
+  "t3_capex_plateau": {
+   "stand": {
+    "text": "Microsoft and Meta hold their spending plans; Amazon and Alphabet are still raising theirs. One more company that holds or cuts would turn the signal fully on.",
+    "news": []
+   },
+   "week": {
+    "text": "",
+    "news": []
+   }
+  },
+  "t4_capex_slashed": {
+   "stand": {
+    "text": "This rests on one event: in November Micron paused a $4.5 billion HBM plant in Taiwan. No memory maker has announced a cut of more than 20% or an idle fab.",
+    "news": []
+   },
+   "week": {
+    "text": "The week pointed the other way: Samsung and SK Hynix spend 60% more in 2026 than in 2025, and SK Hynix set up a $10 billion fund.",
+    "news": [
+     16,
+     17
+    ]
+   }
+  }
+ },
+ "chance_reason": "No signal changed, so the chances stay. The export law is a new risk for demand from China, but it has not moved a fixed rule yet.",
+ "themes": [
+  {
+   "title": "The US export law and China",
+   "items": [
+    {
+     "text": "The House passed the law with 331 votes to 0, the Senate without a vote against. It takes effect by 2 January even if the president does not sign.",
+     "news": [
+      1
+     ]
+    },
+    {
+     "text": "The vote set off Tuesday's fall: the Korean index KOSPI lost 2.2%, Samsung 3.6% and SK Hynix 5.2%. Micron fell as well.",
+     "news": [
+      3,
+      2
+     ]
+    },
+    {
+     "text": "China's state planner met the memory makers CXMT and YMTC to discuss an answer, the Financial Times reports. Both countries extended their trade truce to July 2027, but it leaves export controls out.",
+     "news": [
+      4,
+      5
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Prices: the forecasts disagree",
+   "items": [
+    {
+     "text": "Another type of DDR5 chip, the 2Gx8, lost 16% on the spot market between early December and 22 December.",
+     "news": [
+      7
+     ]
+    },
+    {
+     "text": "Omdia sees the opposite for next year: DRAM prices up 40.9% in 2027, after 31.5% in its last forecast, and lower again in 2028.",
+     "news": [
+      12
+     ]
+    },
+    {
+     "text": "For NAND, the memory in storage drives, one report expects growing oversupply and contract prices up to 5% lower in the first quarter.",
+     "news": [
+      11
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Long contracts under strain",
+   "items": [
+    {
+     "text": "Samsung and SK Hynix now sign contracts for up to seven years instead of five.",
+     "news": [
+      10
+     ]
+    },
+    {
+     "text": "At the same time Alibaba, Tencent and ByteDance reportedly want to lower the volumes they have already signed for. TrendForce also sees Chinese cloud companies buying less in 2027.",
+     "news": [
+      9,
+      8
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Samsung closes in on SK Hynix in HBM",
+   "items": [
+    {
+     "text": "KB Securities expects Samsung to lead in 2027 with 40% of all HBM shipments, after about 28 to 30% now.",
+     "news": [
+      14
+     ]
+    },
+    {
+     "text": "Samsung reportedly plans HBM4E capacity of up to 160,000 wafers a month by the end of 2027.",
+     "news": [
+      15
+     ]
+    },
+    {
+     "text": "HBM brings less than 10% of operating profit at both makers in 2026, TrendForce says. Most of the profit comes from ordinary memory.",
+     "news": [
+      13
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Spending goes on",
+   "items": [
+    {
+     "text": "Samsung and SK Hynix spend about $90 billion together in 2026, 60% more than in 2025. SK Hynix also set up a $10 billion fund for AI and chips.",
+     "news": [
+      16,
+      17
+     ]
+    },
+    {
+     "text": "OpenAI could owe at least $90 billion for computing in 2027, The Information reports. That may push it to go public sooner.",
+     "news": [
+      19
+     ]
+    }
+   ]
+  }
+ ],
+ "analysts": "A quiet week: six notes from Korean brokers on SK Hynix and Samsung, none with a new price target. No stock is near the limit of 15 points of cuts.",
+ "next": [
+  {
+   "text": "The US approvals for the Korean fabs in China end on 31 December, and the law takes effect by 2 January. Both decide how freely Samsung and SK Hynix can run these fabs.",
+   "news": []
+  },
+  {
+   "text": "TrendForce's contract prices for December are due around 31 December. A first monthly fall for server DDR5 would turn on “Contract prices falling”.",
+   "news": []
+  },
+  {
+   "text": "Samsung's first figures for the fourth quarter come around 8 January. A weaker outlook would turn on “Memory maker cuts its outlook”.",
+   "news": []
+  }
+ ]
+},
+"carry": {
+ "collected_at": "2026-12-25T00:00:00+00:00",
+ "alarm": {
+  "level": 3,
+  "level_since": "2026-07-31",
+  "through": "2026-12-24"
+ },
+ "phase": {
+  "current_phase": 5,
+  "through": "2026-12-24"
+ },
+ "notes": {},
+ "pe": {},
+ "pe_day": null,
+ "captive": null
+}}

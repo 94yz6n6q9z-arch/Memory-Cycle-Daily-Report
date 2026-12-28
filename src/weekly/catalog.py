@@ -1,4 +1,4 @@
-"""Short names and one-line rules of the 25 signals, as the weekly page shows them.
+"""Short names and one-line rules of the 26 signals, as the weekly page shows them.
 
 The full rules stay in src/config.py and the rule modules. These lines only say
 what turns a signal on and what turns it off again. tests/test_weekly_catalog.py
@@ -25,7 +25,7 @@ class Entry(NamedTuple):
 CATALOG = {
     "t1_spot_decline": Entry(
         "DRAM price (spot and contract)",
-        "A red field of the matrix: spot 20% below its 12-week high, or contract growth of 10% or less",
+        "A red field of the matrix, for example spot 20% below its 12-week high, or contract growth under 10%",
         "Spot back near its high while contract growth stays above 20%"),
     "t1_lead_times": Entry(
         "Lead times shrinking",
@@ -70,7 +70,7 @@ CATALOG = {
     "t2_hyperscaler_capex_revenue": Entry(
         "Cloud spending vs cash flow",
         "Microsoft, Alphabet, Amazon and Meta spend more than 50% of operating cash flow",
-        "Average under 40% for two quarters in a row"),
+        "Average of the last two quarters under 40%"),
     "t2_spot_contract_spread": Entry(
         "Spot price below contract price",
         "Spot falls under the contract price for a memory type",

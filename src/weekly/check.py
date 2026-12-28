@@ -23,7 +23,8 @@ STATUS = re.compile(r"\b(not fired|partially fired|fully fired|fired)\b", re.I)
 NOTHING = re.compile(r"\bno (?:signal|status)\w*(?: status)? (?:has |have )?(?:chang|mov)|"
                      r"\bnone of the signals? (?:chang|mov)", re.I)
 PHASE = re.compile(r"\bphase (\d)\b", re.I)
-ALARM = re.compile(r"\balarm\b[^.;]{0,30}?\b(?:level )?([0-3])\b(?![\d.,%])", re.I)
+MONTH = r"(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*"
+ALARM = re.compile(rf"\balarm\b[^.;]{{0,30}}?\b([0-3])\b(?![.,]?\d| ?%| {MONTH}| (?:sessions?|days?|weeks?)\b)", re.I)
 CHANCE = re.compile(r"\b(base|bull|bear)\b[^.;%]{0,40}?(\d+(?:\.\d+)?) ?%", re.I)
 
 # Longest text per place, in words. The page has to stay readable on a phone.
@@ -32,7 +33,6 @@ LIMITS = {"headline": 30, "changed": 45, "matters": 45, "same": 45, "moves": 80,
 MOST = {"changed": 3, "matters": 3, "same": 3, "next": 4}
 UNITS = {"k": 1e3, "thousand": 1e3, "m": 1e6, "mn": 1e6, "million": 1e6, "b": 1e9, "bn": 1e9,
          "billion": 1e9, "t": 1e12, "tn": 1e12, "trillion": 1e12}
-MONTH = r"(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*"
 FIGURE = re.compile(r"(?<![\w.])(\d[\d,]*(?:\.\d+)?)\s?(k|mn?|bn?|tn?|thousand|million|billion|trillion)?\b", re.I)
 
 

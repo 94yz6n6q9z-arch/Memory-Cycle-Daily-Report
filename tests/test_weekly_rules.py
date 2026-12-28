@@ -1,0 +1,170 @@
+"""Analyst points, status changes and the figure printed beside each computed signal."""
+from datetime import date
+
+import pytest
+
+from src.weekly import analysts, readings
+from src.weekly.changes import Step, moves
+from src.weekly.model import FIRED, NOT_FIRED, PARTIAL, Dram
+from weekly_world import D, action
+
+DAY = D("2027-01-08")
+
+
+# ------------------------------------------------------------------- analysts
+
+@pytest.mark.parametrize("raw, name", [
+    ("미래에셋", "Mirae Asset"), ("미래에셋증권", "Mirae Asset"), ("Mirae Asset Securities", "Mirae Asset"),
+    ("한국투자", "Korea Investment"), ("NH투자증권", "NH Investment"), ("신한투자", "Shinhan"),
+    ("삼성", "Samsung Securities"), ("KB증권", "KB Securities"), ("DB", "DB Securities"), ("UBS", "UBS")])
+def test_every_broker_has_one_name(raw, name):
+    assert analysts.broker_name(action("2027-01-05", -5.0, -1.0, broker=raw)) == name
+
+
+def test_a_cut_from_two_sources_counts_once_and_the_richer_entry_stays():
+    table = action("2027-01-04", -8.0, -4.0, broker="미래에셋", new=1_840_000)
+    note = action("2027-01-06", -8.0, -6.0, broker="Mirae Asset Securities", source="Mirae PDF", new=1_840_000)
+    assert analysts.each_once([note, table]) == [note]
+    assert analysts.balance([table, note], DAY)["SK Hynix"] == (-6.0, 0.0)
+    second = action("2027-01-07", -10.0, -5.0, broker="미래에셋", new=1_656_000)        # a further cut
+    assert analysts.balance([table, note, second], DAY)["SK Hynix"] == (-11.0, 0.0)
+
+
+def test_the_same_target_after_a_month_is_a_new_statement():
+    twice = [action("2026-11-20", -8.0, -4.0), action("2027-01-05", -8.0, -4.0)]
+    assert len(analysts.each_once(twice)) == 2
+
+
+def test_the_monthly_consensus_counts_once_per_month_and_direction():
+    daily = [action(f"2027-01-{d:02d}", None, -3.0, source="Finnhub", ticker="MU", broker="Consensus", new=None)
+             for d in range(2, 9)]
+    december = action("2026-12-30", None, -3.0, source="Finnhub", ticker="MU", broker="Consensus", new=None)
+    assert analysts.balance(daily, DAY)["Micron"] == (-3.0, 0.0)
+    assert analysts.balance([december, *daily], DAY)["Micron"] == (-6.0, 0.0)
+    assert analysts.in_period(daily, D("2027-01-01"), DAY) == []            # no broker behind it
+
+
+def test_raises_never_hide_cuts():
+    notes = [action("2027-01-04", -8.0, -16.0), action("2027-01-05", 20.0, 40.0, broker="UBS")]
+    assert analysts.judge(notes, DAY).status == FIRED
+
+
+def test_the_three_ways_to_a_status():
+    assert analysts.judge([], DAY).status == NOT_FIRED
+    week = [action("2027-01-04", -6.0, -5.5), action("2027-01-06", -6.0, -5.5, broker="UBS")]
+    assert analysts.judge(week, DAY).reason == "SK Hynix got 11.0 points of analyst cuts within 7 days"
+    assert analysts.judge(week, D("2027-01-14")).status == NOT_FIRED        # no longer within a week
+    one = [action("2026-12-20", -12.0, -6.0)]
+    assert analysts.judge(one, DAY).reason == "Mirae Asset cut its SK Hynix target by 12% on 20 Dec"
+    assert analysts.judge(one, D("2027-01-20")).status == NOT_FIRED         # older than 30 days
+    assert analysts.judge([action("2027-01-05", -10.0, -4.0)], DAY).status == NOT_FIRED
+
+
+def test_an_old_cut_drops_out_on_its_own_day():
+    steps = analysts.steps([action("2026-12-05", -12.0, -6.0)], D("2027-01-01"), DAY)
+    assert [s.day.day for s in steps if s.status == PARTIAL] == [2, 3, 4]
+    move, = moves("t2_eps_revisions", PARTIAL, steps)
+    assert (move.day, move.after) == (D("2027-01-05"), NOT_FIRED)
+
+
+def test_only_memory_makers_are_listed_by_day_and_weight():
+    notes = [action("2027-01-06", -5.0, -2.0), action("2027-01-06", -20.0, -9.0, broker="UBS"),
+             action("2027-01-04", 5.0, 2.0, ticker="MU", broker="Citi", new=900), action("2027-01-01", -5.0, -2.0, broker="KB"),
+             action("2027-01-05", -5.0, -2.0, ticker="ASML")]
+    found = analysts.in_period(notes, D("2027-01-01"), DAY)
+    assert [(a.day.day, a.broker, a.stock, a.currency) for a in found] == [
+        (4, "Citi", "Micron", "$"), (6, "UBS", "SK Hynix", "₩"), (6, "Mirae Asset", "SK Hynix", "₩")]
+
+
+# -------------------------------------------------------------------- changes
+
+def days(*statuses):
+    return [Step(date(2027, 1, 4 + n), s, f"reason {n}") for n, s in enumerate(statuses)]
+
+
+def test_several_steps_become_one_change():
+    move, = moves("x", NOT_FIRED, days(NOT_FIRED, PARTIAL, FIRED, FIRED))
+    assert (move.before, move.after, move.day.day, move.reason, move.undone) == (NOT_FIRED, FIRED, 6, "reason 2", False)
+
+
+def test_a_change_that_was_undone_is_kept_and_marked():
+    there, back = moves("x", PARTIAL, days(FIRED, FIRED, PARTIAL))
+    assert there.undone and back.undone and (there.day.day, back.day.day) == (4, 6)
+
+
+def test_nothing_changed():
+    assert moves("x", FIRED, days(FIRED, FIRED)) == [] == moves("x", FIRED, [])
+
+
+# ------------------------------------------------------------------- readings
+
+def dram(**changes):
+    return Dram(**{**dict(spot=49.17, spot_day=DAY, spot_before=51.33, average=49.5, high=60.0, high_week=DAY,
+                          fall=-17.5, fall_before=-14.0, growth=57.5, growth_before=57.5, contract_source="TrendForce",
+                          contract_age_days=20, cell=(1, 4), cell_before=(1, 4)), **changes})
+
+
+def test_dram_names_the_next_level_when_it_is_close():
+    reading, near = readings.dram_price(dram())
+    assert reading == "Weekly average −17.5% from its 12-week high, contract growth about +58% per quarter"
+    assert near == "“Fired” at a weekly average of $48.00, now $49.50"
+    assert readings.dram_price(dram(fall=-14.9, average=51.06))[1] == ""
+    assert readings.dram_price(dram(cell=(4, 1), fall=0.0))[1] == ""        # already at the highest status
+
+
+@pytest.mark.parametrize("mean, status, near", [
+    (90.0, FIRED, ""), (52.0, FIRED, "only partly on under 50%"), (48.0, PARTIAL, "on above 50%"),
+    (45.0, PARTIAL, ""), (42.0, PARTIAL, "off under 40%"), (38.0, NOT_FIRED, "partly on above 40%"), (30.0, NOT_FIRED, "")])
+def test_cash_flow_names_the_next_limit(mean, status, near):
+    reading, found = readings.cash_flow(mean, {"Amazon": 176.0, "Microsoft": 66.0}, status)
+    assert found == near and reading.endswith("(Amazon 176%, Microsoft 66%)")
+
+
+def test_points_and_price_earnings():
+    scores = {"SK Hynix": (-13.0, 8.0), "Micron": (0.0, 20.0)}
+    assert readings.estimates(scores, PARTIAL) == (
+        "Points of analyst cuts in 30 days: SK Hynix 13.0, Micron 0.0", "SK Hynix at 13.0 points of cuts, on above 15")
+    assert readings.estimates({"SK Hynix": (-20.0, 0.0)}, FIRED)[1] == ""
+    values = {"SK Hynix": 5.2, "Micron": 9.5}
+    assert readings.price_earnings(values, None, NOT_FIRED)[1] == "SK Hynix at 5.2, on under 5"
+    assert readings.price_earnings(values, D("2026-12-25"), NOT_FIRED)[0].endswith("(figures of 25 Dec)")
+
+
+def test_strength_and_rivals():
+    gaps = {"SK Hynix": (-8.0, -14.0), "Micron": (3.0, 1.0)}
+    reading, near = readings.strength(gaps, PARTIAL)
+    assert "SK Hynix −8.0 and −14.0 points" in reading and near.startswith("SK Hynix: on at 10 points behind")
+    assert readings.strength(gaps, FIRED, 2)[1] == "" and "3 of 5 calm" in readings.strength(gaps, FIRED, 3)[1]
+    reading, near = readings.competitors({"CXMT": 8.0, "Samsung": 0.5, "Micron": 0.0}, NOT_FIRED)
+    assert reading == "Rivals would cost SK Hynix about 8.5% of its profit (CXMT 8.0)" and near == "partly on at 10%"
+
+
+def test_spending_plans_in_words():
+    plan = dict(low=195, high=205, mid=200, prior_mid=180, period="CY2026", event_date="2026-10-28")
+    said = readings.spending_plans({"Alphabet": plan, "Amazon": {**plan, "low": 220, "high": 220, "mid": 220, "prior_mid": 220},
+                                    "Meta": {}})
+    assert said["Alphabet"] == "Alphabet raised its plan: $195–205B for CY2026 after $180B (call of 28 Oct)."
+    assert said["Amazon"].startswith("Amazon held its plan: $220B for CY2026")
+    assert said["Meta"] == "Meta gave no figure."
+    assert readings.levelling_off(["Amazon", "Meta"], PARTIAL)[1] == "one more of the four turns it on"
+
+
+def test_reasons_for_alarm_and_phase():
+    parts = {"drawdown": {"fired": True, "drawdown_pct": -41.1, "peak_date": "2026-06-22"},
+             "trend_break": {"fired": True, "ma50": 2_100_400.0},
+             "shock": {"fired": True, "worst_day": "2026-07-27", "worst_ret_pct": -14.0}}
+    assert readings.alarm_reason(parts) == (
+        "SK Hynix is 41.1% below its high of 22 Jun, it closed under a falling 50-day average (₩2,100,000), "
+        "and it lost 14.0% on 27 Jul alone.")
+    assert readings.alarm_reason({}) == ""
+    for way, words in (("A", "both for 5 days or more"), ("B", "A Tier 4 signal and at least 3 Tier 2"), ("C", "45 days old")):
+        assert words in readings.phase_reason({"phase": 5, "met": [way]})
+    assert "new 90-day high" in readings.phase_reason({"phase": 4, "met": []})
+
+
+def test_the_way_into_and_out_of_phase_5():
+    assert readings.phase_step(5, 1, 1_178_000, 1_486_000) == [
+        "Phase 5 ends when SK Hynix makes a new 90-day high (₩1,486,000, 26.1% above the last close) on two trading "
+        "days while fewer than 2 Tier 3 signals are fully fired (now 1)."]
+    first, second = readings.phase_step(4, 2, 1_718_000, 2_919_000, 38, True, D("2026-07-28"))
+    assert "now −41.1%" in first and first.endswith("Both are true since 28 Jul.") and "now 38" in second

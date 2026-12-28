@@ -451,7 +451,7 @@ def test_workflow_runs_it_last_and_harmlessly():
     assert 1 + news_shadow.LATEST_START_S / 60 + step["timeout-minutes"] < job["timeout-minutes"]
 
 
-def test_the_report_does_not_use_the_new_steps_yet():
+def test_the_daily_report_does_not_use_the_new_steps_yet():
     for path in (ROOT / "src").rglob("*.py"):
-        if path.name not in ("news_shadow.py", "lean_news.py"):
+        if path.name not in ("news_shadow.py", "lean_news.py") and path.parent.name != "weekly":
             assert "lean_news" not in path.read_text() and "import news_shadow" not in path.read_text(), path

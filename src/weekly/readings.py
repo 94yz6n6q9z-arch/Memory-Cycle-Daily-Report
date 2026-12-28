@@ -65,10 +65,10 @@ def price_earnings(values: dict[str, float], as_of: Optional[date], status: str)
 def cash_flow(mean: float, companies: dict[str, float], status: str) -> Line:
     reading = (f"{number(mean)}% of operating cash flow over two quarters ("
                + ", ".join(f"{c} {number(v)}%" for c, v in companies.items()) + ")")
-    if status == FIRED and mean < CASH_OFF + 3:
-        return reading, f"off under {number(CASH_OFF)}% for two quarters"
-    if status != FIRED and mean > CASH_ON - 3:
-        return reading, f"on above {number(CASH_ON)}%"
+    if abs(mean - CASH_ON) <= 3:
+        return reading, f"{'only partly on under' if status == FIRED else 'on above'} {number(CASH_ON)}%"
+    if abs(mean - CASH_OFF) <= 3:
+        return reading, f"{'off under' if status == PARTIAL else 'partly on above'} {number(CASH_OFF)}%"
     return reading, ""
 
 
