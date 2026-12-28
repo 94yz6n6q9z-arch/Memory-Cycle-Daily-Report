@@ -170,8 +170,9 @@ class Page:
         lines = [f"Week ending {p.end:%A, %B} {p.end.day}, {p.end.year} · {prices}", *closed_days(p)]
         if p.missed:
             lines.append(f"This report covers {p.missed + 1} weeks, because the one before did not go out.")
-        if r.down:
-            lines.append(f"Not reachable this week: {', '.join(r.down)}.")
+        away = [name for name in r.down if name != SEC]         # the signal on insider sales names that one
+        if away:
+            lines.append(f"Not reachable this week: {', '.join(away)}.")
         if r.sample:
             lines.append(r.sample)
         return ("<h1>Memory Cycle Weekly Brief</h1>"

@@ -280,6 +280,9 @@ def test_missing_filings_are_not_no_news():
     quiet = replace(words, lines={i: s for i, s in words.lines.items() if i != INSIDERS})
     shown = lambda down: text(section(layout.page(replace(report, down=down), quiet, IMAGES), "3"))
     assert "The US filings could not be read this week." in shown([layout.SEC]) and "US filings" not in shown([])
+    whole = lambda down: text(layout.page(replace(report, down=down), quiet, IMAGES))
+    assert "Not reachable" not in whole([layout.SEC])       # said once, where it matters
+    assert "Not reachable this week: Google." in whole([layout.SEC, "Google"])
 
 
 def test_a_removed_sentence_leaves_the_title_of_its_story():
