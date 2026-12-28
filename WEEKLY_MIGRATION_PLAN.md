@@ -571,7 +571,7 @@ The page has the look of the daily email: section numbers, headings, the order o
 |---|---|---|---|---|
 | Daily email | 11,051 | 81 | 176 KB | 4 |
 | First weekly sample | 6,632 | 35 | 92 KB | 5 |
-| **Short version** | **1,461** | **8** | **30 KB** | **1** |
+| **Short version** | **1,455** | **8** | **30 KB** | **1** |
 
 The busy week of 31 July comes to about 1,600 words and 9 screens.
 
