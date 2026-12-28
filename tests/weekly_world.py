@@ -24,8 +24,8 @@ from src.analysis.signal_scoring import BrokerAction
 from src.config import ALL_TICKERS, HAIKU_MODEL
 from src.data.news import NewsItem
 from src.weekly import dram, report, signals, stories, writer
-from src.weekly.before import Before
-from src.weekly.catalog import CATALOG
+from src.weekly.before import CAPTIVE, Before
+from src.weekly.catalog import CATALOG, TIER
 from src.weekly.collect import Harvest, Log
 from src.weekly.cost import Meter
 from src.weekly.model import FIRED, NOT_FIRED, PARTIAL, Carry
@@ -118,6 +118,24 @@ def before(**changes):
         carry=Carry(SINCE, {"level": 3, "level_since": "2026-07-31", "through": through},
                     {"current_phase": 5, "phase_5_detected_date_iso": "2026-08-08", "through": through},
                     notes={"t1_lead_times": "Lead times stay long."}, captive=52)), **changes})
+
+
+def daily_state(day, **statuses):
+    """What the daily report saves at the end of a run, with other statuses for single signals."""
+    everything = {i: NOT_FIRED for i in CATALOG if i != CAPTIVE} | statuses
+    case = lambda chance, first, last: dict(probability_pct=chance, peak_months_away=1.0, return_to_peak_pct=0.0,
+                                            peak_window_start=first, peak_window_end=last)
+    return {
+        "saved_at_iso": f"{day}T14:00:00.123456",
+        "executive_summary": dict(
+            current_phase=5, current_phase_label="Decline", tier_status_summary="", new_triggers_today=["Old"],
+            base_case=case(50.4, "Q3 2027", "Q4 2027"), bull_case=case(20.6, "Q1 2028", "Q3 2028"),
+            bear_case=case(29, "Q1 2027", "Q2 2027"), delta_from_prior_text="Old.", executive_brief="Old.",
+            urgent_attention_needed=False, urgent_attention_text=""),
+        "indicator_assessments": [
+            dict(id=i, tier=TIER[i], name=f"Name of {i}", description="", what_to_look_for="", current_status=s,
+                 where_we_stand=f"Text about {i}.", latest_developments="Old.", relevant_links=[], change_vs_prior="Old.")
+            for i, s in everything.items()]}
 
 
 # ------------------------------------------------------------------- folder

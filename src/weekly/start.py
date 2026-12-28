@@ -16,7 +16,7 @@ from dataclasses import dataclass
 from datetime import datetime, time, timedelta, timezone
 
 from src.weekly import records
-from src.weekly.period import WEEKLY, latest
+from src.weekly.period import WEEKLY, due, latest
 
 PREVIEW, SEND = "preview", "send"           # the choices of a start by hand
 SAVER = records.FOLDER / "saver"
@@ -49,7 +49,7 @@ def decide(now: datetime, wish: str = "", cadence: str = "daily", trial: bool = 
                     alarm=f"Weekly report {period.key}: did it arrive?",
                     advice="The report is saved, but the run ended while the email was being sent. If it did not "
                            "arrive, start the workflow “Weekly report” by hand with “send”. That costs nothing.")
-    if period.opens <= now < period.closes and state not in records.DONE:
+    if due(now, WEEKLY, records.went_out()):
         late = now >= period.opens + SUNDAY_NOON
         alarm = f"Weekly report {period.key}: not sent yet" if late else ""
         advice = (f"Last state: {state or 'not started'}{', ' + entry['why'] if entry.get('why') else ''}. "

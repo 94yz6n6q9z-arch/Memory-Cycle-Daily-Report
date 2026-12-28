@@ -61,16 +61,6 @@ def test_an_assessment_without_news_keeps_its_date(tmp_path, monkeypatch):
 
 # ------------------------------------------------------ from the daily report
 
-def state(day, **statuses):
-    everything = {i: NOT_FIRED for i in CATALOG if i != before.CAPTIVE} | statuses
-    case = lambda chance, first, last: dict(probability_pct=chance, peak_window_start=first, peak_window_end=last)
-    return {
-        "saved_at_iso": f"{day}T14:00:00.123456",
-        "indicator_assessments": [dict(id=i, current_status=s, where_we_stand=f"Text about {i}.") for i, s in everything.items()],
-        "executive_summary": dict(base_case=case(50.4, "Q3 2027", "Q4 2027"), bull_case=case(20.6, "Q1 2028", "Q3 2028"),
-                                  bear_case=case(29, "Q1 2027", "Q2 2027"))}
-
-
 @pytest.fixture
 def history(tmp_path):
     """A repository in which the daily report saved its state from 1 to 28 December 2026."""
@@ -83,7 +73,7 @@ def history(tmp_path):
     (tmp_path / "state").mkdir()
 
     def run(day, **statuses):
-        files = {"prior_state": state(day, **statuses), "dhcr_state": {"current": {"status": NOT_FIRED, "position_score": 52}},
+        files = {"prior_state": world.daily_state(day, **statuses), "dhcr_state": {"current": {"status": NOT_FIRED, "position_score": 52}},
                  "phase_state": {"current_phase": 5, "phase_5_detected_date_iso": "2026-08-08"},
                  "tcb_state": {"level": 3, "level_since": "2026-07-31", "last_verdict": {"last_date": "2026-12-18"}}}
         for name, content in files.items():

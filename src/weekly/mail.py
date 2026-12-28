@@ -4,6 +4,7 @@ from __future__ import annotations
 import logging
 import re
 import smtplib
+import ssl
 from email.message import EmailMessage
 from email.utils import formataddr
 from html.parser import HTMLParser
@@ -44,7 +45,7 @@ def send(mail: EmailMessage) -> None:
         raise NotSent("sender, password or recipient of the email is not set")
     try:
         server = smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=60)
-        server.starttls()
+        server.starttls(context=ssl.create_default_context())       # checks who the server is
         server.login(SMTP_USER, SMTP_PASSWORD)
     except (OSError, smtplib.SMTPException) as error:
         raise NotSent(f"no connection to the mail server ({type(error).__name__})") from error

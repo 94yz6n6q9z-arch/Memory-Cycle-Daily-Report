@@ -5,8 +5,9 @@ import anthropic
 import httpx
 import pytest
 
+from src.analysis.batch_client import run_batch
 from src.config import HAIKU_MODEL, SONNET_MODEL
-from src.weekly import cost
+from src.weekly import cost, run
 from src.weekly.cost import LimitReached, Meter
 
 
@@ -153,6 +154,17 @@ def test_slow_batches_use_up_the_patience_once():
     begun = clock.now
     m.ask("text", asked("c"))           # no patience left: asked directly at once
     assert clock.now == begun and m.patience() < 60
+
+
+def test_all_waiting_together_leaves_time_for_the_rest_of_the_run():
+    """The workflow stops a run after 150 minutes. The document step waits for two batches of its own."""
+    m, clock = meter(AI(never_ends=True))
+    for _ in range(2):
+        run_batch(m.client, asked("a"), poll_cap_seconds=run.DOCUMENT_WAIT, _sleep=clock.sleep, _monotonic=clock)
+    assert m.waited == pytest.approx(2 * run.DOCUMENT_WAIT, abs=60)
+    for step in ("news", "signals", "text"):
+        m.ask(step, asked(step))
+    assert clock.now <= 95 * 60 and m.waited <= cost.RUN_WAIT + 60
 
 
 def test_shared_functions_get_the_half_price_unchanged():

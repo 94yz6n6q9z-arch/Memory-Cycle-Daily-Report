@@ -77,7 +77,7 @@ class Meter:
         self.step = "other"
         self.keep = 0.0                     # USD that must be left for later steps
         self.bill: dict[str, float] = {}    # step → USD
-        self.waited = 0.0
+        self.waited = 0.0                   # seconds spent on batches, also those of shared steps
         self.late = 0.0                     # USD that a cancelled batch may still cost
         self.client = SimpleNamespace(messages=_Messages(self))
 
@@ -105,11 +105,9 @@ class Meter:
         answers: dict[str, Any] = {}
         missing = [r["custom_id"] for r in requests]
         if requests and self.patience() >= 60:
-            begun = self._clock()
             answers, missing = run_batch(self.client, requests, label=step,
                                          poll_cap_seconds=self.patience(),
                                          _sleep=self._sleep, _monotonic=self._clock)
-            self.waited += self._clock() - begun
         for request in requests:
             if request["custom_id"] in missing:
                 answers[request["custom_id"]] = self._directly(request["params"])
@@ -151,7 +149,7 @@ class _Messages:
 
     def __init__(self, meter: Meter):
         self._meter = meter
-        self._open: dict[str, float] = {}
+        self._open: dict[str, tuple[float, float]] = {}     # batch → most it can cost, begun
         self.batches = SimpleNamespace(create=self._submit, results=self._results, cancel=self._cancel,
                                        retrieve=lambda batch: meter._real.messages.batches.retrieve(batch))
 
@@ -164,15 +162,21 @@ class _Messages:
     def _submit(self, requests: list[dict]) -> Any:
         most = self._meter.allow([r["params"] for r in requests], half=True)
         batch = self._meter._real.messages.batches.create(requests=requests)
-        self._open[batch.id] = most
+        self._open[batch.id] = most, self._meter._clock()
         return batch
 
+    def _end(self, batch: str) -> float:
+        most, begun = self._open.pop(batch)
+        self._meter.waited += self._meter._clock() - begun
+        return most
+
     def _results(self, batch: str) -> Iterable[Any]:
+        self._end(batch)
         for entry in self._meter._real.messages.batches.results(batch):
             if entry.result.type == "succeeded":
                 self._meter.book(entry.result.message, half=True)
             yield entry
 
     def _cancel(self, batch: str) -> Any:
-        self._meter.late += self._open.get(batch, 0.0)
+        self._meter.late += self._end(batch)
         return self._meter._real.messages.batches.cancel(batch)

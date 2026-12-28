@@ -1,5 +1,6 @@
 """The email: page, charts and plain text in one message, and a clear answer whether it was taken."""
 import smtplib
+import ssl
 
 import pytest
 
@@ -52,7 +53,8 @@ class Server:
         if name in self.fails:
             raise self.fails[name]
 
-    def starttls(self):
+    def starttls(self, context):
+        assert context.verify_mode == ssl.CERT_REQUIRED and context.check_hostname
         self._step("starttls")
 
     def login(self, *a):

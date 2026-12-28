@@ -27,7 +27,7 @@ import anthropic
 from src import config
 from src.analysis import digester
 from src.weekly import before as last_report
-from src.weekly import collect, dram, layout, mail, records, repo, report, saver, signals, stories, store
+from src.weekly import collect, dram, handover, layout, mail, records, repo, report, saver, signals, stories, store
 from src.weekly.collect import Log, NotYet
 from src.weekly.cost import LimitReached, Meter, is_outage
 from src.weekly.model import Carry, Report
@@ -41,6 +41,7 @@ OWN = ("state/weekly",)
 ALL = repo.DATA
 PAID = ("state/digests", "state/cache")     # documents read, and the list of what was read
 FOR_SIGNALS, FOR_TEXT = 0.45, 0.15          # USD kept back for the later steps
+DOCUMENT_WAIT = 20 * 60                     # seconds for each of the two batches of documents
 PREVIEW_PAGE = Path("out/weekly_report.html")
 BANNER = {
     PREVIEW: "Preview. Nothing was sent, and no report was saved.",
@@ -58,7 +59,7 @@ def booked(meter: Meter) -> Iterator[None]:
     """The shared document steps open their own AI client. Here they get the meter's."""
     old = digester.client, anthropic.Anthropic, config.BATCH_POLL_CAP_SECONDS
     digester.client, anthropic.Anthropic = meter.client, lambda **_: meter.client
-    config.BATCH_POLL_CAP_SECONDS, meter.step = meter.patience(), "documents"
+    config.BATCH_POLL_CAP_SECONDS, meter.step = DOCUMENT_WAIT, "documents"
     try:
         yield
     finally:
@@ -85,10 +86,16 @@ def build(period: Period, begun: datetime, meter: Meter, banner: str = "") -> tu
     page = report.build(period, before, harvest, outcome, found, log)
     meter.keep = 0.0
     words = report.write(page, outcome, before.brief, meter, log)
+    kept = report.carry(period, before, harvest, outcome)
+    try:
+        handover.save(page, kept, harvest)
+    except Exception as error:                      # this report does not need it, only a way back to daily
+        logger.exception("hand-over to the daily report")
+        log.say(f"The files for a way back to the daily report were not updated ({type(error).__name__}).")
     page.down, page.health, page.sample = log.down, log.health, banner
     page.cost_usd = sum(records.spent_on(period.key)) + meter.total
     page.cost_month = records.spent(begun) + meter.total
-    return page, words, report.carry(period, before, harvest, outcome)
+    return page, words, kept
 
 
 # ------------------------------------------------------------- save and send

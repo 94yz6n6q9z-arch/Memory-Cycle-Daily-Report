@@ -30,7 +30,7 @@ def home(tmp_path, monkeypatch):
     git(folder, "config", "commit.gpgsign", "false")
     git(folder, "checkout", "-q", "-B", "main")
     world.enter(folder, monkeypatch)
-    (folder / "state" / "prior_state.json").write_text('{"daily": "report"}\n')
+    (folder / "state" / "prior_state.json").write_text(json.dumps(world.daily_state("2026-12-31")))
     git(folder, "add", "-A")
     git(folder, "-c", "user.name=x", "-c", "user.email=x@example.com", "commit", "-q", "-m", "daily report")
     git(folder, "push", "-q", "origin", "main")
@@ -70,7 +70,8 @@ def test_the_report_is_saved_before_it_is_sent_and_sent_once(home):
     entry = home.saved("state/weekly/sent.json")[KEY]
     assert (entry["state"], entry["tries"], entry["trial"]) == ("sent", 1, False)
     changed = home.changed()
-    assert "state/indicator_evidence.json" in changed and "state/digests/2027-01-08/note.json" in changed
+    assert "state/digests/2027-01-08/note.json" in changed and {f"state/{name}.json" for name in (
+        "indicator_evidence", "prior_state", "tcb_state", "phase_state", "rel_strength_state")} <= set(changed)
     assert git(home.folder, "status", "--porcelain") == ""
     page, words, carry = store.load(store.path_of(KEY))
     assert page.cost_usd == page.cost_month == pytest.approx(records.costs()[0]["usd"], abs=1e-4) and page.cost_usd > 0
@@ -193,11 +194,19 @@ def test_work_pushed_by_others_meanwhile_stays(home, tmp_path):
     other = tmp_path / "other"
     subprocess.run(["git", "clone", "-q", home.server, other], check=True)
     git(other, "config", "commit.gpgsign", "false")
-    (other / "state" / "prior_state.json").write_text('{"daily": "newer"}\n')
+    newer = world.daily_state("2027-01-08")
+    (other / "state" / "prior_state.json").write_text(json.dumps(newer))
     git(other, "-c", "user.name=x", "-c", "user.email=x@example.com", "commit", "-qam", "daily, a minute later")
     git(other, "push", "-q", "origin", "main")
     assert run.make(WEEK, world.AI(), trial=True) == "sent"
-    assert home.saved("state/prior_state.json") == {"daily": "newer"}
+    assert home.saved("state/prior_state.json") == newer
+
+
+def test_the_report_goes_out_even_if_the_way_back_to_daily_is_broken(home):
+    (home.folder / "state" / "prior_state.json").write_text("{}")
+    repo.push(repo.DATA, "a broken file")
+    assert run.make(WEEK, world.AI()) == "sent"
+    assert any("way back to the daily report" in line for line in store.load(store.path_of(KEY))[0].health)
 
 
 def test_shared_document_steps_are_booked(home):
@@ -205,5 +214,5 @@ def test_shared_document_steps_are_booked(home):
     old = run.digester.client
     with run.booked(meter):
         assert run.digester.client is meter.client and anthropic.Anthropic(api_key="x") is meter.client
-        assert run.config.BATCH_POLL_CAP_SECONDS == meter.patience()
+        assert run.config.BATCH_POLL_CAP_SECONDS == run.DOCUMENT_WAIT
     assert run.digester.client is old and anthropic.Anthropic is not None
