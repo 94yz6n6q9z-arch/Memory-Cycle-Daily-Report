@@ -1,0 +1,38 @@
+name: Write the texts of the saved report again (temporary, no email)
+
+on:
+  push:
+    branches: [claude/weekly-preview-4]
+
+permissions:
+  contents: write
+
+jobs:
+  texts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0      # the older notes come from the history of the daily report
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -q -r requirements.txt
+      - name: Write
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}
+          HAIKU_MODEL_OVERRIDE: ${{ secrets.HAIKU_MODEL_OVERRIDE }}
+          SONNET_MODEL_OVERRIDE: ${{ secrets.SONNET_MODEL_OVERRIDE }}
+          PYTHONUNBUFFERED: "1"
+        run: python write_again.py
+      - name: Save
+        run: |
+          git config user.name memory-cycle-brief-bot
+          git config user.email bot@memory-cycle-brief
+          git add state/weekly
+          git commit -q -m "Test branch: texts written again, not sent"
+          git push -q origin HEAD:${GITHUB_REF_NAME}
