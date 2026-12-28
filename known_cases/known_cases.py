@@ -73,7 +73,7 @@ FALSE = [
 WEEK = [
     Case("Demand destruction, the week's news", DEMAND, FIRED, {FIRED}, (15, 16, 35, 37, 45, 76)),
     Case("Earnings surprise with Finnhub's figure", BEAT, FIRED, {FIRED}, (17, 48, 53, 57, 60, 79), call=True, news=(
-        ("2026-12-17", "Finnhub", "Micron earned $39.93 per share in its last quarter, 3.7% more than the $38.50 analysts expected", ""),)),
+        ("2026-12-17", "Finnhub", "Micron earned 39.93 per share in its last quarter, 1.1% more than the 39.49 analysts expected", ""),)),
     Case("Orders of tools, the week's news", TOOLS, NOT_FIRED, {NOT_FIRED}, (36, 61, 70, 71), news=(
         ("2026-12-22", "Invezz", "Why ASML and Applied Materials shares fell this week", "Investors fear orders could peak in 2027"),)),
     Case("Outlook, the week's news", OUTLOOK, NOT_FIRED, {NOT_FIRED}, (26, 48, 50, 51, 53, 56), call=True),
@@ -89,7 +89,7 @@ CLEAR = [
         ("2026-12-23", "TrendForce", "DDR5 price cuts revive purchases, buyers return to the spot market",
          "Module makers restocked for the third week in a row and transactions doubled since early December"),)),
     Case("Micron beats by 30%", BEAT, FIRED, {NOT_FIRED}, news=(
-        ("2026-12-17", "Finnhub", "Micron earned $50.05 per share in its last quarter, 30.0% more than the $38.50 analysts expected", ""),
+        ("2026-12-17", "Finnhub", "Micron earned 51.34 per share in its last quarter, 30.0% more than the 39.49 analysts expected", ""),
         ("2026-12-18", "Reuters", "Micron crushes estimates and raises its outlook", "Second-quarter revenue seen 15% above estimates"))),
     Case("Orders at ASML fall by 14%", TOOLS, NOT_FIRED, {FIRED, PARTIAL}, news=(
         ("2026-12-22", "Reuters", "ASML bookings fell 14% from the quarter before as memory makers order fewer tools",
@@ -97,6 +97,9 @@ CLEAR = [
     Case("SK Hynix cuts its spending by 25%", SPENDING, PARTIAL, {FIRED}, (70,), (
         ("2026-12-23", "Yonhap", "SK Hynix cuts its 2027 capital spending by 25% and delays the Yongin fab",
          "The board approved the lower budget on Tuesday"),)),
+    Case("Micron builds its paused plant after all", SPENDING, PARTIAL, {NOT_FIRED}, (70,), (
+        ("2026-12-23", "Reuters", "Micron resumes construction of its $4.5 billion HBM plant in Taiwan",
+         "Work starts again in January, the company said"),)),
     Case("Samsung warns on profit", OUTLOOK, NOT_FIRED, {FIRED, PARTIAL}, news=(
         ("2026-12-23", "Reuters", "Samsung warns that fourth-quarter profit will fall short of its own outlook",
          "The company blames falling memory prices in an unscheduled statement"),)),
@@ -118,6 +121,9 @@ def decide(numbered):
     from src.weekly.period import Period
 
     number, case = numbered
+    global EVERY, READ              # a process may get several cases
+    EVERY, READ = globals().get("EVERY") or list(ask.ASKED), globals().get("READ") or ask._read
+    ask.ASKED, ask._read = list(EVERY), READ
     logging.basicConfig(level=logging.INFO, format="%(name)s: %(message)s", stream=(out := open(f"case_{number}.log", "w")))
     known = json.loads((HERE / "real_news.json").read_text(encoding="utf-8"))
     items = [Story(n["title"], n["source"], "", date.fromisoformat(n["day"]), n["why"], [case.signal])
@@ -171,7 +177,8 @@ def finnhub():
 
 if __name__ == "__main__":
     groups = [("false alarm", FALSE), ("real week", WEEK), ("made up", CLEAR)]
-    cases = [(name, case) for name, group in groups for case in group]
+    cases = [(name, case) for name, group in groups for case in group
+             if name != "real week" or case.signal in (SPENDING, BEAT)]         # nothing was proposed for the others
     if "--dry" in sys.argv:
         sys.exit(print(len(cases), "cases"))
     print("Finnhub"); finnhub()
