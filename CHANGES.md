@@ -1,3 +1,15 @@
+# v3.48.1 (2026-12-28) — weekly report: trial on
+
+The weekly report runs next to the daily one, with TRIAL in the subject and
+only to the mailbox it is sent from. The daily brief is unchanged.
+(1) TWO REPORTS — the week to 25 December and the week to 1 January. Then the
+trial ends by itself (LAST_TRIAL in src/weekly/start.py). Only the free weekday
+saver goes on, so the first real report finds its prices and headlines.
+(2) SETTINGS — WEEKLY_TRIAL = off ends the trial at once. REPORT_CADENCE =
+weekly makes the switch: the daily brief stops, the weekly report goes to
+everybody. Both are repository variables; see SETUP.md.
+- Tests: +1. Failing set identical to the known one.
+
 # v3.48.0 (2026-12-28) — weekly report, not switched on
 
 Steps 3 and 4 of the move to a weekly report (WEEKLY_MIGRATION_PLAN.md). New
