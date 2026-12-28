@@ -18,7 +18,7 @@ from src.analysis.tape_circuit_breaker import ACTION_LABELS
 from src.email_module.template import _CATEGORY_TINTS, _SOURCE_TYPE_LABELS, TIER_COLORS, TIER_LABELS
 from src.config import EPS_SCORING_THRESHOLDS
 from src.weekly import look
-from src.weekly.catalog import CAPTIVE, CATALOG, DEEP, LABEL, LISTING, PLATEAU, RIVALS, TIER, TITLE, WATCH_ONLY
+from src.weekly.catalog import CAPTIVE, CATALOG, DEEP, LABEL, LISTING, NAME, PLATEAU, RIVALS, TIER, TITLE, WATCH_ONLY
 from src.weekly.look import badge, banner, group, inline, label, table, trigger
 from src.weekly.model import (FIRED, NOT_FIRED, PARTIAL, Analyst, Event, Move, Part, Price, Report,
                               Scenario, Signal, months_away, window_over)
@@ -328,7 +328,7 @@ class Page:
             steps = [m for m in undone if m.id == signal_id]
             path = "; ".join(f"{day_text(m.day)} {m.before} → {m.after}" for m in steps)
             out.append(f"<div class='exec-line'><strong>Changed and changed back:</strong> "
-                       f"{escape(TITLE[signal_id])}: {path}. {_sentence(steps[-1].reason)}</div>")
+                       f"{escape(NAME[signal_id])}: {path}. {_sentence(steps[-1].reason)}</div>")
         return "".join(out)
 
     def _cases(self) -> str:
@@ -461,7 +461,7 @@ class Page:
                "signals and those not yet fired.</p>",
                self._image("cycle", "SK Hynix price in the five phases of the cycle, with the expected low of each case",
                            " class='chart' width='880'"), self._boxes()]
-        near = [f"<strong>{escape(TITLE[s.id])}:</strong> {_sentence(s.near)}" for s in r.signals if s.near]
+        near = [f"<strong>{escape(NAME[s.id])}:</strong> {_sentence(s.near)}" for s in r.signals if s.near]
         for head, lines in (("Closest to a change", near), ("Distance to the next step", map(escape, r.distances))):
             lines = list(lines)
             if lines:
@@ -648,7 +648,11 @@ class Page:
                              "partially above 5%."), ""
 
     def _listing(self) -> tuple[str, str]:
-        return _parts(self.r.listing, "The worst part counts, and a listing at the peak of the cycle counts as fired."), ""
+        parts, rule = self.r.listing, "The worst part counts, and a listing at the peak of the cycle counts as fired."
+        if self.r.signal(LISTING).status == FIRED and all(p.status != FIRED for p in parts):
+            rule = ("<strong>⚠️ PEAK-COINCIDENCE ESCALATION ACTIVE</strong> — the listing landed at the peak of the cycle and "
+                    "counts as Fired, whatever its parts say.")
+        return _parts(parts, rule), ""
 
     # -- 5 news --------------------------------------------------------------
 
@@ -834,7 +838,7 @@ def _last_change(report: Report) -> str:
     if not known:
         return ""
     last = max(known, key=lambda s: s.since)
-    return f"The last change was on {day_text(last.since)}: {TITLE[last.id]} moved to “{last.status}”."
+    return f"The last change was on {day_text(last.since)}: {NAME[last.id]} moved to “{last.status}”."
 
 
 def _parts(parts: list[Part], total: str) -> str:

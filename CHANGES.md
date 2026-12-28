@@ -42,7 +42,7 @@ name. The daily brief gives the Korean spelling the lowest weight.
   same email, saved state and AI questions. The weekly DRAM rule gives the same
   status in all 173 saved runs with data. After a weekly report the daily brief,
   run offline, starts from all 25 statuses of that report.
-- Tests: +490. Failing set identical (41 known ones).
+- Tests: +495. Failing set identical (41 known ones).
 
 # v3.47.2 (2026-12-27) — silent test of leaner news steps
 

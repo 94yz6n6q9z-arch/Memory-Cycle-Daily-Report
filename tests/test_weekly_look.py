@@ -6,10 +6,10 @@ from pathlib import Path
 
 import pytest
 
-from src.config import SECTION_4_ONLY_INDICATORS, TOP_5_INDICATORS
+from src.config import INDICATORS, SECTION_4_ONLY_INDICATORS, TOP_5_INDICATORS
 from src.email_module import template
 from src.weekly import layout, look, store
-from src.weekly.catalog import DEEP
+from src.weekly.catalog import DEEP, LISTING
 from src.weekly.charts import CHARTS
 from src.weekly.model import FIRED, NOT_FIRED, PARTIAL, Move, Source
 
@@ -98,6 +98,25 @@ def test_the_deep_dives_are_those_of_the_daily_email(page):
     assert re.findall(r"<h3>(.+?) &nbsp;", fourth) == [layout.escape(layout.TITLE[i]) for i in DEEP]
     for part in ("What we're looking for:", "Where we stand:", "Latest developments:"):
         assert fourth.count(f"<strong>{part}</strong>") == 8
+
+
+def test_the_signals_have_the_full_names_of_the_daily_email(page):
+    """With the remark behind the name of the two that count most."""
+    third = page.split("id='section-3'")[1].split("id='section-4'")[0]
+    names = [i.name for i in INDICATORS if i.id not in SECTION_4_ONLY_INDICATORS]
+    assert re.findall(r"<td[^>]*><strong>(.+?)</strong><br/>", third) == [layout.escape(name) for name in names]
+    assert sum(" — " in name for name in names) == 2
+
+
+def test_the_listing_card_says_when_the_peak_decides():
+    """In the words of the daily email, and only while no part of the signal is fired itself."""
+    line = "<strong>⚠️ PEAK-COINCIDENCE ESCALATION ACTIVE</strong>"
+    report, words = store.load(SAMPLES / "2026-12-25.json")[:2]
+    assert line in DAILY and line in layout.page(report, words, IMAGES)
+    weak = [replace(p, status=FIRED) if p.key == "8B" else p for p in report.listing]
+    assert line not in layout.page(replace(report, listing=weak), words, IMAGES)
+    calm = [replace(s, status=PARTIAL) if s.id == LISTING else s for s in report.signals]
+    assert line not in layout.page(replace(report, signals=calm), words, IMAGES)
 
 
 def test_the_parts_of_a_signal_stand_in_its_text(page):

@@ -160,9 +160,11 @@ ORDER = [i.id for i in INDICATORS if i.id not in WATCH_ONLY] + \
         [i.id for i in INDICATORS if i.id in WATCH_ONLY]
 
 # As in the daily email: the names it prints, its short labels, and the eight
-# deep dives in their fixed order.
-TITLE = {i.id: i.name.partition(" — ")[0] for i in INDICATORS} | {
+# deep dives in their fixed order. NAME is for the middle of a sentence, without
+# the remark that follows some of the names.
+TITLE = {i.id: i.name for i in INDICATORS} | {
     CAPTIVE: "Decode HBM Captive Ratio (DHCR)",
     RIVALS: "Competitor dynamics"}
+NAME = {i: title.partition(" — ")[0] for i, title in TITLE.items()}
 LABEL = {i.id: i.short_label for i in INDICATORS}
 DEEP = [*TOP_5_INDICATORS, CAPTIVE, RIVALS, LISTING]
