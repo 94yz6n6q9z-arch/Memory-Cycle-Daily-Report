@@ -176,6 +176,22 @@ def alarm_reason(parts: dict) -> str:
     return f"{text[0].upper()}{text[1:]}."
 
 
+def alarm_parts(parts: dict) -> str:
+    """The same components as a list, for the banner on top of the page."""
+    shock, fall, selling, average = (parts.get(k) or {} for k in ("shock", "drawdown", "distribution", "trend_break"))
+    said = []
+    if shock.get("fired") and shock.get("worst_day"):
+        said.append(f"shock day {signed(shock['worst_ret_pct'])} on "
+                    f"{day_text(date.fromisoformat(shock['worst_day']), weekday=False)}")
+    if fall.get("fired"):
+        said.append(f"drawdown {signed(fall['drawdown_pct'])} from the peak")
+    if selling.get("fired"):
+        said.append(f"distribution: {selling['days']} heavy-volume down days in 20 sessions")
+    if average.get("fired"):
+        said.append(f"trend break: close below a falling 50-day average of {money(round(average['ma50'], -3))}")
+    return "; ".join(said)
+
+
 def phase_reason(day: dict) -> str:
     """Why the phase changed. `day` is the session of the change, from replay.phase."""
     rule = PHASE_5_DETECTION

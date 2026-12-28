@@ -8,19 +8,31 @@ from __future__ import annotations
 
 from typing import NamedTuple
 
-from src.config import INDICATORS, SECTION_4_ONLY_INDICATORS
+from src.config import INDICATORS, SECTION_4_ONLY_INDICATORS, TOP_5_INDICATORS
 
 
 class Entry(NamedTuple):
     name: str
     fires: str
     ends: str
+    more: str = ""      # what else the reader needs to know, such as what fires each part of a signal
 
     @property
     def short(self) -> str:
         """The name without the part in brackets, for tight places."""
         return self.name.partition(" (")[0]
 
+    @property
+    def rule(self) -> str:
+        """What switches the signal on and off, in sentences."""
+        if self.ends == "—":        # it only shows a direction
+            return f"{self.fires}. {self.more}."
+        ends = self.ends if self.ends.startswith("Stays on") else f"Off when: {self.ends}"
+        return ". ".join(x for x in (f"Fires when: {self.fires}", ends, self.more) if x) + "."
+
+
+CAPTIVE, RIVALS, LISTING = "t1_decode_hbm_captive_ratio", "t1_competitor_dynamics", "t1_us_adr_event"
+PLATEAU = "t3_capex_plateau"
 
 CATALOG = {
     "t1_spot_decline": Entry(
@@ -117,16 +129,23 @@ CATALOG = {
         "Lines and jobs restored"),
     "t1_decode_hbm_captive_ratio": Entry(
         "HBM demand vs efficiency gains",
-        "Shown for direction only, never counted",
-        "—"),
+        "Memory for 1M tokens (R1 to R5) against the length of context (C1 to C5)",
+        "—",
+        "The score runs from 0 to 100; a higher one means more HBM and a stronger moat for SK Hynix. The direction "
+        "matters more than the level"),
     "t1_competitor_dynamics": Entry(
         "Competitors (CXMT, Samsung, Micron, HBF)",
         "Rivals would cost SK Hynix 20% of its profit, or one of the four parts fires",
-        "All four parts calm and less than 10% of profit at risk"),
+        "All four parts calm and less than 10% of profit at risk",
+        "7A fires when a large PC maker puts CXMT's DDR5 into mainstream models (DDR4 is ignored), 7B when Samsung "
+        "gets more than half of NVIDIA's HBM4, 7C when Micron reaches 30% of all HBM, 7D when HBF replaces HBM in "
+        "two products"),
     "t1_us_adr_event": Entry(
         "SK Hynix US share listing",
         "A weak offering, or a listing that lands at the peak of the cycle",
-        "Stays on until the cycle phase changes"),
+        "No Tier 3 signal and at most two Tier 2 signals are fired",
+        "8A is partially fired once the filing is in and fires if it is called off, 8B fires when demand is weak, "
+        "8C at a discount above 5%, 8D at $25M of insider sales"),
 }
 
 TIER = {i.id: i.tier for i in INDICATORS}
@@ -139,3 +158,11 @@ TIER_NAMES = {
 WATCH_ONLY = SECTION_4_ONLY_INDICATORS
 ORDER = [i.id for i in INDICATORS if i.id not in WATCH_ONLY] + \
         [i.id for i in INDICATORS if i.id in WATCH_ONLY]
+
+# As in the daily email: the names it prints, its short labels, and the eight
+# deep dives in their fixed order.
+TITLE = {i.id: i.name.partition(" — ")[0] for i in INDICATORS} | {
+    CAPTIVE: "Decode HBM Captive Ratio (DHCR)",
+    RIVALS: "Competitor dynamics"}
+LABEL = {i.id: i.short_label for i in INDICATORS}
+DEEP = [*TOP_5_INDICATORS, CAPTIVE, RIVALS, LISTING]

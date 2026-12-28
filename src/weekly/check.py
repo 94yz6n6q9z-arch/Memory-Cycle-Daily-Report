@@ -30,7 +30,9 @@ CHANCE = re.compile(r"\b(base|bull|bear)\b[^.;%]{0,40}?(\d+(?:\.\d+)?) ?%", re.I
 # Longest text per place, in words. The page has to stay readable on a phone.
 LIMITS = {"headline": 30, "changed": 45, "matters": 45, "same": 45, "moves": 80, "cards": 60,
           "chance_reason": 70, "themes": 45, "analysts": 60, "next": 40}
-MOST = {"changed": 3, "matters": 3, "same": 3, "next": 4}
+MOST = {"changed": 3, "matters": 2, "same": 2, "next": 4}
+SUMMARY, SUMMARY_WORDS = 8, 250     # sentences and words of the paragraph on top: headline, changed, matters, same
+STOP = re.compile(r"[.!?][”\"]?\s+(?=[A-Z“\"₩$\d])")
 UNITS = {"k": 1e3, "thousand": 1e3, "m": 1e6, "mn": 1e6, "million": 1e6, "b": 1e9, "bn": 1e9,
          "billion": 1e9, "t": 1e12, "tn": 1e12, "trillion": 1e12}
 FIGURE = re.compile(r"(?<![\w.])(\d[\d,]*(?:\.\d+)?)\s?(k|mn?|bn?|tn?|thousand|million|billion|trillion)?\b", re.I)
@@ -65,7 +67,7 @@ def problems(report: Report, words: Words, given: str) -> list[Problem]:
             hit = rule.search(text)
             if hit:
                 add(f"{what}: “{hit[0]}”")
-        if NOTHING.search(text) and report.last_moves:
+        if NOTHING.search(text) and report.signal_moves:
             add("says that no signal changed")
         for hit in PHASE.finditer(text):
             if int(hit[1]) not in (report.phase, report.phase_before):
@@ -85,9 +87,21 @@ def problems(report: Report, words: Words, given: str) -> list[Problem]:
     for place, most in MOST.items():
         if len(getattr(words, place)) > most:
             out.append(Problem(place, "", f"more than {most} sentences", drop=False))
+    top = [words.headline, *(said.text for said in (*words.changed, *words.matters, *words.same))]
+    count = sum(1 + len(STOP.findall(text)) for text in top if text)
+    if count > SUMMARY:
+        out.append(Problem("changed", "", f"headline, changed, matters and same are {count} sentences, "
+                                          f"at most {SUMMARY} fit", drop=False))
+    length = sum(len(text.split()) for text in top)
+    if length > SUMMARY_WORDS:
+        out.append(Problem("changed", "", f"headline, changed, matters and same have {length} words, "
+                                          f"at most {SUMMARY_WORDS} fit", drop=False))
     for move in report.last_moves:
         if move.id not in words.moves:
             out.append(Problem(f"moves/{move.id}", "", "no text for this change", drop=False))
+    missing = [CATALOG[s.id].name for s in report.signals if s.id not in words.cards]
+    if missing:
+        out.append(Problem("cards", "", f"no entry for: {'; '.join(missing)}", drop=False))
     for signal_id in [*words.moves, *words.cards]:
         if signal_id not in CATALOG:
             out.append(Problem("cards", "", f"unknown signal {signal_id}"))

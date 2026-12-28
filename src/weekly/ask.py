@@ -23,6 +23,7 @@ from src.analysis.computed_verdicts import LATCHED_UP_ONLY_IDS
 from src.analysis.signal_reasoner import REASONER_SYSTEM_PROMPT
 from src.config import HAIKU_MODEL, INDICATORS, LLM_TEMPERATURE, Indicator
 from src.fast_tier import _T4_GATE_MEMORY_TERMS as MEMORY_WORK
+from src.weekly.catalog import PLATEAU          # asked for figures; its status follows from the guidance ledger
 from src.weekly.cost import Meter, text_of
 from src.weekly.layout import day_text
 from src.weekly.model import FIRED, NOT_FIRED, PARTIAL, RANK
@@ -33,7 +34,6 @@ logger = logging.getLogger(__name__)
 
 BY_CODE = ("t1_spot_decline", "t2_eps_revisions", "t2_pe_compressed", "t2_hyperscaler_capex_revenue",
            "t3_relative_strength", "t1_decode_hbm_captive_ratio", "t1_competitor_dynamics", "t1_us_adr_event")
-PLATEAU = "t3_capex_plateau"        # asked for figures; its status follows from the guidance ledger
 ASKED = [i for i in INDICATORS if i.id not in BY_CODE]
 ARTICLES, DOCUMENTS = 40, 20        # per question; the daily report shows 20 and 10
 FACTS = 6000                        # characters per document

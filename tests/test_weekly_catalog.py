@@ -4,7 +4,7 @@ from datetime import date
 import pandas as pd
 import pytest
 
-from src.analysis import capex_ledger, tape_circuit_breaker
+from src.analysis import adr_aggregator, capex_ledger, competitor_aggregator, tape_circuit_breaker
 from src.analysis.competitor_scoring import compute_competitor_snapshot, load_competitor_state
 from src.analysis.computed_verdicts import evaluate_capex_ocf, evaluate_pe
 from src.config import INDICATORS, PHASE5_TROUGH_ANCHORS_FROM_PEAK
@@ -20,7 +20,7 @@ DAY = date(2027, 1, 8)
 def says(signal_id, *parts):
     entry = CATALOG[signal_id]
     for part in parts:
-        assert part in f"{entry.fires} | {entry.ends}", (signal_id, part)
+        assert part in f"{entry.fires} | {entry.ends} | {entry.more}", (signal_id, part)
 
 
 def test_every_signal_has_an_entry():
@@ -77,6 +77,33 @@ def test_competitors():
         return compute_competitor_snapshot(state=subs).composite_status
     assert [status(v) for v in (9.9, 10, 19.9, 20)] == [NOT_FIRED, PARTIAL, PARTIAL, FIRED]
     assert status(0, FIRED) == FIRED and status(0, PARTIAL) == PARTIAL
+
+
+def test_the_parts_of_the_competitors():
+    """The daily email names 50% and 70% for Samsung, the code uses 25% and 50%. The page says what the code does."""
+    says("t1_competitor_dynamics", "7A fires when a large PC maker puts CXMT's DDR5 into mainstream models",
+         "7B when Samsung gets more than half of NVIDIA's HBM4", "7C when Micron reaches 30% of all HBM",
+         "7D when HBF replaces HBM in two products")
+    part = lambda key, **facts: competitor_aggregator._evaluate_sub_status(key, {"current_state": facts}, {})[0]
+    china, flash = "sub_7a_cxmt", dict(sandisk_kioxia_hbf_lead="ahead", hbf_share_of_accelerator_memory_pct=10)
+    assert part(china, cxmt_oem_mainstream_wins=["HP"]) == FIRED and part(china, cxmt_oem_lowend_wins=["HP"]) == PARTIAL
+    assert [part("sub_7b_samsung_hbm4", samsung_hbm4_nvidia_share_pct=n) for n in (24, 25, 50, 51)] == [
+        NOT_FIRED, PARTIAL, PARTIAL, FIRED]
+    assert [part("sub_7c_micron", micron_total_hbm_share_pct=n) for n in (21, 22, 29, 30)] == [
+        NOT_FIRED, PARTIAL, PARTIAL, FIRED]
+    assert [part("sub_7d_hbf", hbf_hot_tier_substitution_events=["x"] * n, **flash) for n in (0, 1, 2)] == [
+        NOT_FIRED, PARTIAL, FIRED]
+
+
+def test_the_parts_of_the_us_listing():
+    says("t1_us_adr_event", "8A is partially fired once the filing is in and fires if it is called off",
+         "8B fires when demand is weak", "8C at a discount above 5%", "8D at $25M of insider sales")
+    part = lambda key, **facts: adr_aggregator._evaluate_sub_status(key, {"current_state": facts}, "")[0]
+    assert part("sub_8a_f1_filing", f1_filed=True) == PARTIAL and part("sub_8a_f1_filing", f1_canceled=True) == FIRED
+    assert [part("sub_8b_roadshow_demand", demand_classification=d) for d in ("strong", "weak")] == [NOT_FIRED, FIRED]
+    assert [part("sub_8c_pricing_day", pricing_discount_pct=n) for n in (2.9, 5, 5.1)] == [NOT_FIRED, PARTIAL, FIRED]
+    assert [part("sub_8d_insider_sales_in_window", insider_sales_total_usd_m_in_window=n) for n in (10, 24.9, 25)] == [
+        PARTIAL, PARTIAL, FIRED]
 
 
 def test_weaker_than_the_market():

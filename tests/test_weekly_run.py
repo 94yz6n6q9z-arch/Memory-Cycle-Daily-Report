@@ -9,7 +9,7 @@ import httpx
 import pytest
 
 import weekly_world as world
-from src.weekly import mail, records, repo, run, store
+from src.weekly import charts, mail, records, repo, run, store
 from src.weekly.collect import NotYet
 from weekly_world import NOW, WEEK
 
@@ -162,7 +162,7 @@ def test_a_refused_email_is_sent_later_without_asking_the_ai_again(home):
 def test_a_chart_that_fails_is_an_error_and_not_an_email_on_its_way(home, monkeypatch):
     def broken(report):
         raise ValueError("no such colour")
-    monkeypatch.setitem(mail.CHARTS, "price", broken)
+    monkeypatch.setitem(charts.CHARTS, "matrix", broken)
     with pytest.raises(ValueError):
         run.make(WEEK, world.AI())
     assert home.saved("state/weekly/sent.json")[KEY]["state"] == "error" and not home.mails
@@ -182,7 +182,7 @@ def test_a_preview_sends_nothing_and_saves_only_its_cost(home):
     assert run.make(WEEK, world.AI(), trial=True, wish="preview") == "preview"
     assert not home.mails and home.changed() == ["state/weekly/cost.jsonl"]
     page = run.PREVIEW_PAGE.read_text()
-    assert "Preview. Nothing was sent" in page and page.count("data:image/png;base64,") == 2
+    assert "Preview. Nothing was sent" in page and page.count("data:image/png;base64,") == len(charts.CHARTS)
 
 
 def test_a_second_run_stays_away_from_a_running_one(home):

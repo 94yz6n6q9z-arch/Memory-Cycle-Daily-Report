@@ -26,11 +26,23 @@ with the old defaults in news.fetch_google_news, dart, korean_brokers,
 transcript_sources, lean_news, competitor_aggregator and
 _ingest_capex_guidance_evidence; broker notes carry listed_date_iso as well.
 The daily workflows skip scheduled starts while REPORT_CADENCE is weekly.
+(9) PAGE — built like the daily email (src/weekly/look.py, layout.py): same
+order, headings, colours, boxes, tables and words, and the format decisions of
+this change log. Five pictures travel with the email. The text is about half as
+long, below the 102 KB at which Gmail cuts an email off; on a phone the wide
+tables become cards. Different on purpose: the subject says how many signals
+changed; Tier 3 is counted out of its six signals; phase 5 of the cycle chart
+starts at the peak; the HBM spectrum is a picture, because its labels were cut
+off on a phone; only sources with a problem are listed; the sanity check of the
+HBM card counts two signs, because nothing ever filled the third.
+(10) TRIALS — an email marked TRIAL goes only to the mailbox it is sent from.
+(11) BROKERS — a Korean broker counts the same under its Korean and its English
+name. The daily brief gives the Korean spelling the lowest weight.
 - Checked: complete brief run offline with the old and the new code gives the
   same email, saved state and AI questions. The weekly DRAM rule gives the same
   status in all 173 saved runs with data. After a weekly report the daily brief,
   run offline, starts from all 25 statuses of that report.
-- Tests: +383. Failing set identical (41 known ones).
+- Tests: +490. Failing set identical (41 known ones).
 
 # v3.47.2 (2026-12-27) — silent test of leaner news steps
 

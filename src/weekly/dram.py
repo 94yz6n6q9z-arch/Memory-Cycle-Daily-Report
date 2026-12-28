@@ -72,6 +72,7 @@ def fetch_prices(log: Log) -> Optional[str]:
         else:
             keep(table, path)
     mobile = log.attempt("LPDDR contract prices", lambda: news.scrape_trendforce_lpddr_contract(collector=seen))
+    log.seen(seen.all())
     if mobile is None or not mobile.signals:
         return None
     news.persist_lpddr_contract_to_history(mobile)
@@ -170,6 +171,18 @@ def judge(day: date) -> MatrixVerdict:
         contract_forecasts=in_force(_rows(FORECASTS, "published_date", day), day),
         contract_signals=_rows(SIGNALS, "date", day),
         as_of=datetime.combine(day, time(23, 59)))
+
+
+def growths(day: date, now: float) -> list[tuple[date, float]]:
+    """Expected contract growth on the day of each quarterly forecast, and as of `day`. For the chart."""
+    rows = _rows(FORECASTS, "published_date", day)
+    if len(rows):
+        rows = rows[rows["segment"].isin(QUARTERS)]
+    out = {}
+    for published_on in sorted(set(rows["published_date"])) if len(rows) else []:
+        newest = in_force(rows[rows["published_date"] <= published_on], published_on)
+        out[published_on] = float(newest["central_pct"].fillna((newest["low_pct"] + newest["high_pct"]) / 2).mean())
+    return [*((d, v) for d, v in out.items() if d < day), (day, now)]
 
 
 def picture(day: date, after: date, last: Optional[Dram] = None) -> Dram:

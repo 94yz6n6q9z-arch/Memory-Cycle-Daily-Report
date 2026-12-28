@@ -101,6 +101,8 @@ def test_no_signal_changed_only_if_that_is_true(december, july):
     assert one(july[0], "No signal changed.") == ["says that no signal changed"]
     undone = replace(december[0], moves=[Move("t1_spot_decline", PARTIAL, FIRED, december[0].period.end, undone=True)])
     assert one(undone, "No signal changed for good.") == []
+    watched = replace(december[0], moves=[Move("t1_competitor_dynamics", FIRED, PARTIAL, december[0].period.end)])
+    assert one(watched, "No signal changed, but the rivals look weaker.") == []       # an indicator, not a signal
 
 
 def test_length_is_a_reason_to_ask_again_but_not_to_drop(december):
@@ -108,6 +110,31 @@ def test_length_is_a_reason_to_ask_again_but_not_to_drop(december):
     long = replace(words, headline="word " * 31, next=[Said("Results come.")] * 5)
     kept = [p for p in problems(report, long, "") if p.place in ("headline", "next")]
     assert [p.what for p in kept] == ["longer than 30 words", "more than 4 sentences"] and not any(p.drop for p in kept)
+
+
+def test_the_summary_has_at_most_eight_sentences(december):
+    report, words = december
+    many = [Said("One thing. Another thing. A third thing, 3.5% lower. ₩2.8 million is the target.")] * 2
+    kept = [p for p in problems(report, replace(words, headline="All calm.", changed=many, matters=[], same=[]), "")
+            if "sentences" in p.what]
+    assert [(p.what, p.drop) for p in kept] == [("headline, changed, matters and same are 9 sentences, at most 8 fit", False)]
+    fine = replace(words, headline="All calm.", changed=many[:1], matters=[Said("So what.")], same=[])
+    assert not [p for p in problems(report, fine, "") if "sentences" in p.what]
+
+
+def test_the_summary_has_at_most_250_words(december):
+    report, words = december
+    of = lambda n: replace(words, headline="word " * 10, changed=[Said("word " * 40)] * 3, matters=[Said("word " * 40)] * 2,
+                           same=[Said("word " * n)])
+    said = lambda n: [(p.what, p.drop) for p in problems(report, of(n), "") if "have" in p.what]
+    assert said(40) == [] and said(41) == [("headline, changed, matters and same have 251 words, at most 250 fit", False)]
+
+
+def test_every_signal_needs_an_entry(december):
+    report, words = december
+    cards = {i: card for i, card in words.cards.items() if i not in ("t1_lead_times", "t4_layoffs")}
+    missing, = [p for p in problems(report, replace(words, cards=cards), "") if p.what.startswith("no entry for")]
+    assert missing.what.count(";") == 1 and not missing.drop
 
 
 def test_only_the_bad_sentences_are_removed(december):

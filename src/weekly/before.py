@@ -15,13 +15,13 @@ from typing import Iterator, Optional
 
 from src.weekly import store
 from src.weekly.ask import ASIDE, ASKED
+from src.weekly.catalog import CAPTIVE
 from src.weekly.collect import keys
 from src.weekly.layout import day_text
 from src.weekly.model import CASES, Analyst, Carry, Dram, Report
 from src.weekly.words import Words
 
 DAILY = "state/prior_state.json"
-CAPTIVE = "t1_decode_hbm_captive_ratio"
 RECORDS = timedelta(days=6)     # a status from the first days on record may be older than the records
 
 

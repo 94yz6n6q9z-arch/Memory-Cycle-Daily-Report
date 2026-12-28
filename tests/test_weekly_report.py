@@ -73,8 +73,9 @@ def test_a_confirmed_date_is_used(made):
 
 
 def test_the_page_says_how_far_the_next_step_is(made):
-    lines = made().distances
-    assert lines[0].startswith("Phase 5 ends when SK Hynix makes a new 90-day high") and "10 sessions in a row" in lines[-1]
+    page = made()
+    assert page.distances[0].startswith("Phase 5 ends when SK Hynix makes a new 90-day high")
+    assert page.alarm_level and "10 sessions in a row" in page.alarm_until and page.alarm_now
 
 
 def test_points_are_compared_with_the_last_report(tmp_path, monkeypatch):

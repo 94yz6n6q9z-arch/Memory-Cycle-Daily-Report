@@ -79,12 +79,13 @@ NEWS = [
 ]
 
 
-def action(day, change, score, ticker="000660.KS", broker="Mirae Asset", source="Naver Finance", new=2_000_000):
+def action(day, change, score, ticker="000660.KS", broker="Mirae Asset", source="Naver Finance", new=2_000_000,
+           tier="A", estimate=None):
     prior = None if change is None else round(new / (1 + change / 100))
     return BrokerAction(ticker=ticker, broker_canonical=broker, broker_raw_name=broker, action_date_iso=day,
                         source=source, target_price_new=new, target_price_prior=prior,
                         target_price_pct_change=change, rating_change="none", rating_change_label="Buy", score=score,
-                        tier=1, fy27_eps_pct_change=None, score_breakdown={})
+                        tier=tier, fy27_eps_pct_change=estimate, score_breakdown={})
 
 
 def harvest(**changes):
@@ -159,8 +160,13 @@ def enter(folder, monkeypatch):
         row_id=1, quarter="Q1_2027", segment="conventional_dram_aggregate", low_pct=30.0, high_pct=40.0,
         central_pct=35.0, source="trendforce_press_release", source_url="https://trendforce.example/1",
         published_date="2026-12-20", supersedes_id="", notes="")])
-    captive = make_dataclass("Captive", ["status", "position_score", "status_reasoning"])
-    monkeypatch.setattr(signals, "compute_dhcr_snapshot", lambda **_: captive(NOT_FIRED, 52, "In the middle."))
+    captive = dict(status=NOT_FIRED, position_score=52, status_reasoning="In the middle.", market_deployed_cell=(3, 1),
+                   workload_implied_cell=(2, 1), operative_context_tokens=48_820, context_band_name="C2",
+                   frontier_kv_gb_per_1m_tokens=4.62, frontier_model_name="Example model", hbm_bit_demand_index=41.7,
+                   enterprise_ai_run_rate_usd_b=97.0, enterprise_ai_yoy_growth_pct=235.1,
+                   sanity_signal_hbm_price_trend="falling", substitution_risk_notes=[
+                       "Example WSE-3: estimated <1% AI compute share (Single-wafer chip.)"])
+    monkeypatch.setattr(signals, "compute_dhcr_snapshot", lambda **_: make_dataclass("Captive", list(captive))(**captive))
 
 
 def workdays(first, last):
@@ -274,7 +280,7 @@ def finished(folder, monkeypatch, ai=None, last=None, **collected):
     outcome = signals.judge(WEEK, last, got, found, "flat", meter, log)
     page = report.build(WEEK, last, got, outcome, found, log)
     words = report.write(page, outcome, last.brief, meter, log)
-    page.down, page.health = log.down, log.health
+    page.down, page.health, page.sources = log.down, log.health, log.sources
     return page, words
 
 
@@ -292,7 +298,7 @@ def written(material):
         "moves": [{"signal": i, **line("The news of the week decided this.")}
                   for i in re.findall(r"(?m)^- (t\d_\w+) \|", changed)],
         "cards": [{"signal": i, "stand": line("It stands where it stood."), "week": {"text": "", "news": []}}
-                  for i in re.findall(r"(?m)^- (t\d_\w+) \|.*\| card$", material)],
+                  for i in re.findall(r"(?m)^- (t\d_\w+) \|.*\| (?:card|short)$", material)],
         "chances": chance, "chance_reason": "Nothing moved them.",
         "windows": {c: {"first": a, "last": b} for c, (a, b) in windows.items()},
         "themes": [{"title": "Prices", "items": [line("Spot prices slipped.")]}],

@@ -178,12 +178,63 @@ def test_the_listing_is_judged_after_all_others(monkeypatch):
     assert seen["t4_capex_slashed"] == FIRED and seen["t1_competitor_dynamics"] == NOT_FIRED and seen["score"] == 52
 
 
+def test_the_rival_parts_say_what_they_rest_on_and_how_old_it_is():
+    def part(summary, **state):
+        return {"current_state": state, "evidence_log": [{"date": "2026-05-22", "summary": summary}]}
+    state = {
+        "sub_7a_cxmt": part("DRAM share ~5%, DDR5 share ~2%.", cxmt_ddr5_share_pct=2.0, cxmt_oem_mainstream_wins=["HP"]),
+        "sub_7b_samsung_hbm4": part("SK Hynix 70%, Samsung ~28-30%, margin 34%.", sk_hynix_hbm4_nvidia_share_pct=70,
+                                    samsung_hbm4_nvidia_share_pct=28),
+        "sub_7c_micron": part("18% of HBM.", micron_total_hbm_share_pct=18, micron_hbm_share_growth_source="samsung"),
+        "sub_7d_hbf": {"current_state": {"hbf_hot_tier_substitution_events": []}}}
+    assert signals.rival_facts(state) == {
+        "7A": "about 2% of all DDR5 (May 2026); large device makers have begun to use its DRAM",
+        "7B": "NVIDIA's HBM4: SK Hynix 70%, Samsung 28% (May 2026)",
+        "7C": "about 18% of all HBM (May 2026), won from Samsung", "7D": "has not replaced HBM anywhere so far"}
+    state["sub_7b_samsung_hbm4"]["current_state"]["samsung_hbm4_nvidia_share_pct"] = 34.5
+    assert signals.rival_facts(state)["7B"] == "NVIDIA's HBM4: SK Hynix 70%, Samsung 34.5%"      # came with the news
+    assert signals.rival_facts({}) == {"7D": "has not replaced HBM anywhere so far"}
+
+
+def test_the_listing_parts_have_no_event_ahead_once_the_shares_trade():
+    statuses = {"8A": PARTIAL, "8B": NOT_FIRED, "8C": "Pre-event", "8D": "Pre-event"}
+    state = {"sub_8a_f1_filing": {"current_state": {"f1_filed": True, "f1_filing_date": "2026-06-24 10:04:51+00:00"}},
+             "sub_8b_roadshow_demand": {"current_state": {"demand_classification": "strong"}}}
+    ahead, done = (signals.listing_parts(statuses, state, trades) for trades in (False, True))
+    assert [p.status for p in ahead] == [PARTIAL, NOT_FIRED, "Pre-event", "Pre-event"]
+    assert [p.status for p in done] == [PARTIAL, NOT_FIRED, "No figure", NOT_FIRED]
+    assert [p.fact for p in done] == ["filed on 24 Jun 2026", "demand was strong", "discount to the Korean price not known", ""]
+    state["sub_8c_pricing_day"] = {"current_state": {"pricing_discount_pct": 4.5}}
+    assert signals.listing_parts(statuses, state, True)[2].fact == "sold 4.5% below the Korean price"
+
+
+def test_the_length_of_context_is_kept_by_the_week_and_compared_with_a_quarter_ago(folder):
+    file = folder / signals.CONTEXT
+    entry = lambda day, tokens: {"date": day, "operative_context_tokens": tokens, "band": "C2"}
+    first = [entry("2025-06-01", 9), entry("2026-10-01", 44_000), entry("2026-10-12", 45_000), entry("2026-12-30", 48_000)]
+    file.write_text(json.dumps({"typical_context_tokens": {"x": 1}, "operative_context_history": first}), encoding="utf-8")
+    captive = status(judge(), "t1_decode_hbm_captive_ratio") and judge().captive
+    assert (captive.context_before, captive.context_since) == (45_000, D("2026-10-12"))         # 88 days, not 99
+    saved = json.loads(file.read_text(encoding="utf-8"))
+    assert saved["typical_context_tokens"] == {"x": 1}
+    assert [h["date"] for h in saved["operative_context_history"]] == [        # one entry a week, 18 months are kept
+        "2026-10-01", "2026-10-12", "2026-12-30", "2027-01-08"]
+    file.write_text("no json", encoding="utf-8")
+    assert judge().captive.context_before == 0
+    assert signals.quarter_ago([entry("2027-01-01", 1), entry("2027-01-08", 2)]) is None
+
+
 def test_the_real_captive_ratio_takes_these_arguments(monkeypatch):
     from src.analysis.dhcr import compute_dhcr_snapshot
     monkeypatch.setattr(signals, "compute_dhcr_snapshot", compute_dhcr_snapshot)
-    found, score = signals._captive_ratio("falling", 50, WEEK)
-    assert 0 <= score <= 100 and found.steps[0].status in (FIRED, PARTIAL, NOT_FIRED)
-    assert found.line[0].startswith(f"{score} of 100")
+    found = signals._captive_ratio("falling", 50, WEEK)
+    captive = found.details
+    assert 0 <= captive.score <= 100 and found.steps[0].status in (FIRED, PARTIAL, NOT_FIRED)
+    assert found.line[0].startswith(f"{captive.score} of 100") and captive.before == 50
+    assert all(1 <= n <= 5 for n in captive.cell) and captive.context > 1000 and captive.memory > 0 and captive.model
+    notes = compute_dhcr_snapshot(extraction_log_signals=[]).substitution_risk_notes
+    assert captive.trend in ("rising", "flat", "falling") and len(captive.others) == len(notes) > 0     # each one is understood
+    assert all(note.startswith(f"{name}: estimated {share} AI") for (name, share), note in zip(captive.others, notes))
 
 
 def test_the_alarm_and_the_phase_are_replayed_from_the_last_session():

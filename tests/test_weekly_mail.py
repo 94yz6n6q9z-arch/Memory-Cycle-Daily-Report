@@ -1,11 +1,13 @@
 """The email: page, charts and plain text in one message, and a clear answer whether it was taken."""
+import re
 import smtplib
 import ssl
+from dataclasses import replace
 
 import pytest
 
 import weekly_world as world
-from src.weekly import mail
+from src.weekly import layout, mail
 from src.weekly.layout import title
 from weekly_world import WEEK
 
@@ -24,22 +26,62 @@ def test_the_message_holds_page_charts_and_text(message):
     assert mail_["Subject"] == title(report) and mail_["To"] == "reader@example.com"
     text, related = mail_.get_payload()
     page, *images = related.get_payload()
-    assert [i["Content-ID"] for i in images] == ["<price>", "<dram>"]
+    assert [i["Content-ID"] for i in images] == ["<cycle>", "<matrix>", "<spot>", "<captive>", "<spectrum>"]
     assert all(i.get_content_type() == "image/png" and len(i.get_content()) > 5000 for i in images)
     html = page.get_content()
-    assert "cid:price" in html and "cid:dram" in html and "data:image" not in html
-    assert len(html.encode()) < mail.LARGEST
+    assert all(html.count(f"src='cid:{i['Content-ID'][1:-1]}'") == 1 for i in images) and "data:image" not in html
+    assert len(html.encode()) < layout.LARGEST
     assert text.get_content_type() == "text/plain" and words.headline in text.get_content()
-    assert mail.message(report, words, trial=True)["Subject"] == f"TRIAL · {title(report)}"
+
+
+def test_the_daily_and_the_weekly_email_begin_alike(message):
+    """A rule in the mailbox that sorts the daily report also finds the weekly one."""
+    assert 'subject = f"{urgent_prefix}Memory Cycle Brief — ' in (world.REPO / "src" / "main.py").read_text(encoding="utf-8")
+    assert message[2]["Subject"].startswith("Memory Cycle Brief — week to Fri 8 Jan: ")
+
+
+def test_a_trial_goes_to_the_owners_own_mailbox_only(message, monkeypatch):
+    report, words, real = message
+    monkeypatch.setattr(mail, "EMAIL_TO", "reader@example.com, second@example.com")
+    trial = mail.message(report, words, trial=True)
+    assert trial["Subject"] == f"TRIAL · {title(report)}" and trial["To"] == "sender@example.com"
+    assert not trial["Cc"] and not trial["Bcc"] and "reader@" not in trial.as_string() and "second@" not in trial.as_string()
+    assert mail.message(report, words)["To"] == "reader@example.com, second@example.com"
+
+
+@pytest.mark.parametrize("given", ["a@example.com,b@example.com", "a@example.com; b@example.com",
+                                   "a@example.com\nb@example.com", "Name <a@example.com>, b@example.com, "])
+def test_a_list_of_readers_may_be_written_in_any_common_way(given, monkeypatch):
+    monkeypatch.setattr(mail, "EMAIL_TO", given)
+    assert mail.recipients(False) == "a@example.com, b@example.com"
+
+
+def test_without_a_figure_for_the_captive_ratio_there_is_no_picture_of_it(message):
+    report, words, _ = message
+    without = mail.message(replace(report, captive=None), words)
+    page, *images = without.get_payload()[1].get_payload()
+    assert [i["Content-ID"] for i in images] == ["<cycle>", "<matrix>", "<spot>"]
+    assert "cid:captive" not in page.get_content() and "cid:spectrum" not in page.get_content()
 
 
 def test_the_plain_text_reads_like_the_page(message):
     _, words, mail_ = message
     text = mail_.get_payload()[0].get_content()
-    for part in ("Week ending Friday 8 January 2027", "The week in brief", f"- {words.changed[0].text}",
-                 "Memory maker cuts spending", "SK Hynix", "Data and cost"):
-        assert part in text
-    assert "<" not in text and "&amp;" not in text and "\n\n\n" not in text
+    for part in ("Week ending Friday, January 8, 2027", "Executive summary", words.changed[0].text,
+                 "4. Top 8 indicators — deep dive", "SK Hynix", "7. Data source assessment"):
+        assert part in text, part
+    assert not re.search(r"<(?!\d)", text) and "&amp;" not in text and "\n\n\n" not in text
+    assert "color:" not in text and ".exec-summary" not in text
+
+
+def test_the_plain_text_names_every_cell_once():
+    page = ("<html><head><style>.x { color: red; }</style><title>T</title></head><body>"
+            "<table class='st ic'><thead><tr><th>Signal</th><th>Status</th></tr></thead><tbody>"
+            "<tr><td>DRAM price<div class='ph'>Fired</div></td><td class='wide'>Fired</td>"
+            "<td><span class='lbl g'>Where we stand</span>High &amp; dry</td></tr></tbody></table>"
+            "<table class='tg'><thead><tr><th>Ticker</th><th>1W</th></tr></thead><tbody>"
+            "<tr><td>Micron</td><td>+1%</td></tr></tbody></table></body></html>")
+    assert mail.plain(page) == ("DRAM price\nFired\nWhere we stand: High & dry\n\nTicker  1W\n\nMicron  +1%\n")
 
 
 class Server:
@@ -100,9 +142,11 @@ def test_a_connection_lost_while_sending_leaves_it_open(message, server):
 
 
 def test_missing_settings_are_named(message, server, monkeypatch):
+    report, words, _ = message
     monkeypatch.setattr(mail, "EMAIL_TO", "")
     with pytest.raises(mail.NotSent, match="not set"):
-        mail.send(message[2])
+        mail.send(mail.message(report, words))
+    assert server.taken == []
 
 
 def test_neither_address_nor_subject_reach_the_log(message, server, caplog):

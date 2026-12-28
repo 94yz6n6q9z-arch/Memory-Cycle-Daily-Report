@@ -30,6 +30,21 @@ def test_a_cut_from_two_sources_counts_once_and_the_richer_entry_stays():
     assert analysts.balance([table, note, second], DAY)["SK Hynix"] == (-11.0, 0.0)
 
 
+@pytest.mark.parametrize("raw, tier, grade, points", [
+    ("미래에셋", "C", "A", -6.0), ("삼성", "C", "B", -4.0), ("한국투자", "C", "B", -4.0), ("NH투자", "C", "B", -4.0),
+    ("키움", "C", "C", -2.0), ("unknown", "C", "C", -2.0),
+    ("미래에셋증권", "A", "A", -2.0), ("Mirae Asset Securities", "A", "A", -2.0)])
+def test_a_shortened_korean_name_has_the_weight_of_its_broker(raw, tier, grade, points):
+    """The daily report knows the weights by the full names only. What it has weighed is not weighed again."""
+    got = analysts.weighed(action("2027-01-05", -8.0, -2.0, broker=raw, tier=tier))
+    assert (got.tier, got.score) == (grade, points)
+
+
+def test_the_consensus_of_the_month_has_no_broker_to_weigh():
+    reading = action("2027-01-02", None, -1.0, source="Finnhub", ticker="MU", broker="Consensus", new=None, tier="C")
+    assert analysts.weighed(reading) == reading
+
+
 def test_the_same_target_after_a_month_is_a_new_statement():
     twice = [action("2026-11-20", -8.0, -4.0), action("2027-01-05", -8.0, -4.0)]
     assert len(analysts.each_once(twice)) == 2

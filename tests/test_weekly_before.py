@@ -53,10 +53,10 @@ def test_an_assessment_without_news_keeps_its_date(tmp_path, monkeypatch):
     from src.weekly.writer import Note
     notes = {"t2_ltas_signed": Note(last.carry.notes["t2_ltas_signed"]), "t4_layoffs": Note("No job cuts."),
              "t3_relative_strength": Note("computed")}
-    kept = report.carry(WEEK, last, world.harvest(pe={"Micron": 4.0}), NS(notes=notes, alarm={}, phase={}, captive=52))
+    kept = report.carry(WEEK, last, world.harvest(pe={"Micron": 4.0}), NS(notes=notes, alarm={}, phase={}, captive=NS(score=52)))
     assert kept.notes == {"t2_ltas_signed": "Assessment of Fri 11 Dec 2026: Contracts hold.",
                           "t4_layoffs": "Assessment of Fri 8 Jan 2027: No job cuts."}
-    assert kept.pe == {"Micron": 4.0} and kept.pe_day == WEEK.end
+    assert kept.pe == {"Micron": 4.0} and kept.pe_day == WEEK.end and kept.captive == 52
 
 
 # ------------------------------------------------------ from the daily report

@@ -52,6 +52,12 @@ def test_an_undated_story_gets_its_date_from_the_address_or_is_left_out():
         ("Seoul", "2027-01-06"), ("Press note", "2027-01-05")]
 
 
+def test_an_error_is_shown_without_addresses_and_keys():
+    shown = collect._safe("HTTPError: 503 for https://api.example.com/v1?token=abc123 client=weekly_reader (retry)")
+    assert shown == "HTTPError: 503 for …  (retry)"
+    assert collect._safe("bad apikey=XYZ") == "bad …" and collect._safe(None) == "" and len(collect._safe("x" * 500)) == 160
+
+
 def test_publisher_of_a_search_result():
     assert collect.headline(item("Memory - what next - Reuters", source="Google News (dram)")) \
         == ("Memory - what next", "Reuters")
@@ -97,7 +103,8 @@ def test_a_made_up_holiday_price_is_removed_and_a_real_one_kept(monkeypatch):
     monkeypatch.setattr(collect.prices, "fetch_price_history", lambda *a, **k: pd.DataFrame(
         {"SK Hynix": [1204.0, 1178.0, 1178.0, 1190.0], "Micron": [760.0, 760.0, 760.0, 770.0],
          "TSMC": [300.0, 301.0, 302.0, 303.0], "S&P 500": [6900.0, 6910.0, 6910.0, 6920.0]}, index=days))
-    got = collect.closing_prices(date(2026, 12, 25))
+    log = Log()
+    got = collect.closing_prices(date(2026, 12, 25), log)
     assert got.index[-1].date() == date(2026, 12, 25)           # nothing after the period
     assert got["SK Hynix"].dropna().index[-1].date() == date(2026, 12, 24)
     assert got["Micron"].notna().tolist() == [True, True, False]        # an unchanged real close stays
@@ -110,7 +117,7 @@ def test_no_prices_or_no_volume_data_stop_the_report(monkeypatch):
     for answer in (refused, lambda *a, **k: pd.DataFrame(), lambda *a, **k: pd.DataFrame({"SK Hynix": [1.0]})):
         monkeypatch.setattr(collect.prices, "fetch_price_history", answer)
         with pytest.raises(collect.NotYet):
-            collect.closing_prices(WEEK.end)
+            collect.closing_prices(WEEK.end, Log())
     monkeypatch.setattr(collect.tape_circuit_breaker, "fetch_tcb_ohlcv", lambda period: None)
     with pytest.raises(collect.NotYet):
         collect.tape(WEEK.end)

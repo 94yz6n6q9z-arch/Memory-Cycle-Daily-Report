@@ -8,10 +8,14 @@ the limits from the settings.
 """
 from __future__ import annotations
 
+import re
+from dataclasses import replace
 from datetime import date, timedelta
 
 from src.analysis.signal_scoring import BrokerAction, EpsRevisionsState, compute_rolling_score
-from src.config import EPS_REVISIONS_TICKERS, EPS_SCORING_THRESHOLDS, INDICATORS
+from src.config import (
+    BROKER_AUTHORITY_TIERS, EPS_REVISIONS_TICKERS, EPS_SCORING_THRESHOLDS, INDICATORS, TIER_MULTIPLIERS,
+)
 from src.data.naver_finance import KOREAN_TO_ENGLISH_BROKER
 from src.weekly.changes import Step
 from src.weekly.layout import day_text, number
@@ -25,6 +29,7 @@ EARLY = -EPS_SCORING_THRESHOLDS["rolling_7d_early_warning"]             # points
 ONE_CUT = -next(i for i in INDICATORS if i.id == "t2_eps_revisions").trigger_numeric[
     "single_broker_target_cut_pct"]["trigger_below"]                    # percent, a single target
 FULL = ("Korea Investment", "NH Investment", "DS Investment")       # too short without the word
+AMOUNTS = re.compile(r"(?:PT )?[₩$][\d,.]+ → [₩$][\d,.]+")            # the page prints them itself
 GROUPS = ("Samsung", "SK", "KB", "DB", "LS", "iM", "Hyundai Motor")     # would read as the company
 
 
@@ -39,6 +44,16 @@ def broker_name(action: BrokerAction) -> str:
     return f"{name} Securities" if name in GROUPS else name
 
 
+def weighed(action: BrokerAction) -> BrokerAction:
+    """The Korean price table shortens the brokers' names, and the list of weights only knows the full ones.
+    A cut by Mirae Asset, for example, then counted once instead of three times."""
+    full = KOREAN_TO_ENGLISH_BROKER.get((action.broker_raw_name or "").strip(), "")
+    grade = BROKER_AUTHORITY_TIERS.get(full, "C")
+    if action.source == CONSENSUS or grade == "C" or action.tier != "C":
+        return action
+    return replace(action, tier=grade, score=round(action.score * TIER_MULTIPLIERS[grade], 2))
+
+
 def each_once(actions: list[BrokerAction]) -> list[BrokerAction]:
     """The list without repeats, in date order.
 
@@ -46,7 +61,7 @@ def each_once(actions: list[BrokerAction]) -> list[BrokerAction]:
     own note also carries its profit estimate, the price table does not.
     """
     kept: dict[tuple, BrokerAction] = {}
-    for a in sorted(actions, key=lambda x: x.action_date_iso):
+    for a in sorted(map(weighed, actions), key=lambda x: x.action_date_iso):
         if a.source == CONSENSUS:
             key = (a.ticker, a.action_date_iso[:7], a.rating_change)
         else:
@@ -107,12 +122,29 @@ def steps(actions: list[BrokerAction], after: date, until: date) -> list[Step]:
 
 def in_period(actions: list[BrokerAction], after: date, until: date) -> list[Analyst]:
     """Broker notes of the period on the three memory makers, by day, largest first."""
-    out = []
-    for a in each_once(actions):
-        day = date.fromisoformat(a.action_date_iso[:10])
-        if a.source == CONSENSUS or a.ticker not in STOCKS or not after < day <= until:
-            continue
-        out.append(Analyst(day, broker_name(a), STOCKS[a.ticker], a.target_price_prior,
-                           a.target_price_new, "$" if a.ticker == "MU" else "₩",
-                           a.rating_change_label or "", a.score))
+    out = [_shown(a) for a in each_once(actions) if a.source != CONSENSUS and a.ticker in STOCKS
+           and after < date.fromisoformat(a.action_date_iso[:10]) <= until]
     return sorted(out, key=lambda x: (x.day, -abs(x.points)))
+
+
+def weightiest(actions: list[BrokerAction], day: date, most: int = 3) -> list[Analyst]:
+    """Per stock the moves of the last 30 days with the most points, consensus readings included."""
+    out = []
+    for ticker in EPS_REVISIONS_TICKERS:
+        own = [_shown(a) for a in each_once(actions) if a.ticker == ticker and a.score
+               and timedelta(0) <= day - date.fromisoformat(a.action_date_iso[:10]) <= timedelta(days=30)]
+        out += sorted(own, key=lambda a: -abs(a.points))[:most]
+    return out
+
+
+def _shown(a: BrokerAction) -> Analyst:
+    before, after = a.target_price_prior, a.target_price_new
+    what = AMOUNTS.sub("", a.rating_change_label or "").strip()
+    if a.source == CONSENSUS:
+        what = "more cuts than raises" if a.score < 0 else "more raises than cuts"
+    elif not what and before and after:
+        what = "Target cut" if after < before else "Target raised" if after > before else "Target kept"
+    return Analyst(date.fromisoformat(a.action_date_iso[:10]),
+                   "Consensus" if a.source == CONSENSUS else broker_name(a), STOCKS[a.ticker], before, after,
+                   "$" if a.ticker == "MU" else "₩", what, a.score, str(a.tier or ""), a.fy27_eps_pct_change,
+                   a.source or "")

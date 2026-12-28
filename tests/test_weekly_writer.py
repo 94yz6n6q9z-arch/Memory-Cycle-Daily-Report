@@ -1,12 +1,13 @@
 """The writer: gets finished facts, gives sentences, and cannot move a status, a date or a chance too far."""
 import json
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
 
 import weekly_world as world
-from src.weekly import store, writer
-from src.weekly.model import FIRED, PARTIAL, allowed_chances
+from src.weekly import check, store, writer
+from src.weekly.model import FIRED, PARTIAL, Move, allowed_chances
 from weekly_world import D
 
 SAMPLES = Path(__file__).parent / "weekly_samples"
@@ -29,10 +30,24 @@ def test_the_material_holds_everything_that_is_settled(july):
                  "RULES OF THE SIGNALS MARKED “card”", "Days of 4% or more:", "ANALYST MOVES", "Price targets changed: ",
                  "NEXT STEPS OF THE RULES", "THE LAST REPORT SAID (known to the reader, not news)\nCalm."):
         assert line in given, line
-    assert given.count(" | card\n") == len(july.carded)
+    assert given.count(" | card\n") == len(july.carded) and given.count(" | short\n") == 26 - len(july.carded) > 0
+    assert "- HBM demand vs efficiency gains: Memory for 1M tokens (R1 to R5) against" in given
+    assert "- Profit estimates cut (EPS revisions): Fires when: Analyst cuts of one stock add up to more than 15" in given
     limits = allowed_chances({s.case: s.chance_before for s in july.scenarios}, july.moves, 3)
     for case, (low, high) in limits.items():
         assert low < high and f"| {low}% to {high}% |" in given
+
+
+def test_the_writer_knows_the_limits_of_the_check():
+    assert f"one paragraph of 5 to {check.SUMMARY} sentences and at most {check.SUMMARY_WORDS} words" in writer.RULES
+
+
+def test_the_writer_sees_which_changes_are_only_watched(december):
+    move = lambda signal_id: Move(signal_id, FIRED, PARTIAL, december.period.end, "R", "E")
+    given = writer.material(replace(december, moves=[move("t1_competitor_dynamics"), move("t2_ltas_signed")]), {})
+    changed = given.split("SIGNALS THAT CHANGED\n")[1].split("\n\n")[0].splitlines()
+    assert ["(watched, not counted) |" in line for line in changed] == [True, False]
+    assert "Of a signal that is \"watched, not counted\" say that the indicator changed" in writer.RULES
 
 
 def test_a_calm_week_leaves_the_chances_alone(december):

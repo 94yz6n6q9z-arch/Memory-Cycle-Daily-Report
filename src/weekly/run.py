@@ -92,7 +92,7 @@ def build(period: Period, begun: datetime, meter: Meter, banner: str = "") -> tu
     except Exception as error:                      # this report does not need it, only a way back to daily
         logger.exception("hand-over to the daily report")
         log.say(f"The files for a way back to the daily report were not updated ({type(error).__name__}).")
-    page.down, page.health, page.sample = log.down, log.health, banner
+    page.down, page.health, page.sources, page.sample = log.down, log.health, log.sources, banner
     page.cost_usd = sum(records.spent_on(period.key)) + meter.total
     page.cost_month = records.spent(begun) + meter.total
     return page, words, kept
@@ -162,8 +162,8 @@ def deliver(key: str, trial: bool) -> str:
 
 def page_with_charts(page: Report, words: Words) -> str:
     """The page with its charts inside, to open in a browser."""
-    return layout.page(page, words, {name: "data:image/png;base64," + base64.b64encode(draw(page)).decode()
-                                     for name, draw in mail.CHARTS.items()})
+    return layout.page(page, words, {name: "data:image/png;base64," + base64.b64encode(png).decode()
+                                     for name, png in mail.pictures(page).items()})
 
 
 def save_day(trial: bool) -> None:

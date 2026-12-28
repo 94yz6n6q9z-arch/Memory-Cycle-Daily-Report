@@ -12,7 +12,7 @@ from datetime import date, datetime
 from typing import Optional
 
 from src.config import PHASE5_TROUGH_ANCHORS_FROM_PEAK
-from src.weekly.catalog import CATALOG, ORDER, TIER, WATCH_ONLY
+from src.weekly.catalog import CATALOG, DEEP, ORDER, TIER, WATCH_ONLY
 from src.weekly.period import Period
 
 FIRED, PARTIAL, NOT_FIRED = "Fired", "Partially fired", "Not fired"
@@ -87,6 +87,8 @@ class Price:
     quarter: Optional[float] = None
     year: Optional[float] = None
     note: str = ""
+    half: Optional[float] = None        # percent in six months
+    ticker: str = ""
 
 
 @dataclass
@@ -129,6 +131,9 @@ class Analyst:
     currency: str
     label: str                          # what the broker did, in words
     points: float
+    grade: str = ""                     # weight of the broker: A, B or C
+    estimate: Optional[float] = None    # change of the profit estimate, percent
+    source: str = ""
 
 
 @dataclass
@@ -137,6 +142,48 @@ class Event:
     title: str
     why: str
     exact: bool = True                  # False: expected around this date
+    kind: str = ""                      # Earnings, Industry data …
+    signals: list[str] = field(default_factory=list)            # those it can move
+
+
+@dataclass
+class Captive:
+    """What stands behind “HBM demand vs efficiency gains”."""
+    score: int
+    before: Optional[int]               # score in the last report
+    cell: tuple[int, int]               # row and column of the matrix, from 1
+    context: int = 0                    # tokens in a typical request
+    memory: float = 0.0                 # GB for a million tokens
+    model: str = ""                     # the AI model this is taken from
+    needed: Optional[tuple[int, int]] = None    # the cell that the AI models in use would need
+    volume: float = 0.0                 # what companies spend on AI, $ billion a year
+    growth: Optional[float] = None      # against a year ago, percent
+    demand: float = 0.0                 # score times volume
+    context_before: int = 0             # tokens in a typical request about a quarter ago
+    context_since: Optional[date] = None
+    others: list[tuple[str, str]] = field(default_factory=list)     # chips without HBM, their share of AI computing
+    trend: str = ""                     # DRAM prices of 90 days: rising, flat or falling
+
+
+@dataclass
+class Part:
+    """One of the four parts of a composite signal."""
+    key: str                            # "7A"
+    name: str
+    status: str
+    share: Optional[float] = None       # rivals: percent of SK Hynix's profit
+    fact: str = ""                      # what the status rests on
+
+
+@dataclass
+class Source:
+    """One source and how it answered."""
+    name: str
+    kind: str
+    health: str                         # ok, warn, fail, quiet, skipped
+    items: int = 0
+    milliseconds: int = 0
+    detail: str = ""
 
 
 @dataclass
@@ -172,6 +219,19 @@ class Report:
     alarm_reason: str = ""              # the figures behind the tape alarm
     phase_reason: str = ""              # what decided a change of phase
     sample: str = ""                    # says on the page that this is a sample
+    alarm_now: str = ""                 # what the alarm rests on at the end of the period
+    alarm_until: str = ""               # when the alarm steps down
+    weeks: list[tuple[date, float]] = field(default_factory=list)       # SK Hynix, one close a week since 2023
+    growths: list[tuple[date, float]] = field(default_factory=list)     # contract growth by day of the estimate
+    # Points against the S&P 500 over 5 and 20 days, per stock: at the end, and on the day the signal turned on.
+    gaps: dict[str, tuple[Optional[float], Optional[float]]] = field(default_factory=dict)
+    gaps_fired: dict[str, tuple[Optional[float], Optional[float]]] = field(default_factory=dict)
+    scores_week: dict[str, tuple[float, float]] = field(default_factory=dict)       # as scores, for 7 days
+    largest: list[Analyst] = field(default_factory=list)        # moves of 30 days that weigh most, per stock
+    captive: Optional[Captive] = None
+    rivals: list[Part] = field(default_factory=list)
+    listing: list[Part] = field(default_factory=list)
+    sources: list[Source] = field(default_factory=list)
 
     def signal(self, signal_id: str) -> Signal:
         return next(s for s in self.signals if s.id == signal_id)
@@ -180,6 +240,11 @@ class Report:
     def last_moves(self) -> list[Move]:
         """Changes that still stand at the end of the period."""
         return [m for m in self.moves if not m.undone]
+
+    @property
+    def signal_moves(self) -> list[Move]:
+        """The same without the three that are only watched: there an indicator changed, no signal fired."""
+        return [m for m in self.last_moves if m.id not in WATCH_ONLY]
 
     @property
     def target_changes(self) -> str:
@@ -217,10 +282,11 @@ class Report:
 
     @property
     def carded(self) -> list[Signal]:
-        """Signals that get a detail card: moved, partially fired or close to a change."""
+        """Signals the writer describes: the eight deep dives, and all that moved,
+        are partially fired or close to a change."""
         moved = {m.id for m in self.moves}
         return [s for s in self.signals
-                if s.id in moved or s.status == PARTIAL or s.near]
+                if s.id in DEEP or s.id in moved or s.status == PARTIAL or s.near]
 
     @property
     def quiet(self) -> bool:
@@ -262,6 +328,29 @@ def scenarios(chances: dict[str, int], windows: dict[str, tuple[str, str]],
                             windows[case], (windows_before or {}).get(case),
                             depth, level, (level / close - 1) * 100))
     return out
+
+
+def window_dates(window: tuple[str, str]) -> Optional[tuple[date, date]]:
+    """The first day of a window and the first day after it."""
+    start, last = window_start(window[0]), window_start(window[1] or window[0])
+    if start is None or last is None:
+        return None
+    month = last.month - 1 + (3 if QUARTER.search(window[1] or window[0]) else 1)
+    return start, date(last.year + month // 12, month % 12 + 1, 1)
+
+
+def months_away(window: tuple[str, str], day: date) -> Optional[int]:
+    """Whole months from `day` to the middle of the window, at least one while it is not over."""
+    dates = window_dates(window)
+    if dates is None:
+        return None
+    middle = dates[0] + (dates[1] - dates[0]) / 2
+    return max(1, round((middle - day).days / 30.44))
+
+
+def window_over(window: tuple[str, str], day: date) -> bool:
+    dates = window_dates(window)
+    return dates is not None and dates[1] <= day
 
 
 QUARTER = re.compile(r"Q([1-4])\s*(20\d\d)")
