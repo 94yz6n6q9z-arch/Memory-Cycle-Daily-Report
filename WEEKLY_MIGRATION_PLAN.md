@@ -561,7 +561,7 @@ If a report is missed, the next one covers two weeks and says so.
 
 ## 12. The weekly report
 
-The page has the format of the daily email: order and section numbers, headings, colours, boxes, tables, badges and words. It was built next to the real email of 26 December and the format decisions noted since May. A test compares style rules, headings and signal names with the daily template, so the two cannot drift apart unnoticed.
+The page has the format of the daily email: section numbers, headings, the order of sections, signals and cards, colours, boxes, tables, badges and words. It was built next to the real emails (26 December and three more) and the format decisions noted since May. Tests compare style rules, headings, signal names and order with the daily code, so the two cannot drift apart unnoticed.
 
 ### 12.1 Page order
 
@@ -585,7 +585,7 @@ A quiet week gets fewer sentences, not filler. In the past, 8 of 27 weeks had no
 |---|---|---|
 | Subject with the date only | The week and the number of changes | You see in the inbox whether something moved |
 | 176 KB of text, 24-hour changes | About 92 KB, shorter rules and texts, changes of the week with their dates | Gmail cuts emails off at 102 KB |
-| Wide tables, squeezed on a phone | On a computer the same tables; on a phone each row becomes a block | Readable without zooming |
+| Wide tables, squeezed on a phone | On a computer the same tables; on a phone or in a narrow window each row becomes a block | Readable without zooming |
 | Columns 1D and 1W | 1W, and a line with the largest single days | One day says little about a week |
 | Four charts inside the text | Five pictures sent along with the email | Gmail does not show pictures built into the text |
 | Spectrum bar made of text | The same bar as a picture | Its labels were cut off on a phone |
@@ -653,7 +653,7 @@ Tests and trials add about $2 of AI cost in total.
 | Checked | Result |
 |---|---|
 | **The daily report is unchanged.** Complete run without network, old and new code, same inputs | Same email, same AI questions, same saved data |
-| **Test suite** | 499 new tests pass, those of step 4 included. The 41 known failures are the same, by name; no new one |
+| **Test suite** | 502 new tests pass, those of step 4 included. The 41 known failures are the same, by name; no new one |
 | **DRAM price rule** on the 173 past runs that have data | Same status in all of them |
 | **Analyst rule** on 169 past runs | Same status in 140. The other 29 are explained: in 11 the daily rule never worked (F2), in 10 the AI had been stricter than the rule and in 8 milder. The same with the repaired weights (F31) |
 | **Tape alarm, phase, relative strength** on made-up prices | One weekly replay gives the same as one daily run per session. How often the report runs no longer matters |
@@ -665,7 +665,7 @@ Tests and trials add about $2 of AI cost in total.
 
 ### Step 4 — Weekly text and layout *(built 28 December; the samples wait for your approval)*
 - Text rules, the page in the format of the daily email, five pictures, check before sending, preview without email. Repairs F8, F9, F13, F16, F25, F28 to F30 and F32.
-- **Checked:** the writer cannot change a status. No "today", "yesterday" or "daily" in the text. The page stays below the size at which Gmail cuts emails. Both samples were looked at from top to bottom, at computer and at phone width.
+- **Checked:** the writer cannot change a status. No "today", "yesterday" or "daily" in the text. The page stays below the size at which Gmail cuts emails. Both samples were looked at from top to bottom, at computer and at phone width, and the quiet one next to the real email of 26 December.
 - **Two samples from past data, readable on a phone:**
 
 | Sample | Why |
@@ -746,7 +746,7 @@ A plain `pytest` stops at the file that cannot be loaded; use `pytest --continue
 
 **After step 1:** 1,460 passed, 41 failed, 1 file cannot be loaded. The difference is 14 new tests and one outdated schedule test, now corrected.
 
-**On the branch `weekly-migration`:** 1,989 passed, 499 of them new. The same 41 failed.
+**On the branch `weekly-migration`:** 1,992 passed, 502 of them new. The same 41 failed.
 
 ---
 
