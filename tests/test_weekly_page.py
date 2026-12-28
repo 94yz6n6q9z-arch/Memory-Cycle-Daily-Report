@@ -324,7 +324,9 @@ def test_the_story_of_the_week_stands_in_one_column():
         said = replace(words, stands={**words.stands, "t2_ltas_signed": Said(stand)}, lines={**words.lines, "t2_ltas_signed": Said(line, [1])})
         return signals(layout.page(report, said, IMAGES))["LTAs aggressive"][1:]
     assert row(f"{lasting} {story}", story)[0] == lasting and row(f"{lasting} {story}", story)[1].startswith(story)
-    assert row(story, story)[0] == story and row(f"{lasting} {story}", "Buyers wait.")[0] == f"{lasting} {story}"
+    assert row(f"{lasting} {story}", "Buyers wait.")[0] == f"{lasting} {story}"
+    now, new = row(story, story)
+    assert now == story and new.startswith("That is this week's news.") and "(" in new         # the sources stay
 
 
 def test_the_watched_indicators_stand_in_section_four_only(finished):

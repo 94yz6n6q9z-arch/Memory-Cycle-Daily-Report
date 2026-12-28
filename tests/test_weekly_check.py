@@ -6,7 +6,7 @@ import pytest
 
 from src.weekly import store
 from src.weekly.catalog import DRAM, INSIDERS, LABEL, RIVALS, SPREAD
-from src.weekly.check import LIMITS, Problem, problems, tidy, without
+from src.weekly.check import LIMITS, Problem, pared, problems, tidy, without
 from src.weekly.figures import figures, unknown
 from src.weekly.model import FIRED, PARTIAL, Move
 from src.weekly.words import Said, Words, sentences
@@ -27,9 +27,12 @@ def july():
     return report, words
 
 
+STOCKS = "PRICES: SK Hynix, Samsung, Micron. "        # they stand in every material
+
+
 def found(report, **changes):
     """Problems of a text that consists of these parts only."""
-    given = changes.pop("given", "")
+    given = STOCKS + changes.pop("given", "")
     words = Words(**{"headline": "", "points": [], **changes})
     return [p.what for p in problems(report, words, given) if p.drop]
 
@@ -114,7 +117,7 @@ def test_a_story_is_told_under_one_signal(december):
 
 def test_the_summary_does_not_repeat_the_change_above_it(december):
     moves = {"t2_spot_contract_spread": Said("DDR5 spot fell to $50.83 on Mon 21 Dec, below the November contract price of $51.00.")}
-    given = "$50.83 $51.00 3.6%"
+    given = "$50.83 $51.00 3.6% HBM4E"
     tell = lambda text: found(december[0], points=[Said(text)], moves=moves, given=given)
     assert tell("Spot/contract: DDR5 spot crossed below the November contract price on Mon 21 Dec. The gap is 3.6%.") == [
         "tells again what stands right above it under “moves”"]
@@ -161,11 +164,82 @@ def test_a_figure_of_this_week_comes_from_its_news_and_not_from_an_assessment(de
     ("Counterpoint analysts say Samsung will lead.", "")])
 def test_a_call_of_an_analyst_names_the_firm(december, text, call):
     """Fourth preview: the two sell-side analysts were one private author and an article about him."""
-    given = "1.1 7 28"
+    given = f"{STOCKS} 1.1 7 28 Bernstein, Counterpoint, Samsung Securities, Bank of America"
     assert one(december[0], text, given=given) == ([f"does not name the firm: “{call}”"] if call else [])
     words = Words("", [], lines={"t2_eps_revisions": Said(text, [2])})
     left = without(words, problems(december[0], words, given)).lines["t2_eps_revisions"]
     assert left == (Said("") if call else Said(text, [2]))              # nor does the title of the story stand in
+
+
+def test_a_name_comes_from_the_news_the_sentence_rests_on(december):
+    """Seventh preview: orders “shifted to CXMT” in the news of the week. That stood in a note of the daily report, and the
+    program names CXMT in the row of the rivals. A director of Micron had become an “officer”."""
+    news = [replace(n, title={1: "Alibaba and Tencent Reportedly Seek Cuts", 2: "M. Wright sold Micron shares"}.get(n.number, ""),
+                    why="", source="Digitimes") for n in december[0].news]
+    report = replace(december[0], news=news)
+    proven = f"{STOCKS}\nALL SIGNALS (id)\n- t4_layoffs | Row of its own: Oracle\n- {RIVALS} | CXMT 22.0, Samsung 10.0\n\nCOMING EVENTS"
+    given = f"{proven}\nAssessment: orders go to CXMT, an officer sells."
+    def lost(text, *numbers, place="t4_layoffs", **parts):
+        words = Words(**{"headline": "", "points": [], **(parts or {"lines": {place: Said(text, list(numbers))}})})
+        return [p.what for p in problems(report, words, given, proven) if "name" in p.what]
+    what = "name that none of its news gives: "
+    assert lost("Alibaba moves orders to CXMT.", 1) == [what + "CXMT"] and lost("Alibaba moves orders.", 1) == []
+    assert lost("Wright (Micron officer) sold shares.", 2) == [what + "officer"]
+    assert lost("Orders go to CXMT.", 1, place=RIVALS) == []                    # its own row says it
+    assert lost("Rents fall at Oracle, says Digitimes, as “Layoffs / fab idling” shows.", 1) == []
+    assert lost("", points=[Said("Orders go to CXMT.", [1])]) == [what + "CXMT"]
+    assert lost("", headline="Orders go to CXMT") == [] and lost("", headline="Orders go to YMTC") == [
+        "name that was not in the material: YMTC"]
+
+
+def cut(report, **parts):
+    words = Words(**{"headline": "", "points": [], **parts})
+    return pared(report, words, STOCKS + " ".join(n.title for n in report.news))
+
+
+def test_a_fault_takes_only_its_part_of_a_text(december):
+    news = [replace(n, title={1: "TrendForce cuts 2027 AI server growth to 28-29%", 2: "Tencent seeks contract cuts",
+                              3: "Bank of America raises Micron target to $1,100", 4: "Micron downgraded to Sell"}.get(n.number, ""),
+                    why="") for n in december[0].news]
+    report = replace(december[0], news=news)
+    say = lambda text, *numbers: cut(report, points=[Said(text, list(numbers))]).points[0]
+    assert say("Demand split: TrendForce cut 2027 AI server growth to 28–29%, while Tencent moves orders to CXMT.", 1, 2) == Said(
+        "TrendForce cut 2027 AI server growth to 28–29%.", [1])
+    assert say("Analyst divide: Bank of America raised its Micron target to $1,100; one analyst downgraded Micron.", 3, 4) == Said(
+        "Bank of America raised its Micron target to $1,100.", [3])
+    assert say("One analyst downgraded Micron; Bank of America raised its Micron target to $1,100.", 4, 3) == Said(
+        "Bank of America raised its Micron target to $1,100.", [3])
+    line = lambda text, *numbers: cut(report, lines={INSIDERS: Said(text, list(numbers))}).lines[INSIDERS]
+    assert line("Wright (Micron officer) sold her shares.", 4) == Said("Wright sold her shares.", [4])
+    assert line("Tencent seeks lower contract prices. Orders go to CXMT now.", 2) == Said("Tencent seeks lower contract prices.", [2])
+
+
+def test_the_subject_in_front_of_a_point_stays(december):
+    news = [replace(n, title="SK Hynix starts HBM4E, stock falls", why="") for n in december[0].news]
+    say = lambda text: cut(replace(december[0], news=news), points=[Said(text, [1])]).points[0].text
+    assert say("SK Hynix: started HBM4E, while orders go to CXMT.") == "SK Hynix: started HBM4E."
+    assert say("DRAM spot: The stock falls, while orders go to CXMT.") == "DRAM spot: The stock falls."
+
+
+def test_what_is_wrong_as_a_whole_stays_for_the_next_step(december):
+    for text in ("Orders go to CXMT.", "Orders go to CXMT and prices fall.", "Prices fall 23.7% at CXMT; rents rise 24.6% at YMTC."):
+        said = Said(text, [1])
+        words = cut(december[0], lines={"t4_layoffs": said})
+        assert words.lines["t4_layoffs"] == said
+        assert without(words, problems(december[0], words, STOCKS)).lines["t4_layoffs"].text == ""
+    fine = dict(headline="Prices fall.", points=[Said("Spot: down.", [1])], next=Said("Results come."), news=[Said("Law: valid.", [2])],
+                stands={"t4_layoffs": Said("No cuts.")}, moves={"t4_layoffs": Said("Jobs go, says Micron.", [2])})
+    assert cut(december[0], **fine) == Words(**fine)
+
+
+def test_a_share_falls_on_the_news_only_if_a_source_says_so(december):
+    """Fifth and seventh preview: “fell on the news”, where the source had “despite” and “amid a slide”."""
+    text = "The stock fell on the news amid a broad slide."
+    for title, left in (("SK Hynix falls despite HBM4E", "The stock fell amid a broad slide."), ("Stock falls on the news", text)):
+        report = replace(december[0], news=[replace(n, title=title if n.number == 1 else "", why="") for n in december[0].news])
+        said = Said(text, [1])
+        got = tidy(report, Words(text, [said], moves={DRAM: said}, lines={DRAM: said}, stands={DRAM: Said(text)}, news=[said]))
+        assert {got.headline, *(s.text for _, s in got.sentences())} == {left}
 
 
 def test_status_words_must_fit(december, july):

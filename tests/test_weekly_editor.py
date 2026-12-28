@@ -53,9 +53,9 @@ def test_the_question_shows_each_text_with_its_sources_and_the_faults(december, 
 
 def test_corrections_are_taken_over_and_the_rest_stays(december, words):
     got = read(december, words, entry("headline", "right", "Ignored."), entry("points/1", "drop"),
-               entry("points/2", text="Micron: flat.", news=[2, 2]), entry("[next]", text="Wait."),
+               entry("points/2", text="Micron: flat.", news=[2, 2]), entry("[next]", text="Results come."),
                entry("lines/t2_ltas_signed", "drop"), entry("stands/t1_oem_inventory", text="Nine weeks.", news=[4]))
-    assert got.headline == "Prices fall." and got.points == [Said("Micron: flat.", [2])] and got.next == Said("Wait.")
+    assert got.headline == "Prices fall." and got.points == [Said("Micron: flat.", [2])] and got.next == Said("Results come.")
     assert got.lines == {"t2_ltas_signed": Said(""), "t4_layoffs": Said("")} and got.news == words.news
     assert got.stands == {"t1_oem_inventory": Said("Nine weeks.")} and got.moves == words.moves
     assert read(december, words) == words
@@ -82,6 +82,8 @@ FORECAST = "TrendForce cut 2027 AI server shipment growth to 28–29%"
      "consistent with no lead-time contraction now", "ADATA sees a shortage through 2030; TrendForce expects easing in 2028."),
     ("NVIDIA's share of HBM demand falls from 71% to 43%, broadening the customer base.",
      "broadening the customer base and supporting the score", "NVIDIA's share of HBM demand falls from 71% to 43%."),
+    ("Spot fell below the contract price on 21 Dec, the clearest crack in pricing so far.", "clearest crack in pricing so far",
+     "Spot fell below the contract price on 21 Dec."),
     ("SK Hynix fell 5.2% on Tue 22 Dec as sentiment soured; it is 58.9% below its high.", "as sentiment soured",
      "SK Hynix fell 5.2% on Tue 22 Dec; it is 58.9% below its high."),
     ("Spot fell 16% — a sign of panic selling.", "a sign of panic selling", "Spot fell 16%."),
@@ -98,7 +100,7 @@ def test_what_is_proven_stays_as_it_is():
                         ("Alibaba, ByteDance and Tencent asked for lower prices, while spot fell.", "ByteDance and Tencent asked"),
                         ("Nvidia reportedly bought $10B of stock.", "Nvidia bought $10B of stock"),        # now it is proven
                         ("Spot falls below contract, SK Hynix starts early", "for the first time"), ("", "x y"),
-                        (f"{FORECAST}, a second cut.", "longer than 21 words")):
+                        (f"{FORECAST}, its second cut.", "longer than 21 words")):
         assert editor.backed(text, [loose], "The old text.") == text
         assert editor.backed(text, []) == text
 
@@ -109,9 +111,38 @@ def test_the_answer_is_held_to_its_own_proofs(december, words):
               {"claim": "a sign of weak demand", "proof": ""}]
     said = "TrendForce cut 2027 AI server growth, a sign of weak demand."
     for verdict, text in (("changed", said), ("changed", said.replace(", a", " — a")), ("right", "")):
-        old = replace(words, news=[Said(said.replace(", a", " — a"), [1])])
-        got = read(december, old, {**entry("news/1", verdict, text, [1]), "claims": claims}, given=given)
-        assert got.news == [Said("TrendForce cut 2027 AI server growth" + (", a sign of weak demand." if text == said else "."), [1])]
+        got = read(december, replace(words, news=[Said(said, [1])]),
+                   {**entry("news/1", verdict, text, [1]), "claims": claims}, given=given)
+        assert got.news == [Said("TrendForce cut 2027 AI server growth.", [1])]
+
+
+def test_a_correction_stays_with_its_story(december, words):
+    """Seventh preview: the reader put the story of point 2 behind the label of point 1, which repeated the trigger box."""
+    told = Said("Spot/contract: DDR5 spot fell below the contract price.", [1])
+    old = replace(words, points=[told, *words.points])
+    other = "Spot/contract: SK Hynix started HBM4E mass production ahead of schedule, boosting output by 50%."
+    assert read(december, old, entry("points/1", text=other, news=[3])).points[0] == told
+    assert read(december, old, entry("points/1", text="Spot/contract: DDR5 spot fell.", news=[1])).points[0].text.endswith("spot fell.")
+    assert read(december, old, entry("stands/t4_layoffs", text="No cuts.")).stands["t4_layoffs"].text == "No cuts."      # was missing
+
+
+def test_a_lasting_text_is_not_put_together_from_two_sentences(december, words):
+    """Seventh preview: HBM3E was sold out through 2026, and Micron as a whole through 2027 and half of 2028."""
+    row = ("- t1_lead_times | Lead times | Micron CEO (Dec 19) states market is undersupplied through 2028. | LPDDR5X lead times are "
+           "above 26 weeks; HBM3E is sold out through 2026. Micron is sold out through 2027 and half of 2028.")
+    given = f"LAST RESULTS\n- Micron, Thu 17 Dec 2026: earned 39.93 per share.\n{row}\n12 | Mon 21 Dec | SBS | HBM sold out to 2029 | Booked."
+    def left(text, claim, proof, place="stands/t1_oem_inventory"):
+        claims = [{"claim": "LPDDR5X lead times above 26 weeks", "proof": "LPDDR5X lead times are above 26 weeks"}, {"claim": claim, "proof": proof}]
+        old = replace(words, stands={"t1_oem_inventory": Said(text)}, news=[Said(text, [1])])
+        got = read(december, old, {**entry(place, "right"), "claims": claims}, given=given)
+        return got.stands["t1_oem_inventory"].text if place.startswith("stands") else got.news[0].text
+    start, mixed = "LPDDR5X lead times above 26 weeks", "HBM3E sold out through 2027 per Micron CEO"
+    assert left(f"{start}; {mixed}.", mixed, "market is undersupplied through 2028") == f"{start}."
+    assert left(f"{start}; {mixed}.", mixed, "market is undersupplied through 2028", "news/1") == f"{start}; {mixed}."
+    for right, proof in (("HBM3E sold out through 2026", "HBM3E is sold out through 2026"),
+                         ("Micron sold out through 2027 and H1 2028", "sold out through 2027 and half of 2028"),
+                         ("HBM is booked through 2029", "Booked")):
+        assert left(f"{start}; {right}.", right, proof) == f"{start}; {right}."
 
 
 def test_only_missing_texts_of_known_signals_are_added(december, words):
@@ -126,8 +157,8 @@ def test_a_correction_without_a_text_changes_nothing(december, words):
 
 
 def test_an_answer_that_was_cut_off_still_counts(december, words):
-    whole = json.dumps({"texts": [entry("headline", text="Calm."), entry("next", text="Wait for the results of January.")]})
-    assert editor.corrected(december, words, whole[:-40]).headline == "Calm."
+    whole = json.dumps({"texts": [entry("headline", text="Prices hold."), entry("next", text="Wait for the results of January.")]})
+    assert editor.corrected(december, words, whole[:-40]).headline == "Prices hold."
     for nonsense in ("Sorry.", "[]", '{"texts": "none"}'):
         with pytest.raises(ValueError):
             editor.corrected(december, words, nonsense)

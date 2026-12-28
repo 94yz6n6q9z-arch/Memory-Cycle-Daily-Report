@@ -218,11 +218,15 @@ def _second_reading(report: Report, words: Words, given: str, proven: str, meter
     except ValueError as error:                 # the check by code still holds
         logger.warning(f"second reading: {error}")
         log.say("The second reading of the texts brought no usable answer.")
+    before, words = words, check.pared(report, words, given, proven)
+    for (place, old), (_, new) in zip(before.sentences(), words.sentences()):
+        if old != new:
+            logger.info(f"text check, {place}: “{old.text}” → “{new.text}”")
     faults = check.problems(report, words, given, proven)
     if faults:
         logger.warning("text check: " + " | ".join(map(str, faults)))
     lost = len({(p.place, p.text) for p in faults if p.drop})
     if lost:
-        log.say(f"Text check: {lost} sentence{'s' if lost > 1 else ''} did not fit the figures and "
-                f"{'were' if lost > 1 else 'was'} left out.")
+        log.say(f"Text check: {lost} sentence{'s' if lost > 1 else ''} left out, because no source said so or because "
+                f"{'they told' if lost > 1 else 'it told'} something twice.")
     return check.without(words, faults)

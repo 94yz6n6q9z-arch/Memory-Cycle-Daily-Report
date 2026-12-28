@@ -2,8 +2,9 @@
 
 First `tidy` takes out what is only too much. Statuses, dates and links are
 printed by code. The writer could still contradict them in a sentence, point to
-a news item that does not exist or bring in a figure from nowhere. `problems`
-finds such sentences, `without` removes them.
+a news item that does not exist or bring in a figure or a name from nowhere.
+`problems` finds such sentences, `pared` cuts out the part that is wrong, and
+`without` removes what is wrong as a whole.
 """
 from __future__ import annotations
 
@@ -18,7 +19,8 @@ from src.weekly.analysts import short_name
 from src.weekly.catalog import BY_CODE, CATALOG, DEEP, INSIDERS, LABEL
 from src.weekly.figures import MONTH, exact, figures, unknown
 from src.weekly.model import Report
-from src.weekly.words import Said, Words, apart, repeats, sentences
+from src.weekly.names import unknown as nameless
+from src.weekly.words import LABEL as HEAD, Said, Words, apart, repeats, sentences, shorter, stems
 from src.weekly.writer import wanted
 
 DAY_WORDS = re.compile(r"\b(today|yesterday|tomorrow|tonight|overnight|daily|this morning|"
@@ -42,6 +44,7 @@ FIRMS = {short_name(name).lower() for name in (*TRACKED_BROKERS, *BROKER_AUTHORI
     davidson, dbs, evercore, gartner, idc, jefferies, keybanc, kgi, loop capital, melius, morningstar, needham,
     new street, nomura, omdia, oppenheimer, piper sandler, raymond james, rbc, redburn, rosenblatt, semianalysis, stifel,
     summit insights, techinsights, trendforce, truist, wedbush, wells fargo, william blair, wolfe, yole""".split(",")}
+ON_THE_NEWS = re.compile(r" (?:on|after) (?:the|this|that) (?:news|announcement|report)\b", re.I)
 NO_NEWS = re.compile(r"\W*(?:there (?:is|are|was|were) )?(?:no|none|nothing)\b", re.I)       # as the first words
 ALARM = re.compile(rf"\balarm\b[^.;]{{0,30}}?\b([0-3])\b(?![.,]?\d| ?%| {MONTH}| (?:sessions?|days?|weeks?)\b)", re.I)
 
@@ -69,7 +72,8 @@ def tidy(report: Report, words: Words) -> Words:
     """The same words, shorter.
 
     “New this week” is no place for sentences that say nothing happened, nor for figures that are printed beside it.
-    “Where we stand” is printed again in later reports and so names no week.
+    “Where we stand” is printed again in later reports and so names no week. A share falls “on the news” only if a
+    source says so.
     """
     # Of a share sale the line may repeat the amount: the sale itself is the news.
     beside = {s.id: exact(f"{s.reading} {s.fresh}") for s in report.signals if s.id != INSIDERS}
@@ -79,9 +83,15 @@ def tidy(report: Report, words: Words) -> Words:
 
     def timeless(said: Said) -> Said:
         return replace(said, text=re.sub(rf",?\s*{THIS_WEEK.pattern}(?!['’]),?", "", said.text, flags=re.I))
+
+    def fair(said: Said) -> Said:
+        told = " ".join(f"{n.title} {n.why}" for n in report.news if n.number in said.news or not said.news).lower()
+        return replace(said, text=ON_THE_NEWS.sub(lambda m: m[0] if m[0].lower() in told else "", said.text))
     return replace(
-        words, stands={i: _cut(timeless(s), LIMITS["stands"]) for i, s in words.stands.items()},
-        lines={i: _cut(s, _limit(f"lines/{i}"), new(i)) for i, s in words.lines.items()})
+        words, headline=fair(Said(words.headline)).text, points=[fair(s) for s in words.points], next=fair(words.next),
+        moves={i: fair(s) for i, s in words.moves.items()}, news=[fair(s) for s in words.news],
+        stands={i: _cut(timeless(fair(s)), LIMITS["stands"]) for i, s in words.stands.items()},
+        lines={i: _cut(fair(s), _limit(f"lines/{i}"), new(i)) for i, s in words.lines.items()})
 
 
 def _cut(said: Said, limit: int, good: Callable[[str], bool] = lambda s: True) -> Said:
@@ -100,12 +110,24 @@ def problems(report: Report, words: Words, given: str, proven: Optional[str] = N
     """`given` is the text the writer worked from; every figure must be in it.
 
     `proven` is the part of it that needs no source. An assessment can be wrong, so a sentence about this week has its
-    figures from there or from the news it names.
+    figures and names from there or from the news it names.
     """
-    out, known, pool = [], {n.number for n in report.news}, figures(given)
+    judge = _judge(report, words, given, proven)
+    needed = [(f"moves/{m.id}", words.moves.get(m.id)) for m in report.last_moves]
+    needed += [(f"stands/{s.id}", words.stands.get(s.id)) for s in report.signals if "stand" in wanted(report, s)]
+    return [p for place, said in words.sentences() for p in judge(place, said)] + [
+        Problem(place, "", "has no text", drop=False) for place, said in needed if not (said and said.text)]
+
+
+def _judge(report: Report, words: Words, given: str, proven: Optional[str]) -> Callable[[str, Said], list[Problem]]:
+    """What is wrong with a text at its place in these words."""
+    known, pool = {n.number for n in report.news}, figures(given)
     order = [s.id for s in report.signals]
     sure = pool if proven is None else figures(proven)
-    for place, said in words.sentences():
+
+    def judge(place: str, said: Said) -> list[Problem]:
+        out: list[Problem] = []
+
         def add(what: str, drop: bool = True, story: bool = True) -> None:
             out.append(Problem(place, said.text, what, drop, story))
 
@@ -154,17 +176,70 @@ def problems(report: Report, words: Words, given: str, proven: Optional[str] = N
         lost = unknown(text, pool)
         for shown in lost:
             add(f"figure that was not in the material: {shown}")
-        if place != "headline" and not place.startswith("stands/"):
-            named = figures(" ".join(f"{n.title} {n.why}" for n in report.news if n.number in said.news))
-            for shown in unknown(text, sure + named):
+        if place == "headline" or place.startswith("stands/"):
+            for shown in nameless(_unquoted(text), given):
+                add(f"name that was not in the material: {shown}")
+        else:
+            told = " ".join(f"{n.title} {n.why} {n.source}" for n in report.news if n.number in said.news)
+            for shown in unknown(text, sure + figures(told)):
                 if shown not in lost:
                     add(f"figure that none of its news gives: {shown}")
+            for shown in nameless(_unquoted(text), f"{told} {_printed(given if proven is None else proven, own)}"):
+                add(f"name that none of its news gives: {shown}", story=False)
         longest = _limit(place)
         if len(text.split()) > longest:
             add(f"longer than {longest} words", drop=False)
-    needed = [(f"moves/{m.id}", words.moves.get(m.id)) for m in report.last_moves]
-    needed += [(f"stands/{s.id}", words.stands.get(s.id)) for s in report.signals if "stand" in wanted(report, s)]
-    return out + [Problem(place, "", "has no text", drop=False) for place, said in needed if not (said and said.text)]
+        return out
+    return judge
+
+
+def _unquoted(text: str) -> str:
+    """The text without the names of signals."""
+    return re.sub("|".join(map(re.escape, LABEL.values())), " ", text, flags=re.I)
+
+
+def _printed(proven: str, own: str) -> str:
+    """What the program prints, of the signals only this one: the row of the rivals names all of them."""
+    head, _, rest = proven.partition("\nALL SIGNALS (")
+    rows, _, tail = rest.partition("\n\n")
+    return "\n".join([head, *(row for row in rows.splitlines() if row.startswith(f"- {own} |")), tail])
+
+
+def pared(report: Report, words: Words, given: str, proven: Optional[str] = None) -> Words:
+    """The same words, where a fault takes only its part of a text along. What is wrong as a whole stays."""
+    judge = _judge(report, words, given, proven)
+
+    def cut(place: str, said: Said) -> Said:
+        def faults(text: str) -> int:
+            return sum(p.drop for p in judge(place, replace(said, text=text)))
+        text, count = said.text, faults(said.text) if said.text else 0
+        while count:
+            rest = min(((faults(t), -len(t), t) for t in shorter(text) if len(t.split()) > 3), default=(count,))
+            if rest[0] >= count:
+                return said
+            count, _, text = rest
+        return said if text == said.text else Said(_headless(text), _still(report, said.news, text))
+    each = lambda part: {i: cut(f"{part}/{i}", s) for i, s in getattr(words, part).items()}
+    return replace(
+        words, headline=cut("headline", Said(words.headline)).text, points=[cut("points", s) for s in words.points],
+        next=cut("next", words.next), moves=each("moves"), stands=each("stands"), lines=each("lines"),
+        news=[cut("news", s) for s in words.news])
+
+
+def _headless(text: str) -> str:
+    """Without its first words, if they spoke of both halves: “Analyst divide: Bank of America raised …”."""
+    head = HEAD.match(text)
+    rest = text[head.end():] if head else ""
+    if not rest[:1].isupper() or re.search(r"[A-Z0-9]", head[0][1:]) or stems(head[0]) & stems(rest):
+        return text
+    return rest
+
+
+def _still(report: Report, numbers: list[int], text: str) -> list[int]:
+    """Of the news of a text those that tell what is left of it."""
+    left = stems(text)
+    fit = {n.number for n in report.news if len(left & stems(f"{n.title} {n.why}")) > 2}
+    return [n for n in numbers if n in fit] or numbers
 
 
 def _limit(place: str) -> int:

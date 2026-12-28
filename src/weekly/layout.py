@@ -10,6 +10,7 @@ sentences.
 """
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import date, timedelta
 from html import escape
 from typing import Optional
@@ -26,7 +27,7 @@ from src.weekly.look import badge, banner, table, trigger
 from src.weekly.model import (
     FIRED, NOT_FIRED, PARTIAL, Analyst, Captive, Event, Move, Price, Report, Research, Signal,
 )
-from src.weekly.words import Said, Words, apart
+from src.weekly.words import Said, Words, apart, repeats
 
 PHASES = ("Trough", "Recovery", "Expansion", "Boom", "Decline")
 SPANS = (("1D", "session"), ("1W", "week"), ("1M", "month"), ("3M", "quarter"), ("6M", "half"), ("1Y", "year"))
@@ -345,7 +346,10 @@ class Page:
             code = f"Price targets: {r.target_changes}"
         if s.id == CAPTIVE and r.captive and r.captive.research and r.captive.research.day > r.period.after:
             code = f"{_sentence(code)} The half-yearly research is new".strip()
-        line = self.said(self.w.lines.get(s.id) or Said("")) if card or s.id not in DEEP else "More in section 4."
+        said, stand = self.w.lines.get(s.id) or Said(""), (self.w.stands.get(s.id) or Said("")).text
+        if not s.reading and repeats(said.text, stand) and apart(stand, said.text) == stand:
+            said = replace(said, text="That is this week's news.")      # the column beside it tells the same
+        line = self.said(said) if card or s.id not in DEEP else "More in section 4."
         text = " ".join(x for x in (_sentence(code), line) if x)
         if not text and s.moved:
             text = "Changed this week, see the executive summary."

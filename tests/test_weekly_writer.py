@@ -206,7 +206,7 @@ def test_what_is_still_wrong_is_left_out_and_said(monkeypatch, tmp_path):
     page, words, _ = writing(monkeypatch, tmp_path, {"headline": "SK Hynix fell 77%.", **BAD_NEXT},
                              second=corrects("headline", "SK Hynix fell 78%."))
     assert words.headline == "No signal changed this week." and words.next.text == ""
-    assert "Text check: 2 sentences did not fit the figures and were left out." in page.health
+    assert "Text check: 2 sentences left out, because no source said so or because they told something twice." in page.health
 
 
 def test_a_text_that_nothing_proves_is_dropped(monkeypatch, tmp_path):
@@ -233,7 +233,7 @@ def test_without_a_second_reading_the_check_by_code_still_holds(monkeypatch, tmp
     page, words, _ = writing(monkeypatch, tmp_path, BAD_NEXT, second="I cannot do that.")
     assert words.headline == "Memory prices fell a little further." and not words.next.text
     assert "The second reading of the texts brought no usable answer." in page.health
-    assert "Text check: 1 sentence did not fit the figures and was left out." in page.health
+    assert "Text check: 1 sentence left out, because no source said so or because it told something twice." in page.health
 
 
 def test_an_answer_that_is_no_report_is_asked_again(monkeypatch, tmp_path):
@@ -260,9 +260,11 @@ def test_without_a_summary_there_is_no_report(monkeypatch, tmp_path):
 
 def test_a_story_is_told_once_and_too_many_entries_are_cut(monkeypatch, tmp_path):
     say = lambda text, *news: {"text": text, "news": list(news)}
-    wordy = {"points": [say(f"Point {n}: x.", 1) for n in "abcdef"], "news": [say("Again: x.", 1), say("New: y.", 2), say("Same: z.", 2)]}
+    points = ["Rents: rise again.", "Buyers: wait.", "Taxes: stay low.", "Makers: build new plants.", "Costs: fall."]
+    wordy = {"points": [say(p, 1) for p in (points[0], "Rents: still rise.", *points[1:])],
+             "news": [say("Again: x.", 1), say("New: y.", 2), say("Same: z.", 2)]}
     _, words, _ = writing(monkeypatch, tmp_path, wordy)
-    assert [s.text for s in words.points] == ["Point a: x.", "Point b: x.", "Point c: x.", "Point d: x."]
+    assert [s.text for s in words.points] == points[:4]
     assert [s.text for s in words.news] == ["New: y."]
 
 

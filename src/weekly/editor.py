@@ -4,8 +4,9 @@ The writer has all the facts and still says more than they do now and then. In t
 private author on Seeking Alpha became “two sell-side downgrades”, with a reason that no source gave. Code finds a wrong
 figure, not a wrong claim. So the large model reads the texts again and corrects them. For each claim it has to copy the
 words that prove it: asked only for a verdict, it let “fell 4% on the news” pass, where the source said “despite” (fifth
-preview). In the sixth it named claims without proof and left some of them in, so `backed` takes them out. The second
-reading stands in place of a second version of the whole text, which was as likely to bring new mistakes.
+preview). In the sixth it named claims without proof and left some of them in, so `backed` takes them out. In the seventh
+it put a new story in place of a repeated one, so a correction has to stay with the story of its text. The second reading
+stands in place of a second version of the whole text, which was as likely to bring new mistakes.
 """
 from __future__ import annotations
 
@@ -20,17 +21,15 @@ import json_repair
 from src.config import SONNET_MODEL
 from src.weekly.layout import day_text
 from src.weekly.model import Report
-from src.weekly.words import Said, Words, plain, sentences
+from src.weekly.names import unknown
+from src.weekly.words import TAIL, Said, Words, plain, sentences, stems
 
 logger = logging.getLogger(__name__)
 
 MAX_TOKENS = 10000
 RIGHT, CHANGED, DROP = "right", "changed", "drop"
-SMALL = set("and are but does for from has have its not than that the their this was were will with".split())
 JOINT = re.compile(r"(; |, | — | – )")
-# How a part begins that can go without harm to the rest: “…, reinforcing the gap”, “…, though …”.
-TAIL = re.compile(r"(?:also |further |thus )?(?:\w+ing|with|without|as|though|although|but|while|whereas|which|so|because|"
-                  r"after|despite|since|consistent|due|amid|for|in|signal\w*|and)\b", re.I)
+YEAR = re.compile(r"\b20[1-4]\d\b")
 ABOUT_SOURCE = re.compile(r"\b(?:sources?|articles?|items?) (?:do|does|did) not\b", re.I)
 
 RULES = """You are the second reader of a weekly report on the memory chip cycle, before it goes to one private investor. \
@@ -57,7 +56,7 @@ date. A result or an outlook of a company that does not fit LAST RESULTS is from
 - A downgrade, a new target or another call of an analyst without the name of the firm. The website that reports a call is \
 not the firm, authors on Seeking Alpha, The Motley Fool and similar sites are private persons, and an article about a call \
 is no second one. Take such a call out and keep the rest of the text.
-- Two articles about one event told as two events.
+- Two articles about one event told as two events, or facts of two items told as cause and effect.
 - "could", "may", "reportedly" or a question in the source, but a plain fact in the text.
 - A move of a share price after the day of the prices (see PERIOD) without its date.
 - A second figure for what the program prints beside the text, such as another P/E.
@@ -79,7 +78,7 @@ How to correct
 points 28, next 30, moves 35, stands 20, lines 16 (30 for t1_spot_decline, t1_decode_hbm_captive_ratio and \
 t1_competitor_dynamics), news 20. No status words in headline, points, next and news. No today, yesterday, tomorrow, \
 overnight or daily. No source, link or news number inside the text.
-- If nothing worth saying is left, drop the text.
+- If nothing worth saying is left, or another text tells it already, drop the text. Never put another story in its place.
 
 Answer with one entry per text, in the order given, and one for each missing text:
 - place: as given, for example lines/t4_layoffs
@@ -129,25 +128,20 @@ def request(report: Report, words: Words, given: str, faults: list[str]) -> dict
         "output_config": {"format": {"type": "json_schema", "schema": FORM}}}
 
 
-def _stems(text: str) -> set[str]:
-    """The words that carry the sense, cut short, so that “reduce” and “reduces” are one."""
-    return {w[:5] for w in plain(text).split() if w.isdigit() or (len(w) > 2 and w not in SMALL)}
-
-
 def backed(text: str, loose: list[str], old: str = "") -> str:
     """The text without the parts that still tell a claim nobody proves.
 
     `loose`: those claims. `old`: the text before the correction. The end of a sentence is cut off. A claim that is the
     sentence itself takes the sentence with it, unless the second reader has put it in other words.
     """
-    claims = [c for c in map(_stems, loose) if len(c) > 1]
+    claims = [c for c in map(stems, loose) if len(c) > 1]
 
     def tells(part: str) -> bool:
-        own = _stems(part)
+        own = stems(part)
         return bool(ABOUT_SOURCE.search(part)) or len(own) > 1 and any(len(own & c) >= 0.6 * len(own) for c in claims)
 
     def is_one(part: str) -> bool:
-        own = _stems(part)
+        own = stems(part)
         return part in old and any(len(own & c) >= 0.8 * max(len(own), len(c)) for c in claims)
 
     for claim in loose:
@@ -168,6 +162,25 @@ def backed(text: str, loose: list[str], old: str = "") -> str:
     return " ".join(kept)
 
 
+def _mixed(claim: str, proof: str, given: str) -> bool:
+    """Does the claim name a year or somebody that the sentence around its proof does not?
+
+    “HBM3E is sold out through 2027, per the CEO” was put together from two sentences (seventh preview).
+    """
+    around = ""
+    for line in given.splitlines():
+        if proof in plain(line):            # a news item counts as a whole, of an assessment only the sentence
+            item = re.match(r"\d+ \| ", line)
+            around += " ".join(s for p in ([line] if item else line.split(" | ")) for s in ([p] if item else sentences(p))
+                               if proof in plain(s)) + " "
+    return bool(set(YEAR.findall(claim)) - set(YEAR.findall(around)) or unknown(f"– {claim}", around)) if around.strip() else False
+
+
+def _same_story(old: str, new: str) -> bool:
+    """A missing text may tell anything, a correction only what it corrects."""
+    return not old or 3 * len(stems(new) & stems(old)) >= len(stems(new))
+
+
 def corrected(report: Report, words: Words, answer: str, given: str = "") -> Words:
     """The words with the corrections. Raises ValueError if the answer is none. `given`: what the proofs come from."""
     try:
@@ -183,9 +196,12 @@ def corrected(report: Report, words: Words, answer: str, given: str = "") -> Wor
         if place not in texts and not (part in ("moves", "stands", "lines") and name in signals and verdict == CHANGED):
             continue
         old, text = texts.get(place, Said("")), str(entry.get("text") or "").strip()
-        loose = [str(c.get("claim")) for c in entry.get("claims") or [] if isinstance(c, dict)
-                 and not (plain(str(c.get("proof") or "")) or "—") in source]
-        if verdict == CHANGED and text:
+        loose = []
+        for c in entry.get("claims") or []:
+            claim, proof = (str(c.get(k) or "") for k in ("claim", "proof")) if isinstance(c, dict) else ("", "")
+            if claim and ((plain(proof) or "—") not in source or part == "stands" and _mixed(claim, plain(proof), given)):
+                loose.append(claim)
+        if verdict == CHANGED and text and _same_story(old.text, text):
             news = [] if part in ("headline", "stands") else [int(n) for n in entry.get("news") or []]
             texts[place] = Said(text, list(dict.fromkeys(news)))
         elif verdict == DROP:

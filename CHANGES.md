@@ -69,12 +69,18 @@ found 16 claims without proof, but left four of them in. So code takes them out.
 also holds back a line without a news item, a story told under a second signal and a
 point that repeats the change above it. The page leaves a sentence out of “where we
 stand” when “new this week” tells it. The next report prints it again.
+The seventh test showed four more: orders “shifted to CXMT” (from an old note), a
+director called “officer”, a share that fell “on the news” although no source says
+so, and a new story put in place of a repeated one. Names and offices now have to
+stand in the source like figures (`names.py`). A lasting text may not be put together
+from two sentences. A correction stays with its story. A fault takes only its part of
+a text along, not the whole text.
 (17) REPRINTS — Stocktwits (31%), Mashable (23%), TradingKey (14%) and scanx.trade
 (10%) bring that share of their stories again under a new date, measured on 18,104
 headlines of the daily brief since May. The weekly report no longer reads them. One
 of them had the price-fixing lawsuit of June as news of 26 December. The writer also
 gets the day on which SK Hynix and Samsung last reported.
-- Tests: +124. Failing set identical to the known one.
+- Tests: +134. Failing set identical to the known one.
 
 # v3.48.0 (2026-12-28) — weekly report, not switched on
 
