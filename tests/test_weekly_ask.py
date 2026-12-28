@@ -4,6 +4,7 @@ from types import SimpleNamespace as NS
 import pytest
 
 import weekly_world as world
+from src.state import EvidenceEntry, IndicatorEvidence
 from src.weekly import ask
 from src.weekly.ask import ASKED, decide
 from src.weekly.catalog import CATALOG
@@ -103,6 +104,14 @@ def test_the_check_sees_the_rule_the_file_and_the_reasons():
     assert part("first_reader") == ('Proposes "Not fired" instead of "Fired", resting on item 1:\n'
                                     "REVERSAL: The line runs again.")
     assert not ask.ASIDE.search(text)
+
+
+def test_a_revised_forecast_does_not_read_like_a_range():
+    indicator = next(i for i in ASKED if i.id == "t1_demand_destruction")
+    on_file = IndicatorEvidence(indicator.id, FIRED, "2026-04-15", "2026-04-15", [EvidenceEntry(
+        "2026-04-15", "forecast", "IDC PC shipments revised -2.4% to -11.3% for 2026; phones revised down", "IDC", "live", "")])
+    text = ask.question(indicator, FIRED, on_file, [])
+    assert "IDC PC shipments revised from -2.4% to -11.3% for 2026; phones revised down" in text
 
 
 def test_only_the_document_a_change_rests_on_is_shown_at_length():

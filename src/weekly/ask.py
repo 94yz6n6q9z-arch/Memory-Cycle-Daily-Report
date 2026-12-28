@@ -102,7 +102,8 @@ Answer
 - item: the number of the item in <evidence> that proves a change, 0 if the last status stays.
 - quote: the words of that item that prove it, copied letter by letter, 3 to 25 words. Empty if the last status stays.
 - reason: at most 25 words for the investor, in plain English and with dates: what happened, or which fact is still \
-missing. No rule names, no item numbers, not a word about statuses or the first reader."""
+missing. Write "On 23 December TrendForce reported that lower prices bring buyers back", not "The reversal condition \
+is met". No item numbers, no thresholds, not a word about statuses or the first reader."""
 
 PROPOSAL = """<signal>
 {name} (id {id}): {fires}
@@ -149,6 +150,8 @@ def _schema(fields: dict) -> dict:
 ASIDE = re.compile(r"\s*\((?:v\d[\w.]*, )?(?:per )?[A-Z][a-z]+ (?:[A-Z][a-z]{2}-\d+|\d{4}-\d{2}-\d{2})[^()]*\)")
 # What the settings call "current" was so in spring 2026, for example "Currently Q2 2026 +58-63% QoQ projected."
 OLD = re.compile(r"\s*\(current(?:ly)?\b[^()]*\)|\s*\bCurrently\b[^.]*\.(?=\s|$)")
+# On file: "IDC PC shipments revised -2.4% to -11.3%". Read as a range, it came out wrong in the second preview.
+REVISED = re.compile(r"\brevised (?=-?\d[\d.]*% to\b)")
 
 
 @dataclass
@@ -200,7 +203,7 @@ def _rule(indicator: Indicator, prior: Optional[str], store: Any) -> dict[str, A
         name=indicator.name, id=indicator.id, what=OLD.sub("", indicator.what_to_look_for),
         numbers=json.dumps(indicator.trigger_numeric, ensure_ascii=False, default=str),
         stitching=indicator.stitching or "—", prior=prior or "unknown",
-        store=store.format_for_layer2_prompt() if store else "(nothing on file)")
+        store=REVISED.sub("revised from ", store.format_for_layer2_prompt()) if store else "(nothing on file)")
 
 
 def question(indicator: Indicator, prior: Optional[str], store: Any, items: list[Story]) -> str:

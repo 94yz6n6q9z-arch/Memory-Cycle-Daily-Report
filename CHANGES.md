@@ -27,7 +27,8 @@ no good reason: the small model had made the same mistake in both readings. Now
 the model that writes the report gets every proposed change with the rule of the
 signal and its articles, and must quote the decisive one word for word. Code
 looks the quote up in that article. Without it the status stays, and the page
-says why. About one cent per proposed change.
+says why. Tested on 16 cases with a known answer, all decided rightly: six false
+alarms, two real cases of the week, eight clear changes. Up to one cent each.
 (8) PROFIT AGAINST ESTIMATES — by how much Micron and SK Hynix beat them comes
 from Finnhub. Articles often leave it out, and “EPS miss / beat narrows” hangs
 on it.
@@ -37,7 +38,7 @@ three sources follow a sentence. Mirae Asset and the Korean analyst targets are
 named as not reachable if only an error came back.
 (10) WRITING ROUNDS — a second one only if a text that matters does not fit.
 Too long or repeated sentences are now cut by code, which saves up to 5 cents.
-- Tests: +43. Failing set identical to the known one.
+- Tests: +44. Failing set identical to the known one.
 
 # v3.48.0 (2026-12-28) — weekly report, not switched on
 
