@@ -14,7 +14,7 @@ import anthropic
 
 from src.analysis import capex_ledger
 from src.weekly import before as last_report
-from src.weekly import collect, mail, readings, records, report, run, seen, signals, store
+from src.weekly import calendar, collect, editor, mail, readings, records, report, run, seen, signals, store
 from src.weekly.ask import sources_of
 from src.weekly.catalog import CAPTIVE, PLATEAU, RIVALS
 from src.weekly.collect import Log, keys
@@ -30,14 +30,15 @@ before = last_report.last(page.period.after)
 log, meter = Log(), Meter(anthropic.Anthropic() if len(sys.argv) < 2 else __import__(sys.argv[1]).client())
 
 old = seen.before((before.carry.collected_at - collect.OVERLAP).date())
-gone = [n for n in page.news if old & keys(n.title, n.url)]
+gone = [n for n in page.news if old & keys(n.title, n.url) or n.source.lower() in collect.REPRINTS]
 news = [n for n in page.news if n not in gone]
 numbers = {n.number: k for k, n in enumerate(news, 1)}
 print("old stories left out:", [(n.day.isoformat(), n.title) for n in gone])
 page = replace(
     page, news=[replace(n, number=numbers[n.number]) for n in news],
     moves=[replace(m, news=[numbers[x] for x in m.news if x in numbers]) for m in page.moves],
-    results=readings.results(collect.beats(page.period.end, log)))
+    results=readings.results(told := collect.beats(page.period.end, log))
+    + calendar.last_results(page.period.end, {b.company for b in told}))
 print("results:", page.results)
 
 items = [Story(n.title, n.source, n.url, n.day, n.why, n.signals) for n in page.news]
@@ -52,11 +53,25 @@ for i, text in kept.notes.items():
         notes[i] = Note(text, "", list({id(s): s for s in rests}.values())[:5], before.carry.notes.get(i, ""))
     else:
         notes[i] = Note(text)
+# The daily report still has IDC's forecast of the summer. The newest one: idc.com, 2 December 2026.
+notes["t1_demand_destruction"].file += (
+    " Newest forecast, IDC of 2 Dec 2026: PC shipments −13.9% in 2026 and −11.2% in 2027, smartphones −14.0% in 2026 and "
+    "−12.6% in 2027.")
 notes[RIVALS] = signals._rivals(page.period).note
 notes[CAPTIVE] = signals._captive_ratio(None, before.carry.captive, page.period)[0].note
 notes[PLATEAU] = Note(" ".join(readings.spending_plans(
     {c: capex_ledger.load_ledger().get(c) or {} for c in capex_ledger.COMPANIES}).values()))
 
+correct = editor.corrected
+
+
+def noted(report_, words_, answer, given=""):
+    """Keeps the answer of the second reader, for a look at its proofs."""
+    Path("second_answer.json").write_text(answer, encoding="utf-8")
+    return correct(report_, words_, answer, given)
+
+
+editor.corrected = noted
 writing = records.costs()[-1]["steps"]["writing"]
 words = report.write(page, SimpleNamespace(notes=notes), before.brief, meter, log)
 now = datetime.now(timezone.utc)

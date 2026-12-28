@@ -33,6 +33,6 @@ jobs:
         run: |
           git config user.name memory-cycle-brief-bot
           git config user.email bot@memory-cycle-brief
-          git add state/weekly
+          git add state/weekly second_answer.json
           git commit -q -m "Test branch: texts written again, not sent"
           git push -q origin HEAD:${GITHUB_REF_NAME}
