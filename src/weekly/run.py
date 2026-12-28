@@ -147,7 +147,10 @@ def make(period: Period, client: Any, trial: bool = False, wish: str = "") -> st
 
 
 def deliver(key: str, trial: bool) -> str:
-    """Sends the saved report. If “sending” cannot be saved, no email goes out."""
+    """TEST BRANCH ONLY: the report is saved here and read before it goes out from main. No email."""
+    repo.push(OWN, f"Weekly report {key}: saved on the test branch, not sent")
+    return "saved"
+    # not reached on this branch
     page, words, _ = store.load(store.path_of(key))
     message = mail.message(page, words, trial)
     records.mark(key, "sending", now(), trial=trial, why="")
