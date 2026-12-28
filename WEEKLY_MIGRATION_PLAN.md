@@ -254,7 +254,7 @@ All of these are in the daily report today, except F1, which is repaired. **The 
 | F6 | ◆ **The evidence store and the report disagree on two signals.** The store is written before the fixed rules run (`src/fast_tier.py:1076`, rules at `:1111` and `:1312`) | 26 December: competitor "Partially fired" in the store, "Fired" in the report; DRAM price "Not fired" and "Partially fired" | Apply all rules first, then save once | 3 |
 | F7 | **DRAM forecasts for 2027 cannot be recorded.** The prompt allows only the four quarters of 2026 (`src/analysis/llm_summarizer.py:3261`) | Read in code; hidden by F3 today, and it matters from January on | Build the list from the date | 3 |
 | F8 | **The event calendar is empty.** The hand-kept list ends on 24 September (`src/config.py:2432–2536`) | "0 upcoming events" in all 36 runs | Fill 2027; take earnings dates from Finnhub, which the code now discards (`src/data/finnhub.py:97–121`) | 4 |
-| F9 | **The cycle chart draws Phase 5 wrongly.** The base-case line runs backwards, from today to a "peak" dot in June drawn at today's price (`src/analysis/chart_generator.py:424–440`, `:534–551`) | Confirmed by rendering it from the saved state | A new chart: one year of closes with the expected low of each scenario | 4 |
+| F9 | **The cycle chart draws Phase 5 wrongly.** The base-case line runs backwards, from today to a "peak" dot in June drawn at today's price (`src/analysis/chart_generator.py:424–440`, `:534–551`) | Confirmed by rendering it from the saved state | Redraw it: Phase 5 begins at the high, and a bar marks the expected low of each scenario | 4 |
 | F10 | **News sorting is cut off.** The answer hits its length limit | 26 of 36 runs | Solved by the leaner step (K3) | 2 |
 | F11 | **The email goes out before the state is saved** (`fast_tier.yml:380`, `:468–482`). If saving fails, the next run sends again | Read in code | Save "sending" first, then send, then save "sent" | 3 |
 | F12 | **Prices can be read while US markets are open.** The code does not check | 34 of 180 runs fell in US trading hours, 11 of 14 in November. On 22 December the email gave Applied Materials −7.4% in the middle of trading; the close was −5.6%. The email of Saturday 25 July showed the US closes of Thursday without saying so | Closing prices only | 3 |
@@ -399,7 +399,7 @@ Google refused some searches in 15 of 36 daily runs; on the worst day 41 of abou
 | P2 | `:1887–1895` | Same-day news only; "covers TODAY" | "Covers the report week"; every item carries its date |
 | P3 | `:1899–1911` | Earnings repeats are not news | Keep, measured against the last *report*, and enforced in code by event ID |
 | P4 | `:1266`, `:1281`, `:1624–1655` | "Big movers today", "yesterday's brief", "change vs yesterday" | "This week", "last report" |
-| P5 | `:1806–1847` | "Transitions, last 24 hours" | The week's change table, computed in code |
+| P5 | `:1806–1847` | "Transitions, last 24 hours" | The changes of the week, computed in code |
 | P6 | `:2024–2069` | Probabilities move per event "today" | One update a week against the last report. Code sets the allowed range and corrects anything outside it |
 | P7 | `:2131–2143` | Peak month "unchanged vs yesterday"; urgent rules | "vs last report"; urgent rules dropped |
 | P8 | `:3058–3136` | If the model is down, sends a near-empty report with May figures | Hold and retry |
@@ -460,7 +460,7 @@ More than 40 test files contain rhythm wording; most only need a weekly twin.
 
 ### 10.13 Documentation
 
-`README.md` and `SETUP.md` still describe weekday runs, old times, a 30-minute alert job and a missing guide. `ROADMAP.md:769–770` calls the 24-hour log the main feedback channel for signal changes; the weekly change table takes over that role. On the branch, both files describe the weekly report and its two settings, and `CHANGES.md` has an entry. The rest follows in step 7, with a new entry in `CLAUDE.md`.
+`README.md` and `SETUP.md` still describe weekday runs, old times, a 30-minute alert job and a missing guide. `ROADMAP.md:769–770` calls the 24-hour log the main feedback channel for signal changes; the list of the week's changes takes over that role. On the branch, both files describe the weekly report and its two settings, and `CHANGES.md` has an entry. The rest follows in step 7, with a new entry in `CLAUDE.md`.
 
 ### 10.14 Saved state files
 
@@ -544,7 +544,7 @@ If a report is missed, the next one covers two weeks and says so.
 - Every calculation gets an explicit "as of" date instead of the computer's clock. A retry on Monday still reports Friday's close. Samples from past weeks need the same change.
 - Korean prices are as of the last Korean session, US prices as of the last US session, both printed in the header.
 - If a source was down, the header says so. A missing source is never treated as "nothing happened".
-- Market holidays (filled up to the end of 2027) and known events (as far as dates exist) are lists in the code. The report asks for new entries four weeks before a list runs out.
+- Market holidays (filled up to the end of 2027) and known events (as far as dates exist) are lists in the code. The report asks for new entries two months before a list runs out.
 
 ### 11.4 How the rules in `CLAUDE.md` are kept
 
@@ -554,7 +554,7 @@ If a report is missed, the next one covers two weeks and says so.
 | If one case is computed, all are | Bear, base and bull come from one function and one close. Code checks their order |
 | Prompt rules decay, code checks do not | Every weekly rule that protects a status or a number has a code check: statuses, dates, repeated earnings, probability range, wording |
 | Both legs need the check | Leg one: the fixed rules right after the signals. Leg two: the check before sending |
-| A downgrade needs a citable reversal | The change table prints the stored `REVERSAL:` text. A quiet week or a failed source can never lower a protected signal |
+| A downgrade needs a citable reversal | The entry of the change prints the stored `REVERSAL:` text. A quiet week or a failed source can never lower a protected signal |
 | Derived numbers come from their source fields | "Weeks since", "months to trough" and weekly changes are computed from the dates printed next to them |
 
 ---
