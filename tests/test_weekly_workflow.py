@@ -41,6 +41,14 @@ def test_a_start_every_hour_as_long_as_the_report_may_be_built():
     assert all(b - a <= timedelta(hours=1) for a, b in zip(planned, planned[1:]))
 
 
+def test_a_start_that_comes_hours_late_still_begins_soon_after_the_close():
+    """GitHub was 10 hours late in the middle case, so attempts planned before the close count most."""
+    planned = starts("weekly", WEEK.opens - timedelta(days=1), WEEK.closes)
+    for late in range(0, 23 * 60, 7):
+        begun = min(p for p in (p + timedelta(minutes=late) for p in planned) if p >= WEEK.opens)
+        assert begun - WEEK.opens <= timedelta(hours=1), f"{late / 60:.1f} hours late"
+
+
 def test_the_saver_has_several_starts_on_every_weekday():
     monday = datetime(2027, 1, 4, tzinfo=timezone.utc)
     for n in range(5):

@@ -17,12 +17,11 @@ name: Weekly report
 
 on:
   schedule:
-    # GitHub starts late, often by hours. The first start after Friday 22:00 UTC does
-    # the work. The later ones find it done and stop after a few seconds.
-    - cron: "17 22,23 * * 5"
-    - cron: "17 * * * 6,0,1"
-    # Weekday saver: prices and headlines that would be gone by Friday.
-    - cron: "47 10,12,14 * * 2-5"
+    # One attempt every hour of every day. GitHub starts them late, by up to 21 hours
+    # at the end of 2026, so the first one that begins after Friday 22:00 UTC was often
+    # planned for Friday noon. It does the work. The others stop after a few seconds.
+    # On weekdays one of them saves prices and headlines that would be gone by Friday.
+    - cron: "17 * * * *"
   workflow_dispatch:
     inputs:
       what:

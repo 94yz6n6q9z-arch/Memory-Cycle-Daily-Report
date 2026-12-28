@@ -48,7 +48,7 @@ Deep tier `permissions: contents: write` so it can commit `state/digests/` and `
 | `REPORT_CADENCE` | `weekly` | The weekly report comes, the daily jobs stop. `daily`, or no variable, means daily. |
 | `WEEKLY_TRIAL` | `on` | The weekly report comes as well, with TRIAL in the subject. It writes only to `state/weekly/`, so the daily brief never notices it. |
 
-**When.** The first start after Friday 22:00 UTC builds the report. GitHub often starts scheduled jobs hours late, so there is one attempt per hour until Monday night. The later ones find the report sent and stop within seconds. If prices or news searches are not available yet, the report waits for them until Saturday noon UTC and then goes out with the gap named. If a week is missed, the next report covers two weeks and says so.
+**When.** The first start after Friday 22:00 UTC builds the report. GitHub starts scheduled jobs hours late, so there is one attempt every hour of every day. Most of them find nothing to do and stop within seconds. If something fails, the later ones try again until Monday night. If prices or news searches are not available yet, the report waits for them until Saturday noon UTC and then goes out with the gap named. If a week is missed, the next report covers two weeks and says so.
 
 **By hand.** Actions → Weekly report → Run workflow:
 - `preview` builds the last finished week and attaches the page to the run. Nothing is sent. It costs about as much as a real report.
