@@ -316,6 +316,17 @@ def test_an_older_sentence_stands_in_until_there_is_a_new_one():
     assert stand(known, words) == words.stands["t4_layoffs"].text
 
 
+def test_the_story_of_the_week_stands_in_one_column():
+    """The next report prints the whole text, so only this page leaves the sentence out."""
+    report, words = load("2026-12-25")
+    lasting, story = "HBM is booked through 2029.", "Samsung extended its contracts to 7 years."
+    def row(stand, line):
+        said = replace(words, stands={**words.stands, "t2_ltas_signed": Said(stand)}, lines={**words.lines, "t2_ltas_signed": Said(line, [1])})
+        return signals(layout.page(report, said, IMAGES))["LTAs aggressive"][1:]
+    assert row(f"{lasting} {story}", story)[0] == lasting and row(f"{lasting} {story}", story)[1].startswith(story)
+    assert row(story, story)[0] == story and row(f"{lasting} {story}", "Buyers wait.")[0] == f"{lasting} {story}"
+
+
 def test_the_watched_indicators_stand_in_section_four_only(finished):
     """The owner asked for it several times: the captive ratio is never in section 3."""
     page = layout.page(*finished, IMAGES)
@@ -417,7 +428,7 @@ def test_target_changes_stand_once_and_the_smaller_ones_are_only_counted():
     assert "Mirae Asset, 29 Jul: ₩4.2M → ₩2.8M (−33%)" in table and "Mirae Asset, 29 Jul: ₩550K → ₩370K (−33%)" in table
     assert "Mirae" not in below and len(re.findall(r"\((?:−|\+)\d+%\)", below)) == layout.TARGETS - 1
     assert "All targets changed this week: SK Hynix 8 cut, 2 raised; Samsung 2 cut." in below
-    assert "No broker changed a price target this week." in text(layout.page(*load("2026-12-25"), IMAGES))
+    assert "The broker data show no changed price target this week." in text(layout.page(*load("2026-12-25"), IMAGES))
 
 
 def test_a_week_with_one_target_change_shows_it_in_the_table_only():

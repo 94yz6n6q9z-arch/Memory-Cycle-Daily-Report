@@ -56,6 +56,9 @@ REPORTING = {"MU": "Micron", "SKHY": "SK Hynix"}        # memory makers with a s
 QUARTER = 100                           # days in which each of them reports once
 LARGE_SALE = next(i for i in INDICATORS if i.id == INSIDERS).trigger_numeric["form4_value_usd"]["trigger_above"]
 PATIENCE = timedelta(hours=14)          # a report waits this long for prices and searches
+# These websites print 10% to 31% of their stories again under a new date, elsewhere it is mostly under 1% (18,104 headlines
+# of the daily report, May to December 2026). In a preview one of them had a lawsuit of June as news of 26 December.
+REPRINTS = {"stocktwits", "mashable", "tradingkey", "scanx.trade"}
 
 
 class NotYet(RuntimeError):
@@ -590,7 +593,7 @@ def collect(period: Period, since: datetime, now: datetime, log: Log,
     begin, known = since - OVERLAP, set(known)
     found = direct_feeds(hours_since(begin, now), log)
     stories, answered = google(begin, now, log, sleep)
-    everything = [*found, *saved, *stories]
+    everything = [i for i in (*found, *saved, *stories) if headline(i)[1].lower() not in REPRINTS]
     kept = each_once(everything, begin, now, known)
     old = {headline(i)[0] for i in each_once(everything, begin, now) if known & keys(headline(i)[0], i.url)}
     logger.info(f"news: {len(everything)} found, {len(kept)} different ones of the period, {len(old)} known from before"

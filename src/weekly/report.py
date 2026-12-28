@@ -72,7 +72,7 @@ def build(period: Period, before: Before, harvest: Harvest, outcome: Outcome, fo
         cut_status=analysts.by_stock(harvest.actions, period.end),
         largest=analysts.weightiest(harvest.actions, period.end, most=1),
         captive=outcome.captive, events=_events(harvest, period), phase_next=_phase_next(harvest, outcome, period.end),
-        results=readings.results(harvest.beats))
+        results=readings.results(harvest.beats) + calendar.last_results(period.end, {b.company for b in harvest.beats}))
 
 
 def carry(period: Period, before: Before, harvest: Harvest, outcome: Outcome) -> Carry:

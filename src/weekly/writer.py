@@ -42,7 +42,7 @@ again in a few words, because it says what was new on that signal.
 items themselves: an assessment can be wrong. Never write a source, a link or a news number inside the text.
 - The date of a news item is the day it was published, not the day of the event. Websites print old stories again \
 under a new date. A result or an outlook of a company that does not fit LAST RESULTS is from an older quarter: leave \
-it out.
+it out. Results from before the PERIOD are known, even if an article of this week tells them again.
 - Name the firm when you speak of an analyst, a downgrade or a target. The website that reports a call is not the \
 firm, and authors on Seeking Alpha, The Motley Fool and similar sites are private persons, no analysts. Two articles \
 about one event are one event.
@@ -84,7 +84,7 @@ Repeat no figure that is printed beside it. Leave the text empty if there was no
 so. So never write that nothing happened or that something stays as it was.
 - news: at most 5 entries of at most 20 words, begun like the points: other stories of the week that \
 a holder should know, each with its number. Only stories that fit no signal and that no other part of your \
-text rests on. Fewer are fine.
+text rests on. A rating or a target that stayed the same is no news. Fewer are fine.
 
 Before you answer, go through your text once more: no status word in headline, points, next and news; no \
 “this week” in stands; no figure that is not in the material; no story told twice; no text over its limit."""
@@ -194,14 +194,16 @@ def material(report: Report, notes: dict[str, Note], last_brief: str = "", news:
     out += ["", "ALL SIGNALS (id | name | tier | status | since | printed beside it | assessment | latest | "
                 "on file before | on when | off when | what you write)"]
     for s in r.signals:
-        note, rule = notes.get(s.id, Note("")), CATALOG[s.id]
-        printed = ". ".join(x for x in (s.reading or s.stand.rstrip("."), s.fresh) if x)
+        note, rule, asked = notes.get(s.id, Note("")), CATALOG[s.id], wanted(r, s)
+        last = s.stand if "stand" in asked else ""          # the text the writer now puts a new one in place of
+        printed = ". ".join(x for x in (s.reading or (not last and s.stand.rstrip(".")), s.fresh) if x)
+        file = " ".join(x for x in (note.file, last and f"In the last report: {last}") if x)
         rests = [str(numbers[k]) for k in ((x.title, x.url) for x in note.rests) if k in numbers]
         source = f" (from news {', '.join(rests)})" if rests else ""
         out.append(f"- {s.id} | {s.name} | {f'Tier {s.tier}' if s.counted else 'watched, not counted'} | "
                    f"{s.status} | {day_text(s.since, year=True)} | {printed or '—'} | {note.stand or '—'}{source} | "
-                   f"{note.latest or '—'} | {note.file or '—'} | {rule.fires} | {rule.ends} | "
-                   f"{' + '.join(wanted(r, s)) or 'nothing'}")
+                   f"{note.latest or '—'} | {file or '—'} | {rule.fires} | {rule.ends} | "
+                   f"{' + '.join(asked) or 'nothing'}")
 
     out += ["", "PRICES (last day, since the last report, 1 month, 3 months, 6 months, 1 year)"]
     out += [f"- {x.name}: {money(x.close, x.currency)} | " + " | ".join(

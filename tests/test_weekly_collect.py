@@ -322,6 +322,16 @@ def test_values_are_found_by_company_name(monkeypatch):
     assert log.down == ["P/E values"]
 
 
+def test_sites_that_bring_old_stories_under_a_new_date_are_left_out(sources, monkeypatch):
+    """Sixth preview: the lawsuit of June 2026 over DRAM prices, published by scanx.trade on 26 December."""
+    found = [item(f"Makers sued over prices - {site}", f"https://news.google.com/{site}", "Google News (dram)")
+             for site in ("scanx.trade", "Stocktwits", "TradingKey", "Reuters")]
+    found[-1].title = "Another story - Reuters"
+    monkeypatch.setattr(collect, "google", lambda *a: (found, len(collect.SEARCHES)))
+    titles = {collect.headline(i) for i in collect.collect(WEEK, SINCE, NOW, Log()).news}
+    assert ("Another story", "Reuters") in titles and not any("sued" in title for title, _ in titles)
+
+
 @pytest.fixture
 def no_older_targets(monkeypatch):
     saved = signal_scoring.EpsRevisionsState([])

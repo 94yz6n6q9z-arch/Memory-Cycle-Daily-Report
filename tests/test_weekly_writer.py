@@ -47,6 +47,18 @@ def test_the_material_holds_everything_that_is_settled(july):
     assert f"| {pe.reading}. {pe.fresh} |" in next(row for row in rows if pe.id in row)     # what the reader sees beside it
 
 
+def test_the_writer_sees_the_text_it_replaces(december):
+    """What a signal rests on would be lost after a week, if only the newest assessment came along."""
+    asked, calm = "t2_ltas_signed", "t4_layoffs"
+    stand = "HBM is booked through 2029."
+    report = replace(december, signals=[replace(s, stand=stand, reading="") if s.id in (asked, calm) else s for s in december.signals],
+                     news=[replace(n, signals=[asked]) for n in december.news[:1]])
+    rows = {row.split(" | ")[0][2:]: row for row in writer.material(report, {asked: writer.Note("Longer.", file="Of 18 Dec: Long.")}
+                                                                    ).splitlines() if " | " in row and row.startswith("- t")}
+    assert f"| — | Longer. | — | Of 18 Dec: Long. In the last report: {stand} |" in rows[asked] and rows[asked].endswith("| stand + line")
+    assert f"| {stand.rstrip('.')} | — | — | — |" in rows[calm] and rows[calm].endswith("| nothing")
+
+
 def test_the_writer_sees_from_which_news_an_assessment_comes(july):
     item, note = july.news[3], "Cuts pile up."
     known = [Story(n.title, n.source, n.url, n.day) for n in (item, july.news[0])]

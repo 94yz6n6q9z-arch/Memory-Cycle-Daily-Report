@@ -78,10 +78,47 @@ def test_a_line_that_only_repeats_where_the_signal_stands_is_a_fault(december):
     stand = Said("Samsung and SK Hynix extended contracts to 7 years, locking volume through 2033.")
 
     def faults(line):
-        words = Words("", [], stands={"t2_ltas_signed": stand}, lines={"t2_ltas_signed": Said(line)})
+        words = Words("", [], stands={"t2_ltas_signed": stand}, lines={"t2_ltas_signed": Said(line, [1])})
         return [(p.what, p.drop) for p in problems(december[0], words, line + stand.text) if p.place == "lines/t2_ltas_signed"]
     assert faults("SK Hynix extended its contracts to 7 years.") == [("tells the same as the text under “stands”", False)]
     assert faults("Three large cloud companies ask SK Hynix for lower prices.") == faults("") == []
+    # The page leaves the sentence out of the other column, so nothing has to go.
+    assert faults("Samsung and SK Hynix extended contracts to 7 years, locking volume through 2033.") != []
+    stand.text += " HBM is sold out."
+    assert faults("Samsung and SK Hynix extended contracts to 7 years, locking volume through 2033.") == []
+
+
+def test_new_this_week_needs_a_news_item(december):
+    """Sixth preview: “Micron maintained its outlook” stood there as news, although it named no source."""
+    said = lambda signal_id, *news: found(december[0], lines={signal_id: Said("Buyers wait.", list(news))})
+    assert said("t4_guidance_cuts") == ["rests on no news item"] and said("t4_guidance_cuts", 1) == []
+    assert said(DRAM) == []             # may rest on the figure the program prints
+    lines = {"t4_guidance_cuts": Said("Micron keeps its outlook."), "t4_layoffs": Said("Jobs go.", [1])}
+    words = Words("", [], lines=lines)
+    assert without(words, problems(december[0], words, "")).lines == {**lines, "t4_guidance_cuts": Said("")}
+
+
+def test_a_story_is_told_under_one_signal(december):
+    """Sixth preview: the $1.7 trillion of Morgan Stanley stood under “CapEx parabolic” and again under “CapEx/OCF strain”."""
+    first = "Morgan Stanley put 2027 hyperscaler spend at ~$1.7T. SK Hynix approved a $10B fund."
+    def faults(text, news=(1,)):
+        lines = {"t2_hyperscaler_capex_revenue": Said(text, list(news)), "t2_capex_parabolic": Said(first, [1])}
+        words = Words("", [], lines=lines)
+        wrong = [p for p in problems(december[0], words, first + text) if "again" in p.what]
+        return [(p.place, p.what) for p in wrong], without(words, wrong).lines["t2_hyperscaler_capex_revenue"]
+    again = [("lines/t2_hyperscaler_capex_revenue", "tells again what stands under “CapEx parabolic”")]
+    assert faults("Morgan Stanley put 2027 hyperscaler spend at ~$1.7T; TIKR expects $1.3T.") == (again, Said(""))
+    assert faults("Morgan Stanley put 2027 hyperscaler spend at ~$1.7T.") == (again, Said(""))
+    assert faults("Free cash flow of the four turned negative.")[0] == []
+
+
+def test_the_summary_does_not_repeat_the_change_above_it(december):
+    moves = {"t2_spot_contract_spread": Said("DDR5 spot fell to $50.83 on Mon 21 Dec, below the November contract price of $51.00.")}
+    given = "$50.83 $51.00 3.6%"
+    tell = lambda text: found(december[0], points=[Said(text)], moves=moves, given=given)
+    assert tell("Spot/contract: DDR5 spot crossed below the November contract price on Mon 21 Dec. The gap is 3.6%.") == [
+        "tells again what stands right above it under “moves”"]
+    assert tell("SK Hynix: starts to make HBM4E early.") == []
 
 
 def test_figures_are_read_with_their_unit():
@@ -110,7 +147,7 @@ def test_a_figure_of_this_week_comes_from_its_news_and_not_from_an_assessment(de
     what = "figure that none of its news gives: 1.7trillion"
     assert wrong(lines={"t4_layoffs": text(2)}) == wrong(stands={"t4_layoffs": text()}) == wrong(headline=text().text) == []
     for news in ((1,), (1, 3), ()):
-        assert wrong(lines={"t4_layoffs": text(*news)}) == [("lines/t4_layoffs", what)]
+        assert ("lines/t4_layoffs", what) in wrong(lines={"t4_layoffs": text(*news)})
         assert wrong(points=[text(*news)]) == [("points", what)]
 
 
@@ -261,7 +298,7 @@ def test_length_is_no_reason_to_drop(december):
 def test_a_sentence_that_later_reports_repeat_names_no_week(december, text, fits):
     wrong = found(december[0], stands={"t4_layoffs": Said(text)}, given="2 3")
     assert wrong == ([] if fits else ["later reports print this sentence again, so it cannot say “this week”"])
-    assert found(december[0], lines={"t4_layoffs": Said(text)}, given="2 3") == []
+    assert found(december[0], lines={"t4_layoffs": Said(text, [1])}, given="2 3") == []
 
 
 def test_only_the_bad_sentences_are_removed(december):

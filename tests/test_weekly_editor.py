@@ -1,5 +1,6 @@
 """The second reading: every text with its sources, and only corrections that fit the report."""
 import json
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -68,6 +69,49 @@ def test_claims_without_a_proof_in_the_material_are_noted(december, words, caplo
         entry("next", "right", proofs=["Falls 4%", "", "on the news", "…"])])
     assert got == words and [r.message for r in caplog.records] == [
         "second reading, next: “Results matter.” → “Results matter.” (without proof: Claim 2; Claim 3; Claim 4)"]
+
+
+FORECAST = "TrendForce cut 2027 AI server shipment growth to 28–29%"
+
+
+@pytest.mark.parametrize("text, loose, left", [
+    (f"{FORECAST}, adding a server-demand dimension to the signal.", "adding a server-demand dimension to the signal", f"{FORECAST}."),
+    ("Rubin ships with a 10× lower cost claim, though the source does not say this reduces HBM per chip.",
+     "this does not reduce HBM per chip", "Rubin ships with a 10× lower cost claim."),
+    ("ADATA sees a shortage through 2030; TrendForce expects easing in 2028, with no lead-time contraction now.",
+     "consistent with no lead-time contraction now", "ADATA sees a shortage through 2030; TrendForce expects easing in 2028."),
+    ("NVIDIA's share of HBM demand falls from 71% to 43%, broadening the customer base.",
+     "broadening the customer base and supporting the score", "NVIDIA's share of HBM demand falls from 71% to 43%."),
+    ("SK Hynix fell 5.2% on Tue 22 Dec as sentiment soured; it is 58.9% below its high.", "as sentiment soured",
+     "SK Hynix fell 5.2% on Tue 22 Dec; it is 58.9% below its high."),
+    ("Spot fell 16% — a sign of panic selling.", "a sign of panic selling", "Spot fell 16%."),
+    ("Buyers left the market; Micron cut its plan by 4%.", "buyers left the market", "Micron cut its plan by 4%."),
+    ("Buyers left the market. Micron cut its plan by 4%.", "buyers left the market", "Micron cut its plan by 4%."),
+    ("Buyers left the market.", "buyers left the market", "")])
+def test_a_claim_without_proof_goes_even_if_the_second_reader_leaves_it_in(text, loose, left):
+    """The first four stood on the page of the sixth preview, although the reader itself had found no proof for them."""
+    assert editor.backed(text, [loose], text) == left
+
+
+def test_what_is_proven_stays_as_it_is():
+    for text, loose in (("SK Hynix fell 4% on Mon 28 Dec.", "SK Hynix fell 4% on the news"),
+                        ("Alibaba, ByteDance and Tencent asked for lower prices, while spot fell.", "ByteDance and Tencent asked"),
+                        ("Nvidia reportedly bought $10B of stock.", "Nvidia bought $10B of stock"),        # now it is proven
+                        ("Spot falls below contract, SK Hynix starts early", "for the first time"), ("", "x y"),
+                        (f"{FORECAST}, a second cut.", "longer than 21 words")):
+        assert editor.backed(text, [loose], "The old text.") == text
+        assert editor.backed(text, []) == text
+
+
+def test_the_answer_is_held_to_its_own_proofs(december, words):
+    given = "TrendForce cuts 2027 AI server growth to 28–29%"
+    claims = [{"claim": "TrendForce cut 2027 AI server growth", "proof": "cuts 2027 AI server growth"},
+              {"claim": "a sign of weak demand", "proof": ""}]
+    said = "TrendForce cut 2027 AI server growth, a sign of weak demand."
+    for verdict, text in (("changed", said), ("changed", said.replace(", a", " — a")), ("right", "")):
+        old = replace(words, news=[Said(said.replace(", a", " — a"), [1])])
+        got = read(december, old, {**entry("news/1", verdict, text, [1]), "claims": claims}, given=given)
+        assert got.news == [Said("TrendForce cut 2027 AI server growth" + (", a sign of weak demand." if text == said else "."), [1])]
 
 
 def test_only_missing_texts_of_known_signals_are_added(december, words):

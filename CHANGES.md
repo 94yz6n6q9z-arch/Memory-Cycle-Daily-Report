@@ -64,7 +64,17 @@ that figures of an older quarter stand out.
 twice. It now also gets the older note, on which the status often rests. A line
 that repeats that text is a fault. The second reader has to copy a proof for every
 claim. “Dec 18–28” is no longer read as two figures.
-- Tests: +108. Failing set identical to the known one.
+(16) RULES IN CODE — the sixth test wrote only the texts anew. The second reader now
+found 16 claims without proof, but left four of them in. So code takes them out. It
+also holds back a line without a news item, a story told under a second signal and a
+point that repeats the change above it. The page leaves a sentence out of “where we
+stand” when “new this week” tells it. The next report prints it again.
+(17) REPRINTS — Stocktwits (31%), Mashable (23%), TradingKey (14%) and scanx.trade
+(10%) bring that share of their stories again under a new date, measured on 18,104
+headlines of the daily brief since May. The weekly report no longer reads them. One
+of them had the price-fixing lawsuit of June as news of 26 December. The writer also
+gets the day on which SK Hynix and Samsung last reported.
+- Tests: +124. Failing set identical to the known one.
 
 # v3.48.0 (2026-12-28) — weekly report, not switched on
 

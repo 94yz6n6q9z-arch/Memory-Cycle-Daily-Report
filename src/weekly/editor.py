@@ -4,12 +4,14 @@ The writer has all the facts and still says more than they do now and then. In t
 private author on Seeking Alpha became “two sell-side downgrades”, with a reason that no source gave. Code finds a wrong
 figure, not a wrong claim. So the large model reads the texts again and corrects them. For each claim it has to copy the
 words that prove it: asked only for a verdict, it let “fell 4% on the news” pass, where the source said “despite” (fifth
-preview). It takes the place of a second version of the whole text, which was as likely to bring new mistakes.
+preview). In the sixth it named claims without proof and left some of them in, so `backed` takes them out. The second
+reading stands in place of a second version of the whole text, which was as likely to bring new mistakes.
 """
 from __future__ import annotations
 
 import json
 import logging
+import re
 from dataclasses import replace
 from typing import Any
 
@@ -18,12 +20,18 @@ import json_repair
 from src.config import SONNET_MODEL
 from src.weekly.layout import day_text
 from src.weekly.model import Report
-from src.weekly.words import Said, Words, plain
+from src.weekly.words import Said, Words, plain, sentences
 
 logger = logging.getLogger(__name__)
 
 MAX_TOKENS = 10000
 RIGHT, CHANGED, DROP = "right", "changed", "drop"
+SMALL = set("and are but does for from has have its not than that the their this was were will with".split())
+JOINT = re.compile(r"(; |, | — | – )")
+# How a part begins that can go without harm to the rest: “…, reinforcing the gap”, “…, though …”.
+TAIL = re.compile(r"(?:also |further |thus )?(?:\w+ing|with|without|as|though|although|but|while|whereas|which|so|because|"
+                  r"after|despite|since|consistent|due|amid|for|in|signal\w*|and)\b", re.I)
+ABOUT_SOURCE = re.compile(r"\b(?:sources?|articles?|items?) (?:do|does|did) not\b", re.I)
 
 RULES = """You are the second reader of a weekly report on the memory chip cycle, before it goes to one private investor. \
 A writer has written the <texts> from the <material>. The material is right except for the assessments, which are the notes \
@@ -53,17 +61,24 @@ is no second one. Take such a call out and keep the rest of the text.
 - "could", "may", "reportedly" or a question in the source, but a plain fact in the text.
 - A move of a share price after the day of the prices (see PERIOD) without its date.
 - A second figure for what the program prints beside the text, such as another P/E.
+- Results of a company from before the PERIOD, retold by an article of this week. They are known (see LAST RESULTS). \
+A rating or a target that stayed the same is no news either.
+- A word on what a source does not say.
 - Under "stands": the limit from "on when" in place of the figure that was measured or forecast, a word on this week, or a \
 story of this week although the fact the status rests on is "on file before". For a partially fired signal also no word on \
 what fired it.
-- Under "lines": what "stands" says of the same signal already. Say what else the week brought, or drop the line.
+- Under "lines": what the line of another signal tells already, or a text without a news item. If "stands" tells the \
+story of the line as well, leave both: the page prints it once.
+- Under "points": what a text under "moves" tells already.
 - What <faults> lists. The program has found these. "has no text" means that a text is missing: write it.
 
 How to correct
 - Leave a text that is right exactly as it is. Style is no reason for a change.
 - Take out what is not proven, or say what the source says. Add nothing that the reader does not need.
-- The new text is no longer than the old one, in plain English, and begins the same way. No status words in headline, points, \
-next and news. No today, yesterday, tomorrow, overnight or daily. No source, link or news number inside the text.
+- The new text is no longer than the old one, in plain English, and begins the same way. Limits in words: headline 20, \
+points 28, next 30, moves 35, stands 20, lines 16 (30 for t1_spot_decline, t1_decode_hbm_captive_ratio and \
+t1_competitor_dynamics), news 20. No status words in headline, points, next and news. No today, yesterday, tomorrow, \
+overnight or daily. No source, link or news number inside the text.
 - If nothing worth saying is left, drop the text.
 
 Answer with one entry per text, in the order given, and one for each missing text:
@@ -114,6 +129,45 @@ def request(report: Report, words: Words, given: str, faults: list[str]) -> dict
         "output_config": {"format": {"type": "json_schema", "schema": FORM}}}
 
 
+def _stems(text: str) -> set[str]:
+    """The words that carry the sense, cut short, so that “reduce” and “reduces” are one."""
+    return {w[:5] for w in plain(text).split() if w.isdigit() or (len(w) > 2 and w not in SMALL)}
+
+
+def backed(text: str, loose: list[str], old: str = "") -> str:
+    """The text without the parts that still tell a claim nobody proves.
+
+    `loose`: those claims. `old`: the text before the correction. The end of a sentence is cut off. A claim that is the
+    sentence itself takes the sentence with it, unless the second reader has put it in other words.
+    """
+    claims = [c for c in map(_stems, loose) if len(c) > 1]
+
+    def tells(part: str) -> bool:
+        own = _stems(part)
+        return bool(ABOUT_SOURCE.search(part)) or len(own) > 1 and any(len(own & c) >= 0.6 * len(own) for c in claims)
+
+    def is_one(part: str) -> bool:
+        own = _stems(part)
+        return part in old and any(len(own & c) >= 0.8 * max(len(own), len(c)) for c in claims)
+
+    for claim in loose:
+        if TAIL.match(claim) and len(claim.split()) > 2:        # left in word for word
+            text = re.sub(rf"(?:[;,]| —| –)? {re.escape(claim.rstrip('.'))}", "", text)
+    kept = []
+    for sentence in sentences(text):
+        parts = JOINT.split(sentence)       # words, sign, words, sign, words
+        for n in range(len(parts) - 1, 1, -2):
+            if tells(parts[n]) and (TAIL.match(parts[n]) or parts[n - 1] != ", "):
+                del parts[n - 1:n + 1]
+        if is_one(parts[0].rstrip(".")):
+            if parts[1:2] != ["; "]:
+                continue
+            parts = [parts[2][:1].upper() + parts[2][1:], *parts[3:]]
+        whole = "".join(parts)
+        kept.append(whole if whole == sentence or whole[-1] in ".!?”" else whole + ".")
+    return " ".join(kept)
+
+
 def corrected(report: Report, words: Words, answer: str, given: str = "") -> Words:
     """The words with the corrections. Raises ValueError if the answer is none. `given`: what the proofs come from."""
     try:
@@ -136,6 +190,8 @@ def corrected(report: Report, words: Words, answer: str, given: str = "") -> Wor
             texts[place] = Said(text, list(dict.fromkeys(news)))
         elif verdict == DROP:
             texts[place] = Said("")
+        if place in texts:
+            texts[place] = replace(texts[place], text=backed(texts[place].text, loose, old.text))
         if loose or texts.get(place) not in (None, old):
             logger.info(f"second reading, {place}: “{old.text}” → “{texts.get(place, old).text}” "
                         f"(without proof: {'; '.join(loose) or 'nothing'})")
