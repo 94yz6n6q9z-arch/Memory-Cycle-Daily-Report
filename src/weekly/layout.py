@@ -26,7 +26,7 @@ from src.weekly.look import badge, banner, table, trigger
 from src.weekly.model import (
     FIRED, NOT_FIRED, PARTIAL, Analyst, Captive, Event, Move, Price, Report, Research, Signal,
 )
-from src.weekly.words import Said, Words
+from src.weekly.words import Said, Words, apart
 
 PHASES = ("Trough", "Recovery", "Expansion", "Boom", "Decline")
 SPANS = (("1D", "session"), ("1W", "week"), ("1M", "month"), ("3M", "quarter"), ("6M", "half"), ("1Y", "year"))
@@ -328,7 +328,8 @@ class Page:
     def _row(self, s: Signal) -> str:
         """The name of each column stands before its text as well, for a phone, where the row becomes a block. What we
         look for is the same every week, so it is printed a little lighter."""
-        stand = _sentence(s.reading) or self.said(self.w.stands.get(s.id) or Said(s.stand)) or _grey("No assessment yet.")
+        text = (self.w.stands.get(s.id) or Said(s.stand)).text
+        stand = _sentence(s.reading or apart(text, (self.w.lines.get(s.id) or Said("")).text)) or _grey("No assessment yet.")
         cells = ((" class='lf'", "Look for", _sentence(CATALOG[s.id].fires)), ("", "Now", stand), ("", "New", self._new(s)))
         return (f"<tr><td><strong>{escape(s.name)}</strong> {self._status(s)}</td>" + "".join(
             f"<td{look}><span class='lb'>{name}:</span> {text}</td>" for look, name, text in cells) + "</tr>")
@@ -428,7 +429,7 @@ class Page:
         if len(others) > TARGETS:
             out.append(f"<p class='p'>All targets changed this week: {escape(r.target_changes)}.</p>")
         if not changed:
-            out.append("<p class='p'>No broker changed a price target this week.</p>")
+            out.append("<p class='p'>The broker data show no changed price target this week.</p>")
         return "".join(out) + (
             f"<p class='nt'>Points: the size of a cut times the weight of the broker. A stock fires above {CUTS_ON:.0f} in "
             f"30 days. {CUTS_EARLY:.0f} in 7 days, or one target cut by more than {ONE_CUT:.0f}%, is half way.</p>")

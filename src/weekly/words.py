@@ -18,6 +18,20 @@ def plain(text: str) -> str:
     return " ".join(re.findall(r"[^\W_]+", text.lower()))
 
 
+def repeats(text: str, other: str) -> bool:
+    """Do most words of the text stand in the other one already?"""
+    words = {w for w in plain(text).split() if len(w) > 3 or w.isdigit()}
+    return bool(words) and len(words & set(plain(other).split())) >= 0.6 * len(words)
+
+
+def apart(stand: str, line: str) -> str:
+    """The text under “where we stand” without the sentences that “new this week” tells. One always stays.
+
+    Only the page leaves them out. The next report prints the whole text, when they are news no more.
+    """
+    return " ".join(s for s in sentences(stand) if not repeats(s, line)) or stand
+
+
 def sentences(text: str) -> list[str]:
     out: list[str] = []
     for part in END.split(text.strip()):

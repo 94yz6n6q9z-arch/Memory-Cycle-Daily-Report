@@ -15,10 +15,10 @@ from typing import Callable, Optional
 from src.config import BROKER_AUTHORITY_TIERS, TRACKED_BROKERS
 from src.data.naver_finance import KOREAN_TO_ENGLISH_BROKER
 from src.weekly.analysts import short_name
-from src.weekly.catalog import CATALOG, DEEP, INSIDERS, LABEL
+from src.weekly.catalog import BY_CODE, CATALOG, DEEP, INSIDERS, LABEL
 from src.weekly.figures import MONTH, exact, figures, unknown
 from src.weekly.model import Report
-from src.weekly.words import Said, Words, plain, sentences
+from src.weekly.words import Said, Words, apart, repeats, sentences
 from src.weekly.writer import wanted
 
 DAY_WORDS = re.compile(r"\b(today|yesterday|tomorrow|tonight|overnight|daily|this morning|"
@@ -103,6 +103,7 @@ def problems(report: Report, words: Words, given: str, proven: Optional[str] = N
     figures from there or from the news it names.
     """
     out, known, pool = [], {n.number for n in report.news}, figures(given)
+    order = [s.id for s in report.signals]
     sure = pool if proven is None else figures(proven)
     for place, said in words.sentences():
         def add(what: str, drop: bool = True, story: bool = True) -> None:
@@ -128,8 +129,16 @@ def problems(report: Report, words: Words, given: str, proven: Optional[str] = N
         if place == "news" and not known & set(said.news):
             add("rests on no news item")
         kind, _, own = place.partition("/")
-        if kind == "lines" and _repeats(text, words.stands.get(own, Said("")).text):
-            add("tells the same as the text under “stands”", drop=False)
+        if kind == "lines":
+            stand, above = words.stands.get(own, Said("")).text, _earlier(words, order, own, text)
+            if repeats(text, stand) and apart(stand, text) == stand:
+                add("tells the same as the text under “stands”", drop=False)
+            if above:
+                add(f"tells again what stands under “{LABEL[above]}”", story=False)
+            if own not in BY_CODE and not known & set(said.news):
+                add("rests on no news item", story=False)
+        if place == "points" and any(repeats(s, m.text) for s in sentences(text) for m in words.moves.values()):
+            add("tells again what stands right above it under “moves”")
         if NOTHING.search(text) and report.signal_moves:
             add("says that no signal changed")
         for hit in PHASE.finditer(text):
@@ -194,10 +203,13 @@ def _nameless(text: str) -> list[str]:
     return out
 
 
-def _repeats(line: str, stand: str) -> bool:
-    """Do most words of the line stand in the other text already?"""
-    words = {w for w in plain(line).split() if len(w) > 3 or w.isdigit()}
-    return bool(words) and len(words & set(plain(stand).split())) >= 0.6 * len(words)
+def _earlier(words: Words, order: list[str], own: str, text: str) -> Optional[str]:
+    """The signal further up whose line tells the same story, be it half of this text."""
+    if own not in order:
+        return None
+    halves = [h for h in re.split(r"[;.]\s", text) if len(h.split()) > 4]
+    return next((i for i in order[:order.index(own)]
+                 if any(repeats(h, words.lines.get(i, Said("")).text) for h in halves)), None)
 
 
 def _statuses(report: Report, place: str, said: Said) -> list[str]:

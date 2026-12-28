@@ -352,5 +352,6 @@ def written(material):
         "next": line("Results come at the end of the month."),
         "moves": each(re.findall(r"(?m)^- (t\d_\w+) \|", changed), "The news of the week decided this.", *news[:1]),
         "stands": each([i for i, part in parts if "stand" in part], "It stands where it stood."),
-        "lines": each([i for i, part in parts if "line" in part or "card" in part], "A story of the week."),
+        "lines": [{"signal": i, **line(f"New: {i.split('_', 1)[1].replace('_', ' ')}.", *news[:1])}
+                  for i, part in parts if "line" in part or "card" in part],
         "news": [line("Contracts: one more long contract was signed.", n) for n in news[1:2]]}
