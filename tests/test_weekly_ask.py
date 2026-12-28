@@ -94,10 +94,14 @@ def test_the_question_shows_numbered_dated_evidence_and_the_last_status():
 def test_the_check_sees_the_rule_the_file_and_the_reasons():
     indicator = next(i for i in ASKED if i.id == "t4_capex_slashed")
     text = ask.proposal(indicator, FIRED, None, ITEMS, reading(NOT_FIRED, "REVERSAL: The line runs again."))
-    assert text.startswith("CHANGE TO CHECK: CapEx slashed (id t4_capex_slashed), from \"Fired\" to \"Not fired\"")
-    for part in (CATALOG["t4_capex_slashed"].ends, "resting on item 1", "The line runs again.",
-                 "[1] 2027-01-05 | Reuters | Samsung idles a DRAM line"):
-        assert part in text
+    part = lambda name: text.split(f"<{name}>\n")[1].split(f"\n</{name}>")[0]
+    assert part("signal").startswith("CapEx slashed (id t4_capex_slashed): ")
+    assert part("signal").endswith("Off when: " + CATALOG["t4_capex_slashed"].ends)
+    assert part("on_file") == "Last status: Fired\n(nothing on file)"
+    # What a source says must not look like a claim of the first reader: the check once refused a Reuters report as one.
+    assert "[1] 2027-01-05 | Reuters | Samsung idles a DRAM line" in part("evidence") and "runs again" not in part("evidence")
+    assert part("first_reader") == ('Proposes "Not fired" instead of "Fired", resting on item 1:\n'
+                                    "REVERSAL: The line runs again.")
     assert not ask.ASIDE.search(text)
 
 

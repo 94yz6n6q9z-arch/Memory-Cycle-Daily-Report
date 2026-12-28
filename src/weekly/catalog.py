@@ -97,10 +97,10 @@ CATALOG = {
         "Prices above last year again"),
     "t4_guidance_cuts": Entry(
         "Micron, SK Hynix or Samsung lower their outlook or warn on profit",
-        "Outlook raised again"),
+        "The same maker raises its outlook again"),
     "t4_capex_slashed": Entry(
         "Samsung, SK Hynix or Micron cut spending by more than 20% or idle a fab",
-        "The paused project restarts, or spending plans rise"),
+        "The maker that cut restarts the project or raises its own plans"),
     "t4_layoffs": Entry(
         "Job cuts or idle lines in the memory business of a large maker",
         "Lines and jobs restored"),

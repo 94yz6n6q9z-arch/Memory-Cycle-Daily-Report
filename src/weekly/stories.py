@@ -204,9 +204,12 @@ def from_filings(harvest: Harvest, known: Iterable[str] = ()) -> list[Story]:
 
 
 def from_results(harvest: Harvest, last: date) -> list[Story]:
-    """How far the memory makers beat the estimates. `last`: end of the last report, which knew the older results."""
-    return [Story(f"{b.company} earned ${b.earned:,.2f} per share in its last quarter, {abs(b.percent):.1f}% "
-                  f"{'more' if b.percent >= 0 else 'less'} than the ${b.expected:,.2f} analysts expected",
+    """How far the memory makers beat the estimates. `last`: end of the last report, which knew the older results.
+
+    The amounts stand without a currency: Finnhub gives those of SK Hynix in won.
+    """
+    return [Story(f"{b.company} earned {b.earned:,.2f} per share in its last quarter, {abs(b.percent):.1f}% "
+                  f"{'more' if b.percent >= 0 else 'less'} than the {b.expected:,.2f} analysts expected",
                   "Finnhub", "", b.day, signals=[BEATS], printable=False, standing=b.day <= last)
             for b in harvest.beats]
 

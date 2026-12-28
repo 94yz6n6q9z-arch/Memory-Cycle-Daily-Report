@@ -273,7 +273,7 @@ class AI:
             return "report", self.report(text) if callable(self.report) else self.report or written(text)
         if text.startswith("SIGNAL:"):
             return "signal", self._opinion(text)
-        if text.startswith("CHANGE TO CHECK:"):
+        if text.startswith("<signal>"):
             return "check", self._check(text)
         if text.startswith("TrendForce (DRAMeXchange) sets the fixed contract price"):
             return "price", self.price
@@ -309,9 +309,9 @@ class AI:
 
     def _check(self, text):
         name = re.search(r"\(id (\w+)\)", text)[1]
-        proposed, item = re.search(r'to "([^"]+)"\n', text)[1], re.search(r"resting on item (\d+)", text)
+        proposed, item = re.search(r'Proposes "([^"]+)"', text)[1], re.search(r"resting on item (\d+)", text)
         title = item and re.search(rf"(?m)^\[{item[1]}\] [^|]+ \| [^|]+ \| ([^|\n]+)", text)
-        why = text.split("WHAT THE FIRST READER SAYS")[1].split("\n\n")[0].splitlines()[-1].replace("REVERSAL: ", "")
+        why = text.split("\n</first_reader>")[0].splitlines()[-1].replace("REVERSAL: ", "")
         return {"status": proposed, "item": int(item[1]) if title else 0, "quote": title[1].strip() if title else "",
                 "reason": why, **self.checks.get(name, {})}
 
