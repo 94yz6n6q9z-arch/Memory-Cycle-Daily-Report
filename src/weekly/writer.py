@@ -13,7 +13,7 @@ import json_repair
 
 from src.config import LLM_TEMPERATURE, SONNET_MODEL
 from src.weekly import layout, readings
-from src.weekly.catalog import BY_CODE, CATALOG, DEEP, LABEL, WATCH_ONLY
+from src.weekly.catalog import BY_CODE, CATALOG, DEEP, EARNINGS, LABEL, WATCH_ONLY
 from src.weekly.layout import day_text, money, number, signed
 from src.weekly.model import Report, Signal
 from src.weekly.stories import Story
@@ -30,7 +30,8 @@ them next to your text. You cannot change them.
 
 How to write
 - Short. The limits below are upper limits, and most texts need fewer words. Leave out what the \
-program prints beside your text and what the reader would not miss.
+program prints beside your text and what the reader would not miss. Never give a second figure for what is \
+printed there, such as another P/E.
 - Plain English, common words, one thought per sentence. Avoid technical terms, or explain them in \
 two or three words.
 - Tell each story once, in the place where it matters most. Only the line of a signal may name it \
@@ -39,8 +40,12 @@ again in a few words, because it says what was new on that signal.
 - Use only facts from the material. Every figure you write must appear there. Do not calculate new ones.
 - Put the number of the news item in "news" when a sentence rests on it. Take every fact of this week from the \
 items themselves: an assessment can be wrong. Never write a source, a link or a news number inside the text.
-- Name the firm when you speak of an analyst, a downgrade or a target. Authors on Seeking Alpha, The Motley Fool \
-and similar sites are private persons, no analysts. Two articles about one event are one event.
+- The date of a news item is the day it was published, not the day of the event. Websites print old stories again \
+under a new date. A result or an outlook of a company that does not fit LAST RESULTS is from an older quarter: leave \
+it out.
+- Name the firm when you speak of an analyst, a downgrade or a target. The website that reports a call is not the \
+firm, and authors on Seeking Alpha, The Motley Fool and similar sites are private persons, no analysts. Two articles \
+about one event are one event.
 - Use weekdays or dates like 22 Dec. Never write today, yesterday, tomorrow, overnight or daily.
 - Do not write signal ids, matrix codes or other internal terms, such as reversal condition, firing evidence \
 or Scenario B. Put the names of signals in quotes: “Guidance cuts”.
@@ -60,7 +65,7 @@ one company.
 
 The parts
 - headline: one sentence of at most 20 words, the week in one line.
-- points: 2 to 4 entries of at most 28 words, the most important first. Each begins with its subject \
+- points: 3 or 4 entries of at most 28 words, 2 in a calm week, the most important first. Each begins with its subject \
 in one to three words and a colon, for example "DRAM spot: ". What happened, and what it means for \
 the cycle or for SK Hynix. The texts of "moves" stand right above, so do not tell those stories again.
 - next: at most 30 words, printed behind the word "Next:". Which coming events matter most, and which \
@@ -68,14 +73,15 @@ signal each of them could move.
 - moves, for every signal that changed: at most 35 words on what happened and how solid the evidence is. The \
 program prints the name, the old and the new status before it.
 - stands, for every signal marked "stand": at most 20 words, printed under "Where we stand" beside "on when". \
-The lasting fact or figure that shows how near the signal is to it, with its date if it is older than this \
-week: the figure that was measured or forecast, not the limit from "on when". For a partially fired signal also \
-what is still missing. The next reports print it again until something \
-changes, so never write "this week", and leave the story of the week to "lines".
+The fact or figure the status rests on, with its date if it is older than this week: a forecast that was cut, a stock \
+that was measured, a plant that was stopped. It often stands "on file" and not in the news of this week. Give what was \
+measured or forecast, not the limit from "on when". For a partially fired signal say what fired it and what is still \
+missing. The next reports print it again until something changes, so never write "this week", and leave the story of \
+the week to "lines".
 - lines, for every signal marked "line": at most 16 words, printed under "New this week": the event that \
-matters to the signal. For a signal marked "card" at most 30 words. Repeat no figure that is printed beside it. \
-Leave the text empty if there was no such event; the program then says so. So never write that nothing \
-happened or that something stays as it was.
+matters to the signal, not what its text in "stands" says already. For a signal marked "card" at most 30 words. \
+Repeat no figure that is printed beside it. Leave the text empty if there was no such event; the program then says \
+so. So never write that nothing happened or that something stays as it was.
 - news: at most 5 entries of at most 20 words, begun like the points: other stories of the week that \
 a holder should know, each with its number. Only stories that fit no signal and that no other part of your \
 text rests on. Fewer are fine.
@@ -124,23 +130,24 @@ def schema(report: Report) -> dict:
 
 @dataclass
 class Note:
-    """What the signal step wrote about one signal, and the articles it took that from."""
+    """What the signal step wrote about one signal, the articles it took that from, and the note it replaces."""
     stand: str
     latest: str = ""
     rests: list[Story] = field(default_factory=list)
+    file: str = ""
 
 
 def wanted(report: Report, signal: Signal) -> list[str]:
     """The texts the writer adds to a signal.
 
     A figure says by itself where a signal stands. Without one, the sentence of the last report stays as long as
-    the week brings nothing on the signal.
+    the week brings nothing on the signal. Of the P/E the figures are the news.
     """
     if signal.id in DEEP:
         return ["card"]
     news = report.news_on(signal)
     stand = signal.id not in BY_CODE and not signal.reading and (news or not signal.stand)
-    return ["stand"] * stand + ["line"] * news
+    return ["stand"] * stand + ["line"] * (news and signal.id != EARNINGS)
 
 
 # ------------------------------------------------------------------ material
@@ -185,7 +192,7 @@ def material(report: Report, notes: dict[str, Note], last_brief: str = "", news:
         out.append("None.")
 
     out += ["", "ALL SIGNALS (id | name | tier | status | since | printed beside it | assessment | latest | "
-                "on when | off when | what you write)"]
+                "on file before | on when | off when | what you write)"]
     for s in r.signals:
         note, rule = notes.get(s.id, Note("")), CATALOG[s.id]
         printed = ". ".join(x for x in (s.reading or s.stand.rstrip("."), s.fresh) if x)
@@ -193,7 +200,8 @@ def material(report: Report, notes: dict[str, Note], last_brief: str = "", news:
         source = f" (from news {', '.join(rests)})" if rests else ""
         out.append(f"- {s.id} | {s.name} | {f'Tier {s.tier}' if s.counted else 'watched, not counted'} | "
                    f"{s.status} | {day_text(s.since, year=True)} | {printed or '—'} | {note.stand or '—'}{source} | "
-                   f"{note.latest or '—'} | {rule.fires} | {rule.ends} | {' + '.join(wanted(r, s)) or 'nothing'}")
+                   f"{note.latest or '—'} | {note.file or '—'} | {rule.fires} | {rule.ends} | "
+                   f"{' + '.join(wanted(r, s)) or 'nothing'}")
 
     out += ["", "PRICES (last day, since the last report, 1 month, 3 months, 6 months, 1 year)"]
     out += [f"- {x.name}: {money(x.close, x.currency)} | " + " | ".join(
@@ -205,6 +213,8 @@ def material(report: Report, notes: dict[str, Note], last_brief: str = "", news:
             f"{money(d.spot_before, '$')} ({signed((d.spot / d.spot_before - 1) * 100)}). Weekly average "
             f"{money(d.average, '$')}, {signed(d.fall)} from its 12-week high of {money(d.high, '$')} "
             f"(last report {signed(d.fall_before)}). {readings.contract_price(d.contract)}."]
+    if r.results:
+        out += ["", "LAST RESULTS (each in the currency of the company)", *(f"- {x}" for x in r.results)]
 
     if news:
         out += ["", "NEWS (number | date | source | title | what it says | signals)"]

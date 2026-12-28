@@ -8,7 +8,7 @@ import pytest
 
 import weekly_world as world
 from src.weekly import check, store, writer
-from src.weekly.catalog import BY_CODE, CATALOG, DEEP, RIVALS
+from src.weekly.catalog import BY_CODE, CATALOG, DEEP, EARNINGS, RIVALS
 from src.weekly.model import FIRED, PARTIAL, Move
 from src.weekly.stories import Story
 from src.weekly.words import Said
@@ -28,10 +28,13 @@ def july():
 
 
 def test_the_material_holds_everything_that_is_settled(july):
-    given = writer.material(july, {"t2_eps_revisions": writer.Note("Cuts pile up.", "Four brokers.")}, "Calm.")
+    note = writer.Note("Cuts pile up.", "Four brokers.", file="Daily report of Fri 24 Jul: Two cuts.")
+    given = writer.material(replace(july, results=["Micron: earned 39.93 per share."]), {"t2_eps_revisions": note}, "Calm.")
     for line in ("PERIOD: Fri 24 Jul (last report) to Fri 31 Jul 2026.", "Tape alarm: 3 · SELL, last report 0 · Clear",
                  "Why the alarm changed: ", "Phase 5 begins when 2 Tier 3 signals", "- t2_eps_revisions | EPS revision flip |",
-                 "Cuts pile up. | Four brokers. | Analysts turn: their cuts of one stock add up to more than 15 points in 30 days |",
+                 "Cuts pile up. | Four brokers. | Daily report of Fri 24 Jul: Two cuts. | Analysts turn: their cuts of one stock "
+                 "add up to more than 15 points in 30 days |",
+                 "\n\nLAST RESULTS (each in the currency of the company)\n- Micron: earned 39.93 per share.\n\nNEWS (",
                  "Days of 4% or more:", "ANALYST MOVES", "Price targets changed: SK Hynix 8 cut, 2 raised", "COMING EVENTS",
                  "THE LAST REPORT SAID (known to the reader, not news)\nCalm."):
         assert line in given, line
@@ -67,8 +70,9 @@ def test_the_writer_is_asked_only_for_what_no_figure_says(december):
         wanted, news = writer.wanted(calm, s), calm.news_on(s)
         if s.id in DEEP:
             assert wanted == ["card"]
-        else:
-            assert wanted == ["stand"] * (news and not s.reading and s.id not in BY_CODE) + ["line"] * news, s.id
+        else:                                               # of the P/E the figures are the news
+            assert wanted == ["stand"] * (news and not s.reading and s.id not in BY_CODE) + ["line"] * (
+                news and s.id != EARNINGS), s.id
     kinds = {tuple(writer.wanted(calm, s)) for s in calm.signals}
     assert kinds == {(), ("card",), ("line",), ("stand", "line")}
     first = [s for s in december.signals if not s.reading and not s.stand and s.id not in {*BY_CODE, *DEEP}]
@@ -82,7 +86,7 @@ def test_the_writer_is_told_less_than_the_check_allows():
     assert set(told) == set(check.LIMITS)
     for place, most in told.items():
         assert f"at most {most} words" in parts and most < check.LIMITS[place] <= most * 1.35, place
-    assert f"points: 2 to {check.POINTS} entries" in parts and f"news: at most {check.NEWS} entries" in parts
+    assert f"points: 3 or {check.POINTS} entries" in parts and f"news: at most {check.NEWS} entries" in parts
 
 
 def test_the_writer_sees_which_changes_are_only_watched(december):
@@ -140,7 +144,7 @@ def test_the_form_of_the_answer_does_not_grow_with_the_news(december):
     news = [replace(december.news[0], number=n, signals=[s.id]) for n, s in enumerate(december.signals, 1)]
     busy = replace(december, news=news, moves=[Move(s.id, FIRED, PARTIAL, december.period.end, "R", "E")
                                                for s in december.signals])
-    assert len(writer.per_signal(busy)["lines"]) == len(december.signals) > len(writer.per_signal(december)["lines"])
+    assert len(writer.per_signal(busy)["lines"]) == len(december.signals) - 1 > len(writer.per_signal(december)["lines"])
     assert parts(writer.schema(busy)) == parts(writer.schema(december)) == 32
 
 

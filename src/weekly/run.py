@@ -27,8 +27,8 @@ import anthropic
 from src import config
 from src.analysis import digester
 from src.weekly import before as last_report
-from src.weekly import (charts, collect, contracts, dram, handover, layout, mail, records, repo, report, saver, signals,
-                        stories, store)
+from src.weekly import (charts, collect, contracts, dram, handover, layout, mail, records, repo, report, saver, seen,
+                        signals, stories, store)
 from src.weekly.collect import Log, NotYet
 from src.weekly.cost import LimitReached, Meter, is_outage
 from src.weekly.model import Carry, Report
@@ -40,7 +40,7 @@ logger = logging.getLogger(__name__)
 
 OWN = ("state/weekly",)
 ALL = repo.DATA
-FOUND = (contracts.FILE.as_posix(),)        # looked up once, kept in every mode
+FOUND = (contracts.FILE.as_posix(), seen.FILE.as_posix())       # prices looked up and headlines read, kept in every mode
 PAID = (*FOUND, "state/digests", "state/cache")     # and documents read, with the list of what was read
 FOR_SIGNALS, FOR_TEXT = 0.45, 0.15          # USD kept back for the later steps
 DOCUMENT_WAIT = 20 * 60                     # seconds for each of the two batches of documents
@@ -76,11 +76,12 @@ def build(period: Period, begun: datetime, meter: Meter, banner: str = "") -> tu
         saver.save_notes(begun)
     meter.keep = FOR_SIGNALS
     with booked(meter):
-        harvest = collect.collect(period, since, begun, log, before.known, saver.stories(since),
-                                  saver.notes(since))
+        harvest = collect.collect(period, since, begun, log, before.known | seen.before((since - collect.OVERLAP).date()),
+                                  saver.stories(since), saver.notes(since))
     mobile = dram.fetch_prices(log)
     contracts.update(period.end, meter, log)
     found = stories.read_news(harvest, meter)
+    seen.add(((s.day, s.title) for s in found), begun.date())
     found += [stories.from_document(d, harvest.results) for d in harvest.documents]
     found += stories.from_filings(harvest, before.known)
     found += stories.from_results(harvest, period.after)

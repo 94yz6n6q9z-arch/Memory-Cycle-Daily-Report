@@ -138,6 +138,19 @@ def beats(last: list[Beat]) -> str:
         f"{b.company} {signed(b.percent)} ({day_text(b.day, weekday=False)})" for b in last)
 
 
+def results(last: list[Beat]) -> list[str]:
+    """The same results in full, for the writer and the second reader."""
+    def amount(value: float) -> str:
+        return f"{value / 1e12:,.1f} trillion" if value >= 1e12 else f"{value / 1e9:,.1f} billion"
+
+    return [f"{b.company}, {day_text(b.day, year=True)}: earned {b.earned:,.2f} per share, analysts had expected "
+            f"{b.expected:,.2f}."
+            + (f" Revenue {amount(b.revenue)}" + (f", expected {amount(b.awaited)}" if b.awaited else "") + "."
+               if b.revenue else "")
+            + (f" For the quarter that is running analysts expect revenue of {amount(b.ahead)}." if b.ahead else "")
+            for b in last]
+
+
 def share_sale(sale: Sale) -> str:
     """`sale`: the newest large one at Micron."""
     return f"Last sale above $1M at Micron: {sale.name}, {sale.price} on {day_text(sale.day, weekday=False)}"

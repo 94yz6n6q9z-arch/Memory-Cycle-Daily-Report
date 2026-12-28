@@ -22,12 +22,13 @@ def words():
                  lines={"t2_ltas_signed": Said("A contract.", [3]), "t4_layoffs": Said("", [])}, news=[Said("Law: valid.", [1])])
 
 
-def entry(place, verdict="changed", text="", news=()):
-    return {"place": place, "unproven": "x", "verdict": verdict, "text": text, "news": list(news)}
+def entry(place, verdict="changed", text="", news=(), proofs=()):
+    return {"place": place, "claims": [{"claim": f"Claim {n}", "proof": p} for n, p in enumerate(proofs, 1)],
+            "verdict": verdict, "text": text, "news": list(news)}
 
 
-def read(report, words, *entries):
-    return editor.corrected(report, words, json.dumps({"texts": list(entries)}))
+def read(report, words, *entries, given=""):
+    return editor.corrected(report, words, json.dumps({"texts": list(entries)}), given)
 
 
 def test_every_text_has_a_name_of_its_own(words):
@@ -59,6 +60,16 @@ def test_corrections_are_taken_over_and_the_rest_stays(december, words):
     assert read(december, words) == words
 
 
+def test_claims_without_a_proof_in_the_material_are_noted(december, words, caplog):
+    caplog.set_level("INFO")
+    given = "12 | Wed 23 Dec | SBS | SK Hynix Falls 4% Despite Starting Mass Production | …"
+    got = read(december, words, given=given, *[
+        entry("headline", "right", proofs=["falls 4% despite starting mass-production"]),
+        entry("next", "right", proofs=["Falls 4%", "", "on the news", "…"])])
+    assert got == words and [r.message for r in caplog.records] == [
+        "second reading, next: “Results matter.” → “Results matter.” (without proof: Claim 2; Claim 3; Claim 4)"]
+
+
 def test_only_missing_texts_of_known_signals_are_added(december, words):
     got = read(december, words, entry("stands/t4_layoffs", text="No cuts."), entry("points/9", text="New."),
                entry("lines/t9_unknown", text="X."), entry("stands/t2_ltas_signed", "right", "X."), entry("somewhere", text="X."))
@@ -67,7 +78,7 @@ def test_only_missing_texts_of_known_signals_are_added(december, words):
 
 
 def test_a_correction_without_a_text_changes_nothing(december, words):
-    assert read(december, words, entry("points/1"), entry("headline", text=" ")) == words
+    assert read(december, words, entry("points/1"), entry("headline", text=" "), "points/2: fine") == words
 
 
 def test_an_answer_that_was_cut_off_still_counts(december, words):

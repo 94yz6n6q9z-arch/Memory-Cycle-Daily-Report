@@ -237,6 +237,7 @@ class Report:
     phase_reason: str = ""              # what decided a change of phase
     sample: str = ""                    # says on the page that this is a sample
     alarm_until: str = ""               # when the alarm steps down
+    results: list[str] = field(default_factory=list)    # the last ones of the memory makers, for the writer
     weeks: list[tuple[date, float]] = field(default_factory=list)       # SK Hynix, one close a week since 2023
     captive: Optional[Captive] = None
     sources: list[Source] = field(default_factory=list)

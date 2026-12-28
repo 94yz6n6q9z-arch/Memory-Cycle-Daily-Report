@@ -18,14 +18,15 @@ from src.weekly.analysts import short_name
 from src.weekly.catalog import CATALOG, DEEP, INSIDERS, LABEL
 from src.weekly.figures import MONTH, exact, figures, unknown
 from src.weekly.model import Report
-from src.weekly.words import Said, Words, sentences
+from src.weekly.words import Said, Words, plain, sentences
 from src.weekly.writer import wanted
 
 DAY_WORDS = re.compile(r"\b(today|yesterday|tomorrow|tonight|overnight|daily|this morning|"
                        r"(?:last|past) 24 hours|24h)\b", re.I)
 INTERNAL = re.compile(r"\b(layer ?[12]|t[1-4]_\w+|v\d\.\d+|R\d ?[×x] ?C\d|composite|latch(?:ed)?|ratchet\w*|"
                       r"reversal:|prompt|pipeline|prior brief|news items?|indicator [1-9])\b", re.I)
-JARGON = re.compile(r"\b(?:reversal|fire|firing|trigger|inversion|miss) condition|\bfiring evidence|\bscenario [AB]\b", re.I)
+JARGON = re.compile(r"\b(?:reversal|fire|firing|trigger|inversion|miss) condition|\b(?:firing evidence|full firing)\b|"
+                    r"\bscenario [AB]\b", re.I)
 LINK = re.compile(r"https?:|www\.|\b[\w-]+\.(?:com|net|org|kr|tw|cn)\b", re.I)
 STATUS = re.compile(r"\b(not fired|partially fired|fully fired|fired)\b", re.I)
 NOTHING = re.compile(r"\bno (?:signal|status)\w*(?: status)? (?:has |have )?(?:chang|mov)|"
@@ -126,6 +127,9 @@ def problems(report: Report, words: Words, given: str, proven: Optional[str] = N
             add(f"does not name the firm: “{call}”", story=False)
         if place == "news" and not known & set(said.news):
             add("rests on no news item")
+        kind, _, own = place.partition("/")
+        if kind == "lines" and _repeats(text, words.stands.get(own, Said("")).text):
+            add("tells the same as the text under “stands”", drop=False)
         if NOTHING.search(text) and report.signal_moves:
             add("says that no signal changed")
         for hit in PHASE.finditer(text):
@@ -188,6 +192,12 @@ def _nameless(text: str) -> list[str]:
         if hit and not any(re.search(rf"\b{re.escape(firm)}\b", part.lower()) for firm in FIRMS):
             out.append(hit[0])
     return out
+
+
+def _repeats(line: str, stand: str) -> bool:
+    """Do most words of the line stand in the other text already?"""
+    words = {w for w in plain(line).split() if len(w) > 3 or w.isdigit()}
+    return bool(words) and len(words & set(plain(stand).split())) >= 0.6 * len(words)
 
 
 def _statuses(report: Report, place: str, said: Said) -> list[str]:

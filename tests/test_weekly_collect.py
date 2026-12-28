@@ -177,16 +177,26 @@ def test_a_refused_question_is_named_without_the_key(insiders, caplog):
 
 def test_the_last_results_are_measured_against_the_estimates(insiders, monkeypatch):
     asked, _ = insiders
-    row = lambda day, earned, expected: {"date": day, "epsActual": earned, "epsEstimate": expected}
-    answers = {"MU": [row("2027-03-18", None, 41.0), row("2026-12-17", 39.93, 38.5), row("2026-10-05", 24.0, 25.0)],
+    row = lambda day, earned, expected, revenue=None, awaited=None: {
+        "date": day, "epsActual": earned, "epsEstimate": expected, "revenueActual": revenue, "revenueEstimate": awaited}
+    answers = {"MU": [row("2027-03-18", None, 41.0, None, 68.4e9), row("2026-12-17", 39.93, 38.5, 63.61e9, 62.3e9),
+                      row("2026-10-05", 24.0, 25.0, 50.1e9, 50.0e9)],
                "SKHY": [row("2026-10-28", 7.6, None)]}
     monkeypatch.setattr(collect.finnhub, "_get", lambda endpoint, params: (
         asked.append((endpoint, params)), {"earningsCalendar": answers[params["symbol"]]})[1])
     log = Log()
     last, = collect.beats(WEEK.end, log)                    # nothing is said about a company without an estimate
     assert (last.company, last.day, round(last.percent, 1)) == ("Micron", date(2026, 12, 17), 3.7) and log.down == []
-    assert [(e, p["symbol"], p["to"]) for e, p in asked] == [
-        ("calendar/earnings", "MU", "2027-01-08"), ("calendar/earnings", "SKHY", "2027-01-08")]
+    assert (last.revenue, last.awaited, last.ahead) == (63.61e9, 62.3e9, 68.4e9)
+    assert [(e, p["symbol"], p["from"], p["to"]) for e, p in asked] == [
+        ("calendar/earnings", "MU", "2026-09-30", "2027-04-18"), ("calendar/earnings", "SKHY", "2026-09-30", "2027-04-18")]
+
+
+def test_results_without_a_revenue_or_a_next_date_still_count(insiders, monkeypatch):
+    monkeypatch.setattr(collect.finnhub, "_get", lambda endpoint, params: {"earningsCalendar": [
+        {"date": "2026-12-17", "epsActual": 39.93, "epsEstimate": 38.5}]})
+    last, _ = collect.beats(WEEK.end, Log())
+    assert (last.earned, last.revenue, last.awaited, last.ahead) == (39.93, None, None, None)
 
 
 def test_results_that_could_not_be_read_are_named(insiders):
