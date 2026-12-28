@@ -1,4 +1,4 @@
-# Temporary, only on this branch: can GitHub's machines read the pages with the DRAM contract prices?
+# Temporary, only on this branch: can GitHub's machines read the page of Mirae Asset in Korean office hours?
 # No AI, no email, no secrets. The answer is saved in access_check.txt on this branch.
 name: Source access check (temporary, no AI, no email)
 
@@ -17,7 +17,7 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/checkout@v5
         with:
-          ref: weekly-migration     # the program of the weekly report, as it is
+          ref: main     # the program of the weekly report, as it runs
           path: weekly
       - uses: actions/setup-python@v6
         with:
