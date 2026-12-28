@@ -1,0 +1,174 @@
+{
+"upgrades_downgrades": [],
+"eps_trend": [
+{
+"period": "0q",
+"current": 16346.678,
+"7daysAgo": 16552.596,
+"30daysAgo": 16832.633,
+"60daysAgo": 15075.507,
+"90daysAgo": 15025.973,
+"currency": "KRW",
+"methodology": "normalized"
+},
+{
+"period": "+1q",
+"current": 16848.465,
+"7daysAgo": 17192.906,
+"30daysAgo": 17394.355,
+"60daysAgo": 16413.162,
+"90daysAgo": 15728.424,
+"currency": "KRW",
+"methodology": "normalized"
+},
+{
+"period": "0y",
+"current": 47368.37,
+"7daysAgo": 47425.082,
+"30daysAgo": 47629.21,
+"60daysAgo": 47724.168,
+"90daysAgo": 48185.27,
+"currency": "KRW",
+"methodology": "normalized"
+},
+{
+"period": "+1y",
+"current": 75226.19,
+"7daysAgo": 75769.34,
+"30daysAgo": 78031.836,
+"60daysAgo": 72281.41,
+"90daysAgo": 70406.24,
+"currency": "KRW",
+"methodology": "normalized"
+}
+],
+"eps_revisions": [
+{
+"period": "0q",
+"upLast7days": 1,
+"upLast30days": 6,
+"downLast30days": 0,
+"downLast7Days": 2,
+"currency": "KRW",
+"methodology": "normalized"
+},
+{
+"period": "+1q",
+"upLast7days": 0,
+"upLast30days": 1,
+"downLast30days": 3,
+"downLast7Days": 1,
+"currency": "KRW",
+"methodology": "normalized"
+},
+{
+"period": "0y",
+"upLast7days": 1,
+"upLast30days": 5,
+"downLast30days": 3,
+"downLast7Days": 1,
+"currency": "KRW",
+"methodology": "normalized"
+},
+{
+"period": "+1y",
+"upLast7days": 0,
+"upLast30days": 3,
+"downLast30days": 6,
+"downLast7Days": 2,
+"currency": "KRW",
+"methodology": "normalized"
+}
+],
+"earnings_estimate": [
+{
+"period": "0q",
+"avg": 16346.678,
+"low": 15008.783,
+"high": 18498.37,
+"yearAgoEps": 2909.0,
+"numberOfAnalysts": 10,
+"growth": 4.6193,
+"currency": "KRW",
+"methodology": "normalized"
+},
+{
+"period": "+1q",
+"avg": 16848.465,
+"low": 14204.35,
+"high": 19113.09,
+"yearAgoEps": 7123.0,
+"numberOfAnalysts": 8,
+"growth": 1.3654,
+"currency": "KRW",
+"methodology": "normalized"
+},
+{
+"period": "0y",
+"avg": 47368.37,
+"low": 42292.0,
+"high": 59916.0,
+"yearAgoEps": 6605.0,
+"numberOfAnalysts": 34,
+"growth": 6.1716,
+"currency": "KRW",
+"methodology": "normalized"
+},
+{
+"period": "+1y",
+"avg": 75226.19,
+"low": 53340.137,
+"high": 102815.0,
+"yearAgoEps": 47368.37,
+"numberOfAnalysts": 34,
+"growth": 0.5881,
+"currency": "KRW",
+"methodology": "normalized"
+}
+],
+"analyst_price_targets": {
+"current": 178700.0,
+"high": 690000.0,
+"low": 213000.0,
+"mean": 422388.88,
+"median": 415000.0
+},
+"recommendations": [
+{
+"index": 0,
+"period": "0m",
+"strongBuy": 11,
+"buy": 24,
+"hold": 1,
+"sell": 0,
+"strongSell": 0
+},
+{
+"index": 1,
+"period": "-1m",
+"strongBuy": 11,
+"buy": 24,
+"hold": 1,
+"sell": 0,
+"strongSell": 0
+},
+{
+"index": 2,
+"period": "-2m",
+"strongBuy": 12,
+"buy": 24,
+"hold": 0,
+"sell": 0,
+"strongSell": 0
+},
+{
+"index": 3,
+"period": "-3m",
+"strongBuy": 11,
+"buy": 24,
+"hold": 1,
+"sell": 0,
+"strongSell": 0
+}
+]
+}

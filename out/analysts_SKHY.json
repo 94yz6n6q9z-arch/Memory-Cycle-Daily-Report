@@ -1,0 +1,345 @@
+{
+"upgrades_downgrades": [
+{
+"GradeDate": "2026-10-28T12:41:33.000",
+"Firm": "RBC Capital",
+"ToGrade": "Outperform",
+"FromGrade": "Outperform",
+"Action": "reit",
+"priceTargetAction": "Maintains",
+"currentPriceTarget": 200.0,
+"priorPriceTarget": 200.0
+},
+{
+"GradeDate": "2026-10-28T11:55:22.000",
+"Firm": "Rosenblatt",
+"ToGrade": "Buy",
+"FromGrade": "Buy",
+"Action": "main",
+"priceTargetAction": "Raises",
+"currentPriceTarget": 400.0,
+"priorPriceTarget": 320.0
+},
+{
+"GradeDate": "2026-10-28T11:10:54.000",
+"Firm": "Cantor Fitzgerald",
+"ToGrade": "Overweight",
+"FromGrade": "Overweight",
+"Action": "reit",
+"priceTargetAction": "Maintains",
+"currentPriceTarget": 250.0,
+"priorPriceTarget": 250.0
+},
+{
+"GradeDate": "2026-10-28T10:31:58.000",
+"Firm": "Needham",
+"ToGrade": "Buy",
+"FromGrade": "Buy",
+"Action": "main",
+"priceTargetAction": "Raises",
+"currentPriceTarget": 235.0,
+"priorPriceTarget": 220.0
+},
+{
+"GradeDate": "2026-10-26T10:57:28.000",
+"Firm": "Cantor Fitzgerald",
+"ToGrade": "Overweight",
+"FromGrade": "Overweight",
+"Action": "main",
+"priceTargetAction": "Lowers",
+"currentPriceTarget": 250.0,
+"priorPriceTarget": 300.0
+},
+{
+"GradeDate": "2026-09-10T12:20:15.000",
+"Firm": "JP Morgan",
+"ToGrade": "Overweight",
+"FromGrade": "",
+"Action": "init",
+"priceTargetAction": "Announces",
+"currentPriceTarget": 245.0,
+"priorPriceTarget": 0.0
+},
+{
+"GradeDate": "2026-08-24T16:47:10.000",
+"Firm": "Needham",
+"ToGrade": "Buy",
+"FromGrade": "Buy",
+"Action": "main",
+"priceTargetAction": "Raises",
+"currentPriceTarget": 220.0,
+"priorPriceTarget": 200.0
+},
+{
+"GradeDate": "2026-08-04T15:32:54.000",
+"Firm": "Wolfe Research",
+"ToGrade": "Outperform",
+"FromGrade": "",
+"Action": "init",
+"priceTargetAction": "Announces",
+"currentPriceTarget": 200.0,
+"priorPriceTarget": 0.0
+},
+{
+"GradeDate": "2026-08-04T15:23:42.000",
+"Firm": "RBC Capital",
+"ToGrade": "Outperform",
+"FromGrade": "",
+"Action": "init",
+"priceTargetAction": "Announces",
+"currentPriceTarget": 200.0,
+"priorPriceTarget": 0.0
+},
+{
+"GradeDate": "2026-08-04T11:45:25.000",
+"Firm": "Cantor Fitzgerald",
+"ToGrade": "Overweight",
+"FromGrade": "",
+"Action": "init",
+"priceTargetAction": "Announces",
+"currentPriceTarget": 300.0,
+"priorPriceTarget": 0.0
+},
+{
+"GradeDate": "2026-08-04T11:20:18.000",
+"Firm": "Rosenblatt",
+"ToGrade": "Buy",
+"FromGrade": "",
+"Action": "init",
+"priceTargetAction": "Announces",
+"currentPriceTarget": 320.0,
+"priorPriceTarget": 0.0
+},
+{
+"GradeDate": "2026-08-04T10:59:17.000",
+"Firm": "Needham",
+"ToGrade": "Buy",
+"FromGrade": "",
+"Action": "init",
+"priceTargetAction": "Announces",
+"currentPriceTarget": 200.0,
+"priorPriceTarget": 0.0
+},
+{
+"GradeDate": "2026-08-04T10:16:19.000",
+"Firm": "William Blair",
+"ToGrade": "Outperform",
+"FromGrade": "",
+"Action": "init",
+"priceTargetAction": "",
+"currentPriceTarget": 0.0,
+"priorPriceTarget": 0.0
+},
+{
+"GradeDate": "2026-08-04T09:49:52.000",
+"Firm": "Stifel",
+"ToGrade": "Buy",
+"FromGrade": "",
+"Action": "init",
+"priceTargetAction": "Announces",
+"currentPriceTarget": 240.0,
+"priorPriceTarget": 0.0
+},
+{
+"GradeDate": "2026-07-30T11:39:11.000",
+"Firm": "Barclays",
+"ToGrade": "Overweight",
+"FromGrade": "Overweight",
+"Action": "main",
+"priceTargetAction": "Lowers",
+"currentPriceTarget": 300.0,
+"priorPriceTarget": 330.0
+},
+{
+"GradeDate": "2026-07-30T09:36:03.000",
+"Firm": "UBS",
+"ToGrade": "Buy",
+"FromGrade": "",
+"Action": "init",
+"priceTargetAction": "Announces",
+"currentPriceTarget": 204.0,
+"priorPriceTarget": 0.0
+},
+{
+"GradeDate": "2026-07-14T12:43:57.000",
+"Firm": "Barclays",
+"ToGrade": "Overweight",
+"FromGrade": "",
+"Action": "init",
+"priceTargetAction": "Announces",
+"currentPriceTarget": 330.0,
+"priorPriceTarget": 0.0
+}
+],
+"eps_trend": [
+{
+"period": "0q",
+"current": 8.95129,
+"7daysAgo": 8.69062,
+"30daysAgo": 8.95596,
+"60daysAgo": 7.33279,
+"90daysAgo": 7.36218,
+"currency": "USD",
+"methodology": "normalized"
+},
+{
+"period": "+1q",
+"current": 8.78611,
+"7daysAgo": 8.69861,
+"30daysAgo": 8.69861,
+"60daysAgo": 7.1332,
+"90daysAgo": 7.26691,
+"currency": "USD",
+"methodology": "normalized"
+},
+{
+"period": "0y",
+"current": 26.9161,
+"7daysAgo": 26.6495,
+"30daysAgo": 26.8167,
+"60daysAgo": 26.85639,
+"90daysAgo": 26.42073,
+"currency": "USD",
+"methodology": "normalized"
+},
+{
+"period": "+1y",
+"current": 39.76626,
+"7daysAgo": 40.46506,
+"30daysAgo": 42.31806,
+"60daysAgo": 34.68538,
+"90daysAgo": 34.23299,
+"currency": "USD",
+"methodology": "normalized"
+}
+],
+"eps_revisions": [
+{
+"period": "0q",
+"upLast7days": 0,
+"upLast30days": 3,
+"downLast30days": 0,
+"downLast7Days": 1,
+"currency": "USD",
+"methodology": "normalized"
+},
+{
+"period": "+1q",
+"upLast7days": 1,
+"upLast30days": 1,
+"downLast30days": 0,
+"downLast7Days": 0,
+"currency": "USD",
+"methodology": "normalized"
+},
+{
+"period": "0y",
+"upLast7days": 0,
+"upLast30days": 3,
+"downLast30days": 2,
+"downLast7Days": 1,
+"currency": "USD",
+"methodology": "normalized"
+},
+{
+"period": "+1y",
+"upLast7days": 0,
+"upLast30days": 5,
+"downLast30days": 0,
+"downLast7Days": 1,
+"currency": "USD",
+"methodology": "normalized"
+}
+],
+"earnings_estimate": [
+{
+"period": "0q",
+"avg": 8.95129,
+"low": 8.21087,
+"high": 9.597,
+"numberOfAnalysts": 3,
+"yearAgoEps": null,
+"growth": null,
+"currency": "USD",
+"methodology": "normalized"
+},
+{
+"period": "+1q",
+"avg": 8.78611,
+"low": 8.05922,
+"high": 9.513,
+"numberOfAnalysts": 2,
+"yearAgoEps": null,
+"growth": null,
+"currency": "USD",
+"methodology": "normalized"
+},
+{
+"period": "0y",
+"avg": 26.9161,
+"low": 25.443,
+"high": 28.156,
+"numberOfAnalysts": 5,
+"yearAgoEps": null,
+"growth": null,
+"currency": "USD",
+"methodology": "normalized"
+},
+{
+"period": "+1y",
+"avg": 39.76626,
+"low": 33.29429,
+"high": 48.567,
+"numberOfAnalysts": 5,
+"yearAgoEps": 26.9161,
+"growth": 0.4774,
+"currency": "USD",
+"methodology": "normalized"
+}
+],
+"analyst_price_targets": {
+"current": 121.48,
+"high": 400.0,
+"low": 129.0,
+"mean": 238.14285,
+"median": 237.5
+},
+"recommendations": [
+{
+"index": 0,
+"period": "0m",
+"strongBuy": 5,
+"buy": 9,
+"hold": 1,
+"sell": 0,
+"strongSell": 0
+},
+{
+"index": 1,
+"period": "-1m",
+"strongBuy": 6,
+"buy": 9,
+"hold": 0,
+"sell": 0,
+"strongSell": 0
+},
+{
+"index": 2,
+"period": "-2m",
+"strongBuy": 5,
+"buy": 9,
+"hold": 1,
+"sell": 0,
+"strongSell": 0
+},
+{
+"index": 3,
+"period": "-3m",
+"strongBuy": 5,
+"buy": 8,
+"hold": 1,
+"sell": 0,
+"strongSell": 0
+}
+]
+}
