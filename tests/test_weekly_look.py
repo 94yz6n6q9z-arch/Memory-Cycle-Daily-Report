@@ -1,6 +1,7 @@
 """The weekly page looks like the daily email: same rules, colours, headings and order."""
 import html
 import re
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -10,7 +11,7 @@ from src.email_module import template
 from src.weekly import layout, look, store
 from src.weekly.catalog import DEEP
 from src.weekly.charts import CHARTS
-from src.weekly.model import FIRED, NOT_FIRED, PARTIAL, Move
+from src.weekly.model import FIRED, NOT_FIRED, PARTIAL, Move, Source
 
 SAMPLES = Path(__file__).parent / "weekly_samples"
 DAILY = Path(template.__file__).read_text(encoding="utf-8")
@@ -43,6 +44,18 @@ def test_a_change_of_the_daily_headings_is_noticed(page):
     names = [h.replace("daily status", "weekly status").replace("t2_eps_revisions ", "").replace("&", "&amp;") for h in daily]
     assert len(names) == 8
     assert re.findall(r"<h2[^>]*>([^<]+)</h2>", page) == ["Executive summary", *names]
+
+
+def test_the_notes_under_the_headings_are_kept():
+    """The daily email explains some sections in a small grey line right below the heading."""
+    assert ".nt { font-size: 12px; color: #5F5E5A; margin-top: 0; }" in look.STYLE
+    report, words = store.load(SAMPLES / "2026-07-31.json")[:2]
+    ours = layout.page(replace(report, sources=[Source("A", "api", "warn")]), words, IMAGES)
+    for section in ("2", "6", "7"):
+        daily = DAILY.split(f"<h2 id='section-{section}'>")[1][:200]
+        assert "<p style='font-size:12px;color:#5F5E5A;margin-top:0'>" in daily
+    for section in ("2", "5b", "6", "7"):
+        assert ours.split(f"<h2 id='section-{section}'>")[1].split("</h2>")[1].startswith("<p class='nt'>")
 
 
 def test_gmail_keeps_the_style_block(page):

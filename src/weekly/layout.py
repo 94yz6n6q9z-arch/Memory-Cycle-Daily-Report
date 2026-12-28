@@ -40,6 +40,9 @@ ON = -EPS_SCORING_THRESHOLDS["rolling_30d_fire_threshold"]              # points
 EARLY = -EPS_SCORING_THRESHOLDS["rolling_7d_early_warning"]             # points of cuts in 7 days
 STRENGTH = {"red": -10.0, "yellow": -5.0}               # points behind the S&P 500
 HEALTH = ("quiet", "skipped", "ok", "warn", "fail")
+MEANINGS = {"ok": "reached and returned items", "warn": "reached, but nothing where items were expected",
+            "quiet": "reached, and nothing is normal here", "fail": "not reached or not readable",
+            "skipped": "not asked, for example without a key"}
 AHEAD = ((7, "Imminent (≤7 days)"), (14, "Next 2 weeks"), (28, "In 2-4 weeks"), (60, "In 1-2 months"),
          (999, "In 2-3 months"))
 BOXES = (("Tier 1 fired", (1,), "#A04030", "#FDF0EC"), ("Tier 2 fired", (2,), "#B5760A", "#FBF3E1"),
@@ -450,7 +453,12 @@ class Page:
 
     def cycle(self) -> str:
         r = self.r
+        peak = "the peak the base case expects" if r.peak_ahead else "the highest close"
         out = ["<h2 id='section-2'>2. Where we stand in the cycle</h2>",
+               "<p class='nt'>SK Hynix mapped against the universal 5-phase memory-supercycle framework. Phases 1 to 4 "
+               f"share the time from the low of the cycle to {peak}, where Phase 5 begins. The bars mark how low each "
+               f"scenario expects the price to go{', and when' if r.phase >= 5 else ''}. The boxes below list the fired "
+               "signals and those not yet fired.</p>",
                self._image("cycle", "SK Hynix price in the five phases of the cycle, with the expected low of each case",
                            " class='chart' width='880'"), self._boxes()]
         near = [f"<strong>{escape(TITLE[s.id])}:</strong> {_sentence(s.near)}" for s in r.signals if s.near]
@@ -529,8 +537,8 @@ class Page:
                 out.append(f"<span style='display:inline-block;background:{back};color:"
                            f"{'#fff' if like == FIRED else '#1a1a1a'};padding:2px 8px;border-radius:3px;font-weight:600;"
                            f"margin:0 6px 3px 0'>{escape(stock)} {days}d vs S&amp;P 500: {shown}</span>")
-        return "".join(out) + ("<br/><span class='g'>Thresholds: red ≤ −10pp (Fired) | yellow ≤ −5pp (Partially fired) | "
-                               "green &gt; −5pp (Not fired)</span>" if out else "")
+        return "".join(out) + ("<br/><span class='g'>Thresholds: red ≤ −10pp (Fired) | yellow ≤ −5pp (Partially "
+                               "fired) | green &gt; −5pp (Not fired)</span>" if out else "")
 
     # -- 4 deep dives --------------------------------------------------------
 
@@ -665,7 +673,7 @@ class Page:
     def revisions(self) -> str:
         r = self.r
         out = ["<h2 id='section-5b'>5b. EPS Revisions Watch — weighted scoring</h2>",
-               "<p style='font-size:12px;color:#5F5E5A;margin-top:0'>Each broker action is scored by direction × "
+               "<p class='nt'>Each broker action is scored by direction × "
                "magnitude × authority tier (A=3×, B=2×, C=1×) and counts once. The trigger fires on "
                f"<strong>bearish only</strong>: Fired above {ON:.0f} points in 30 days for one stock, early warning "
                f"above {EARLY:.0f} points in 7 days. <strong>Tier A</strong>: Mirae Asset, Goldman, Morgan Stanley, "
@@ -716,7 +724,9 @@ class Page:
 
     def calendar(self) -> str:
         r = self.r
-        out = ["<h2 id='section-6'>6. Calendar of events — next 90 days</h2>"]
+        out = ["<h2 id='section-6'>6. Calendar of events — next 90 days</h2>",
+               "<p class='nt'>Earnings dates, TrendForce's monthly prices, Korean exports, conferences and macro events. Each "
+               "entry shows why it matters and which signal it informs. “About” marks a date that is not confirmed yet.</p>"]
         if self.w.next:
             out.append("<div class='market-summary'><strong>What to watch</strong><br/>"
                        + "<br/>".join(self.said(s) for s in self.w.next) + "</div>")
@@ -744,15 +754,20 @@ class Page:
     def sources(self) -> str:
         r = self.r
         out = ["<h2 id='section-7'>7. Data source assessment</h2>"]
+        listed = [s for s in r.sources if s.health == "fail" or s.health == "warn" and self.empty]
         if r.sources:
+            out.append("<p class='nt'>Per-source diagnostics for this run. " + " ".join(
+                f"<strong>{kind.upper()}</strong> = {meaning}." for kind, meaning in MEANINGS.items()
+                if kind != "skipped" or any(s.health == kind for s in r.sources)) + (
+                    f" Only sources that failed{' or came back empty' if self.empty else ''} are listed." if listed else "")
+                       + "</p>")
             pills = "".join(f"<span class='validation-pill validation-{kind}'>{kind.upper()} {n}</span>" for kind, n in
                             ((k, sum(s.health == k for s in r.sources)) for k in HEALTH)
                             if n or kind in ("ok", "warn", "fail"))
             out.append(f"<div class='validation-summary'><strong>{len(r.sources)} sources queried for this report · "
                        f"</strong>{pills}</div>")
         rows, last = [], None
-        for s in sorted((s for s in r.sources if s.health == "fail" or s.health == "warn" and self.empty),
-                        key=lambda s: (s.kind, HEALTH.index(s.health) * -1, s.name)):
+        for s in sorted(listed, key=lambda s: (s.kind, HEALTH.index(s.health) * -1, s.name)):
             if s.kind != last:
                 rows.append(group(_SOURCE_TYPE_LABELS.get(s.kind, s.kind), 5))
                 last = s.kind
@@ -762,8 +777,7 @@ class Page:
                         f"<td class='wide n'>{s.items}</td><td class='wide n g'>{_latency(s.milliseconds)}</td>"
                         f"<td class='source-{kind}{'' if s.detail else ' wide'}'>{escape(s.detail[:DETAIL])}</td></tr>")
         if rows:
-            out.append(f"<p class='g'>Only sources that failed{' or came back empty' if self.empty else ''} are listed.</p>"
-                       + table([("Source", 34), ("Status", 11), ("Items", 9), ("Latency", 12), ("Detail / error", 34)], rows))
+            out.append(table([("Source", 34), ("Status", 11), ("Items", 9), ("Latency", 12), ("Detail / error", 34)], rows))
         lines = list(r.health)
         if not lines and not r.down and not rows:
             lines = ["All sources answered."]

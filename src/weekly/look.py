@@ -78,6 +78,7 @@ OWN = """
 .n { font-variant-numeric: tabular-nums; }
 .gr td { background: #f0eee5; font-weight: 700; color: #534AB7; padding: 4px 10px; font-size: 12px; }
 .p { font-size: 13px; margin: 8px 0; }
+.nt { font-size: 12px; color: #5F5E5A; margin-top: 0; }
 .nb { white-space: nowrap; }
 .ic td { line-height: 1.45; }
 .links-list { margin-top: 6px; }

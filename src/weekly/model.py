@@ -242,6 +242,13 @@ class Report:
         return [m for m in self.moves if not m.undone]
 
     @property
+    def peak_ahead(self) -> Optional[date]:
+        """The first day on which the base case expects the peak, as long as that is not over."""
+        base = next(s for s in self.scenarios if s.case == "base")
+        dates = window_dates(base.window)
+        return dates[0] if self.phase < 5 and dates and not window_over(base.window, self.period.end) else None
+
+    @property
     def signal_moves(self) -> list[Move]:
         """The same without the three that are only watched: there an indicator changed, no signal fired."""
         return [m for m in self.last_moves if m.id not in WATCH_ONLY]

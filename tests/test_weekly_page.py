@@ -333,6 +333,9 @@ def test_sources_are_counted_and_only_problems_listed():
     assert "Finnhub" in last and "HTTP 503" in last and "SEDaily" in last and "TrendForce FAIL" not in last
     assert "Naver OK" not in last and "Naver QUIET" not in last
     assert "AI cost: this report $0.47 · weekly reports of the last 30 days $1.90." in last
+    assert "QUIET = reached, and nothing is normal here." in last and "SKIPPED" not in last
+    more = layout.page(replace(report, sources=[*found, Source("FMP", "api", "skipped")]), words, IMAGES)
+    assert "SKIPPED = not asked, for example without a key." in text(more)
 
 
 # -------------------------------------------------------------------- charts
@@ -380,6 +383,19 @@ def test_the_mark_of_the_bar_stands_at_the_exact_score(drawn, score):
     for a, b in combinations(places, 2):
         assert not places[a].overlaps(places[b]), (a.get_text(), b.get_text())
     assert all(box.y0 >= 0 and box.y1 <= fig.bbox.y1 for box in places.values())
+
+
+def test_the_note_above_the_chart_says_where_the_last_phase_begins():
+    """At the high once that is behind us, before that where the base case expects the peak."""
+    note = lambda r: text(layout.page(r, words, IMAGES).split("id='section-2'")[1].split("<img")[0])
+    report, words = load("2026-12-25")
+    assert "to the highest close, where Phase 5 begins" in note(report) and "to go, and when." in note(report)
+    assert phase_dates(report)[4] == report.high_day
+    report, words = load("2026-07-31")             # still phase 4, but the base case has placed the peak in June
+    assert "to the highest close, where Phase 5 begins" in note(report) and "to go. The boxes" in note(report)
+    ahead = replace(report, scenarios=[replace(s, window=("Q1 2027", "Q2 2027")) for s in report.scenarios])
+    assert "to the peak the base case expects, where Phase 5 begins" in note(ahead)
+    assert ahead.peak_ahead == phase_dates(ahead)[4] == D("2027-01-01") and report.peak_ahead is None
 
 
 def test_the_phases_lie_in_order_and_the_present_one_contains_the_day(finished):

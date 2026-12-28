@@ -25,7 +25,7 @@ from src.analysis.dhcr import CONTEXT_BANDS, KV_BANDS, compute_position_score, l
 from src.config import CYCLE_PHASE_COLORS, CYCLE_PHASE_DURATIONS_MONTHS, CYCLE_TROUGH_DATE
 from src.data.cycle_matrix import MATRIX
 from src.weekly.layout import PHASES, SPECTRUM, day_text, signed
-from src.weekly.model import FIRED, NOT_FIRED, PARTIAL, Report, window_dates, window_over
+from src.weekly.model import FIRED, NOT_FIRED, PARTIAL, Report, window_dates
 
 PURPLE, RED, GREEN, INK, GREY, LINE = "#534AB7", "#A32D2D", "#0F6E56", "#2c2c2a", "#5F5E5A", "#e0ddd4"
 TODAY = "#A04030"
@@ -48,11 +48,7 @@ def phase_dates(report: Report) -> list[date]:
     out, the present phase contains the day of the report.
     """
     day, months = report.period.end, list(CYCLE_PHASE_DURATIONS_MONTHS.values())
-    low, base = date.fromisoformat(CYCLE_TROUGH_DATE), next(s for s in report.scenarios if s.case == "base")
-    ahead = window_dates(base.window)
-    peak = report.high_day
-    if report.phase < 5 and ahead and not window_over(base.window, day):
-        peak = ahead[0]
+    low, peak = date.fromisoformat(CYCLE_TROUGH_DATE), report.peak_ahead or report.high_day
     done, days = 0, [low]
     for length in months[:4]:
         done += length
