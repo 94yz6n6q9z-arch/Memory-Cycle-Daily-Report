@@ -71,6 +71,14 @@ def test_a_change_is_checked_and_dated_by_the_story_behind_it():
     assert ai.kinds()[-2:] == ["signal", "check"] and ai.kinds().count("signal") == 1
 
 
+def test_a_new_assessment_comes_with_the_one_it_replaces():
+    """What a status rests on is often older than the week, so the writer needs both."""
+    out = judge(world.AI(topics={"contract": ["t1_lead_times"]}))
+    note = out.notes["t1_lead_times"]
+    assert note.stand.startswith("Assessment of t1_lead_times.") and note.file == "Lead times stay long."
+    assert all(n.file == "" for i, n in out.notes.items() if i != "t1_lead_times")
+
+
 def test_a_change_that_does_not_hold_leaves_the_assessment_and_says_what_is_missing():
     why = "Micron signed a contract. It cut no spending."
     ai = world.AI(topics={"supply contract": ["t4_capex_slashed"]}, checks={"t4_capex_slashed": {

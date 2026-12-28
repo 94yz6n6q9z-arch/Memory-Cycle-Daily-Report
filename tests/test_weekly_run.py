@@ -9,7 +9,7 @@ import httpx
 import pytest
 
 import weekly_world as world
-from src.weekly import charts, mail, records, repo, run, store
+from src.weekly import charts, mail, records, repo, run, seen, store
 from src.weekly.collect import NotYet
 from weekly_world import NOW, WEEK
 
@@ -44,7 +44,8 @@ def home(tmp_path, monkeypatch):
         here.at_sending = saved("state/weekly/sent.json")[KEY]["state"], bool(saved(f"state/weekly/report_{KEY}.json"))
         here.mails.append(message)
 
-    def collected(*_):
+    def collected(*given):
+        here.known = given[4]
         if isinstance(here.harvest, BaseException):
             raise here.harvest
         (folder / "state" / "digests" / "2027-01-08").mkdir(parents=True, exist_ok=True)
@@ -202,11 +203,21 @@ def test_an_unclear_end_stays_unclear(home):
     assert home.saved("state/weekly/sent.json")[KEY]["state"] == "sending"
 
 
-def test_a_preview_sends_nothing_and_saves_only_its_cost(home):
+def test_a_preview_sends_nothing_and_saves_only_its_cost_and_the_headlines_it_read(home):
     assert run.make(WEEK, world.AI(), trial=True, wish="preview") == "preview"
-    assert not home.mails and home.changed() == ["state/weekly/cost.jsonl"]
+    assert not home.mails and home.changed() == ["state/weekly/cost.jsonl", "state/weekly/seen.tsv"]
     page = run.PREVIEW_PAGE.read_text()
     assert "Preview. Nothing was sent" in page and page.count("data:image/png;base64,") == 5
+
+
+@pytest.mark.parametrize("trial", [True, False])
+def test_headlines_from_before_the_period_are_known_and_new_ones_are_noted(home, trial):
+    old, recent = (f"a story of the {week} week about memory prices in seoul" for week in ("old", "new"))
+    seen.add([(world.D("2026-11-13"), old), (WEEK.end, recent)], NOW.date())
+    run.make(WEEK, world.AI(), trial=trial)
+    assert f"t:{old}" in home.known and f"t:{recent}" not in home.known
+    listed = git(home.server, "show", "main:state/weekly/seen.tsv")
+    assert old in listed and recent in listed and "2027-01-06\tdram spot prices slip again as buyers wait\n" in listed
 
 
 def test_a_second_run_stays_away_from_a_running_one(home):

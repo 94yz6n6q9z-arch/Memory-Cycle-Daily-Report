@@ -34,6 +34,7 @@ from src.weekly.layout import SALES, day_text
 from src.weekly.model import Source
 from src.weekly.period import CLOSED, Period
 from src.weekly.replay import BENCHMARK, MAIN, tidy, up_to
+from src.weekly.words import plain
 
 logger = logging.getLogger(__name__)
 
@@ -122,11 +123,15 @@ class Sale:
 
 @dataclass
 class Beat:
-    """Earnings per share of the last quarter against what analysts had expected."""
+    """Earnings per share of the last quarter against what analysts had expected. All amounts are in the currency of
+    the company."""
     company: str
     day: date
     earned: float
     expected: float
+    revenue: Optional[float] = None
+    awaited: Optional[float] = None     # revenue analysts had expected
+    ahead: Optional[float] = None       # revenue they expect for the quarter that is running
 
     @property
     def percent(self) -> float:
@@ -245,17 +250,17 @@ KOREAN_PAPERS = {
 
 def keys(title: str, url: str) -> set[str]:
     """What makes two stories the same: the title, or the address without its tail."""
-    plain = re.sub(r"[^\w]+", " ", title.lower()).strip()
+    words = plain(title)
     address = re.sub(r"^https?://(www\.)?", "", url or "").split("#")[0].split("?")[0].rstrip("/")
-    return {k for k in (f"t:{plain}" if plain else "", f"u:{address}" if "/" in address else "") if k}
+    return {k for k in (f"t:{words}" if words else "", f"u:{address}" if "/" in address else "") if k}
 
 
 def each_once(items: Iterable[NewsItem], since: datetime, now: datetime,
               known: Iterable[str] = ()) -> list[NewsItem]:
     """Stories of the period, newest first, without repeats.
 
-    `known` are the keys of the stories the last report printed. A story without
-    any date is left out: nobody could say whether it belongs to this period.
+    `known` are the keys of the stories the last report printed and of older headlines (seen.py).
+    A story without any date is left out: nobody could say whether it belongs to this period.
     """
     met, kept = set(known), []
     for item in items:
@@ -509,17 +514,22 @@ def _try_again(calls: dict, read: set[str], log: Log) -> None:
 
 def beats(end: date, log: Log) -> list[Beat]:
     """The last results of the memory makers. Articles often leave out by how much they beat the estimates, and that
-    figure decides “EPS miss / beat narrows”."""
-    span = {"from": (end - timedelta(days=QUARTER)).isoformat(), "to": end.isoformat()}
+    figure decides “EPS miss / beat narrows”. The revenue shows which figures in the news are from an older quarter."""
+    span = {"from": (end - timedelta(days=QUARTER)).isoformat(), "to": (end + timedelta(days=QUARTER)).isoformat()}
 
     def fetch() -> list[Beat]:
         out = []
         for ticker, name in REPORTING.items():
             answer = finnhub._get("calendar/earnings", {"symbol": ticker, **span})
-            found = [Beat(name, date.fromisoformat(e["date"]), float(e["epsActual"]), float(e["epsEstimate"]))
-                     for e in (answer or {}).get("earningsCalendar") or []
-                     if e.get("date") and e.get("epsActual") is not None and (e.get("epsEstimate") or 0) > 0]
-            out += sorted(found, key=lambda b: b.day)[-1:]
+            rows = sorted((e for e in (answer or {}).get("earningsCalendar") or [] if e.get("date")),
+                          key=lambda e: e["date"])
+            told = [e for e in rows if e["date"] <= end.isoformat() and e.get("epsActual") is not None
+                    and (e.get("epsEstimate") or 0) > 0]
+            coming = [e for e in rows if e["date"] > end.isoformat()]
+            for e in told[-1:]:
+                out.append(Beat(name, date.fromisoformat(e["date"]), float(e["epsActual"]), float(e["epsEstimate"]),
+                                e.get("revenueActual"), e.get("revenueEstimate"),
+                                coming[0].get("revenueEstimate") if coming else None))
         return out
     return log.attempt("results against estimates (Finnhub)", fetch, [])
 
@@ -577,12 +587,14 @@ def collect(period: Period, since: datetime, now: datetime, log: Log,
     if benchmark is None:
         log.missing("S&P 500 for the tape alarm")
 
-    begin = since - OVERLAP
+    begin, known = since - OVERLAP, set(known)
     found = direct_feeds(hours_since(begin, now), log)
     stories, answered = google(begin, now, log, sleep)
     everything = [*found, *saved, *stories]
     kept = each_once(everything, begin, now, known)
-    logger.info(f"news: {len(everything)} found, {len(kept)} different ones of the period")
+    old = {headline(i)[0] for i in each_once(everything, begin, now) if known & keys(headline(i)[0], i.url)}
+    logger.info(f"news: {len(everything)} found, {len(kept)} different ones of the period, {len(old)} known from before"
+                + "".join(f"\n  known: {title}" for title in sorted(old)))
     missing = not_ready(closes, answered, period)
     if missing and now < period.opens + PATIENCE:
         raise NotYet(missing)

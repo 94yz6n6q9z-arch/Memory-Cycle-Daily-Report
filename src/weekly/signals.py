@@ -8,7 +8,7 @@ what the report says.
 from __future__ import annotations
 
 import logging
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date, timedelta
 from types import SimpleNamespace
 from typing import Optional
@@ -129,8 +129,7 @@ def judge(period: Period, before: Before, harvest: Harvest, stories: list[Story]
     remember(store, signals, moves, period)
     return Outcome(
         signals=in_order(signals), moves=moves,
-        notes={i: Note(before.carry.notes.get(i, ""), verdicts[i].held)
-               if i in verdicts and (verdicts[i].held or not verdicts[i].asked) else f.note for i, f in found.items()},
+        notes={i: _note(f.note, verdicts.get(i), before.carry.notes.get(i, "")) for i, f in found.items()},
         decided={m.id: found[m.id].decided_by for m in moves if found[m.id].decided_by},
         dram=picture, scores=scores, phase_days=phase_days, phase=phase,
         alarm_days=alarm_days, alarm=alarm, captive=ratio)
@@ -176,6 +175,13 @@ def _read(verdict: ask.Verdict, period: Period) -> Found:
     note = Note(" ".join(sentences), verdict.change, verdict.rests)
     reason = verdict.change or verdict.summary
     return Found([Step(day, verdict.status, reason, verdict.reversal)], note=note, decided_by=item)
+
+
+def _note(note: Note, verdict: Optional[ask.Verdict], old: str) -> Note:
+    """`old`: the last assessment. It stays if nothing new was read or a change did not hold."""
+    if verdict and (verdict.held or not verdict.asked):
+        return Note(old, verdict.held)
+    return replace(note, file=old) if verdict else note
 
 
 def _measured(found: Found, change: Optional[float], line: str, price: Contract, period: Period) -> None:

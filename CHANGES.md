@@ -53,7 +53,18 @@ refused all the same, the question is asked again without it.
 (13) MIRAE ASSET — since 23 December its page answers visitors from abroad only
 on Korean working days from 7:30 to 18:00. The weekday saver now reads its notes
 in these hours, every day, and the report takes them from there.
-- Tests: +90. Failing set identical to the known one.
+(14) OLD STORIES — websites publish an old story again under a new date, and the
+search takes it for new: in the fifth preview Micron's outlook of June came back
+as news of 27 December, and two more like it. state/weekly/seen.tsv keeps the
+headlines read so far with their first day (src/weekly/seen.py). One from before
+the period is left out. The list starts with the 1,758 stories the daily brief had
+used. The writer also gets the last results of Micron and SK Hynix (Finnhub), so
+that figures of an older quarter stand out.
+(15) WHERE WE STAND — the writer saw only this week's assessment and wrote its news
+twice. It now also gets the older note, on which the status often rests. A line
+that repeats that text is a fault. The second reader has to copy a proof for every
+claim. “Dec 18–28” is no longer read as two figures.
+- Tests: +108. Failing set identical to the known one.
 
 # v3.48.0 (2026-12-28) — weekly report, not switched on
 

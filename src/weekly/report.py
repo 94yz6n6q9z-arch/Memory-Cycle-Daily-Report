@@ -71,7 +71,8 @@ def build(period: Period, before: Before, harvest: Harvest, outcome: Outcome, fo
         news=news, analysts=_analysts(harvest, before, period), scores=outcome.scores,
         cut_status=analysts.by_stock(harvest.actions, period.end),
         largest=analysts.weightiest(harvest.actions, period.end, most=1),
-        captive=outcome.captive, events=_events(harvest, period), phase_next=_phase_next(harvest, outcome, period.end))
+        captive=outcome.captive, events=_events(harvest, period), phase_next=_phase_next(harvest, outcome, period.end),
+        results=readings.results(harvest.beats))
 
 
 def carry(period: Period, before: Before, harvest: Harvest, outcome: Outcome) -> Carry:
@@ -212,7 +213,8 @@ def _second_reading(report: Report, words: Words, given: str, proven: str, meter
     faults = check.problems(report, words, given, proven)
     question = {"custom_id": "second", "params": editor.request(report, words, given, [str(p) for p in faults])}
     try:
-        words = check.tidy(report, editor.corrected(report, words, text_of(meter.ask("writing", [question])["second"])))
+        answer = text_of(meter.ask("writing", [question])["second"])
+        words = check.tidy(report, editor.corrected(report, words, answer, given))
     except ValueError as error:                 # the check by code still holds
         logger.warning(f"second reading: {error}")
         log.say("The second reading of the texts brought no usable answer.")

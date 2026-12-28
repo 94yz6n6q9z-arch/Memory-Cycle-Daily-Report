@@ -74,9 +74,29 @@ def test_figures_may_be_rounded_but_not_invented(december):
         assert one(december[0], text, given=given), text
 
 
+def test_a_line_that_only_repeats_where_the_signal_stands_is_a_fault(december):
+    stand = Said("Samsung and SK Hynix extended contracts to 7 years, locking volume through 2033.")
+
+    def faults(line):
+        words = Words("", [], stands={"t2_ltas_signed": stand}, lines={"t2_ltas_signed": Said(line)})
+        return [(p.what, p.drop) for p in problems(december[0], words, line + stand.text) if p.place == "lines/t2_ltas_signed"]
+    assert faults("SK Hynix extended its contracts to 7 years.") == [("tells the same as the text under “stands”", False)]
+    assert faults("Three large cloud companies ask SK Hynix for lower prices.") == faults("") == []
+
+
 def test_figures_are_read_with_their_unit():
     assert figures("$1.5bn, ₩4,200,000 and 3%") == [1.5, 1.5e9, 4_200_000, 3]
     assert unknown("On 2026-12-28, 28 Dec and Dec 27 it was 31.5%, in 2027 the 12 will see 77.", []) == ["31.5", "77"]
+    assert figures("Up to 1,178,000 won, 28, 29 or 3,5") == [1_178_000, 28, 29, 3, 5]
+
+
+@pytest.mark.parametrize("text, left", [
+    ("TrendForce (Dec 18–28, 2026)", []), ("Dec 22, 26, 28", []), ("22 and 26 Dec", []), ("18-28 December", []),
+    ("On Dec 18, 28% more", ["28"]), ("On Dec 28, 70,000 units", ["70,000"]), ("Sep 30 million", ["30million"]),
+    ("In May 45 plants", ["45"])])
+def test_days_and_spans_of_days_are_no_figures(text, left):
+    """Fifth preview: a reason fell out of an assessment, because “28,” in “Dec 18–28, 2026” stood in no source."""
+    assert unknown(text, []) == left
 
 
 def test_a_figure_of_this_week_comes_from_its_news_and_not_from_an_assessment(december):

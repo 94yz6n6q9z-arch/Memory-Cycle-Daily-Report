@@ -2,8 +2,9 @@
 
 The writer has all the facts and still says more than they do now and then. In the fourth preview (28 December 2026) one
 private author on Seeking Alpha became “two sell-side downgrades”, with a reason that no source gave. Code finds a wrong
-figure, not a wrong claim. So the large model reads the texts again, claim by claim, and corrects them. It takes the place
-of a second version of the whole text, which was as likely to bring new mistakes.
+figure, not a wrong claim. So the large model reads the texts again and corrects them. For each claim it has to copy the
+words that prove it: asked only for a verdict, it let “fell 4% on the news” pass, where the source said “despite” (fifth
+preview). It takes the place of a second version of the whole text, which was as likely to bring new mistakes.
 """
 from __future__ import annotations
 
@@ -17,11 +18,11 @@ import json_repair
 from src.config import SONNET_MODEL
 from src.weekly.layout import day_text
 from src.weekly.model import Report
-from src.weekly.words import Said, Words
+from src.weekly.words import Said, Words, plain
 
 logger = logging.getLogger(__name__)
 
-MAX_TOKENS = 6000
+MAX_TOKENS = 10000
 RIGHT, CHANGED, DROP = "right", "changed", "drop"
 
 RULES = """You are the second reader of a weekly report on the memory chip cycle, before it goes to one private investor. \
@@ -30,22 +31,32 @@ of a first reader. The writer sometimes says more than the sources do: it adds a
 author into a broker, counts one event twice, puts the figure of one article beside the number of another, or tells a \
 possibility as a fact.
 
-Go through every text claim by claim: who, what, how much, when, why.
+Take every text apart into its claims: who, what, how much, when, why. For each one copy the words that prove it.
 
 What proves a claim
 - The news items the text names. They are listed below it.
-- What the program has printed: PERIOD, SIGNALS THAT CHANGED, the figures "printed beside it", PRICES, DRAM, ANALYST MOVES \
-and COMING EVENTS.
-- An assessment proves nothing about this week. Only a text under "stands" may rest on the assessment of its signal.
+- What the program has printed: PERIOD, SIGNALS THAT CHANGED, the figures "printed beside it", PRICES, DRAM, LAST RESULTS, \
+ANALYST MOVES and COMING EVENTS.
+- An assessment and a note "on file before" prove nothing about this week. Only a text under "stands" may rest on them.
 - If another news item of the material says it, the claim stays and that item is named as well or instead.
+- The proof says the same as the claim. "Falls 4% despite the new product" is no proof for "fell 4% on the news".
 
 What is wrong
-- A claim that nothing proves, above all a cause, a motive or a judgement such as "confirms", "despite" or "as evidence of".
-- A downgrade, a new target or another call of an analyst without the name of the firm. Authors on Seeking Alpha, The Motley \
-Fool and similar sites are private persons, and an article about such a call is no second one.
+- A claim that nothing proves, above all a cause, a motive or a judgement such as "confirms", "consistent with", "despite" \
+or "as evidence of".
+- An old story as news. The date of an item is the day it was published, and websites print old stories again under a new \
+date. A result or an outlook of a company that does not fit LAST RESULTS is from an older quarter.
+- A downgrade, a new target or another call of an analyst without the name of the firm. The website that reports a call is \
+not the firm, authors on Seeking Alpha, The Motley Fool and similar sites are private persons, and an article about a call \
+is no second one. Take such a call out and keep the rest of the text.
 - Two articles about one event told as two events.
 - "could", "may", "reportedly" or a question in the source, but a plain fact in the text.
-- Under "stands": the limit from "on when" in place of the figure that was measured or forecast, or a word on this week.
+- A move of a share price after the day of the prices (see PERIOD) without its date.
+- A second figure for what the program prints beside the text, such as another P/E.
+- Under "stands": the limit from "on when" in place of the figure that was measured or forecast, a word on this week, or a \
+story of this week although the fact the status rests on is "on file before". For a partially fired signal also no word on \
+what fired it.
+- Under "lines": what "stands" says of the same signal already. Say what else the week brought, or drop the line.
 - What <faults> lists. The program has found these. "has no text" means that a text is missing: write it.
 
 How to correct
@@ -57,17 +68,26 @@ next and news. No today, yesterday, tomorrow, overnight or daily. No source, lin
 
 Answer with one entry per text, in the order given, and one for each missing text:
 - place: as given, for example lines/t4_layoffs
-- unproven: the words that nothing proves, copied from the text, else empty
-- verdict: right, changed or drop
+- claims: each claim of the text in a few words, with its proof: 3 to 15 words copied letter by letter from an item or the \
+material. If nothing proves it, the proof is empty
+- verdict: right, changed or drop. A text with an empty proof is not right
 - text: the whole new text if changed, else empty
 - news: the numbers of the items the new text rests on if changed, else empty"""
 
+
+
+def _object(**fields: dict) -> dict:
+    return {"type": "object", "properties": fields, "required": list(fields), "additionalProperties": False}
+
+
+def _list(of: dict) -> dict:
+    return {"type": "array", "items": of}
+
+
 TEXT = {"type": "string"}
-FIELDS = {"place": TEXT, "unproven": TEXT, "verdict": {"type": "string", "enum": [RIGHT, CHANGED, DROP]}, "text": TEXT,
-          "news": {"type": "array", "items": {"type": "integer"}}}
-FORM = {"type": "object", "additionalProperties": False, "required": ["texts"], "properties": {"texts": {
-    "type": "array", "items": {"type": "object", "additionalProperties": False, "required": list(FIELDS),
-                               "properties": FIELDS}}}}
+FORM = _object(texts=_list(_object(
+    place=TEXT, claims=_list(_object(claim=TEXT, proof=TEXT)), verdict={"type": "string", "enum": [RIGHT, CHANGED, DROP]},
+    text=TEXT, news=_list({"type": "integer"}))))
 
 
 def places(words: Words) -> dict[str, Said]:
@@ -94,29 +114,31 @@ def request(report: Report, words: Words, given: str, faults: list[str]) -> dict
         "output_config": {"format": {"type": "json_schema", "schema": FORM}}}
 
 
-def corrected(report: Report, words: Words, answer: str) -> Words:
-    """The words with the corrections. Raises ValueError if the answer is none."""
+def corrected(report: Report, words: Words, answer: str, given: str = "") -> Words:
+    """The words with the corrections. Raises ValueError if the answer is none. `given`: what the proofs come from."""
     try:
         raw = json.loads(answer)
     except ValueError:                  # cut off at the end: the corrections before that still count
         raw = json_repair.loads(answer)
     if not isinstance(raw, dict) or not isinstance(raw.get("texts"), list):
         raise ValueError(f"no usable answer: {answer[:200]!r}")
-    texts, signals = places(words), {s.id for s in report.signals}
-    for entry in raw["texts"]:
+    texts, signals, source = places(words), {s.id for s in report.signals}, plain(given)
+    for entry in filter(lambda e: isinstance(e, dict), raw["texts"]):
         place, verdict = str(entry.get("place") or "").strip("[] "), entry.get("verdict")
         part, _, name = place.partition("/")
         if place not in texts and not (part in ("moves", "stands", "lines") and name in signals and verdict == CHANGED):
             continue
         old, text = texts.get(place, Said("")), str(entry.get("text") or "").strip()
+        loose = [str(c.get("claim")) for c in entry.get("claims") or [] if isinstance(c, dict)
+                 and not (plain(str(c.get("proof") or "")) or "—") in source]
         if verdict == CHANGED and text:
             news = [] if part in ("headline", "stands") else [int(n) for n in entry.get("news") or []]
             texts[place] = Said(text, list(dict.fromkeys(news)))
         elif verdict == DROP:
             texts[place] = Said("")
-        if texts.get(place) not in (None, old):
-            logger.info(f"second reading, {place}: “{old.text}” → “{texts[place].text}” "
-                        f"(unproven: “{entry.get('unproven') or '—'}”)")
+        if loose or texts.get(place) not in (None, old):
+            logger.info(f"second reading, {place}: “{old.text}” → “{texts.get(place, old).text}” "
+                        f"(without proof: {'; '.join(loose) or 'nothing'})")
 
     def part_of(part: str) -> dict[str, Said]:
         return {place.partition("/")[2]: s for place, s in texts.items() if place.startswith(f"{part}/")}
