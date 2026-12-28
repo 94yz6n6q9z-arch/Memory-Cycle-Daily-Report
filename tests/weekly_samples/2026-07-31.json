@@ -6,31 +6,7 @@
  },
  "signals": [
   {
-   "id": "t1_spot_decline",
-   "status": "Not fired",
-   "before": "Not fired",
-   "since": null,
-   "reading": "Weekly average ±0.0% from its 12-week high, contract growth about +50% per quarter",
-   "near": ""
-  },
-  {
-   "id": "t1_lead_times",
-   "status": "Not fired",
-   "before": "Not fired",
-   "since": null,
-   "reading": "",
-   "near": ""
-  },
-  {
-   "id": "t1_price_cuts_no_demand",
-   "status": "Fired",
-   "before": "Fired",
-   "since": null,
-   "reading": "",
-   "near": ""
-  },
-  {
-   "id": "t1_oem_inventory",
+   "id": "t1_demand_destruction",
    "status": "Fired",
    "before": "Fired",
    "since": null,
@@ -46,7 +22,39 @@
    "near": ""
   },
   {
-   "id": "t1_demand_destruction",
+   "id": "t1_lead_times",
+   "status": "Not fired",
+   "before": "Not fired",
+   "since": null,
+   "reading": "",
+   "near": ""
+  },
+  {
+   "id": "t1_oem_inventory",
+   "status": "Fired",
+   "before": "Fired",
+   "since": null,
+   "reading": "",
+   "near": ""
+  },
+  {
+   "id": "t1_price_cuts_no_demand",
+   "status": "Fired",
+   "before": "Fired",
+   "since": null,
+   "reading": "",
+   "near": ""
+  },
+  {
+   "id": "t1_spot_decline",
+   "status": "Not fired",
+   "before": "Not fired",
+   "since": null,
+   "reading": "Weekly average ±0.0% from its 12-week high, contract growth about +50% per quarter",
+   "near": ""
+  },
+  {
+   "id": "t2_capex_parabolic",
    "status": "Fired",
    "before": "Fired",
    "since": null,
@@ -62,7 +70,15 @@
    "near": ""
   },
   {
-   "id": "t2_capex_parabolic",
+   "id": "t2_hyperscaler_capex_revenue",
+   "status": "Fired",
+   "before": "Fired",
+   "since": null,
+   "reading": "90% of operating cash flow over two quarters (Amazon 121%, Alphabet 96%, Meta 77%, Microsoft 65%)",
+   "near": ""
+  },
+  {
+   "id": "t2_insider_sales",
    "status": "Fired",
    "before": "Fired",
    "since": null,
@@ -78,27 +94,11 @@
    "near": ""
   },
   {
-   "id": "t2_insider_sales",
-   "status": "Fired",
-   "before": "Fired",
-   "since": null,
-   "reading": "",
-   "near": ""
-  },
-  {
    "id": "t2_pe_compressed",
    "status": "Fired",
    "before": "Fired",
    "since": "2026-07-23",
    "reading": "P/E on next year's profit: SK Hynix 4.6, Samsung 4.5, Micron 5.3 (figures of 29 Jul)",
-   "near": ""
-  },
-  {
-   "id": "t2_hyperscaler_capex_revenue",
-   "status": "Fired",
-   "before": "Fired",
-   "since": null,
-   "reading": "90% of operating cash flow over two quarters (Amazon 121%, Alphabet 96%, Meta 77%, Microsoft 65%)",
    "near": ""
   },
   {
@@ -110,30 +110,6 @@
    "near": ""
   },
   {
-   "id": "t3_contract_decline",
-   "status": "Not fired",
-   "before": "Not fired",
-   "since": null,
-   "reading": "",
-   "near": ""
-  },
-  {
-   "id": "t3_supplier_inventory_rebuild",
-   "status": "Not fired",
-   "before": "Not fired",
-   "since": null,
-   "reading": "",
-   "near": ""
-  },
-  {
-   "id": "t3_relative_strength",
-   "status": "Fired",
-   "before": "Not fired",
-   "since": "2026-07-30",
-   "reading": "Against the S&P 500 over 5 and 20 days: SK Hynix −3.4 and −33.0 points, Micron −11.7 and −15.7 points",
-   "near": ""
-  },
-  {
    "id": "t3_capex_plateau",
    "status": "Not fired",
    "before": null,
@@ -142,7 +118,7 @@
    "near": ""
   },
   {
-   "id": "t3_wfe_orders_crack",
+   "id": "t3_contract_decline",
    "status": "Not fired",
    "before": "Not fired",
    "since": null,
@@ -158,7 +134,15 @@
    "near": ""
   },
   {
-   "id": "t4_yoy_asp_negative",
+   "id": "t3_relative_strength",
+   "status": "Fired",
+   "before": "Not fired",
+   "since": "2026-07-30",
+   "reading": "Against the S&P 500 over 5 and 20 days: SK Hynix −3.4 and −33.0 points, Micron −11.7 and −15.7 points",
+   "near": ""
+  },
+  {
+   "id": "t3_supplier_inventory_rebuild",
    "status": "Not fired",
    "before": "Not fired",
    "since": null,
@@ -166,7 +150,7 @@
    "near": ""
   },
   {
-   "id": "t4_guidance_cuts",
+   "id": "t3_wfe_orders_crack",
    "status": "Not fired",
    "before": "Not fired",
    "since": null,
@@ -182,10 +166,26 @@
    "near": ""
   },
   {
+   "id": "t4_guidance_cuts",
+   "status": "Not fired",
+   "before": "Not fired",
+   "since": null,
+   "reading": "",
+   "near": ""
+  },
+  {
    "id": "t4_layoffs",
    "status": "Not fired",
    "before": "Not fired",
    "since": "2026-07-24",
+   "reading": "",
+   "near": ""
+  },
+  {
+   "id": "t4_yoy_asp_negative",
+   "status": "Not fired",
+   "before": "Not fired",
+   "since": null,
    "reading": "",
    "near": ""
   },

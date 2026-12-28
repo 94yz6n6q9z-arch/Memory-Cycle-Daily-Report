@@ -329,7 +329,7 @@ def test_sources_are_counted_and_only_problems_listed():
              Source("SEDaily", "korean_press", "warn", 0, 5200, "0 items"), Source("Finnhub", "finance", "fail", 0, 90, "HTTP 503")]
     last = text(layout.page(replace(report, sources=found, health=[], cost_usd=0.47, cost_month=1.9), words, IMAGES)
                 .split("id='section-7'")[1])
-    assert "4 sources queried for this report · QUIET 1 OK 1 WARN 1 FAIL 1" in last
+    assert "4 sources queried for this report · OK 1 WARN 1 FAIL 1 QUIET 1" in last
     assert "Finnhub" in last and "HTTP 503" in last and "SEDaily" in last and "TrendForce FAIL" not in last
     assert "Naver OK" not in last and "Naver QUIET" not in last
     assert "AI cost: this report $0.47 · weekly reports of the last 30 days $1.90." in last

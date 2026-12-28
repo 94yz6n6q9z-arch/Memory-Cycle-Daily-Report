@@ -39,7 +39,8 @@ SHAPES = ((2, True, True), (1, True, True), (0, True, True), (0, False, True), (
 ON = -EPS_SCORING_THRESHOLDS["rolling_30d_fire_threshold"]              # points of cuts in 30 days
 EARLY = -EPS_SCORING_THRESHOLDS["rolling_7d_early_warning"]             # points of cuts in 7 days
 STRENGTH = {"red": -10.0, "yellow": -5.0}               # points behind the S&P 500
-HEALTH = ("quiet", "skipped", "ok", "warn", "fail")
+HEALTH = ("ok", "warn", "fail", "quiet", "skipped")
+KINDS = ("edgar", "rss", "google_news", "scraper", "yfinance", "fmp", "llm")        # of sources, in this order
 MEANINGS = {"ok": "reached and returned items", "warn": "reached, but nothing where items were expected",
             "quiet": "reached, and nothing is normal here", "fail": "not reached or not readable",
             "skipped": "not asked, for example without a key"}
@@ -770,8 +771,8 @@ class Page:
                             if n or kind in ("ok", "warn", "fail"))
             out.append(f"<div class='validation-summary'><strong>{len(r.sources)} sources queried for this report · "
                        f"</strong>{pills}</div>")
-        rows, last = [], None
-        for s in sorted(listed, key=lambda s: (s.kind, HEALTH.index(s.health) * -1, s.name)):
+        rows, last, kinds = [], None, [*KINDS, *(s.kind for s in r.sources)]
+        for s in sorted(listed, key=lambda s: (kinds.index(s.kind), s.health == "warn", s.name)):
             if s.kind != last:
                 rows.append(group(_SOURCE_TYPE_LABELS.get(s.kind, s.kind), 5))
                 last = s.kind

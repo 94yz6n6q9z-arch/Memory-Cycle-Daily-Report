@@ -156,8 +156,8 @@ TIER_NAMES = {
     4: "Downturn confirmed",
 }
 WATCH_ONLY = SECTION_4_ONLY_INDICATORS
-ORDER = [i.id for i in INDICATORS if i.id not in WATCH_ONLY] + \
-        [i.id for i in INDICATORS if i.id in WATCH_ONLY]
+# Rows and cards stand as in the daily email: by id, the three that are only watched last.
+ORDER = sorted(i.id for i in INDICATORS if i.id not in WATCH_ONLY) + [CAPTIVE, RIVALS, LISTING]
 
 # As in the daily email: the names it prints, its short labels, and the eight
 # deep dives in their fixed order. NAME is for the middle of a sentence, without
@@ -167,4 +167,4 @@ TITLE = {i.id: i.name for i in INDICATORS} | {
     RIVALS: "Competitor dynamics"}
 NAME = {i: title.partition(" — ")[0] for i, title in TITLE.items()}
 LABEL = {i.id: i.short_label for i in INDICATORS}
-DEEP = [*TOP_5_INDICATORS, CAPTIVE, RIVALS, LISTING]
+DEEP = [i for i in ORDER if i in TOP_5_INDICATORS or i in WATCH_ONLY]
