@@ -5,10 +5,11 @@ from pathlib import Path
 import pytest
 
 from src.weekly import store
-from src.weekly.check import figures, problems, without
+from src.weekly.catalog import DRAM, LABEL, RIVALS
+from src.weekly.check import LIMITS, figures, problems, without
 from src.weekly.model import FIRED, PARTIAL, Move
-from src.weekly.words import Card, Said, Theme
-from src.weekly.writer import material
+from src.weekly.words import Said, Words
+from src.weekly.writer import material, wanted
 
 SAMPLES = Path(__file__).parent / "weekly_samples"
 
@@ -28,14 +29,11 @@ def july():
 def found(report, **changes):
     """Problems of a text that consists of these parts only."""
     given = changes.pop("given", "")
-    empty = dict(headline="", changed=[], matters=[], same=[], moves={}, cards={}, chance_reason="", themes=[],
-                 analysts="", next=[])
-    from src.weekly.words import Words
-    words = Words(**{**empty, **changes})
+    words = Words(**{"headline": "", "points": [], **changes})
     return [p.what for p in problems(report, words, given) if p.drop]
 
 
-def one(report, text, place="changed", news=(), given=""):
+def one(report, text, place="points", news=(), given=""):
     return found(report, given=given, **{place: [Said(text, list(news))]})
 
 
@@ -79,18 +77,12 @@ def test_figures_are_read_with_their_unit():
     assert figures("$1.5bn, ₩4,200,000 and 3%") == [1.5, 1.5e9, 4_200_000, 3]
 
 
-def test_a_chance_must_belong_to_its_scenario(december):
-    report = december[0]
-    assert one(report, "The bear case stands at 29%.") == []
-    assert one(report, "The bear case stands at 21%.")                  # that is the bull case
-    assert one(report, "The bull case expects a low 50% under the high.") == []
-
-
 def test_status_words_must_fit(december, july):
     report = december[0]
-    assert found(report, moves={}, cards={"t1_spot_decline": Card(Said("It stays partially fired."), Said(""))}) == []
-    assert found(report, cards={"t1_spot_decline": Card(Said("It is fully fired."), Said(""))}) == ["status “fired” does not fit"]
-    assert one(report, "“Profit estimates cut” is not fired.")          # named, and wrong
+    assert found(report, lines={DRAM: Said("It stays partially fired.")}) == []
+    assert found(report, lines={DRAM: Said("It is fully fired.")}) == ["status “fired” does not fit"]
+    assert one(report, f"“{LABEL['t2_eps_revisions']}” is not fired.")          # named, and wrong
+    assert one(report, "Contracts: this one is not fired.")                     # of whom? better left out
     move, = [m for m in july[0].last_moves if m.id == "t2_eps_revisions"]
     said = Said(f"It moved from {move.before.lower()} to {move.after.lower()}.")
     assert found(july[0], moves={move.id: said}) == []
@@ -101,51 +93,52 @@ def test_no_signal_changed_only_if_that_is_true(december, july):
     assert one(july[0], "No signal changed.") == ["says that no signal changed"]
     undone = replace(december[0], moves=[Move("t1_spot_decline", PARTIAL, FIRED, december[0].period.end, undone=True)])
     assert one(undone, "No signal changed for good.") == []
-    watched = replace(december[0], moves=[Move("t1_competitor_dynamics", FIRED, PARTIAL, december[0].period.end)])
+    watched = replace(december[0], moves=[Move(RIVALS, FIRED, PARTIAL, december[0].period.end)])
     assert one(watched, "No signal changed, but the rivals look weaker.") == []       # an indicator, not a signal
 
 
 def test_length_is_a_reason_to_ask_again_but_not_to_drop(december):
+    report, _ = december
+    text = lambda place, more=0: Said("word " * (LIMITS[place] + more))
+    of = lambda more: Words(
+        headline=text("headline", more).text, points=[text("points", more)], next=text("next", more), news=[text("news", more)],
+        moves={"t4_layoffs": text("moves", more)}, lines={"t4_layoffs": text("lines", more), DRAM: text("cards", more)})
+    long = lambda more: [(p.place, p.what, p.drop) for p in problems(report, of(more), "") if "longer" in p.what]
+    assert long(0) == [] and long(1) == [
+        ("headline", "longer than 25 words", False), ("next", "longer than 38 words", False),
+        ("points", "longer than 35 words", False), ("news", "longer than 26 words", False),
+        ("moves/t4_layoffs", "longer than 44 words", False), ("lines/t4_layoffs", "longer than 21 words", False),
+        (f"lines/{DRAM}", "longer than 38 words", False)]
+
+
+def test_every_signal_with_news_needs_an_entry(december):
+    """An empty text is an answer too: nothing worth saying. No entry at all is a gap."""
     report, words = december
-    long = replace(words, headline="word " * 31, next=[Said("Results come.")] * 5)
-    kept = [p for p in problems(report, long, "") if p.place in ("headline", "next")]
-    assert [p.what for p in kept] == ["longer than 30 words", "more than 4 sentences"] and not any(p.drop for p in kept)
+    asked = [s.id for s in report.signals if wanted(report, s) == "line"][:2]
+    lines = lambda text: {i: s for i, s in words.lines.items() if i not in asked} | text
+    gaps = lambda text: [p for p in problems(report, replace(words, lines=lines(text)), "") if p.what.startswith("no entry for")]
+    missing, = gaps({})
+    assert missing.what == f"no entry for: {LABEL[asked[0]]}; {LABEL[asked[1]]}" and not missing.drop
+    assert gaps({i: Said("") for i in asked}) == []
 
 
-def test_the_summary_has_at_most_eight_sentences(december):
-    report, words = december
-    many = [Said("One thing. Another thing. A third thing, 3.5% lower. ₩2.8 million is the target.")] * 2
-    kept = [p for p in problems(report, replace(words, headline="All calm.", changed=many, matters=[], same=[]), "")
-            if "sentences" in p.what]
-    assert [(p.what, p.drop) for p in kept] == [("headline, changed, matters and same are 9 sentences, at most 8 fit", False)]
-    fine = replace(words, headline="All calm.", changed=many[:1], matters=[Said("So what.")], same=[])
-    assert not [p for p in problems(report, fine, "") if "sentences" in p.what]
-
-
-def test_the_summary_has_at_most_250_words(december):
-    report, words = december
-    of = lambda n: replace(words, headline="word " * 10, changed=[Said("word " * 40)] * 3, matters=[Said("word " * 40)] * 2,
-                           same=[Said("word " * n)])
-    said = lambda n: [(p.what, p.drop) for p in problems(report, of(n), "") if "have" in p.what]
-    assert said(40) == [] and said(41) == [("headline, changed, matters and same have 251 words, at most 250 fit", False)]
-
-
-def test_every_signal_needs_an_entry(december):
-    report, words = december
-    cards = {i: card for i, card in words.cards.items() if i not in ("t1_lead_times", "t4_layoffs")}
-    missing, = [p for p in problems(report, replace(words, cards=cards), "") if p.what.startswith("no entry for")]
-    assert missing.what.count(";") == 1 and not missing.drop
+def test_every_change_needs_a_text(july):
+    report, words = july
+    first = report.last_moves[0].id
+    gap, = [p for p in problems(report, replace(words, moves={i: s for i, s in words.moves.items() if i != first}), "")
+            if p.what == "no text for this change"]
+    assert gap.place == f"moves/{first}" and not gap.drop
 
 
 def test_only_the_bad_sentences_are_removed(december):
     report, words = december
-    bad = replace(words, changed=[*words.changed, Said("Prices fell 77% today.")], headline="Nothing new overnight.",
-                  themes=[*words.themes, Theme("Prices", [Said("Spot fell overnight.")])],
-                  cards={**words.cards, "t9_unknown": Card(Said("x"), Said(""))})
+    bad = replace(words, points=[*words.points, Said("Prices fell 77% today.")], headline="Nothing new overnight.",
+                  news=[*words.news, Said("Spot fell overnight.")], next=Said("Results come today."),
+                  lines={**words.lines, "t9_unknown": Said("x"), "t4_layoffs": Said("Nothing overnight.", [1])})
     given = material(report, {}) + " ".join(s.text for _, s in words.sentences())
     kept = without(bad, problems(report, bad, given))
-    assert kept.changed == words.changed and kept.headline == "" and kept.themes == words.themes
-    assert kept.cards == words.cards
+    assert kept.points == words.points and kept.headline == "" == kept.next.text and kept.news == words.news
+    assert kept.lines == {**words.lines, "t4_layoffs": Said("", [1])}       # the page then shows the title of the story
 
 
 @pytest.mark.parametrize("name", ["2026-12-25", "2026-07-31"])

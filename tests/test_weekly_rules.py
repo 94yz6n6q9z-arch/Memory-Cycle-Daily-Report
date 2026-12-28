@@ -4,6 +4,7 @@ from datetime import date
 import pytest
 
 from src.weekly import analysts, readings
+from src.weekly.catalog import CUTS_EARLY, CUTS_ON, ONE_CUT
 from src.weekly.changes import Step, moves
 from src.weekly.model import FIRED, NOT_FIRED, PARTIAL, Dram
 from weekly_world import D, action
@@ -75,6 +76,15 @@ def test_the_three_ways_to_a_status():
     assert analysts.judge([action("2027-01-05", -10.0, -4.0)], DAY).status == NOT_FIRED
 
 
+def test_each_stock_has_the_status_of_the_same_rule():
+    """The table of section 5b and the signal once disagreed: every stock "Not fired", the signal "Partially fired"."""
+    notes = [action("2026-12-20", -12.0, -6.0), action("2027-01-04", -8.0, -16.0, ticker="MU", new=300)]
+    assert analysts.by_stock(notes, DAY) == {"SK Hynix": PARTIAL, "Micron": FIRED, "Samsung": NOT_FIRED}
+    assert analysts.judge(notes, DAY).status == FIRED
+    week = [action("2027-01-04", -6.0, -5.5), action("2027-01-06", -6.0, -5.5, broker="UBS")]
+    assert analysts.by_stock(week, DAY)["SK Hynix"] == PARTIAL and (CUTS_ON, CUTS_EARLY, ONE_CUT) == (15, 10, 10)
+
+
 def test_an_old_cut_drops_out_on_its_own_day():
     steps = analysts.steps([action("2026-12-05", -12.0, -6.0)], D("2027-01-01"), DAY)
     assert [s.day.day for s in steps if s.status == PARTIAL] == [2, 3, 4]
@@ -119,39 +129,36 @@ def dram(**changes):
                           contract_age_days=20, cell=(1, 4), cell_before=(1, 4)), **changes})
 
 
-def test_dram_names_the_next_level_when_it_is_close():
-    reading, near = readings.dram_price(dram())
-    assert reading == "Weekly average −17.5% from its 12-week high, contract growth about +58% per quarter"
-    assert near == "“Fired” at a weekly average of $48.00, now $49.50"
-    assert readings.dram_price(dram(fall=-14.9, average=51.06))[1] == ""
-    assert readings.dram_price(dram(cell=(4, 1), fall=0.0))[1] == ""        # already at the highest status
+def test_dram_names_the_price_of_the_next_status():
+    assert readings.dram_price(dram()) == (
+        "Fires fully when the weekly spot average falls below $48.00, now $49.50 (−17.5% from its 12-week high)")
+    assert readings.dram_price(dram(cell=(1, 1), fall=0.0, average=60.0)).startswith("Fires partly when the weekly")
+    assert readings.dram_price(dram(cell=(4, 1), fall=0.0)) == (            # already at the highest status
+        "Weekly spot average ±0.0% from its 12-week high, contracts about +58% a quarter")
 
 
-@pytest.mark.parametrize("mean, status, near", [
-    (90.0, FIRED, ""), (52.0, FIRED, "only partly on under 50%"), (48.0, PARTIAL, "on above 50%"),
-    (45.0, PARTIAL, ""), (42.0, PARTIAL, "off under 40%"), (38.0, NOT_FIRED, "partly on above 40%"), (30.0, NOT_FIRED, "")])
-def test_cash_flow_names_the_next_limit(mean, status, near):
-    reading, found = readings.cash_flow(mean, {"Amazon": 176.0, "Microsoft": 66.0}, status)
-    assert found == near and reading.endswith("(Amazon 176%, Microsoft 66%)")
-
-
-def test_points_and_price_earnings():
+def test_each_computed_line_names_its_limit():
     scores = {"SK Hynix": (-13.0, 8.0), "Micron": (0.0, 20.0)}
-    assert readings.estimates(scores, PARTIAL) == (
-        "Points of analyst cuts in 30 days: SK Hynix 13.0, Micron 0.0", "SK Hynix at 13.0 points of cuts, on above 15")
-    assert readings.estimates({"SK Hynix": (-20.0, 0.0)}, FIRED)[1] == ""
+    points = "Analyst cuts in 30 days: SK Hynix 13.0, Micron 0.0 points; fires above 15"
+    assert readings.estimates(scores, Step(DAY, NOT_FIRED, "Nothing")) == points
+    half_way = Step(DAY, PARTIAL, "Mirae Asset cut its SK Hynix target by 12% on 20 Dec")
+    assert readings.estimates(scores, half_way) == f"{half_way.reason}. {points}"      # what decides comes first
+    assert readings.cash_flow(114.6) == (
+        "The four large cloud companies spend 115% of their operating cash flow; fires above 50%")
     values = {"SK Hynix": 5.2, "Micron": 9.5}
-    assert readings.price_earnings(values, None, NOT_FIRED)[1] == "SK Hynix at 5.2, on under 5"
-    assert readings.price_earnings(values, D("2026-12-25"), NOT_FIRED)[0].endswith("(figures of 25 Dec)")
+    assert readings.price_earnings(values, None) == (
+        "P/E on next year's profit: SK Hynix 5.2 (fires below 5), Micron 9.5 (fires below 8)")
+    assert readings.price_earnings(values, D("2026-12-25")).endswith("(figures of 25 Dec)")
 
 
 def test_strength_and_rivals():
     gaps = {"SK Hynix": (-8.0, -14.0), "Micron": (3.0, 1.0)}
-    reading, near = readings.strength(gaps, PARTIAL)
-    assert "SK Hynix −8.0 and −14.0 points" in reading and near.startswith("SK Hynix: on at 10 points behind")
-    assert readings.strength(gaps, FIRED, 2)[1] == "" and "3 of 5 calm" in readings.strength(gaps, FIRED, 3)[1]
-    reading, near = readings.competitors({"CXMT": 8.0, "Samsung": 0.5, "Micron": 0.0}, NOT_FIRED)
-    assert reading == "Rivals would cost SK Hynix about 8.5% of its profit (CXMT 8.0)" and near == "partly on at 10%"
+    assert readings.strength(gaps, PARTIAL) == ("Against the S&P 500 over 5 and 20 days: SK Hynix −8.0 and −14.0, "
+                                                "Micron +3.0 and +1.0 points; fires below −10 in both")
+    assert readings.strength(gaps, FIRED, 2).endswith("points; ends after 5 calm sessions in a row, now 2")
+    assert readings.competitors({"CXMT": 8.0, "Samsung": 0.5, "Micron": 0.0}) == (
+        "Rivals would cost SK Hynix about 8.5% of its profit (CXMT 8.0, Samsung 0.5); fires above 20%")
+    assert readings.competitors({"CXMT": 0.0}) == "Rivals would cost SK Hynix about 0.0% of its profit; fires above 20%"
 
 
 def test_spending_plans_in_words():
@@ -161,7 +168,9 @@ def test_spending_plans_in_words():
     assert said["Alphabet"] == "Alphabet raised its plan: $195–205B for CY2026 after $180B (call of 28 Oct)."
     assert said["Amazon"].startswith("Amazon held its plan: $220B for CY2026")
     assert said["Meta"] == "Meta gave no figure."
-    assert readings.levelling_off(["Amazon", "Meta"], PARTIAL)[1] == "one more of the four turns it on"
+    assert readings.levelling_off(["Amazon", "Meta"]) == (
+        "2 of 4 cloud companies hold or cut their spending plans: Amazon and Meta; fires at 3")
+    assert readings.levelling_off([]) == "None of 4 cloud companies hold or cut their spending plans; fires at 3"
 
 
 def test_reasons_for_alarm_and_phase():
@@ -169,7 +178,7 @@ def test_reasons_for_alarm_and_phase():
              "trend_break": {"fired": True, "ma50": 2_100_400.0},
              "shock": {"fired": True, "worst_day": "2026-07-27", "worst_ret_pct": -14.0}}
     assert readings.alarm_reason(parts) == (
-        "SK Hynix is 41.1% below its high of 22 Jun, it closed under a falling 50-day average (₩2,100,000), "
+        "SK Hynix is 41.1% below its high of 22 Jun, it closed under a falling 50-day average, "
         "and it lost 14.0% on 27 Jul alone.")
     assert readings.alarm_reason({}) == ""
     for way, words in (("A", "both for 5 days or more"), ("B", "A Tier 4 signal and at least 3 Tier 2"), ("C", "45 days old")):
@@ -178,8 +187,10 @@ def test_reasons_for_alarm_and_phase():
 
 
 def test_the_way_into_and_out_of_phase_5():
-    assert readings.phase_step(5, 1, 1_178_000, 1_486_000) == [
-        "Phase 5 ends when SK Hynix makes a new 90-day high (₩1,486,000, 26.1% above the last close) on two trading "
-        "days while fewer than 2 Tier 3 signals are fully fired (now 1)."]
-    first, second = readings.phase_step(4, 2, 1_718_000, 2_919_000, 38, True, D("2026-07-28"))
-    assert "now −41.1%" in first and first.endswith("Both are true since 28 Jul.") and "now 38" in second
+    assert readings.phase_step(5, 1, 1_178_000, 1_486_000) == (
+        "Phase 5 ends when SK Hynix closes at a new 90-day high (above ₩1,486,000) on two days while fewer than "
+        "2 Tier 3 signals are fully fired (now 1).")
+    before = readings.phase_step(4, 2, 1_718_000, 2_919_000, 38, True)
+    assert before.startswith("Phase 5 begins when 2 Tier 3 signals are fully fired (now 2) and SK Hynix is ")
+    for part in ("below its 90-day high (now −41.1%), both for", "is fully fired (now yes)", "days old (now 38)."):
+        assert part in before

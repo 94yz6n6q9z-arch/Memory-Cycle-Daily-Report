@@ -8,11 +8,12 @@ from __future__ import annotations
 
 import re
 from collections import Counter
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 
-from src.weekly.catalog import CATALOG
-from src.weekly.model import CASES, Report
+from src.weekly.catalog import CATALOG, DEEP, LABEL
+from src.weekly.model import Report
 from src.weekly.words import Said, Words
+from src.weekly.writer import wanted
 
 DAY_WORDS = re.compile(r"\b(today|yesterday|tomorrow|tonight|overnight|daily|this morning|"
                        r"(?:last|past) 24 hours|24h)\b", re.I)
@@ -25,14 +26,11 @@ NOTHING = re.compile(r"\bno (?:signal|status)\w*(?: status)? (?:has |have )?(?:c
 PHASE = re.compile(r"\bphase (\d)\b", re.I)
 MONTH = r"(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*"
 ALARM = re.compile(rf"\balarm\b[^.;]{{0,30}}?\b([0-3])\b(?![.,]?\d| ?%| {MONTH}| (?:sessions?|days?|weeks?)\b)", re.I)
-CHANCE = re.compile(r"\b(base|bull|bear)\b[^.;%]{0,40}?(\d+(?:\.\d+)?) ?%", re.I)
 
-# Longest text per place, in words. The page has to stay readable on a phone.
-LIMITS = {"headline": 30, "changed": 45, "matters": 45, "same": 45, "moves": 80, "cards": 60,
-          "chance_reason": 70, "themes": 45, "analysts": 60, "next": 40}
-MOST = {"changed": 3, "matters": 2, "same": 2, "next": 4}
-SUMMARY, SUMMARY_WORDS = 8, 250     # sentences and words of the paragraph on top: headline, changed, matters, same
-STOP = re.compile(r"[.!?][”\"]?\s+(?=[A-Z“\"₩$\d])")
+# Longest text per place, in words. A little more than the writer is told: a few words too many are not worth
+# a second try. "cards": the lines of the signals that have a card in section 4.
+LIMITS = {"headline": 25, "points": 35, "next": 38, "moves": 44, "lines": 21, "cards": 38, "news": 26}
+POINTS, NEWS = 4, 5                 # as many of them are shown
 UNITS = {"k": 1e3, "thousand": 1e3, "m": 1e6, "mn": 1e6, "million": 1e6, "b": 1e9, "bn": 1e9,
          "billion": 1e9, "t": 1e12, "tn": 1e12, "trillion": 1e12}
 FIGURE = re.compile(r"(?<![\w.])(\d[\d,]*(?:\.\d+)?)\s?(k|mn?|bn?|tn?|thousand|million|billion|trillion)?\b", re.I)
@@ -47,18 +45,13 @@ class Problem:
 
 
 def problems(report: Report, words: Words, given: str) -> list[Problem]:
-    """`given` is the text the writer worked from; every figure must be in it.
-
-    The chances are the writer's own proposal. They count once code has settled
-    them, so a sentence with a chance that was corrected fails.
-    """
-    out, known = [], {n.number for n in report.news}
-    pool = figures(given) + [float(s.chance) for s in report.scenarios]
+    """`given` is the text the writer worked from; every figure must be in it."""
+    out, known, pool = [], {n.number for n in report.news}, figures(given)
     for place, said in words.sentences():
         def add(what: str, drop: bool = True) -> None:
             out.append(Problem(place, said.text, what, drop))
 
-        text, kind = said.text, place.split("/")[0]
+        text = said.text
         for n in said.news:
             if n not in known:
                 add(f"news number {n} does not exist")
@@ -75,62 +68,45 @@ def problems(report: Report, words: Words, given: str) -> list[Problem]:
         for hit in ALARM.finditer(text):
             if int(hit[1]) not in (report.alarm_level, report.alarm_before):
                 add(f"wrong tape alarm: {hit[0]}")
-        for hit in CHANCE.finditer(text):
-            if not _case_fits(report, hit[1].lower(), float(hit[2])):
-                add(f"figure does not belong to this scenario: “{hit[0]}”")
         for what in _statuses(report, place, text):
             add(what)
         for shown in _unknown(text, pool):
             add(f"figure that was not in the material: {shown}")
-        if len(text.split()) > LIMITS[kind]:
-            add(f"longer than {LIMITS[kind]} words", drop=False)
-    for place, most in MOST.items():
-        if len(getattr(words, place)) > most:
-            out.append(Problem(place, "", f"more than {most} sentences", drop=False))
-    top = [words.headline, *(said.text for said in (*words.changed, *words.matters, *words.same))]
-    count = sum(1 + len(STOP.findall(text)) for text in top if text)
-    if count > SUMMARY:
-        out.append(Problem("changed", "", f"headline, changed, matters and same are {count} sentences, "
-                                          f"at most {SUMMARY} fit", drop=False))
-    length = sum(len(text.split()) for text in top)
-    if length > SUMMARY_WORDS:
-        out.append(Problem("changed", "", f"headline, changed, matters and same have {length} words, "
-                                          f"at most {SUMMARY_WORDS} fit", drop=False))
+        longest = _limit(place)
+        if len(text.split()) > longest:
+            add(f"longer than {longest} words", drop=False)
     for move in report.last_moves:
         if move.id not in words.moves:
             out.append(Problem(f"moves/{move.id}", "", "no text for this change", drop=False))
-    missing = [CATALOG[s.id].name for s in report.signals if s.id not in words.cards]
+    missing = [s.name for s in report.signals if wanted(report, s) == "line" and s.id not in words.lines]
     if missing:
-        out.append(Problem("cards", "", f"no entry for: {'; '.join(missing)}", drop=False))
-    for signal_id in [*words.moves, *words.cards]:
+        out.append(Problem("lines", "", f"no entry for: {'; '.join(missing)}", drop=False))
+    for signal_id in [*words.moves, *words.lines]:
         if signal_id not in CATALOG:
-            out.append(Problem("cards", "", f"unknown signal {signal_id}"))
+            out.append(Problem("lines", "", f"unknown signal {signal_id}"))
     return out
 
 
-def without(words: Words, found: list[Problem]) -> Words:
-    """The same words without the sentences that failed."""
-    bad = {(p.place, p.text) for p in found if p.drop}
+def _limit(place: str) -> int:
+    kind, _, signal_id = place.partition("/")
+    return LIMITS["cards" if kind == "lines" and signal_id in DEEP else kind]
 
-    def keep(place: str, items: list[Said]) -> list[Said]:
-        return [s for s in items if (place, s.text) not in bad]
+
+def without(words: Words, found: list[Problem]) -> Words:
+    """The same words without the sentences that failed. Of a line its sources stay, so the page can name the story."""
+    bad = {(p.place, p.text) for p in found if p.drop}
 
     def clean(place: str, said: Said) -> Said:
         return Said("") if (place, said.text) in bad else said
 
-    themes = [replace(t, items=keep("themes", t.items)) for t in words.themes
-              if ("themes", t.title) not in bad]
+    def keep(place: str) -> list[Said]:
+        return [s for s in getattr(words, place) if (place, s.text) not in bad]
+
     return Words(
-        headline=clean("headline", Said(words.headline)).text,
-        changed=keep("changed", words.changed), matters=keep("matters", words.matters),
-        same=keep("same", words.same),
+        headline=clean("headline", Said(words.headline)).text, points=keep("points"), next=clean("next", words.next),
         moves={i: s for i, s in words.moves.items() if i in CATALOG and (f"moves/{i}", s.text) not in bad},
-        cards={i: replace(c, stand=clean(f"cards/{i}", c.stand), week=clean(f"cards/{i}", c.week))
-               for i, c in words.cards.items() if i in CATALOG},
-        chance_reason=clean("chance_reason", Said(words.chance_reason)).text,
-        themes=[t for t in themes if t.items],
-        analysts=clean("analysts", Said(words.analysts)).text,
-        next=keep("next", words.next))
+        lines={i: Said("", s.news) if (f"lines/{i}", s.text) in bad else s for i, s in words.lines.items()
+               if i in CATALOG}, news=keep("news"))
 
 
 # --------------------------------------------------------------- single rules
@@ -141,22 +117,16 @@ def _statuses(report: Report, place: str, text: str) -> list[str]:
     if not said:
         return []
     kind, _, own = place.partition("/")
-    if kind in ("moves", "cards"):
+    if kind in ("moves", "lines"):
         about = [own]
     else:
-        about = [i for i, entry in CATALOG.items() if entry.name.lower() in text.lower()]
+        about = [i for i, name in LABEL.items() if name.lower() in text.lower()]
     allowed = Counter()
     for signal in report.signals:
         if signal.id in about:
             allowed.update({signal.status.lower(), (signal.before or signal.status).lower()})
             allowed.update(m.after.lower() for m in report.moves if m.id == signal.id)
     return [f"status “{word}” does not fit" for word in said if not allowed[word]]
-
-
-def _case_fits(report: Report, case: str, value: float) -> bool:
-    scenario = next(s for s in report.scenarios if s.case == case)
-    fitting = [scenario.chance, scenario.chance_before, abs(scenario.from_here), abs(scenario.from_high)]
-    return any(v is not None and abs(value - v) <= 0.51 for v in fitting)
 
 
 def figures(text: str) -> list[float]:

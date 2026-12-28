@@ -6,7 +6,7 @@ import pytest
 
 import weekly_world as world
 from src.analysis import capex_ledger
-from src.state import load_indicator_evidence_store
+from src.state import IndicatorEvidence, load_indicator_evidence_store, save_indicator_evidence_store
 from src.weekly import signals, stories
 from src.weekly.collect import Log
 from src.weekly.cost import Meter
@@ -33,13 +33,26 @@ def status(outcome, signal_id):
 def test_a_quiet_week_changes_nothing_and_asks_little():
     ai = world.AI(topics={"contract": ["t2_ltas_signed"]})
     out = judge(ai)
-    assert out.moves == [] and len(out.signals) == 26
+    assert out.moves == [] and len(out.signals) == 25
     assert {s.id: s.status for s in out.signals} == world.before().statuses
     assert all(s.since == D("2026-10-01") for s in out.signals)
     assert ai.kinds().count("signal") == 1                  # only the signal with new evidence
     assert out.notes["t2_ltas_signed"].stand.startswith("Assessment of t2_ltas_signed.")
     assert out.notes["t1_lead_times"].stand == "Lead times stay long."      # the last assessment stands
     assert out.phase_days[-1]["phase"] == 5 and out.alarm["level"] == 3
+
+
+def test_nothing_is_asked_or_computed_about_the_us_listing(folder):
+    """The shares trade in New York since July 2026. The entry of the daily report stays as it is."""
+    store = load_indicator_evidence_store()
+    store[world.LISTING] = IndicatorEvidence(world.LISTING, FIRED, "2026-07-10", "2026-12-31")
+    save_indicator_evidence_store(store)
+    ai = world.AI(events={"HBM output": {"adr_signals": {"insider_sale_event": {"insider": "A"}}}})
+    out = judge(ai)
+    assert world.LISTING not in {s.id for s in out.signals} and out.moves == []
+    entry = load_indicator_evidence_store()[world.LISTING]
+    assert (entry.current_status, entry.last_updated) == (FIRED, "2026-12-31")
+    assert not any(world.LISTING in text for kind, text in ai.asked if kind == "signal")
 
 
 def test_a_change_needs_two_readings_and_is_dated_by_the_story_behind_it():
@@ -73,7 +86,7 @@ def test_price_rules_move_on_their_own_day_and_reach_the_phase():
     out = judge(closes=closes(Micron=crash))
     move, = [m for m in out.moves if m.id == "t3_relative_strength"]
     assert move.after == FIRED and move.day == D("2027-01-05") and "Micron" in move.reason
-    assert out.notes["t3_relative_strength"].stand == "" and "Micron" in status(out, move.id).reading
+    assert "Micron" in status(out, move.id).reading
 
 
 def test_a_dram_day_that_came_and_went_is_kept_as_undone():
@@ -99,7 +112,7 @@ def test_missing_values_never_switch_a_signal(folder):
     before.carry.pe, before.carry.pe_day = {"SK Hynix": 2.2, "Micron": 3.7, "Samsung": 2.4}, WEEK.after
     out = judge(before=before, log=log, pe={"Micron": 9.5}, cash={"Microsoft": 10.0}, actions=[])
     assert out.moves == []
-    assert "SK Hynix 2.2, Micron 9.5" in status(out, "t2_pe_compressed").reading
+    assert "SK Hynix 2.2 (fires below 5), Micron 9.5 (" in status(out, "t2_pe_compressed").reading
     assert "figures of 1 Jan" in status(out, "t2_pe_compressed").reading
     assert status(out, "t2_hyperscaler_capex_revenue").reading == ""
     assert log.down == ["cash flow of the cloud companies"]
@@ -165,93 +178,19 @@ def test_a_rival_event_of_the_week_counts_in_the_same_report():
     assert move.reason.startswith("Rivals would cost SK Hynix about") and "CXMT" in move.reason
 
 
-def test_the_listing_is_judged_after_all_others(monkeypatch):
-    seen = {}
-
-    def late(tier_assessments, dhcr_snapshot):
-        seen.update({a.id: a.current_status for a in tier_assessments}, score=dhcr_snapshot["position_score"])
-        return True
-    monkeypatch.setattr(signals, "cycle_phase_4_late_from_indicators", late)
-    ai = world.AI(topics={"supply contract": ["t4_capex_slashed"]}, opinions={"t4_capex_slashed": {
-        "fired_status": FIRED, "deciding": 1, "evidence_for_change_vs_yesterday": "New."}})
-    judge(ai)
-    assert seen["t4_capex_slashed"] == FIRED and seen["t1_competitor_dynamics"] == NOT_FIRED and seen["score"] == 52
-
-
-def test_the_rival_parts_say_what_they_rest_on_and_how_old_it_is():
-    def part(summary, **state):
-        return {"current_state": state, "evidence_log": [{"date": "2026-05-22", "summary": summary}]}
-    state = {
-        "sub_7a_cxmt": part("DRAM share ~5%, DDR5 share ~2%.", cxmt_ddr5_share_pct=2.0, cxmt_oem_mainstream_wins=["HP"]),
-        "sub_7b_samsung_hbm4": part("SK Hynix 70%, Samsung ~28-30%, margin 34%.", sk_hynix_hbm4_nvidia_share_pct=70,
-                                    samsung_hbm4_nvidia_share_pct=28),
-        "sub_7c_micron": part("18% of HBM.", micron_total_hbm_share_pct=18, micron_hbm_share_growth_source="samsung"),
-        "sub_7d_hbf": {"current_state": {"hbf_hot_tier_substitution_events": []}}}
-    assert signals.rival_facts(state) == {
-        "7A": "about 2% of all DDR5 (May 2026); large device makers have begun to use its DRAM",
-        "7B": "NVIDIA's HBM4: SK Hynix 70%, Samsung 28% (May 2026)",
-        "7C": "about 18% of all HBM (May 2026), won from Samsung", "7D": "has not replaced HBM anywhere so far"}
-    state["sub_7b_samsung_hbm4"]["current_state"]["samsung_hbm4_nvidia_share_pct"] = 34.5
-    assert signals.rival_facts(state)["7B"] == "NVIDIA's HBM4: SK Hynix 70%, Samsung 34.5%"      # came with the news
-    assert signals.rival_facts({}) == {"7D": "has not replaced HBM anywhere so far"}
-
-
-def test_the_listing_parts_have_no_event_ahead_once_the_shares_trade():
-    statuses = {"8A": PARTIAL, "8B": NOT_FIRED, "8C": "Pre-event", "8D": "Pre-event"}
-    state = {"sub_8a_f1_filing": {"current_state": {"f1_filed": True, "f1_filing_date": "2026-06-24 10:04:51+00:00"}},
-             "sub_8b_roadshow_demand": {"current_state": {"demand_classification": "strong"}}}
-    ahead, done = (signals.listing_parts(statuses, state, trades) for trades in (False, True))
-    assert [p.status for p in ahead] == [PARTIAL, NOT_FIRED, "Pre-event", "Pre-event"]
-    assert [p.status for p in done] == [PARTIAL, NOT_FIRED, "No figure", NOT_FIRED]
-    assert [p.fact for p in done] == ["filed on 24 Jun 2026", "demand was strong", "discount to the Korean price not known", ""]
-    state["sub_8c_pricing_day"] = {"current_state": {"pricing_discount_pct": 4.5}}
-    assert signals.listing_parts(statuses, state, True)[2].fact == "sold 4.5% below the Korean price"
-
-
-def test_insider_sales_are_those_of_sk_hynix_in_the_last_90_days(folder):
-    """The saved list of 26 December: a purchase in July and two sales at Micron made the part partially fired."""
-    old = [{"insider": "Chairman", "role": "SK Group Chairman", "usd_m": 3.41, "date": "2026-07-31"},
-           {"insider": "Micron EVP", "role": "Executive Vice President", "usd_m": 14.01, "date": "2026-12-21"}]
-    state = lambda *sales: {signals.SALES: {"current_status": PARTIAL, "current_state": {
-        "insider_sales_in_window": [*old, *sales], "insider_sales_total_usd_m_in_window": 17.42}}}
-    show = lambda state: signals.listing_parts({"8D": state[signals.SALES]["current_status"]}, state, True)
-    before = state()
-    part, = show(signals.recent_sales(before, D("2027-01-08")))
-    assert (part.status, part.fact) == (NOT_FIRED, "") and before == state()
-    sale = {"insider": "Kim", "role": "CFO of SK hynix", "usd_m": 12, "date": "2026-10-10T00:00:00Z"}
-    part, = show(signals.recent_sales(state(sale), D("2027-01-08")))
-    assert (part.status, part.fact) == (PARTIAL, "$12.0M in 90 days")
-    assert show(signals.recent_sales(state(sale), D("2027-01-09")))[0].status == NOT_FIRED       # 91 days
-    assert signals.recent_sales({}, D("2027-01-08"))[signals.SALES]["current_status"] == "Pre-event"
-
-
-def test_the_length_of_context_is_kept_by_the_week_and_compared_with_a_quarter_ago(folder):
-    file = folder / signals.CONTEXT
-    entry = lambda day, tokens: {"date": day, "operative_context_tokens": tokens, "band": "C2"}
-    first = [entry("2025-06-01", 9), entry("2026-10-01", 44_000), entry("2026-10-12", 45_000), entry("2026-12-30", 48_000)]
-    file.write_text(json.dumps({"typical_context_tokens": {"x": 1}, "operative_context_history": first}), encoding="utf-8")
-    captive = status(judge(), "t1_decode_hbm_captive_ratio") and judge().captive
-    assert (captive.context_before, captive.context_since) == (45_000, D("2026-10-12"))         # 88 days, not 99
-    saved = json.loads(file.read_text(encoding="utf-8"))
-    assert saved["typical_context_tokens"] == {"x": 1}
-    assert [h["date"] for h in saved["operative_context_history"]] == [        # one entry a week, 18 months are kept
-        "2026-10-01", "2026-10-12", "2026-12-30", "2027-01-08"]
-    file.write_text("no json", encoding="utf-8")
-    assert judge().captive.context_before == 0
-    assert signals.quarter_ago([entry("2027-01-01", 1), entry("2027-01-08", 2)]) is None
+def test_the_writer_learns_what_each_rival_does():
+    note = judge().notes["t1_competitor_dynamics"].stand
+    assert [part.split(":")[0] for part in note.split("; ")][:2] == ["CXMT", "Samsung"]
+    assert all(f"{name}: " in note for name in signals.MAKERS.values())
 
 
 def test_the_real_captive_ratio_takes_these_arguments(monkeypatch):
     from src.analysis.dhcr import compute_dhcr_snapshot
     monkeypatch.setattr(signals, "compute_dhcr_snapshot", compute_dhcr_snapshot)
-    found = signals._captive_ratio("falling", 50, WEEK)
-    captive = found.details
+    found, captive = signals._captive_ratio("falling", 50, WEEK)
     assert 0 <= captive.score <= 100 and found.steps[0].status in (FIRED, PARTIAL, NOT_FIRED)
-    assert found.line[0].startswith(f"{captive.score} of 100") and captive.before == 50
-    assert all(1 <= n <= 5 for n in captive.cell) and captive.context > 1000 and captive.memory > 0 and captive.model
-    notes = compute_dhcr_snapshot(extraction_log_signals=[]).substitution_risk_notes
-    assert captive.trend in ("rising", "flat", "falling") and len(captive.others) == len(notes) > 0     # each one is understood
-    assert all(note.startswith(f"{name}: estimated {share} AI") for (name, share), note in zip(captive.others, notes))
+    assert found.line == f"{captive.score} of 100, last report 50" and captive.before == 50
+    assert all(1 <= n <= 5 for n in captive.cell) and found.note.stand
 
 
 def test_the_alarm_and_the_phase_are_replayed_from_the_last_session():

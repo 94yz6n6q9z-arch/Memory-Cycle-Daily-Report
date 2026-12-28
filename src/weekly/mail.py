@@ -28,14 +28,9 @@ def recipients(trial: bool) -> str:
     return ", ".join(address for _, address in getaddresses([re.sub(r"[;\s]*[;\n]\s*", ", ", EMAIL_TO)]) if address)
 
 
-def pictures(report: Report) -> dict[str, bytes]:
-    return {name: draw(report) for name, draw in charts.CHARTS.items()
-            if report.captive or name not in ("captive", "spectrum")}
-
-
 def message(report: Report, words: Words, trial: bool = False) -> EmailMessage:
     """The pictures are attached and shown by their id: Gmail shows no pictures that are written into the page."""
-    drawn = pictures(report)
+    drawn = charts.drawn(report)
     page = layout.page(report, words, {name: f"cid:{name}" for name in drawn})
     if len(page.encode()) > layout.LARGEST:
         logger.warning(f"the page has {len(page.encode())} bytes, Gmail may cut it off")
@@ -73,16 +68,17 @@ def send(mail: EmailMessage) -> None:
 class _Text(HTMLParser):
     """Headings, paragraphs and table rows of the page, one per line.
 
-    A table that turns into blocks on a phone does so here as well: one line per
-    cell, with its label. What only a phone shows a second time is left out.
+    What only a phone shows a second time is left out, and so are the heads of the
+    tables that turn into blocks on a phone.
     """
-    BREAKS = {"p", "div", "h1", "h2", "h3", "li", "tr", "table", "br"}
+    BREAKS = {"h2": "\n\n", "li": "- ", "td": "  ", "th": "  "} | dict.fromkeys(("p", "div", "h1", "h3", "ul", "table", "br"), "\n")
+    ENDS = {"p", "div", "h1", "h2", "h3", "li", "tr", "table"}
 
     def __init__(self) -> None:
         super().__init__()
         self.parts: list[str] = []
-        self.open: list[tuple[str, bool, bool]] = []        # tag, hidden, label
-        self.blocks: list[bool] = []                        # per open table: one line per cell?
+        self.open: list[tuple[str, bool]] = []              # tag, hidden
+        self.block = False                                  # inside a table that turns into blocks?
 
     @property
     def hidden(self) -> bool:
@@ -91,25 +87,17 @@ class _Text(HTMLParser):
     def handle_starttag(self, tag, attrs):
         kinds = (dict(attrs).get("class") or "").split()
         if tag == "table":
-            self.blocks.append("st" in kinds)
-        block = bool(self.blocks) and self.blocks[-1]
-        hidden = self.hidden or tag in ("title", "style") or "ph" in kinds or (tag == "thead" and block)
-        self.open.append((tag, hidden, "lbl" in kinds))
+            self.block = "st" in kinds
+        hidden = self.hidden or tag in ("title", "style") or "ph" in kinds or (tag == "thead" and self.block)
+        self.open.append((tag, hidden))
         if not hidden:
-            self.parts.append({"h2": "\n\n", "td": "\n" if block else "  ", "th": "  "}.get(
-                tag, "\n" * (tag in self.BREAKS)))
+            self.parts.append(self.BREAKS.get(tag, ""))
 
     def handle_endtag(self, tag):
         shown = not self.hidden
-        while self.open:
-            name, hidden, is_label = self.open.pop()
-            if is_label and not hidden:
-                self.parts.append(": ")
-            if name == tag:
-                break
-        if tag == "table":
-            self.blocks.pop()
-        self.parts.append("\n" * (tag in self.BREAKS and tag != "br" and shown))
+        while self.open and self.open.pop()[0] != tag:
+            pass
+        self.parts.append("\n" * (tag in self.ENDS and shown))
 
     def handle_data(self, data):
         if not self.hidden:

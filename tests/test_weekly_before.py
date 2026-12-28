@@ -39,10 +39,10 @@ def test_the_next_report_starts_where_the_last_one_ended(tmp_path, monkeypatch):
     got = before.last(WEEK.end)
     assert got.end == WEEK.end and got.statuses == {s.id: s.status for s in page.signals}
     assert got.statuses["t4_capex_slashed"] == FIRED and got.since["t4_capex_slashed"] == D("2027-01-07")
-    assert got.chances == {s.case: s.chance for s in page.scenarios} and got.windows["base"] == ("Q3 2027", "Q4 2027")
     assert (got.phase, got.alarm, got.alarm_since) == (5, 3, D("2026-07-31")) and got.carry == outcome_carry
-    assert got.scores == page.scores and got.analysts == page.analysts and got.dram == page.dram
-    assert got.known and "Buyers of memory chips are waiting." in got.brief
+    assert got.analysts == page.analysts and got.dram == page.dram and got.known
+    assert got.brief == ("Memory prices fell a little further. Demand: buyers of memory chips are waiting. "
+                         "Cycle: the decline goes on.")
 
 
 def test_an_assessment_without_news_keeps_its_date(tmp_path, monkeypatch):
@@ -72,15 +72,17 @@ def history(tmp_path):
     git("init", "-q", "-b", "main")
     (tmp_path / "state").mkdir()
 
-    def run(day, **statuses):
-        files = {"prior_state": world.daily_state(day, **statuses), "dhcr_state": {"current": {"status": NOT_FIRED, "position_score": 52}},
+    def run(day, without=None, **statuses):
+        state = world.daily_state(day, **statuses)
+        state["indicator_assessments"] = [a for a in state["indicator_assessments"] if a["id"] != without]
+        files = {"prior_state": state, "dhcr_state": {"current": {"status": NOT_FIRED, "position_score": 52}},
                  "phase_state": {"current_phase": 5, "phase_5_detected_date_iso": "2026-08-08"},
                  "tcb_state": {"level": 3, "level_since": "2026-07-31", "last_verdict": {"last_date": "2026-12-18"}}}
         for name, content in files.items():
             (tmp_path / "state" / f"{name}.json").write_text(json.dumps(content))
         git("add", "-A", day=day)
         git("commit", "-q", "-m", day, day=day)
-    run("2026-12-01", t2_ltas_signed=FIRED)
+    run("2026-12-01", t2_ltas_signed=FIRED, without="t3_capex_plateau")
     run("2026-12-15", t2_ltas_signed=FIRED, t1_spot_decline=PARTIAL)
     run("2026-12-19", t2_ltas_signed=FIRED, t1_spot_decline=PARTIAL, t4_layoffs=PARTIAL)
     run("2026-12-21", t2_ltas_signed=FIRED, t1_spot_decline=FIRED)
@@ -89,12 +91,12 @@ def history(tmp_path):
 
 def test_the_first_weekly_report_compares_itself_with_the_daily_one(history, tmp_path):
     got = before.last(D("2026-12-18"), folder=tmp_path / "none", repo=history)
-    assert got.end == D("2026-12-18") and set(got.statuses) == set(CATALOG)
+    assert got.end == D("2026-12-18") and set(got.statuses) == set(CATALOG) and world.LISTING not in got.since
     # The report of Saturday the 19th was the one on Friday's session. The one of the 21st came later.
     assert got.statuses["t1_spot_decline"] == PARTIAL and got.since["t1_spot_decline"] == D("2026-12-15")
     assert got.since["t4_layoffs"] == D("2026-12-19")
     assert got.since["t2_ltas_signed"] is None              # older than the records
-    assert got.chances == {"base": 50, "bull": 21, "bear": 29}
+    assert got.since["t3_capex_plateau"] is None            # new on the 15th, so nothing had changed on that day
     assert got.carry.collected_at == datetime(2026, 12, 19, 14, 0, 0, 123456, tzinfo=timezone.utc)
     assert got.carry.alarm == {"level": 3, "level_since": "2026-07-31", "through": "2026-12-18"}
     assert got.carry.phase["through"] == "2026-12-18" and got.carry.captive == 52

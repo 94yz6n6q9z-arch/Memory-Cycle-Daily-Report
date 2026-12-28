@@ -13,7 +13,7 @@ import types
 import typing
 from datetime import date, datetime
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 from src.weekly.model import Carry, Report
 from src.weekly.records import FOLDER

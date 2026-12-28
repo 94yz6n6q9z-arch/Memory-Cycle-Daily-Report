@@ -109,9 +109,10 @@ def test_a_phase_change_seen_once_before_the_switch_is_confirmed_after_it(folder
     assert turned == [change] and load_phase_state()["phase_5_detected_date_iso"] == change.isoformat()
 
 
-def test_statuses_and_chances_are_those_of_the_weekly_report(tmp_path, monkeypatch):
+def test_statuses_are_those_of_the_weekly_report(tmp_path, monkeypatch):
     page, _ = world.finished(tmp_path, monkeypatch)
-    Path(handover.DAILY).write_text(json.dumps(world.daily_state("2026-12-31", t4_layoffs=FIRED)))
+    first = world.daily_state("2026-12-31", t4_layoffs=FIRED)
+    Path(handover.DAILY).write_text(json.dumps(first))
     through = WEEK.end.isoformat()
     carry = Carry(NOW, {"level": 3, "level_since": "2026-07-31", "through": through},
                   {"current_phase": 5, "phase_5_detected_date_iso": "2026-08-08", "through": through},
@@ -120,18 +121,19 @@ def test_statuses_and_chances_are_those_of_the_weekly_report(tmp_path, monkeypat
 
     last = fast_tier.load_prior_state()
     cards = {c["id"]: c for c in last["indicator_assessments"]}
+    listing = cards.pop(world.LISTING)
+    assert listing == next(c for c in first["indicator_assessments"] if c["id"] == world.LISTING)
     assert {i: c["current_status"] for i, c in cards.items()} == {
         s.id: s.status for s in page.signals if s.id != CAPTIVE}            # the daily keeps that one apart
     assert cards["t4_capex_slashed"]["current_status"] == FIRED and cards["t4_layoffs"]["current_status"] != FIRED
     assert cards["t2_ltas_signed"]["where_we_stand"] == "Assessment of Fri 8 Jan 2027: Contracts hold."
-    assert cards["t2_ltas_signed"]["name"] == "Name of t2_ltas_signed" and "Old." not in json.dumps(last)
+    assert cards["t2_ltas_signed"]["name"] == "Name of t2_ltas_signed"
 
     summary = last["executive_summary"]
+    assert "Old." not in json.dumps([summary, *cards.values()])             # no sentence of the old daily report
     assert (summary["current_phase"], summary["current_phase_label"], summary["new_triggers_today"]) == (5, "Decline", [])
-    for s in page.scenarios:
-        case = summary[f"{s.case}_case"]
-        assert (case["probability_pct"], case["peak_window_start"], case["peak_window_end"]) == (s.chance, *s.window)
-        assert case["return_to_peak_pct"] == pytest.approx(min(0, s.from_here)) and case["peak_months_away"] != 1.0
+    for case in ("base_case", "bull_case", "bear_case"):                    # the next daily run writes them anew
+        assert summary[case] == first["executive_summary"][case]
     assert last["saved_at_iso"] == NOW.isoformat()
     on, partly, of = page.tier_count(4)
     assert summary["tier_status_summary"].endswith(f"T4: {on}/{of} fired ({partly} partial)")

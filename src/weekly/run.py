@@ -27,7 +27,8 @@ import anthropic
 from src import config
 from src.analysis import digester
 from src.weekly import before as last_report
-from src.weekly import collect, dram, handover, layout, mail, records, repo, report, saver, signals, stories, store
+from src.weekly import (charts, collect, dram, handover, layout, mail, records, repo, report, saver, signals, stories,
+                        store)
 from src.weekly.collect import Log, NotYet
 from src.weekly.cost import LimitReached, Meter, is_outage
 from src.weekly.model import Carry, Report
@@ -163,7 +164,7 @@ def deliver(key: str, trial: bool) -> str:
 def page_with_charts(page: Report, words: Words) -> str:
     """The page with its charts inside, to open in a browser."""
     return layout.page(page, words, {name: "data:image/png;base64," + base64.b64encode(png).decode()
-                                     for name, png in mail.pictures(page).items()})
+                                     for name, png in charts.drawn(page).items()})
 
 
 def save_day(trial: bool) -> None:

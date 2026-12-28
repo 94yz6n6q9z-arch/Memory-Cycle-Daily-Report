@@ -16,7 +16,6 @@ from typing import Any, Iterable, Sequence
 
 from src.analysis import lean_news as lean
 from src.analysis.capex_ledger import COMPANIES as CLOUD
-from src.analysis.adr_filing_detector import detect_and_log_adr_events
 from src.data.news import NewsItem
 from src.state import DIGESTS_DIR
 from src.weekly.calendar import COMPANIES
@@ -45,8 +44,6 @@ ON_PRICES = ["t1_price_cuts_no_demand", "t2_spot_contract_spread", "t3_contract_
 STATE = Path("state")
 MAKERS = {"skhynix": "SK Hynix", "samsung": "Samsung"}
 TICKERS = {name: ticker for ticker, name in COMPANIES.items()}
-SELLS = re.compile(r"\b(?:sells?|selling|sold|sales?|offload\w*|unload\w*)\b", re.I)
-AT_HYNIX = re.compile(r"hynix|\bsk (?:group|square)\b", re.I)
 
 
 @dataclass
@@ -74,8 +71,8 @@ def _texts(answers: dict[str, Any]) -> dict[str, str]:
 def read_news(harvest: Harvest, meter: Meter) -> list[Story]:
     """The best stories of the period, each with a note and its signals.
 
-    Also logs the events found in them (competitors, share listing, spending
-    plans), which the fixed rules read afterwards.
+    Also logs the events found in them (competitors, spending plans), which the
+    fixed rules read afterwards.
     """
     sure, to_score, dropped = lean.split_by_keywords(harvest.news, PRODUCT_WORDS)
     answers = _texts(meter.ask("news", lean.score_requests(to_score)))
@@ -88,8 +85,7 @@ def read_news(harvest: Harvest, meter: Meter) -> list[Story]:
 
     answers = _texts(meter.ask("news", lean.sort_requests(best) + lean.event_requests(chosen)))
     found = {row["index"]: row for row in lean.read_sorted(answers, best, limit=BEST)["relevant_news"]}
-    log_events([e for e in lean.read_events(answers, chosen, f"{harvest.now:%Y-%m-%dT%H:%M:%SZ}")
-                if not _other_insiders(e)], harvest)
+    log_events(lean.read_events(answers, chosen, f"{harvest.now:%Y-%m-%dT%H:%M:%SZ}"), harvest.now)
 
     out = []
     for n, (item, score) in enumerate(best):
@@ -102,26 +98,18 @@ def read_news(harvest: Harvest, meter: Meter) -> list[Story]:
     return out
 
 
-def _other_insiders(event: dict) -> bool:
-    """Part 8D counts what insiders of SK Hynix sell. The daily report also counts their purchases and Micron's sales."""
-    title = event.get("evidence") or ""
-    return bool((event.get("adr_signals") or {}).get("insider_sale_event")) and not (
-        SELLS.search(title) and AT_HYNIX.search(title))
-
-
 def price_table(item: NewsItem) -> Story:
     """The price tables of the week as evidence for the signals about prices."""
     return Story(item.title, item.source, item.url, item.published.date(), signals=ON_PRICES,
                  facts=item.summary or "", printable=False)
 
 
-def log_events(entries: list[dict], harvest: Harvest) -> None:
+def log_events(entries: list[dict], now: datetime) -> None:
     """Adds this period's events to the extraction log, those already logged left out.
 
     The rules that read the log look back 30 days and more, so one file per run
     is enough. Every entry keeps the day its article was published.
     """
-    now = harvest.now
     known = set()
     for n in range(LOG_DAYS + 1):
         old = STATE / f"extraction_log_{now - timedelta(days=n):%Y-%m-%d}.jsonl"
@@ -135,7 +123,6 @@ def log_events(entries: list[dict], harvest: Harvest) -> None:
     if fresh:
         with open(STATE / f"extraction_log_{now:%Y-%m-%d}.jsonl", "a", encoding="utf-8") as file:
             file.writelines(json.dumps(e, ensure_ascii=False, default=str) + "\n" for e in fresh)
-    detect_and_log_adr_events(harvest.filings + harvest.news, log_dir=STATE)
     logger.info(f"events: {len(entries)} found, {len(fresh)} new")
 
 

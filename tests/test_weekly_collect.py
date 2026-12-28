@@ -1,11 +1,13 @@
 """Collection for a week: every story once, dates from the period, failures named."""
 import json
+import re
 from datetime import date, datetime, timezone
 from types import SimpleNamespace as NS
 
 import pandas as pd
 import pytest
 
+from src.config import ALL_TICKERS, EDGAR_FEEDS, GOOGLE_NEWS_QUERIES
 from src.data.news import NewsItem
 from src.diagnostics import SourceFetchStatus
 from src.weekly import collect
@@ -68,7 +70,7 @@ def test_publisher_of_a_search_result():
 @pytest.fixture
 def searches(monkeypatch):
     calls, bad = [], {}
-    monkeypatch.setattr(collect, "GOOGLE_NEWS_QUERIES", ["one", "two", "three"])
+    monkeypatch.setattr(collect, "SEARCHES", ["one", "two", "three"])
 
     def fetch(queries, hours, collector, watch_queries, per_query, window):
         query = queries[0]
@@ -96,6 +98,20 @@ def test_searches_refused_twice_are_named(searches):
     log = Log()
     _, answered = collect.google(SINCE, NOW, log, lambda s: None)
     assert answered == 1 and log.health == ["News: 2 of 3 Google searches were refused twice (one; three)."]
+
+
+def test_only_the_searches_for_the_us_listing_are_left_out():
+    """If the daily report renames one of them, it must not come back unnoticed."""
+    assert len(collect.LISTING) == 3 and collect.LISTING <= set(GOOGLE_NEWS_QUERIES)
+    assert collect.SEARCHES == [q for q in GOOGLE_NEWS_QUERIES if q not in collect.LISTING]
+    assert not any(re.search(r"hynix.*\b(adr|f-1|listing|nasdaq|nyse)\b", q, re.I) for q in collect.SEARCHES)
+    name, = collect.FILINGS                                 # what remains of the six SEC feeds
+    assert "Micron" in name and "Form 4" in name and collect.FILINGS[name] == EDGAR_FEEDS[name]
+
+
+def test_both_indices_are_fetched():
+    assert collect.PRICES["Nasdaq 100"] == "^NDX" and "^SOX" in collect.PRICES.values()
+    assert collect.PRICES.items() >= ALL_TICKERS.items()
 
 
 def test_a_made_up_holiday_price_is_removed_and_a_real_one_kept(monkeypatch):

@@ -10,208 +10,175 @@
    "status": "Fired",
    "before": "Fired",
    "since": null,
-   "reading": "",
-   "near": ""
+   "reading": ""
   },
   {
    "id": "t1_efficiency_shock",
    "status": "Fired",
    "before": "Fired",
    "since": null,
-   "reading": "",
-   "near": ""
+   "reading": ""
   },
   {
    "id": "t1_lead_times",
    "status": "Not fired",
    "before": "Not fired",
    "since": null,
-   "reading": "",
-   "near": ""
+   "reading": ""
   },
   {
    "id": "t1_oem_inventory",
    "status": "Fired",
    "before": "Fired",
    "since": null,
-   "reading": "",
-   "near": ""
+   "reading": ""
   },
   {
    "id": "t1_price_cuts_no_demand",
    "status": "Fired",
    "before": "Fired",
    "since": null,
-   "reading": "",
-   "near": ""
+   "reading": ""
   },
   {
    "id": "t1_spot_decline",
    "status": "Not fired",
    "before": "Not fired",
    "since": null,
-   "reading": "Weekly average ±0.0% from its 12-week high, contract growth about +50% per quarter",
-   "near": ""
+   "reading": "Fires partly when the weekly spot average falls below $45.84, now $50.93 (±0.0% from its 12-week high)"
   },
   {
    "id": "t2_capex_parabolic",
    "status": "Fired",
    "before": "Fired",
    "since": null,
-   "reading": "",
-   "near": ""
+   "reading": ""
   },
   {
    "id": "t2_eps_revisions",
    "status": "Fired",
    "before": "Not fired",
    "since": "2026-07-29",
-   "reading": "Points of analyst cuts in 30 days: SK Hynix 33.0, Micron 0.0, Samsung 16.5",
-   "near": ""
+   "reading": "Analyst cuts in 30 days: SK Hynix 33.0, Micron 0.0, Samsung 16.5 points; fires above 15"
   },
   {
    "id": "t2_hyperscaler_capex_revenue",
    "status": "Fired",
    "before": "Fired",
    "since": null,
-   "reading": "90% of operating cash flow over two quarters (Amazon 121%, Alphabet 96%, Meta 77%, Microsoft 65%)",
-   "near": ""
+   "reading": "The four large cloud companies spend 90% of their operating cash flow; fires above 50%"
   },
   {
    "id": "t2_insider_sales",
    "status": "Fired",
    "before": "Fired",
    "since": null,
-   "reading": "",
-   "near": ""
+   "reading": ""
   },
   {
    "id": "t2_ltas_signed",
    "status": "Fired",
    "before": "Fired",
    "since": null,
-   "reading": "",
-   "near": ""
+   "reading": ""
   },
   {
    "id": "t2_pe_compressed",
    "status": "Fired",
    "before": "Fired",
    "since": "2026-07-23",
-   "reading": "P/E on next year's profit: SK Hynix 4.6, Samsung 4.5, Micron 5.3 (figures of 29 Jul)",
-   "near": ""
+   "reading": "P/E on next year's profit: SK Hynix 4.6 (fires below 5), Samsung 4.5 (fires below 6), Micron 5.3 (fires below 8) (figures of 29 Jul)"
   },
   {
    "id": "t2_spot_contract_spread",
    "status": "Fired",
    "before": "Fired",
    "since": null,
-   "reading": "",
-   "near": ""
+   "reading": ""
   },
   {
    "id": "t3_capex_plateau",
    "status": "Not fired",
    "before": null,
-   "since": "2026-07-31",
-   "reading": "None of the four holds or cuts its guidance",
-   "near": ""
+   "since": null,
+   "reading": "None of 4 cloud companies hold or cut their spending plans; fires at 3"
   },
   {
    "id": "t3_contract_decline",
    "status": "Not fired",
    "before": "Not fired",
    "since": null,
-   "reading": "",
-   "near": ""
+   "reading": ""
   },
   {
    "id": "t3_eps_miss_guidance",
    "status": "Fired",
    "before": "Partially fired",
    "since": "2026-07-29",
-   "reading": "",
-   "near": ""
+   "reading": ""
   },
   {
    "id": "t3_relative_strength",
    "status": "Fired",
    "before": "Not fired",
    "since": "2026-07-30",
-   "reading": "Against the S&P 500 over 5 and 20 days: SK Hynix −3.4 and −33.0 points, Micron −11.7 and −15.7 points",
-   "near": ""
+   "reading": "Against the S&P 500 over 5 and 20 days: SK Hynix −3.4 and −33.0, Micron −11.7 and −15.7 points; ends after 5 calm sessions in a row, now 0"
   },
   {
    "id": "t3_supplier_inventory_rebuild",
    "status": "Not fired",
    "before": "Not fired",
    "since": null,
-   "reading": "",
-   "near": ""
+   "reading": ""
   },
   {
    "id": "t3_wfe_orders_crack",
    "status": "Not fired",
    "before": "Not fired",
    "since": null,
-   "reading": "",
-   "near": ""
+   "reading": ""
   },
   {
    "id": "t4_capex_slashed",
    "status": "Not fired",
    "before": "Not fired",
    "since": null,
-   "reading": "",
-   "near": ""
+   "reading": ""
   },
   {
    "id": "t4_guidance_cuts",
    "status": "Not fired",
    "before": "Not fired",
    "since": null,
-   "reading": "",
-   "near": ""
+   "reading": ""
   },
   {
    "id": "t4_layoffs",
    "status": "Not fired",
    "before": "Not fired",
    "since": "2026-07-24",
-   "reading": "",
-   "near": ""
+   "reading": ""
   },
   {
    "id": "t4_yoy_asp_negative",
    "status": "Not fired",
    "before": "Not fired",
    "since": null,
-   "reading": "",
-   "near": ""
+   "reading": ""
   },
   {
    "id": "t1_decode_hbm_captive_ratio",
    "status": "Not fired",
    "before": "Not fired",
    "since": null,
-   "reading": "52 of 100, where 100 means that AI needs ever more HBM, unchanged",
-   "near": ""
+   "reading": "52 of 100, unchanged"
   },
   {
    "id": "t1_competitor_dynamics",
    "status": "Fired",
    "before": "Fired",
    "since": "2026-07-14",
-   "reading": "Rivals would cost SK Hynix about 20.5% of its profit (CXMT 10.0, Samsung 10.0)",
-   "near": ""
-  },
-  {
-   "id": "t1_us_adr_event",
-   "status": "Fired",
-   "before": "Fired",
-   "since": "2026-07-13",
-   "reading": "Done, the shares trade. It landed at the peak of the cycle",
-   "near": ""
+   "reading": "Rivals would cost SK Hynix about 20.5% of its profit (CXMT 10.0, Samsung 10.0, Micron 0.5); fires above 20%"
   }
  ],
  "moves": [
@@ -240,7 +207,7 @@
    "before": "Not fired",
    "after": "Fired",
    "day": "2026-07-30",
-   "reason": "Against the S&P 500 over 5 and 20 days: SK Hynix −31.5 and −49.3 points, Micron −12.1 and −14.7 points",
+   "reason": "Against the S&P 500 over 5 and 20 days: SK Hynix −31.5 and −49.3, Micron −12.1 and −14.7 points; ends after 5 calm sessions in a row, now 0",
    "reversal": "",
    "undone": false,
    "news": []
@@ -252,68 +219,19 @@
  "alarm_level": 3,
  "alarm_since": "2026-07-31",
  "alarm_before": 0,
- "scenarios": [
-  {
-   "case": "base",
-   "chance": 46,
-   "chance_before": 50,
-   "window": [
-    "June 2026",
-    "June 2026"
-   ],
-   "window_before": [
-    "September 2026",
-    "November 2026"
-   ],
-   "from_high": -57.5,
-   "level": 1240575.0000000002,
-   "from_here": -27.789580908032583
-  },
-  {
-   "case": "bull",
-   "chance": 12,
-   "chance_before": 23,
-   "window": [
-    "Q4 2026",
-    "Q1 2027"
-   ],
-   "window_before": [
-    "Q1 2027",
-    "Q2 2027"
-   ],
-   "from_high": -50.0,
-   "level": 1459500.0,
-   "from_here": -15.046565774155995
-  },
-  {
-   "case": "bear",
-   "chance": 42,
-   "chance_before": 27,
-   "window": [
-    "June 2026",
-    "June 2026"
-   ],
-   "window_before": [
-    "July 2026",
-    "August 2026"
-   ],
-   "from_high": -65.0,
-   "level": 1021649.9999999999,
-   "from_here": -40.53259604190921
-  }
- ],
  "prices": [
   {
    "name": "SK Hynix",
    "close": 1718000.0,
    "currency": "₩",
    "day": "2026-07-31",
+   "session": 29.95,
    "week": -2.33,
    "month": -32.89,
    "quarter": 32.18,
+   "half": 124.44,
    "year": 540.14,
    "note": "",
-   "half": 124.44,
    "ticker": "000660.KS"
   },
   {
@@ -321,12 +239,13 @@
    "close": 823.03,
    "currency": "$",
    "day": "2026-07-31",
+   "session": -5.9,
    "week": -10.63,
    "month": -20.26,
    "quarter": 59.17,
+   "half": 88.97,
    "year": 618.45,
    "note": "",
-   "half": 88.97,
    "ticker": "MU"
   },
   {
@@ -334,12 +253,13 @@
    "close": 262500.0,
    "currency": "₩",
    "day": "2026-07-31",
+   "session": 26.81,
    "week": 5.21,
    "month": -16.53,
    "quarter": 18.37,
+   "half": 73.13,
    "year": 298.49,
    "note": "",
-   "half": 73.13,
    "ticker": "005930.KS"
   },
   {
@@ -347,12 +267,13 @@
    "close": 1629.0,
    "currency": "$",
    "day": "2026-07-31",
+   "session": -1.36,
    "week": -7.17,
    "month": -11.5,
    "quarter": 13.35,
+   "half": 12.48,
    "year": 127.28,
    "note": "",
-   "half": 12.48,
    "ticker": "ASML"
   },
   {
@@ -360,12 +281,13 @@
    "close": 507.67,
    "currency": "$",
    "day": "2026-07-31",
+   "session": 1.18,
    "week": -5.33,
    "month": -22.01,
    "quarter": 28.85,
+   "half": 49.1,
    "year": 170.02,
    "note": "",
-   "half": 49.1,
    "ticker": "AMAT"
   },
   {
@@ -373,12 +295,13 @@
    "close": 200.75,
    "currency": "$",
    "day": "2026-07-31",
+   "session": 2.93,
    "week": -2.94,
    "month": 1.6,
    "quarter": 0.71,
+   "half": 4.41,
    "year": 12.13,
    "note": "",
-   "half": 4.41,
    "ticker": "NVDA"
   },
   {
@@ -386,12 +309,13 @@
    "close": 389.28,
    "currency": "$",
    "day": "2026-07-31",
+   "session": 0.37,
    "week": 1.93,
    "month": 5.4,
    "quarter": -6.6,
+   "half": 18.14,
    "year": 29.58,
    "note": "",
-   "half": 18.14,
    "ticker": "AVGO"
   },
   {
@@ -399,12 +323,13 @@
    "close": 404.25,
    "currency": "$",
    "day": "2026-07-31",
+   "session": 0.23,
    "week": 0.21,
    "month": -9.0,
    "quarter": 2.31,
+   "half": 19.67,
    "year": 68.26,
    "note": "",
-   "half": 19.67,
    "ticker": "TSM"
   },
   {
@@ -412,12 +337,13 @@
    "close": 476.15,
    "currency": "$",
    "day": "2026-07-31",
+   "session": -1.9,
    "week": -8.77,
    "month": -11.97,
    "quarter": 34.32,
+   "half": 88.81,
    "year": 165.25,
    "note": "",
-   "half": 88.81,
    "ticker": "AMD"
   },
   {
@@ -425,12 +351,13 @@
    "close": 90.2,
    "currency": "$",
    "day": "2026-07-31",
+   "session": -1.02,
    "week": -2.3,
    "month": -28.99,
    "quarter": -4.53,
+   "half": 85.37,
    "year": 343.46,
    "note": "",
-   "half": 85.37,
    "ticker": "INTC"
   },
   {
@@ -438,39 +365,42 @@
    "close": 198.71,
    "currency": "$",
    "day": "2026-07-31",
+   "session": -2.15,
    "week": -0.21,
    "month": -10.2,
    "quarter": -36.12,
+   "half": -36.12,
    "year": -36.12,
    "note": "",
-   "half": -36.12,
    "ticker": "CBRS"
   },
   {
-   "name": "S&P 500",
-   "close": 7489.72,
+   "name": "SOX",
+   "close": null,
    "currency": "",
-   "day": "2026-07-31",
-   "week": 1.0488425494942,
+   "day": null,
+   "session": null,
+   "week": null,
    "month": null,
    "quarter": null,
-   "year": null,
-   "note": "",
    "half": null,
-   "ticker": "^GSPC"
+   "year": null,
+   "note": "not in this sample",
+   "ticker": "^SOX"
   },
   {
-   "name": "KOSPI",
-   "close": 6595.45,
+   "name": "Nasdaq 100",
+   "close": null,
    "currency": "",
-   "day": "2026-07-31",
-   "week": -1.4133034379671172,
+   "day": null,
+   "session": null,
+   "week": null,
    "month": null,
    "quarter": null,
-   "year": null,
-   "note": "",
    "half": null,
-   "ticker": "^KS11"
+   "year": null,
+   "note": "not in this sample",
+   "ticker": "^NDX"
   }
  ],
  "big_days": [
@@ -800,452 +730,6 @@
   ],
   "note": ""
  },
- "dram_days": [
-  [
-   "2025-07-07",
-   8.0
-  ],
-  [
-   "2025-07-14",
-   8.0
-  ],
-  [
-   "2025-07-21",
-   8.19
-  ],
-  [
-   "2025-07-28",
-   8.42
-  ],
-  [
-   "2025-08-04",
-   8.65
-  ],
-  [
-   "2025-08-11",
-   8.87
-  ],
-  [
-   "2025-08-18",
-   9.24
-  ],
-  [
-   "2025-08-25",
-   9.81
-  ],
-  [
-   "2025-09-01",
-   10.37
-  ],
-  [
-   "2025-09-08",
-   10.94
-  ],
-  [
-   "2025-09-15",
-   11.5
-  ],
-  [
-   "2025-09-22",
-   12.55
-  ],
-  [
-   "2025-09-29",
-   13.6
-  ],
-  [
-   "2025-10-06",
-   14.65
-  ],
-  [
-   "2025-10-13",
-   15.7
-  ],
-  [
-   "2025-10-20",
-   17.45
-  ],
-  [
-   "2025-10-27",
-   19.48
-  ],
-  [
-   "2025-11-03",
-   21.52
-  ],
-  [
-   "2025-11-10",
-   23.55
-  ],
-  [
-   "2025-11-17",
-   25.6
-  ],
-  [
-   "2025-11-24",
-   27.7
-  ],
-  [
-   "2025-12-01",
-   29.8
-  ],
-  [
-   "2025-12-08",
-   31.9
-  ],
-  [
-   "2025-12-15",
-   34.0
-  ],
-  [
-   "2025-12-22",
-   35.58
-  ],
-  [
-   "2025-12-29",
-   37.16
-  ],
-  [
-   "2026-01-05",
-   38.74
-  ],
-  [
-   "2026-01-12",
-   40.32
-  ],
-  [
-   "2026-01-19",
-   41.76
-  ],
-  [
-   "2026-01-26",
-   43.1
-  ],
-  [
-   "2026-02-02",
-   44.43
-  ],
-  [
-   "2026-02-09",
-   44.57
-  ],
-  [
-   "2026-02-16",
-   43.8
-  ],
-  [
-   "2026-02-23",
-   43.04
-  ],
-  [
-   "2026-03-02",
-   41.98
-  ],
-  [
-   "2026-03-09",
-   40.17
-  ],
-  [
-   "2026-03-12",
-   39.4
-  ],
-  [
-   "2026-03-16",
-   39.0
-  ],
-  [
-   "2026-03-23",
-   38.3
-  ],
-  [
-   "2026-03-30",
-   37.6
-  ],
-  [
-   "2026-04-02",
-   36.83
-  ],
-  [
-   "2026-04-06",
-   36.92
-  ],
-  [
-   "2026-04-08",
-   37.0
-  ],
-  [
-   "2026-04-09",
-   36.99
-  ],
-  [
-   "2026-04-10",
-   37.03
-  ],
-  [
-   "2026-04-13",
-   37.08
-  ],
-  [
-   "2026-04-14",
-   37.1
-  ],
-  [
-   "2026-04-20",
-   38.5
-  ],
-  [
-   "2026-04-24",
-   38.67
-  ],
-  [
-   "2026-04-27",
-   38.5
-  ],
-  [
-   "2026-04-28",
-   38.67
-  ],
-  [
-   "2026-04-30",
-   38.87
-  ],
-  [
-   "2026-05-04",
-   38.81
-  ],
-  [
-   "2026-05-05",
-   38.83
-  ],
-  [
-   "2026-05-06",
-   38.83
-  ],
-  [
-   "2026-05-08",
-   39.0
-  ],
-  [
-   "2026-05-11",
-   39.83
-  ],
-  [
-   "2026-05-12",
-   40.27
-  ],
-  [
-   "2026-05-13",
-   40.37
-  ],
-  [
-   "2026-05-14",
-   40.37
-  ],
-  [
-   "2026-05-15",
-   41.17
-  ],
-  [
-   "2026-05-18",
-   41.12
-  ],
-  [
-   "2026-05-19",
-   41.1
-  ],
-  [
-   "2026-05-25",
-   41.667
-  ],
-  [
-   "2026-05-26",
-   41.667
-  ],
-  [
-   "2026-05-27",
-   41.667
-  ],
-  [
-   "2026-05-28",
-   41.833
-  ],
-  [
-   "2026-05-29",
-   41.9
-  ],
-  [
-   "2026-06-01",
-   42.267
-  ],
-  [
-   "2026-06-02",
-   42.567
-  ],
-  [
-   "2026-06-03",
-   42.833
-  ],
-  [
-   "2026-06-04",
-   43.233
-  ],
-  [
-   "2026-06-05",
-   43.4
-  ],
-  [
-   "2026-06-08",
-   43.567
-  ],
-  [
-   "2026-06-09",
-   44.0
-  ],
-  [
-   "2026-06-10",
-   44.5
-  ],
-  [
-   "2026-06-11",
-   44.667
-  ],
-  [
-   "2026-06-12",
-   44.833
-  ],
-  [
-   "2026-06-16",
-   45.233
-  ],
-  [
-   "2026-06-17",
-   45.4
-  ],
-  [
-   "2026-06-18",
-   46.0
-  ],
-  [
-   "2026-06-22",
-   46.167
-  ],
-  [
-   "2026-06-23",
-   46.5
-  ],
-  [
-   "2026-06-24",
-   46.667
-  ],
-  [
-   "2026-06-25",
-   46.733
-  ],
-  [
-   "2026-06-26",
-   46.733
-  ],
-  [
-   "2026-06-29",
-   46.733
-  ],
-  [
-   "2026-06-30",
-   46.833
-  ],
-  [
-   "2026-07-01",
-   46.833
-  ],
-  [
-   "2026-07-02",
-   46.667
-  ],
-  [
-   "2026-07-03",
-   46.667
-  ],
-  [
-   "2026-07-06",
-   47.0
-  ],
-  [
-   "2026-07-07",
-   47.067
-  ],
-  [
-   "2026-07-08",
-   47.067
-  ],
-  [
-   "2026-07-09",
-   47.767
-  ],
-  [
-   "2026-07-10",
-   47.8
-  ],
-  [
-   "2026-07-13",
-   48.333
-  ],
-  [
-   "2026-07-14",
-   48.5
-  ],
-  [
-   "2026-07-15",
-   48.567
-  ],
-  [
-   "2026-07-16",
-   49.333
-  ],
-  [
-   "2026-07-17",
-   49.667
-  ],
-  [
-   "2026-07-20",
-   49.767
-  ],
-  [
-   "2026-07-21",
-   50.0
-  ],
-  [
-   "2026-07-22",
-   50.333
-  ],
-  [
-   "2026-07-23",
-   50.5
-  ],
-  [
-   "2026-07-24",
-   50.833
-  ],
-  [
-   "2026-07-27",
-   50.833
-  ],
-  [
-   "2026-07-28",
-   50.933
-  ],
-  [
-   "2026-07-29",
-   50.933
-  ],
-  [
-   "2026-07-30",
-   50.967
-  ],
-  [
-   "2026-07-31",
-   50.967
-  ]
- ],
  "news": [
   {
    "number": 1,
@@ -1794,20 +1278,52 @@
    7.5
   ]
  },
- "scores_before": {
-  "SK Hynix": [
-   -4.5,
-   25.75
-  ],
-  "Micron": [
-   0,
-   1.0
-  ],
-  "Samsung": [
-   -1.0,
-   13.0
-  ]
+ "cut_status": {
+  "SK Hynix": "Fired",
+  "Micron": "Not fired",
+  "Samsung": "Fired"
  },
+ "largest": [
+  {
+   "day": "2026-07-29",
+   "broker": "Mirae Asset",
+   "stock": "SK Hynix",
+   "before": 4200000,
+   "after": 2800000,
+   "currency": "₩",
+   "label": "Lowered",
+   "points": -13.5,
+   "grade": "A",
+   "estimate": null,
+   "source": "Mirae Asset Securities PDF"
+  },
+  {
+   "day": "2026-07-01",
+   "broker": "Consensus",
+   "stock": "Micron",
+   "before": null,
+   "after": null,
+   "currency": "$",
+   "label": "more raises than cuts",
+   "points": 1.0,
+   "grade": "C",
+   "estimate": null,
+   "source": "Finnhub"
+  },
+  {
+   "day": "2026-07-29",
+   "broker": "Mirae Asset",
+   "stock": "Samsung",
+   "before": 550000,
+   "after": 370000,
+   "currency": "₩",
+   "label": "Lowered",
+   "points": -13.5,
+   "grade": "A",
+   "estimate": null,
+   "source": "Mirae Asset Securities PDF"
+  }
+ ],
  "events": [
   {
    "day": "2026-08-01",
@@ -1869,113 +1385,20 @@
    "signals": [
     "t4_yoy_asp_negative"
    ]
-  },
-  {
-   "day": "2026-09-24",
-   "title": "Micron: results",
-   "why": "Outlook, prices and stocks of a memory maker",
-   "exact": false,
-   "kind": "Earnings",
-   "signals": [
-    "t4_guidance_cuts",
-    "t3_eps_miss_guidance"
-   ]
-  },
-  {
-   "day": "2026-09-30",
-   "title": "TrendForce contract prices of the month",
-   "why": "Shows whether contract prices still rise; also feeds the DRAM matrix",
-   "exact": false,
-   "kind": "Industry data",
-   "signals": [
-    "t3_contract_decline",
-    "t1_spot_decline"
-   ]
-  },
-  {
-   "day": "2026-10-01",
-   "title": "Korean exports of the past month",
-   "why": "Chip exports are the first hard figure on volume and price",
-   "exact": true,
-   "kind": "Industry data",
-   "signals": [
-    "t4_yoy_asp_negative"
-   ]
-  },
-  {
-   "day": "2026-10-07",
-   "title": "Samsung: first figures for the third quarter",
-   "why": "The first hint at profit and prices",
-   "exact": false,
-   "kind": "Earnings",
-   "signals": [
-    "t4_guidance_cuts",
-    "t3_eps_miss_guidance"
-   ]
-  },
-  {
-   "day": "2026-10-14",
-   "title": "ASML: third-quarter results",
-   "why": "Orders for chip machines",
-   "exact": false,
-   "kind": "Earnings",
-   "signals": [
-    "t3_wfe_orders_crack"
-   ]
-  },
-  {
-   "day": "2026-10-15",
-   "title": "TSMC: third-quarter results",
-   "why": "Its spending plan is a first hint at the demand for AI chips",
-   "exact": false,
-   "kind": "Earnings",
-   "signals": [
-    "t2_capex_parabolic"
-   ]
-  },
-  {
-   "day": "2026-10-28",
-   "title": "Microsoft, Meta, Alphabet and Amazon: results",
-   "why": "Spending plans for the coming quarters",
-   "exact": false,
-   "kind": "Earnings",
-   "signals": [
-    "t3_capex_plateau",
-    "t2_hyperscaler_capex_revenue"
-   ]
-  },
-  {
-   "day": "2026-10-28",
-   "title": "SK Hynix: third-quarter results",
-   "why": "Outlook, prices and stocks of a memory maker",
-   "exact": false,
-   "kind": "Earnings",
-   "signals": [
-    "t4_guidance_cuts",
-    "t3_eps_miss_guidance"
-   ]
   }
  ],
- "distances": [
-  "Phase 5, the decline, begins when 2 Tier 3 signals are fully fired (now 2) and SK Hynix is 10% below its 90-day high, now −41.1%. Both must hold for 5 days. Both are true since 30 Jul.",
-  "It also begins when “Profit estimates cut” is fully fired (now yes), the price is 20% below that high and the high is 45 days old, now 39."
- ],
+ "phase_next": "Phase 5 begins when 2 Tier 3 signals are fully fired (now 2) and SK Hynix is 10% below its 90-day high (now −41.1%), both for 5 days. Or when “EPS revision flip” is fully fired (now yes), with the price 20% below that high and the high 45 days old (now 39).",
  "down": [],
  "health": [
-  "Three signals follow the repaired rules, not the status the daily report saved in July. “Profit miss, outlook kept” had been switched off by mistake although SK Hynix missed estimates; the daily report corrected this in August. “Spending boom” had stepped back, which the rules no longer allow. “Profit estimates cut” was only partially fired, because the daily rule compares the wrong fields; this repair still needs your yes.",
-  "The tape alarm is shown as it was saved. Its rule was tightened in August. By the present version it would have said SELL on 2 July.",
-  "DRAM contract prices: the figure in use was four months old.",
-  "News: the stories of TrendForce and Fortune were thrown away unread by the filter of the daily report, because their headlines name no company it knows.",
-  "Only in this sample: prices and sources are those of the daily email of 1 August. The indices were looked up on the web, their longer changes are missing. Where no price was saved, the SK Hynix line was read off the chart of the daily email.",
-  "AI cost: a real report prints its own figure here. Planned are about 45 cents."
+  "Only in this sample: three signals follow the repaired rules, not the status the daily report saved in July (EPS miss, CapEx parabolic, EPS revision flip).",
+  "DRAM contract prices: the figure in use was four months old."
  ],
  "cost_usd": null,
  "cost_month": null,
- "alarm_reason": "SK Hynix is 41.1% below its high of 22 Jun, it closed under a falling 50-day average (₩2,168,000), it lost 15.4% on 13 Jul alone, and it fell on several days of heavy trading.",
+ "alarm_reason": "SK Hynix is 41.1% below its high of 22 Jun, it closed under a falling 50-day average, it lost 15.4% on 13 Jul alone, and it fell on several days of heavy trading.",
  "phase_reason": "",
- "sample": "Sample, built on 28 December 2026 from past data. Phase, alarm, chances and signals are those of the daily reports, except for three signals (see section 7). The sentences were written for this sample by the rules of the weekly writer. Nothing was emailed.",
- "alarm_now": "shock day −15.4% on 13 Jul; drawdown −41.1% from the peak; distribution: 4 heavy-volume down days in 20 sessions; trend break: close below a falling 50-day average of ₩2,168,000",
- "alarm_until": "The tape alarm steps down when SK Hynix closes 10 sessions in a row above its 50-day average (₩2,168,000, 26.2% above the last close) and is back above ₩2,481,000, 15% below its high.",
+ "sample": "Sample, built on 28 December from past data. Nothing was emailed.",
+ "alarm_until": "Steps down after 10 closes in a row above the 50-day average (₩2,168,000) and a price above ₩2,481,000.",
  "weeks": [
   [
    "2023-11-03",
@@ -2554,732 +1977,160 @@
    1718000.0
   ]
  ],
- "growths": [
-  [
-   "2026-01-05",
-   57.5
-  ],
-  [
-   "2026-02-02",
-   92.5
-  ],
-  [
-   "2026-03-31",
-   60.5
-  ],
-  [
-   "2026-07-31",
-   50.5
-  ]
- ],
- "gaps": {
-  "SK Hynix": [
-   -3.38,
-   -32.98
-  ],
-  "Micron": [
-   -11.7,
-   -15.7
-  ]
- },
- "gaps_fired": {
-  "SK Hynix": [
-   -31.5,
-   -49.3
-  ],
-  "Micron": [
-   -12.1,
-   -14.7
-  ]
- },
- "scores_week": {
-  "SK Hynix": [
-   -28.5,
-   5.0
-  ],
-  "Micron": [
-   0,
-   0
-  ],
-  "Samsung": [
-   -15.5,
-   0
-  ]
- },
- "largest": [
-  {
-   "day": "2026-07-29",
-   "broker": "Mirae Asset",
-   "stock": "SK Hynix",
-   "before": 4200000,
-   "after": 2800000,
-   "currency": "₩",
-   "label": "Lowered",
-   "points": -13.5,
-   "grade": "A",
-   "estimate": null,
-   "source": "Mirae Asset Securities PDF"
-  },
-  {
-   "day": "2026-07-16",
-   "broker": "Mirae Asset",
-   "stock": "SK Hynix",
-   "before": 4200000,
-   "after": 4200000,
-   "currency": "₩",
-   "label": "Maintained",
-   "points": -4.5,
-   "grade": "A",
-   "estimate": -12.0,
-   "source": "Mirae Asset Securities PDF"
-  },
-  {
-   "day": "2026-07-02",
-   "broker": "NH Investment",
-   "stock": "SK Hynix",
-   "before": 3200000,
-   "after": 4100000,
-   "currency": "₩",
-   "label": "Target raised",
-   "points": 4.0,
-   "grade": "B",
-   "estimate": null,
-   "source": "Naver Finance"
-  },
-  {
-   "day": "2026-07-01",
-   "broker": "Consensus",
-   "stock": "Micron",
-   "before": null,
-   "after": null,
-   "currency": "$",
-   "label": "more raises than cuts",
-   "points": 1.0,
-   "grade": "C",
-   "estimate": null,
-   "source": "Finnhub"
-  },
-  {
-   "day": "2026-07-29",
-   "broker": "Mirae Asset",
-   "stock": "Samsung",
-   "before": 550000,
-   "after": 370000,
-   "currency": "₩",
-   "label": "Lowered",
-   "points": -13.5,
-   "grade": "A",
-   "estimate": null,
-   "source": "Mirae Asset Securities PDF"
-  },
-  {
-   "day": "2026-07-01",
-   "broker": "Kyobo",
-   "stock": "Samsung",
-   "before": 330000,
-   "after": 500000,
-   "currency": "₩",
-   "label": "Target raised",
-   "points": 2.0,
-   "grade": "C",
-   "estimate": null,
-   "source": "Naver Finance"
-  },
-  {
-   "day": "2026-07-03",
-   "broker": "DB Securities",
-   "stock": "Samsung",
-   "before": 280000,
-   "after": 360000,
-   "currency": "₩",
-   "label": "Target raised",
-   "points": 2.0,
-   "grade": "C",
-   "estimate": null,
-   "source": "Naver Finance"
-  }
- ],
  "captive": {
   "score": 52,
   "before": 52,
   "cell": [
    4,
    2
-  ],
-  "context": 47690,
-  "memory": 6.6,
-  "model": "DeepSeek V4-Pro",
-  "needed": [
-   3,
-   2
-  ],
-  "volume": 97.0,
-  "growth": 235.09,
-  "demand": 41.7,
-  "context_before": 47095,
-  "context_since": "2026-05-25",
-  "others": [
-   [
-    "Cerebras WSE-3",
-    "<1%"
-   ],
-   [
-    "Groq LPU v2",
-    "<1%"
-   ],
-   [
-    "Etched Sohu",
-    "<0.5%"
-   ]
-  ],
-  "trend": "rising"
+  ]
  },
- "rivals": [
-  {
-   "key": "7A",
-   "name": "CXMT, DRAM from China",
-   "status": "Partially fired",
-   "share": 10.0,
-   "fact": "about 2% of all DDR5 (May 2026)"
-  },
-  {
-   "key": "7B",
-   "name": "Samsung HBM4 and HBM4E",
-   "status": "Partially fired",
-   "share": 10.0,
-   "fact": "NVIDIA's HBM4: SK Hynix 70%, Samsung 28% (May 2026)"
-  },
-  {
-   "key": "7C",
-   "name": "Micron HBM",
-   "status": "Not fired",
-   "share": 0.5,
-   "fact": "about 18% of all HBM (May 2026), won from Samsung"
-  },
-  {
-   "key": "7D",
-   "name": "HBF, flash in place of HBM",
-   "status": "Not fired",
-   "share": 0.0,
-   "fact": "has not replaced HBM anywhere so far"
-  }
- ],
- "listing": [
-  {
-   "key": "8A",
-   "name": "F-1 filing and its banks",
-   "status": "Partially fired",
-   "share": null,
-   "fact": "filed on 24 Jun 2026"
-  },
-  {
-   "key": "8B",
-   "name": "Roadshow demand",
-   "status": "Not fired",
-   "share": null,
-   "fact": "demand was strong"
-  },
-  {
-   "key": "8C",
-   "name": "Pricing day",
-   "status": "No figure",
-   "share": null,
-   "fact": "discount to the Korean price not known"
-  },
-  {
-   "key": "8D",
-   "name": "Insider sales above $10M",
-   "status": "Not fired",
-   "share": null,
-   "fact": ""
-  }
- ],
  "sources": []
 },
 "words": {
- "headline": "The tape alarm went to SELL: SK Hynix lost 27% in three days on fear of Chinese rivals, then regained 30% on Friday.",
- "changed": [
+ "headline": "The tape alarm went to SELL: SK Hynix lost 27% in three days, then regained 30% on Friday.",
+ "points": [
   {
-   "text": "Two reports from China set off the crash: the memory maker CXMT started trading in Shanghai with a gain of 466%, and a Chinese company is said to build lithography machines in series.",
+   "text": "China shock: the first trading day of the memory maker CXMT (+466%) and a report on Chinese lithography machines set off the crash.",
    "news": [
     1,
     2
    ]
   },
   {
-   "text": "SK Hynix earned a record 60.5 trillion won in the second quarter, but about 5% less than analysts expected, and eight brokers cut their price target.",
-   "news": [
-    5,
-    6
-   ]
-  },
-  {
-   "text": "Three more warning signals are fully on, two of them in Tier 3, the peak tier.",
-   "news": []
-  }
- ],
- "matters": [
-  {
-   "text": "The conditions for the decline phase have been met since Thursday; if they hold for five days, it begins next week, and Friday's rebound does not end the alarm.",
+   "text": "Cycle phase: the conditions for the decline have been met since Thursday; if they hold for five days, it begins next week.",
    "news": []
   },
   {
-   "text": "Business is still strong: Samsung expects the shortage to last into 2028 and signed contracts of at least five years with the five largest data center operators.",
+   "text": "Business is strong: Samsung expects the shortage to last into 2028 and signed contracts of at least five years with the five largest data center operators.",
    "news": [
     7
    ]
-  }
- ],
- "same": [
+  },
   {
-   "text": "DRAM spot prices stayed at their high, contract prices still count as rising, and no Tier 4 signal is on.",
-   "news": []
+   "text": "Cloud spending: Amazon raised its 2026 plan to $220 billion, mostly because memory costs more; Meta's free cash flow fell 91%.",
+   "news": [
+    9,
+    11
+   ]
   }
  ],
+ "next": {
+  "text": "The first days of August decide about the phase. NVIDIA reports on 26 August; its outlook shows whether demand for HBM still grows.",
+  "news": []
+ },
  "moves": {
   "t2_eps_revisions": {
-   "text": "Mirae Asset cut its targets for SK Hynix and Samsung by a third on 29 July, and seven more brokers cut SK Hynix. Mirae left its profit estimates unchanged. So the brokers expect the same profits, but investors to pay less for them.",
+   "text": "Mirae Asset cut its targets for SK Hynix and Samsung by a third, seven more brokers cut SK Hynix. Mirae kept its profit estimates: it expects investors to pay less for them.",
    "news": [
     4,
     6
    ]
   },
   "t3_eps_miss_guidance": {
-   "text": "The profit was a record, but about 5% below estimates, and SK Hynix did not raise its outlook. In the first quarter it had beaten them by 48.8%. A first miss while business still looks strong is typical near a peak.",
+   "text": "The profit of 60.5 trillion won was a record, but about 5% below estimates, and the outlook was not raised. The quarter before had beaten them by 48.8%.",
    "news": [
     5
    ]
   },
   "t3_relative_strength": {
-   "text": "SK Hynix lost 27.2% between Monday and Thursday. Friday's jump helped SK Hynix, but Micron lost another 5.9% that day and keeps the signal on.",
+   "text": "SK Hynix lost 27.2% between Monday and Thursday. Friday's jump helped, but Micron lost another 5.9% that day and keeps the signal on.",
    "news": [
     3,
     15
    ]
   }
  },
- "cards": {
-  "t1_spot_decline": {
-   "stand": {
-    "text": "Spot and contract prices still rise together. Spot would have to fall 10% below its high before the signal turns partially on.",
-    "news": []
-   },
-   "week": {
-    "text": "Spot moved from $50.83 to $50.97. SK Hynix sold its DRAM for 30% more than in the quarter before.",
-    "news": []
-   }
-  },
+ "lines": {
   "t1_lead_times": {
-   "stand": {
-    "text": "HBM is sold out, and no maker reports shorter lead times for LPDDR5X.",
-    "news": []
-   },
-   "week": {
-    "text": "Samsung expects the shortage to get worse in 2027 and to last into 2028.",
-    "news": [
-     7
-    ]
-   }
-  },
-  "t1_price_cuts_no_demand": {
-   "stand": {
-    "text": "TrendForce reported in April that price cuts for DDR5 brought no new buyers, and has not said otherwise since.",
-    "news": []
-   },
-   "week": {
-    "text": "",
-    "news": []
-   }
-  },
-  "t1_oem_inventory": {
-   "stand": {
-    "text": "In September 2025 buyers held 10 weeks of stock and suppliers 2 to 3. No newer count has been found since.",
-    "news": []
-   },
-   "week": {
-    "text": "",
-    "news": []
-   }
+   "text": "HBM is sold out, and no maker reports shorter lead times for LPDDR5X.",
+   "news": []
   },
   "t1_efficiency_shock": {
-   "stand": {
-    "text": "Google's TurboQuant of March 2026 cuts the memory an AI model needs for its context to a sixth.",
-    "news": []
-   },
-   "week": {
-    "text": "OpenAI cut the price of its cheapest model by 80% and explains it with software that needs less computing.",
-    "news": [
-     13
-    ]
-   }
+   "text": "OpenAI cut its cheapest model's price by 80%, thanks to software that needs less computing.",
+   "news": [
+    13
+   ]
   },
   "t1_demand_destruction": {
-   "stand": {
-    "text": "IDC expects PC sales to fall by up to 11.3% in 2026, and Counterpoint expects phones to fall by 2%.",
-    "news": []
-   },
-   "week": {
-    "text": "Apple warned of the high memory prices, but no new forecast for PCs or phones came out.",
-    "news": [
-     17
-    ]
-   }
-  },
-  "t2_eps_revisions": {
-   "stand": {
-    "text": "SK Hynix and Samsung are both above the line of 15 points. The cuts of 29 and 30 July count for 30 days, so until the end of August.",
-    "news": []
-   },
-   "week": {
-    "text": "Eight brokers cut their target for SK Hynix, two raised it. Targets now range from ₩1.48M to ₩4.7M.",
-    "news": [
-     6
-    ]
-   }
+   "text": "IDC expects PC sales to fall by up to 11.3% in 2026, Counterpoint phones by 2%.",
+   "news": []
   },
   "t2_capex_parabolic": {
-   "stand": {
-    "text": "Amazon and Alphabet plan to spend more in 2027 than in 2026. Meta gave no figure for 2027.",
-    "news": [
-     9,
-     11
-    ]
-   },
-   "week": {
-    "text": "Amazon raised its plan for 2026 from $200 billion to $220 billion, mostly because memory costs more.",
-    "news": [
-     9
-    ]
-   }
+   "text": "NVIDIA may guarantee up to $250 billion of data center spending for OpenAI; nothing is signed.",
+   "news": [
+    12
+   ]
   },
   "t2_ltas_signed": {
-   "stand": {
-    "text": "SK Hynix has about ten customers with long contracts, and Samsung now has the five largest data center operators.",
-    "news": [
-     7
-    ]
-   },
-   "week": {
-    "text": "Samsung signed for at least five years, with upfront payments and floor prices.",
-    "news": [
-     7
-    ]
-   }
+   "text": "SK Hynix has about ten customers with long contracts, Samsung the five largest data centers.",
+   "news": []
   },
   "t2_insider_sales": {
-   "stand": {
-    "text": "Micron's CEO sold shares in March 2026. Without a new sale the signal ends in March 2027.",
-    "news": []
-   },
-   "week": {
-    "text": "A new Micron insider filing is dated 28 July. The chairman of SK Group bought SK Hynix shares for about 4.8 billion won.",
-    "news": [
-     14
-    ]
-   }
-  },
-  "t2_pe_compressed": {
-   "stand": {
-    "text": "The figures for both Korean makers come from Mirae Asset. The low values mean that investors expect profits to fall.",
-    "news": []
-   },
-   "week": {
-    "text": "",
-    "news": []
-   }
-  },
-  "t2_hyperscaler_capex_revenue": {
-   "stand": {
-    "text": "The four spend almost all the cash their business earns.",
-    "news": []
-   },
-   "week": {
-    "text": "Meta's free cash flow fell 91% to $784 million.",
-    "news": [
-     11
-    ]
-   }
+   "text": "Micron's CEO sold in March 2026; SK Group's chairman bought SK Hynix shares on 30 July.",
+   "news": [
+    14
+   ]
   },
   "t2_spot_contract_spread": {
-   "stand": {
-    "text": "DDR4 has sold below its contract price since April. DDR5 still costs more on the spot market than under contract.",
-    "news": []
-   },
-   "week": {
-    "text": "",
-    "news": []
-   }
+   "text": "DDR4 has sold below its contract price since April; DDR5 spot is still above contract.",
+   "news": []
   },
   "t3_contract_decline": {
-   "stand": {
-    "text": "Contract prices still rise: SK Hynix sold its DRAM for 30% more than in the quarter before, NAND for 55% more.",
-    "news": []
-   },
-   "week": {
-    "text": "TrendForce expects DRAM to stay short in 2027, while NAND supply eases.",
-    "news": [
-     16
-    ]
-   }
-  },
-  "t3_supplier_inventory_rebuild": {
-   "stand": {
-    "text": "The last count, of September 2025, showed 2 to 3 weeks at the makers. The limit is 4 weeks.",
-    "news": []
-   },
-   "week": {
-    "text": "",
-    "news": []
-   }
-  },
-  "t3_relative_strength": {
-   "stand": {
-    "text": "Only Micron still trails by more than 10 points over both spans. The signal ends after five calm sessions in a row.",
-    "news": []
-   },
-   "week": {
-    "text": "SK Hynix lost 27.2% between Monday and Thursday; Micron lost another 5.9% on Friday.",
-    "news": [
-     3
-    ]
-   }
-  },
-  "t3_capex_plateau": {
-   "stand": {
-    "text": "Amazon and Alphabet plan more for 2027, Microsoft expects growth, and Meta gave no figure.",
-    "news": []
-   },
-   "week": {
-    "text": "Microsoft's plan fell from $190 billion to $175 billion, but only because it counts long leases differently.",
-    "news": [
-     10
-    ]
-   }
+   "text": "Contract prices still rise: SK Hynix sold its DRAM for 30% more than the quarter before.",
+   "news": []
   },
   "t3_wfe_orders_crack": {
-   "stand": {
-    "text": "Neither ASML nor Applied Materials has reported falling orders.",
-    "news": []
-   },
-   "week": {
-    "text": "A report that a Chinese company builds lithography machines in series pushed both shares down.",
-    "news": [
-     2
-    ]
-   }
+   "text": "Neither ASML nor Applied Materials has reported falling orders.",
+   "news": []
   },
   "t3_eps_miss_guidance": {
-   "stand": {
-    "text": "The signal stays on at least until the next quarterly results. SK Hynix expects to ship about 10% more DRAM in the third quarter.",
-    "news": [
-     5
-    ]
-   },
-   "week": {
-    "text": "The profit of the second quarter was about 5% below estimates, and the outlook was not raised.",
-    "news": [
-     5
-    ]
-   }
-  },
-  "t4_yoy_asp_negative": {
-   "stand": {
-    "text": "Prices are far above last year: SK Hynix's sales were 257% higher than a year ago.",
-    "news": []
-   },
-   "week": {
-    "text": "",
-    "news": []
-   }
+   "text": "Stays on at least until the next quarterly results.",
+   "news": []
   },
   "t4_guidance_cuts": {
-   "stand": {
-    "text": "SK Hynix and Samsung kept a positive outlook with their results.",
-    "news": []
-   },
-   "week": {
-    "text": "Samsung earned a record 89.5 trillion won and expects the shortage to last into 2028.",
-    "news": [
-     8,
-     7
-    ]
-   }
+   "text": "SK Hynix and Samsung kept a positive outlook with their results.",
+   "news": []
   },
   "t4_capex_slashed": {
-   "stand": {
-    "text": "No maker cuts spending.",
-    "news": []
-   },
-   "week": {
-    "text": "Samsung confirmed that it will start building a second fab in Taylor, Texas, this year.",
-    "news": []
-   }
+   "text": "No maker cuts spending; Samsung starts a second fab in Taylor, Texas, this year.",
+   "news": []
   },
-  "t4_layoffs": {
-   "stand": {
-    "text": "No job cuts and no idle lines at the three makers. HBM4 production is being expanded.",
-    "news": []
-   },
-   "week": {
-    "text": "",
-    "news": []
-   }
+  "t1_spot_decline": {
+   "text": "TrendForce expects DRAM to stay short in 2027, while NAND supply eases.",
+   "news": [
+    16
+   ]
   },
   "t1_decode_hbm_captive_ratio": {
-   "stand": {
-    "text": "AI requests are still short on average, so a mix of HBM and cheaper memory does the job. A higher score would favour SK Hynix.",
-    "news": []
-   },
-   "week": {
-    "text": "",
-    "news": []
-   }
+   "text": "",
+   "news": []
   },
   "t1_competitor_dynamics": {
-   "stand": {
-    "text": "CXMT and Samsung count for about 10% each. Samsung was first to ship samples of HBM4E.",
-    "news": []
-   },
-   "week": {
-    "text": "CXMT raised $8.6 billion on the stock market and is now the most valuable company listed in mainland China. Samsung expects its HBM4 sales to more than triple.",
-    "news": [
-     1,
-     18
-    ]
-   }
-  },
-  "t1_us_adr_event": {
-   "stand": {
-    "text": "The shares have traded on Nasdaq since 10 July, less than three weeks after the high of 22 June.",
-    "news": []
-   },
-   "week": {
-    "text": "Barclays cut its target for the US shares to $300.",
-    "news": []
-   }
+   "text": "CXMT raised $8.6 billion and is now the most valuable company listed in mainland China. Samsung expects its HBM4 sales to more than triple in the third quarter.",
+   "news": [
+    18
+   ]
   }
  },
- "chance_reason": "Three signals and the alarm turned on, so the bear case rises from 27% to 42%. The bull case loses most: it needs a new high, and the price is 41.1% below the last one.",
- "themes": [
+ "news": [
   {
-   "title": "China: two shocks on one day",
-   "items": [
-    {
-     "text": "CXMT, China's largest memory maker, raised $8.6 billion and is now the most valuable company listed in mainland China.",
-     "news": [
-      1
-     ]
-    },
-    {
-     "text": "The Information reported that a Shanghai company builds lithography machines in series. The shares of the tool makers ASML and Applied Materials fell.",
-     "news": [
-      2
-     ]
-    },
-    {
-     "text": "Mirae Asset does not expect CXMT to upset supply and demand.",
-     "news": [
-      4
-     ]
-    }
+   "text": "Microsoft: its plan for 2026 fell from $190 billion to $175 billion, but only because long leases are counted differently.",
+   "news": [
+    10
    ]
   },
   {
-   "title": "Samsung: record profit and long contracts",
-   "items": [
-    {
-     "text": "Samsung earned 89.5 trillion won, a record, and expects its HBM4 sales to more than triple in the third quarter.",
-     "news": [
-      8,
-      18
-     ]
-    },
-    {
-     "text": "The new long contracts include upfront payments and floor prices. Samsung expects the shortage to get worse in 2027.",
-     "news": [
-      7
-     ]
-    }
+   "text": "Samsung: operating profit of 89.5 trillion won, a record.",
+   "news": [
+    8
    ]
   },
   {
-   "title": "Cloud spending: more money, less cash",
-   "items": [
-    {
-     "text": "Amazon raised its plan for 2026 from $200 billion to $220 billion, mostly because memory costs more. It expects to spend even more in 2027.",
-     "news": [
-      9
-     ]
-    },
-    {
-     "text": "Meta raised the lower end of its plan to $130 billion, but its free cash flow fell 91%.",
-     "news": [
-      11
-     ]
-    },
-    {
-     "text": "Microsoft now plans $175 billion instead of $190 billion, but only because it counts long leases differently. The plan itself did not change.",
-     "news": [
-      10
-     ]
-    },
-    {
-     "text": "NVIDIA may guarantee up to $250 billion of data center spending for OpenAI. Nothing is signed yet.",
-     "news": [
-      12
-     ]
-    }
+   "text": "Apple: its CEO compared the rise of memory prices to a hundred-year flood.",
+   "news": [
+    17
    ]
-  },
-  {
-   "title": "Demand and prices ahead",
-   "items": [
-    {
-     "text": "TrendForce expects DRAM to stay short in 2027, while NAND supply eases.",
-     "news": [
-      16
-     ]
-    },
-    {
-     "text": "OpenAI cut the price of its cheapest model by 80% and explains it with software that needs less computing.",
-     "news": [
-      13
-     ]
-    },
-    {
-     "text": "Apple's CEO compared the rise of memory prices to a hundred-year flood.",
-     "news": [
-      17
-     ]
-    }
-   ]
-  },
-  {
-   "title": "The rebound",
-   "items": [
-    {
-     "text": "KOSPI gained 17.9% on Friday, its largest one-day gain on record. The day before, the chairman of SK Group had bought SK Hynix shares for about 4.8 billion won.",
-     "news": [
-      15,
-      14
-     ]
-    }
-   ]
-  }
- ],
- "analysts": "Price targets for SK Hynix now range from ₩1.48M to ₩4.7M. The largest cuts came from Mirae Asset, which lowered both Korean makers by a third.",
- "next": [
-  {
-   "text": "The first days of August decide about the phase: if both Tier 3 signals stay on, the decline phase begins.",
-   "news": []
-  },
-  {
-   "text": "Applied Materials reports on 13 August. Falling orders would turn on “Chip equipment orders falling”.",
-   "news": []
-  },
-  {
-   "text": "NVIDIA reports on 26 August. Its outlook shows whether demand for HBM still grows.",
-   "news": []
   }
  ]
 },

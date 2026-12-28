@@ -4,13 +4,14 @@ from datetime import date
 import pandas as pd
 import pytest
 
-from src.analysis import adr_aggregator, capex_ledger, competitor_aggregator, tape_circuit_breaker
+from src.analysis import capex_ledger, competitor_aggregator, tape_circuit_breaker
 from src.analysis.competitor_scoring import compute_competitor_snapshot, load_competitor_state
 from src.analysis.computed_verdicts import evaluate_capex_ocf, evaluate_pe
-from src.config import INDICATORS, PHASE5_TROUGH_ANCHORS_FROM_PEAK
+from src.config import INDICATORS
 from src.data.cycle_matrix import MATRIX, classify_contract_row, classify_spot_column
 from src.weekly import analysts, layout, readings, replay
-from src.weekly.catalog import CATALOG, ORDER
+from src.weekly.catalog import (BOOM, CAPTIVE, CATALOG, CUTS_EARLY, CUTS_ON, DEEP, DRAM, INSIDERS, LABEL, ONE_CUT, ORDER,
+                                PLATEAU, RIVALS, TIER, WATCH_ONLY)
 from src.weekly.model import FIRED, NOT_FIRED, PARTIAL
 from weekly_world import action, path
 
@@ -20,11 +21,15 @@ DAY = date(2027, 1, 8)
 def says(signal_id, *parts):
     entry = CATALOG[signal_id]
     for part in parts:
-        assert part in f"{entry.fires} | {entry.ends} | {entry.more}", (signal_id, part)
+        assert part in f"{entry.fires} | {entry.ends}", (signal_id, part)
 
 
-def test_every_signal_has_an_entry():
-    assert set(CATALOG) == {i.id for i in INDICATORS} == set(ORDER) and len(ORDER) == 26
+def test_every_signal_has_an_entry_except_the_us_listing():
+    """The shares trade in New York since July 2026, so that signal has nothing left to say."""
+    assert {i.id for i in INDICATORS} - set(CATALOG) == {"t1_us_adr_event"}
+    assert set(CATALOG) == set(ORDER) == set(TIER) == set(LABEL) and len(ORDER) == 25
+    assert WATCH_ONLY == {CAPTIVE, RIVALS} and set(DEEP) | {BOOM, PLATEAU, INSIDERS, DRAM} <= set(CATALOG)
+    assert [sum(TIER[i] == tier and i not in WATCH_ONLY for i in CATALOG) for tier in (1, 2, 3, 4)] == [6, 7, 6, 4]
 
 
 def test_dram_matrix():
@@ -38,7 +43,7 @@ def test_dram_matrix():
 
 def test_analyst_points():
     says("t2_eps_revisions", "more than 15 points in 30 days", "Cuts under 15 points", "more than 10%")
-    assert (analysts.ON, analysts.EARLY, analysts.ONE_CUT, readings.EPS_LIMIT) == (15, 10, 10, 15)
+    assert (CUTS_ON, CUTS_EARLY, ONE_CUT) == (15, 10, 10)
 
 
 def test_price_earnings():
@@ -80,10 +85,7 @@ def test_competitors():
 
 
 def test_the_parts_of_the_competitors():
-    """The daily email names 50% and 70% for Samsung, the code uses 25% and 50%. The page says what the code does."""
-    says("t1_competitor_dynamics", "7A fires when a large PC maker puts CXMT's DDR5 into mainstream models",
-         "7B when Samsung gets more than half of NVIDIA's HBM4", "7C when Micron reaches 30% of all HBM",
-         "7D when HBF replaces HBM in two products")
+    """What each of the four parts waits for. The page only says that one of them fires the signal."""
     part = lambda key, **facts: competitor_aggregator._evaluate_sub_status(key, {"current_state": facts}, {})[0]
     china, flash = "sub_7a_cxmt", dict(sandisk_kioxia_hbf_lead="ahead", hbf_share_of_accelerator_memory_pct=10)
     assert part(china, cxmt_oem_mainstream_wins=["HP"]) == FIRED and part(china, cxmt_oem_lowend_wins=["HP"]) == PARTIAL
@@ -93,17 +95,6 @@ def test_the_parts_of_the_competitors():
         NOT_FIRED, PARTIAL, PARTIAL, FIRED]
     assert [part("sub_7d_hbf", hbf_hot_tier_substitution_events=["x"] * n, **flash) for n in (0, 1, 2)] == [
         NOT_FIRED, PARTIAL, FIRED]
-
-
-def test_the_parts_of_the_us_listing():
-    says("t1_us_adr_event", "8A is partially fired once the filing is in and fires if it is called off",
-         "8B fires when demand is weak", "8C at a discount above 5%", "8D at $25M of insider sales")
-    part = lambda key, **facts: adr_aggregator._evaluate_sub_status(key, {"current_state": facts}, "")[0]
-    assert part("sub_8a_f1_filing", f1_filed=True) == PARTIAL and part("sub_8a_f1_filing", f1_canceled=True) == FIRED
-    assert [part("sub_8b_roadshow_demand", demand_classification=d) for d in ("strong", "weak")] == [NOT_FIRED, FIRED]
-    assert [part("sub_8c_pricing_day", pricing_discount_pct=n) for n in (2.9, 5, 5.1)] == [NOT_FIRED, PARTIAL, FIRED]
-    assert [part("sub_8d_insider_sales_in_window", insider_sales_total_usd_m_in_window=n) for n in (10, 24.9, 25)] == [
-        PARTIAL, PARTIAL, FIRED]
 
 
 def test_weaker_than_the_market():
@@ -126,11 +117,10 @@ def test_weaker_than_the_market():
     assert after[:9] == [FIRED] * 9 and after[-1] != FIRED and after.count(FIRED) == 9
 
 
-def test_scenario_lows_and_alarm():
-    assert PHASE5_TROUGH_ANCHORS_FROM_PEAK == {"bear": -65.0, "base": -57.5, "bull": -50.0}    # printed under the table
-    text = readings.alarm_release(3, 100_000.0, 120_000.0, 200_000.0)
-    assert f"{tape_circuit_breaker.DEESC_SESSIONS_ABOVE_MA50} sessions in a row" in text
-    assert "above ₩170,000, 15% below its high" in text
+def test_the_way_down_for_the_alarm():
+    text = readings.alarm_release(3, 120_000.0, 200_000.0)
+    assert f"{tape_circuit_breaker.DEESC_SESSIONS_ABOVE_MA50} closes in a row" in text
+    assert "above ₩170,000." in text and tape_circuit_breaker.DEESC_DD_RECOVERY == -0.15 and not readings.alarm_release(0, 1.0, 1.0)
 
 
 def test_points_of_one_action_decide_at_the_limit():
@@ -138,8 +128,8 @@ def test_points_of_one_action_decide_at_the_limit():
     assert analysts.judge([action("2027-01-05", -9.0, -15.1)], DAY).status == FIRED
 
 
-@pytest.mark.parametrize("entry", CATALOG.values(), ids=CATALOG)
-def test_entries_are_short_and_plain(entry):
-    for text in (entry.name, entry.fires, entry.ends):
+@pytest.mark.parametrize("signal_id", CATALOG)
+def test_entries_are_short_and_plain(signal_id):
+    for text in (LABEL[signal_id], *CATALOG[signal_id]):
         assert text and len(text) <= 125 and not text.endswith(".") and "t1_" not in text
-    assert layout.escape(entry.short)
+    assert layout.escape(LABEL[signal_id])

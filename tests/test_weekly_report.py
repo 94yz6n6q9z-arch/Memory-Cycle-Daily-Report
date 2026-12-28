@@ -3,8 +3,9 @@ import pandas as pd
 import pytest
 
 import weekly_world as world
+from src.config import ALL_TICKERS, WIDER_BASKET
 from src.weekly import report
-from src.weekly.model import Analyst
+from src.weekly.model import NOT_FIRED, PARTIAL, Analyst
 from weekly_world import D, WEEK, action
 
 
@@ -20,20 +21,35 @@ def test_one_high_and_one_close_for_everything(made):
     price = next(p for p in page.prices if p.name == "SK Hynix")
     assert price.close == main.iloc[-1] == page.main_closes[-1][1] and price.day == WEEK.kr_day
     assert price.week == pytest.approx((main.iloc[-1] / main.loc[:pd.Timestamp(WEEK.after)].iloc[-1] - 1) * 100)
-    for s in page.scenarios:
-        assert s.level == pytest.approx(page.high * (1 + s.from_high / 100))
-        assert s.from_here == pytest.approx((s.level / price.close - 1) * 100)
-        assert s.chance == s.chance_before and s.window == s.window_before
+
+
+def test_the_last_day_is_measured_against_the_session_before(made):
+    """The owner checks the last day by hand, on a Saturday the one from Thursday to Friday."""
+    prices = world.closes()
+    prices.loc[pd.Timestamp("2027-01-08"):, "Micron"] *= 1.05
+    rows = {p.name: p for p in made(closes=prices).prices}
+    assert rows["Micron"].day == D("2027-01-08") and 4.5 < rows["Micron"].session < 5.0
+    for name, own in (("SK Hynix", "SK Hynix"), ("Micron", "Micron"), ("Nasdaq 100", "Nasdaq 100")):
+        series = prices[own].loc[:pd.Timestamp(WEEK.end)].dropna()
+        assert rows[name].session == pytest.approx((series.iloc[-1] / series.iloc[-2] - 1) * 100)
+
+
+def test_the_indices_are_the_sox_and_the_nasdaq_100(made):
+    """The shared settings call ^SOX by the name of another index and do not know ^NDX."""
+    last = made().prices[11:]
+    assert [(p.name, p.ticker, p.currency) for p in last] == [("SOX", "^SOX", ""), ("Nasdaq 100", "^NDX", "")]
+    assert ALL_TICKERS[report.SOX] == "^SOX" and [p.name for p in made().prices[:11]] == [
+        report.SHOWN.get(name, name) for name in WIDER_BASKET]
 
 
 def test_the_table_names_what_is_missing_or_old(made):
     prices = world.closes()
     prices.loc[pd.Timestamp("2027-01-08"):, "ASML"] = float("nan")
-    page = made(closes=prices.drop(columns=["Roundhill DRAM ETF"]))
+    page = made(closes=prices.drop(columns=["Nasdaq 100"]))
     rows = {p.name: p for p in page.prices}
-    assert len(rows) == len(report.TABLE) == 16 and rows["DRAM ETF"].close is None and rows["DRAM ETF"].note == "no data"
+    assert len(rows) == len(report.TABLE) == 13 and rows["Nasdaq 100"].close is None and rows["Nasdaq 100"].note == "no data"
     said = " ".join(page.health)
-    assert "The prices of DRAM ETF are missing." in said and "The prices of ASML end on Thu 7 Jan." in said
+    assert "The prices of Nasdaq 100 are missing." in said and "The prices of ASML end on Thu 7 Jan." in said
 
 
 def test_large_days_carry_short_names(made):
@@ -74,12 +90,11 @@ def test_a_confirmed_date_is_used(made):
 
 def test_the_page_says_how_far_the_next_step_is(made):
     page = made()
-    assert page.distances[0].startswith("Phase 5 ends when SK Hynix makes a new 90-day high")
-    assert page.alarm_level and "10 sessions in a row" in page.alarm_until and page.alarm_now
+    assert page.phase_next.startswith("Phase 5 ends when SK Hynix closes at a new 90-day high")
+    assert page.alarm_level and "10 closes in a row" in page.alarm_until
 
 
-def test_points_are_compared_with_the_last_report(tmp_path, monkeypatch):
-    page, _ = world.finished(tmp_path, monkeypatch, world.AI(), last=world.before(scores={"SK Hynix": (-9.0, 1.0)}))
-    assert page.scores_before == {"SK Hynix": (-9.0, 1.0)}
-    first, _ = world.finished(tmp_path / "x", monkeypatch, world.AI())      # the daily report kept no such figure
-    assert first.scores_before["SK Hynix"] == (-6.0, 0.0) and first.scores.keys() == first.scores_before.keys()
+def test_the_table_of_estimates_and_the_signal_agree(made):
+    page = made()                                           # one cut of 12% on 20 December
+    assert page.cut_status == {"SK Hynix": PARTIAL, "Micron": NOT_FIRED, "Samsung": NOT_FIRED}
+    assert page.signal("t2_eps_revisions").status == PARTIAL and page.scores["SK Hynix"] == (-6.0, 0.0)

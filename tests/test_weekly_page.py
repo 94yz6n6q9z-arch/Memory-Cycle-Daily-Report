@@ -1,7 +1,7 @@
-"""The page: every fact printed by code, small enough for Gmail, and nothing only a daily report would say."""
+"""The page: every fact printed by code, short, each story once, and nothing only a daily report would say."""
 import re
+from collections import Counter
 from dataclasses import replace
-from datetime import timedelta
 from html.parser import HTMLParser
 from itertools import combinations
 from pathlib import Path
@@ -11,14 +11,14 @@ from matplotlib.text import Text
 
 import weekly_world as world
 from src.weekly import charts, layout, store
-from src.weekly.catalog import CATALOG, DEEP, RIVALS
-from src.weekly.charts import CHARTS, phase_dates
-from src.weekly.model import (FIRED, NOT_FIRED, PARTIAL, Move, Source, allowed_chances, scenarios, settle_chances,
-                              window_start)
+from src.weekly.catalog import BOOM, CAPTIVE, DRAM, INSIDERS, LABEL, PLATEAU, RIVALS
+from src.weekly.charts import cycle_chart, drawn, matrix_chart, phase_dates, spectrum_chart
+from src.weekly.model import FIRED, NOT_FIRED, PARTIAL, Move, Source
 from src.weekly.words import Said
 from weekly_world import D
 
 SAMPLES = Path(__file__).parent / "weekly_samples"
+CHARTS = {"cycle": cycle_chart, "matrix": matrix_chart, "spectrum": spectrum_chart}
 IMAGES = {name: f"cid:{name}" for name in CHARTS}
 
 
@@ -30,6 +30,12 @@ def text(page):
     page = re.sub(r"<style.*?</style>|<title>.*?</title>", "", page, flags=re.S)
     page = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", page)).replace("&nbsp;", " ")
     return page.replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&")
+
+
+def section(page, number):
+    """One section of the page, "0" for everything above the first."""
+    parts = re.split(r"<h2>(?=\d)", page)
+    return next(p for p in parts[1:] if p.startswith(f"{number}.")) if number != "0" else parts[0]
 
 
 class Balance(HTMLParser):
@@ -59,51 +65,38 @@ def test_a_complete_page(finished):
     checked = Balance()
     checked.feed(page)
     assert not checked.open and len(page.encode()) < layout.LARGEST
-    assert all(layout.escape(layout.TITLE[s.id]) in page and layout.escape(CATALOG[s.id].name) in page
-               for s in report.signals)
-    assert {name for name in IMAGES if f"src='cid:{name}'" in page} == set(IMAGES)
+    assert all(layout.escape(s.name) in page for s in report.signals)
     # Without the links: "Korea JoongAng Daily" is the name of a paper.
     shown = text(re.sub(r"<a .*?</a>", "", layout.page(replace(report, sample="", health=[]), words, IMAGES)))
     assert not re.search(r"\b(nan|today|yesterday|daily|overnight|last 24 hours)\b", shown, re.I)
     assert not re.search(r"\bNone\b(?! of| has|\. )", shown)
 
 
-def test_every_link_is_a_dated_source_or_a_section(finished):
+def test_the_page_stays_short(finished):
+    """The daily email has about 11,000 words, the first weekly draft had 6,700."""
+    page = layout.page(*finished, IMAGES)
+    assert len(text(page).split()) < 1800 and len(page.encode()) < 40_000
+
+
+def test_the_cases_and_the_us_listing_are_gone(finished):
+    page = text(layout.page(*finished, IMAGES))
+    assert not re.search(r"\b(base|bull|bear)\b|scenario|probabilit|peak window|\bADR\b|\bF-1\b|US listing|roadshow", page, re.I)
+
+
+def test_every_link_is_a_dated_source_and_no_story_is_told_twice(finished):
     report, words = finished
     page = layout.page(report, words, IMAGES)
-    links = re.findall(r"<a href='([^']+)'[^>]*>([^<]+)</a>", page)
-    outside = [(url, shown) for url, shown in links if not url.startswith("#")]
-    assert outside and all(url.startswith("http") and re.search(r", \d{1,2} [A-Z][a-z]{2}\)?$", shown)
-                           for url, shown in outside)
-    for url, shown in links:
-        assert not url.startswith("#") or f"id='{url[1:]}'" in page, url
-        assert not shown.startswith("§") or url == f"#section-{shown[1:]}"
-
-
-def test_a_page_with_long_addresses_still_fits(monkeypatch):
-    """Google News links have up to 900 letters. The page then drops links and empty sources, never text."""
-    report, words = load("2026-12-25")
-    full = layout.page(report, words, IMAGES)
-    empty = [Source(f"Search {n}", "trendforce", "warn", 0, 900, "0 items") for n in range(28)]
-    broken = Source("Finnhub", "finance", "fail", 0, 900, "HTTP 503")
-    news = [replace(n, url=f"https://news.google.com/rss/articles/{'x' * 420}{n.number}") for n in report.news]
-    long = replace(report, news=news, sources=[*empty, broken])
-    page = layout.page(long, words, IMAGES)
-    assert len(page.encode()) < layout.LARGEST and "Finnhub" in page
-    for card in words.cards.values():
-        assert layout.escape(card.stand.text) in page and layout.escape(card.week.text) in page
-    assert page.count("<h2") == full.count("<h2") and page.count("<tr") >= full.count("<tr")
-    fits = layout.page(replace(report, sources=[*empty, broken]), words, IMAGES)
-    assert "Search 27" in fits and "or came back empty" in fits
-    monkeypatch.setattr(layout, "LARGEST", 1000)                # nothing fits: the shortest one goes out
-    shortest = layout.page(long, words, IMAGES)
-    assert "Search 27" not in shortest and "Finnhub" in shortest and "Only sources that failed are listed." in shortest
+    links = re.findall(r"<a href='([^']+)'>([^<]+)</a>", page)
+    assert links and all(url.startswith("http") and re.search(r", \d{1,2} [A-Z][a-z]{2}$", shown) for url, shown in links)
+    told = {n for place, s in words.sentences() if place != "news" for n in s.news}
+    others = Counter(n for s in words.news for n in s.news)
+    assert not told & set(others) and set(others.values()) <= {1}
 
 
 def test_text_from_outside_cannot_break_the_page():
     report, words = load("2026-12-25")
     report.news[0] = replace(report.news[0], source="<b>A&B</b>", url="https://x.example/?a='><script>")
-    words = replace(words, headline="<script>alert(1)</script>", changed=[Said("5 < 6", [report.news[0].number])])
+    words = replace(words, headline="<script>alert(1)</script>", points=[Said("5 < 6", [report.news[0].number])])
     page = layout.page(report, words, IMAGES)
     assert "<script>" not in page and "&lt;b&gt;A&amp;B&lt;/b&gt;" in page and "5 &lt; 6" in page
 
@@ -111,231 +104,241 @@ def test_text_from_outside_cannot_break_the_page():
 def test_the_subject_says_what_changed():
     report, _ = load("2026-12-25")
     assert layout.title(report) == "Memory Cycle Brief — week to Fri 25 Dec: no signal changed"
-    move = Move("t1_spot_decline", PARTIAL, FIRED, D("2026-12-23"))
+    move = Move(DRAM, PARTIAL, FIRED, D("2026-12-23"))
     assert layout.title(replace(report, moves=[move], phase_before=4)).endswith("1 signal changed, phase 5 begins")
     assert layout.title(replace(report, moves=[replace(move, undone=True)])).endswith("no signal changed")
     assert layout.title(load("2026-07-31")[0]).endswith("3 signals changed, tape alarm now 3 · SELL")
-    assert layout.headline(replace(report, moves=[move])) == "1 signal changed: DRAM price."
+    assert layout.headline(replace(report, moves=[move])) == "1 signal changed: DRAM Price Evolution."
 
 
 def test_a_watched_indicator_is_no_signal():
-    """The three at the end are not counted in the tiers. If one moves, no signal has fired."""
+    """The two of section 4 are not counted in the tiers. If one moves, no signal has fired."""
     report, words = load("2026-12-25")
-    move, signal = Move(RIVALS, FIRED, PARTIAL, D("2026-12-23"), "R", "E"), Move("t1_spot_decline", PARTIAL, FIRED, D("2026-12-23"))
+    move, signal = Move(RIVALS, FIRED, PARTIAL, D("2026-12-23"), "R", "E"), Move(DRAM, PARTIAL, FIRED, D("2026-12-23"))
     alone, both = replace(report, moves=[move]), replace(report, moves=[move, signal])
     assert layout.title(alone).endswith(": no signal changed, 1 watched indicator moved")
     assert layout.title(both).endswith(": 1 signal changed, 1 watched indicator moved")
-    assert layout.headline(alone) == "No signal changed this week. Among the watched indicators moved: Competitors."
+    assert layout.headline(alone) == f"No signal changed this week. Among the watched indicators moved: {LABEL[RIVALS]}."
     page = text(layout.page(alone, words, IMAGES))
-    assert "⚠️ INDICATOR CHANGED STATUS — Competitor dynamics (watched, not counted)" in page
-    assert "INDICATOR CHANGED STATUS — WATCH ONLY Competitor dynamics — Fired → Partially fired." in page
-    assert "NEW TIER" not in page and "TRIGGER EVENT" not in page and "DOWNGRADE" not in page
+    assert f"INDICATOR CHANGED STATUS — WATCH ONLY {LABEL[RIVALS]} — Fired → Partially fired on Wed 23 Dec." in page
+    assert "TRIGGER EVENT —" not in page and "DOWNGRADE" not in page
 
 
 # ------------------------------------------------------------------- on top
 
 def test_the_tiers_are_counted_as_in_the_daily_email():
     """Fired and partially fired count, and Tier 3 has six signals."""
-    summary = text(layout.page(*load("2026-07-31"), IMAGES)).split("Executive summary")[1]
-    assert ("T1: 4/6 fired | T2: 7/7 fired, was 6/7 | T3: 2/6 fired, was 1/6 (1 partial) | T4: 0/4 fired."
-            in summary)
+    summary = text(section(layout.page(*load("2026-07-31"), IMAGES), "0"))
+    assert "T1: 4/6 fired | T2: 7/7 fired, was 6/7 | T3: 2/6 fired, was 1/6 (1 partial) | T4: 0/4 fired" in summary
 
 
-def test_each_change_has_a_box_on_top_and_an_entry_in_the_summary():
+def entry(report, words, move):
+    """How the summary shows this change: its colours and its text."""
+    top = section(layout.page(replace(report, moves=[move]), words, IMAGES), "0")
+    box, = re.findall(r"<div class='ev' style='background:(#\w+);border-left:4px solid (#\w+);.*?>(.*?)</div>", top)
+    return box[:2], text(box[2])
+
+
+def test_each_change_stands_in_the_summary_in_the_colour_of_its_status():
     report, words = load("2026-07-31")
-    page = layout.page(report, words, IMAGES)
-    top, summary = page.split("<h2>Executive summary</h2>")
-    assert "Moved this week from 0 · Clear to 3 · SELL." in top
-    assert re.findall(r"class='label'[^>]*>([^<]+)<", top) == [
-        "🛑 TAPE CIRCUIT BREAKER — LEVEL 3: SELL — thesis stopped out", "🚨 RELATIVE STRENGTH RED FIRE",
-        "🚨 EPS REVISIONS FIRED", "🚨 NEW TIER 3 TRIGGER — EPS miss or beat narrowing on still-rising guidance"]
+    top = section(layout.page(report, words, IMAGES), "0")
+    assert top.count("<div class='ev'") == len(report.last_moves) == 3
     for move in report.last_moves:
-        assert f"<strong>{layout.escape(layout.TITLE[move.id])}</strong> — {move.before} → {move.after}." in summary
-    many = [Move(i, PARTIAL, FIRED, D("2026-07-30"), "Reason") for i in list(CATALOG)[:6]]
-    assert "+2 further trigger event(s)" in layout.page(replace(report, moves=many), words, IMAGES)
+        assert (f"<strong>{layout.escape(LABEL[move.id])}</strong> — {move.before} → {move.after} on "
+                f"{layout.day_text(move.day)}. {layout.escape(words.moves[move.id].text, quote=False)}") in top
+    colors, shown = entry(report, words, Move(DRAM, PARTIAL, FIRED, D("2026-07-30"), "Spot broke the line"))
+    assert colors == ("#B91C1C", "#7A1212") and "NEW TRIGGER EVENT — TIER 1" in shown and "Spot broke the line." in shown
+    assert entry(report, words, Move(DRAM, NOT_FIRED, PARTIAL, D("2026-07-30")))[0] == ("#FAC775", "#B58A1A")
 
 
-def box(report, words, heading):
-    """One box above the summary: its text and its colours."""
-    top = layout.page(report, words, IMAGES).split("<h2>Executive summary</h2>")[0]
-    whole, = [part for part in top.split("<div class='urgent-banner'")[1:] if heading in part]
-    return text(f"<div {whole}"), re.findall(r"#[0-9A-F]{6}", whole.split("'>")[0])
-
-
-def test_the_box_of_relative_strength_lists_the_stocks_behind_the_market():
-    report, words = load("2026-07-31")
-    shown, colors = box(report, words, "RELATIVE STRENGTH RED FIRE")
-    assert "SK Hynix vs S&P 500: 5d −31.5pp / 20d −49.3pp" in shown and "Micron vs S&P 500: 5d −12.1pp / 20d −14.7pp" in shown
-    assert "Status: Not fired → Fired on Thu 30 Jul; figures of that day." in shown and colors == ["#FCEBEB", "#A32D2D"]
-    assert "SK Hynix 5d vs S&P 500: −3.38pp" in text(layout.page(report, words, IMAGES))        # and in section 3 those of Friday
-    one, _ = box(replace(report, gaps_fired={"SK Hynix": (-12.0, -10.0), "Micron": (-3.0, -20.0)}), words, "RED FIRE")
-    assert "SK Hynix vs" in one and "Micron vs" not in one
-    old, _ = box(replace(report, gaps_fired={}), words, "RED FIRE")         # a report saved before this field
-    assert "figures of" not in old and "on Thu 30 Jul. Against the S&P 500 over 5 and 20 days: SK Hynix −31.5 and" in old
-    partly = replace(report, moves=[Move("t3_relative_strength", NOT_FIRED, PARTIAL, D("2026-07-30"), "R")])
-    assert box(partly, words, "NEW TIER 3 TRIGGER (PARTIAL) — Memory pure-plays")[1] == ["#FFF6E0", "#B58A1A"]
-
-
-def test_the_box_of_the_estimates_lists_the_stocks_above_a_limit():
-    report, words = load("2026-07-31")
-    shown, colors = box(report, words, "EPS REVISIONS FIRED")
-    assert "30d weighted score < −15" in shown and "Micron" not in shown and colors == ["#FCEBEB", "#A32D2D"]
-    assert "SK Hynix : 30d bearish=−33.0 / 7d bearish=−28.5" in shown and "Samsung : 30d bearish=−16.5" in shown
-    assert "on Wed 29 Jul; figures of Fri 31 Jul. Mirae Asset cut its targets" in shown
-    early = replace(report, moves=[Move("t2_eps_revisions", NOT_FIRED, PARTIAL, D("2026-07-29"), "R")],
-                    scores={"SK Hynix": (-13.0, 0.0), "Micron": (-9.0, 0.0)}, scores_week={"SK Hynix": (-12.0, 0.0)})
-    shown, colors = box(early, words, "EPS REVISIONS EARLY WARNING")
-    assert "7d weighted score < −10 — approaching trigger" in shown and colors == ["#FCEBEB", "#B36B00"]
-    assert "SK Hynix : 30d bearish=−13.0 / 7d bearish=−12.0" in shown and "Micron" not in shown
-    single = replace(early, scores_week={})                                 # partly on for one large cut
-    assert "Status: Not fired → Partially fired" in box(single, words, "NEW TIER 2 TRIGGER (PARTIAL) — Forward")[0]
-    back = replace(report, moves=[Move("t2_eps_revisions", FIRED, PARTIAL, D("2026-07-29"), "R", "E")])
-    assert "Status: Fired → Partially fired" in box(back, words, "SIGNAL DOWNGRADE — Forward")[0]
+def test_a_step_back_is_no_new_trigger_and_shows_its_reason():
+    report, words = load("2026-12-25")
+    move = Move("t2_ltas_signed", FIRED, NOT_FIRED, D("2026-12-23"), "Contract ended", "The five-year contract was cancelled")
+    colors, shown = entry(report, words, move)
+    assert "SIGNAL DOWNGRADE — TIER 2" in shown and "NEW TRIGGER" not in shown and colors == ("#C0DD97", "#6B8B4A")
+    assert "Stepped back because: The five-year contract was cancelled." in shown
 
 
 @pytest.mark.parametrize("after", [PARTIAL, NOT_FIRED])
 def test_the_end_of_the_spending_boom_is_a_later_stage_and_no_relief(after):
-    """Never green or amber while the large cloud companies hold their plans, as in the daily email."""
+    """Never green or amber while the large cloud companies only hold their plans, as in the daily email."""
     report, words = load("2026-12-25")
-    ended = replace(report, moves=[Move("t2_capex_parabolic", FIRED, after, D("2026-12-23"), "Plans are held", "E")])
-    assert report.signal("t3_capex_plateau").status == PARTIAL
-    shown, colors = box(ended, words, "STAGE PROGRESSION")
-    assert "CapEx PLATEAU signal is Partially fired" in shown and "not an improvement" in shown and colors == ["#EEEBF5", "#5B4B8A"]
-    assert f"Status: Fired → {after} on Wed 23 Dec. Plans are held." in shown
-    page = layout.page(ended, words, IMAGES)
-    assert "DOWNGRADE" not in page and "background:#EEEBF5;border-left:4px solid #5B4B8A" in page
-    calm = [replace(s, status=NOT_FIRED) if s.id == "t3_capex_plateau" else s for s in report.signals]
-    assert "SIGNAL DOWNGRADE — " in box(replace(ended, signals=calm), words, "DOWNGRADE")[0]
+    ended = Move(BOOM, FIRED, after, D("2026-12-23"), "Plans are held", "E")
+    assert report.signal(PLATEAU).status == PARTIAL
+    colors, shown = entry(report, words, ended)
+    assert "STAGE PROGRESSION — TIER 2" in shown and "DOWNGRADE" not in shown and colors == ("#EEEBF5", "#5B4B8A")
+    assert "“CapEx plateau” is Partially fired: a later stage of the cycle, not an improvement." in shown
+    calm = replace(report, signals=[replace(s, status=NOT_FIRED) if s.id == PLATEAU else s for s in report.signals])
+    assert "SIGNAL DOWNGRADE" in entry(calm, words, ended)[1]
 
 
-def test_a_calm_week_shows_only_the_standing_alarm():
+def test_the_alarm_has_a_box_as_long_as_it_is_on():
     report, words = load("2026-12-25")
-    top = layout.page(report, words, IMAGES).split("<h2>Executive summary</h2>")[0]
-    assert top.count("urgent-banner'") == 1 and "Moved this week" not in top
-    quiet = replace(report, alarm_level=0, alarm_before=0)
-    assert "urgent-banner'" not in layout.page(quiet, words, IMAGES)
-    cleared = layout.page(replace(report, alarm_level=0, alarm_before=3), words, IMAGES)
-    assert "TAPE CIRCUIT BREAKER — CLEARED" in cleared and "stepped down from 3 · SELL" in cleared
-    begins = layout.page(replace(report, phase_before=4, phase_reason="Two signals held."), words, IMAGES)
+    top = lambda **new: section(layout.page(replace(report, **new), words, IMAGES), "0")
+    calm = top()
+    assert calm.count("urgent-banner'") == 1 and "LEVEL 3: SELL" in calm
+    assert "SK Hynix is 58.9% below its peak of 22 Jun. Level held since 31 Jul. Steps down after" in text(calm)
+    assert "urgent-banner'" not in top(alarm_level=0, alarm_before=0)
+    cleared = top(alarm_level=0, alarm_before=3)
+    assert "TAPE CIRCUIT BREAKER — CLEARED" in cleared and "Stepped down from 3 · SELL" in cleared
+    begins = top(phase_before=4, phase_reason="Two signals held.")
     assert "PHASE CHANGE — PHASE 5 (DECLINE) BEGINS" in begins and "Two signals held." in begins
+    report, words = load("2026-07-31")
+    assert "Moved from 0 · Clear on Fri 31 Jul. SK Hynix is 41.1% below its high" in text(layout.page(report, words, IMAGES))
+
+
+def test_a_calm_week_names_the_last_change():
+    report, words = load("2026-12-25")
+    assert not report.moves
+    newest = max((s for s in report.signals if s.since), key=lambda s: s.since)
+    assert (f"No new trigger events this week. Last change: {layout.day_text(newest.since, weekday=False)}, "
+            f"{newest.name} → {newest.status}.") in text(layout.page(report, words, IMAGES))
 
 
 def test_what_came_and_went_and_what_was_missed_is_shown():
     report, words = load("2026-12-25")
-    there = Move("t1_spot_decline", PARTIAL, FIRED, D("2026-12-22"), "Spot fell below the line", undone=True)
-    back = Move("t1_spot_decline", FIRED, PARTIAL, D("2026-12-24"), "Spot recovered", undone=True)
+    there = Move(DRAM, PARTIAL, FIRED, D("2026-12-22"), "Spot fell below the line", undone=True)
+    back = Move(DRAM, FIRED, PARTIAL, D("2026-12-24"), "Spot recovered", undone=True)
     late = replace(report, moves=[there, back], period=type(report.period)(D("2026-12-11"), D("2026-12-25")), down=["Google"])
     shown = text(layout.page(late, words, IMAGES))
-    assert ("Changed and changed back: DRAM Price Evolution (spot + contract matrix): Tue 22 Dec Partially fired → Fired; "
+    assert ("Changed and changed back: DRAM Price Evolution: Tue 22 Dec Partially fired → Fired; "
             "Thu 24 Dec Fired → Partially fired. Spot recovered.") in shown
     assert "covers 2 weeks" in shown and "Not reachable this week: Google." in shown
 
 
-def test_a_step_back_shows_its_reason():
+# --------------------------------------------------------------- price table
+
+def test_the_price_table_shows_the_last_day_and_two_indices():
     report, words = load("2026-12-25")
-    move = Move("t2_ltas_signed", FIRED, NOT_FIRED, D("2026-12-23"), "Contract ended", "The five-year contract was cancelled")
-    page = text(layout.page(replace(report, moves=[move]), words, IMAGES))
-    assert "Stepped back because: The five-year contract was cancelled." in page
-    assert "SIGNAL DOWNGRADE — Multi-year LTAs aggressively signed (Tier 2)" in page
-
-
-def test_the_months_come_from_the_window_beside_them():
-    report, words = load("2026-12-25")
-    summary = text(layout.page(report, words, IMAGES)).split("Executive summary")[1]
-    base = next(s for s in report.scenarios if s.case == "base")
-    assert base.window == ("Q3 2027", "Q4 2027") and "9 months away" in summary and "trough in 9mo" in summary
-    begun = replace(base, window=("Q4 2026", "Q1 2027"))
-    others = [s for s in report.scenarios if s.case != "base"]
-    shown = text(layout.page(replace(report, scenarios=[begun, *others]), words, IMAGES))
-    assert "0 months" not in shown and "in 0mo" not in shown
-
-
-def test_each_sentence_of_the_summary_points_to_its_section():
-    report, words = load("2026-12-25")
-    page = layout.Page(report, words, IMAGES)
-    for sentence, news, place in (
-            ("“DRAM price” stays where it was.", [], "4"), ("“Contract prices falling” is off.", [], "3"),
-            ("Brokers kept their targets.", [], "5b"), ("The spot price fell further.", [], "4"),
-            ("No signal changed.", [], "3"), ("The alarm stays on.", [], "2"), ("SK Hynix gained.", [], "1"),
-            ("The law was passed.", [report.news[0].number], "5")):
-        assert page._place(Said(sentence, news)) == place, sentence
-
-
-# ------------------------------------------------------------------ sections
-
-def test_the_same_facts_stand_in_section_three_and_four():
-    report, words = load("2026-07-31")
-    page = layout.page(report, words, IMAGES)
-    third, fourth = page.split("id='section-3'")[1].split("id='section-4'")
-    assert third.count("More in §4") == len([i for i in DEEP if layout.TIER[i] and report.signal(i).counted])
-    gaps = re.findall(r"(SK Hynix|Micron) (\d+)d vs S&amp;P 500: ([−+][\d.]+pp)", third)
-    assert [(a, b) for a, b, _ in gaps] == [("SK Hynix", "5"), ("SK Hynix", "20"), ("Micron", "5"), ("Micron", "20")]
-    assert "CHANGED:</strong> Not fired → Fired on Thu 30 Jul." in third
-
-
-def test_the_card_of_the_captive_ratio_says_where_its_figures_come_from():
-    report, words = load("2026-12-25")
-    card = lambda **new: text(layout.page(replace(report, captive=replace(report.captive, **new)), words, IMAGES)).split(
-        "Decode HBM Captive Ratio")[-1].split("Competitor dynamics")[0]
-    whole = card()
-    for part in ("Position score 52/100 (last report 52), market-deployed cell R4/C2 (HBM/GDDR).",
-                 "Anticipation gap +1 Y-band : the market buys ahead of what the AI models in use need, R3/C2 (LPDDR/HBM).",
-                 "over the last quarter operative context has moved +2% (48K C2 → 49K C2). At about 200K the cell moves from "
-                 "C2 to C3."):
-        assert part in whole, part
-    assert "over the last 28 days operative" in card(context_since=report.period.end - timedelta(days=28))
-    assert "+319% (48K C2 → 200K C3). At about 1M the cell" in card(context=200_000)
-    assert "→ 12M C5). Latest" in card(context=12_000_000)
-    assert "trend" not in card(context_since=None, context_before=0) and "gap" not in card(needed=(4, 2))
-    old = store.build(type(report.captive), {"score": 52, "before": 50, "cell": [4, 2], "context": 48_000, "memory": 4.6})
-    page = text(layout.page(replace(report, captive=old), words, IMAGES))       # a report saved before these fields
-    assert "Position score 52/100 (last report 50)" in page and "Volume layer" not in page
-
-
-@pytest.mark.parametrize("trend, share, said", [
-    ("falling", "<1%", "1 of 2 signs backs the pull to HBM. Yes: chips that work without it have almost no share of AI "
-                       "computing (Example chip <1%, Other <0.5%). No: DRAM prices of the last 90 days are falling."),
-    ("rising", "<1%", "2 of 2 signs back the pull to HBM. Yes: "),
-    ("flat", "4%", "0 of 2 signs back the pull to HBM. No: chips that work without it have gained a share of AI "
-                   "computing (Example chip 4%, Other <0.5%). No: DRAM prices of the last 90 days are flat.")])
-def test_the_sanity_check_names_both_signs(trend, share, said):
-    report, words = load("2026-12-25")
-    known = lambda **new: text(layout.page(replace(report, captive=replace(report.captive, **new)), words, IMAGES))
-    shown = known(trend=trend, others=[("Example chip", share), ("Other", "<0.5%")])
-    assert f"Latest developments: No news this week. Sanity check: {said}" in shown
-    assert "Sanity check" not in known(others=[]) and "Sanity check" not in known(trend="")
+    table = section(layout.page(report, words, IMAGES), "1")
+    assert re.findall(r"<th[^>]*>([^<]+)</th>", table) == ["Ticker", "Last", "1D", "1W", "1M", "3M", "6M", "1Y"]
+    stocks, indices = table.split("Indices</td>")
+    name = r"<tr><td><strong>([^<]+)</strong>"
+    assert len(re.findall(name, stocks)) == 11 and re.findall(name, indices) == ["SOX", "Nasdaq 100"]
+    assert "SOX ^SOX 9,743.25 9,743.25 −0.90% −4.4% +10.3% −23.1% −26.2% +35.6%" in text(indices)
+    assert "Nasdaq 100 ^NDX 28,003.51 28,003.51 +0.50%" in text(indices)
+    assert "1D: the last session (Thu 24 Dec) against the one before. 1W: since the last report, Fri 18 Dec." in text(table)
 
 
 def test_missing_figures_are_named_and_not_invented():
     report, words = load("2026-12-25")
-    price = replace(report.prices[1], close=None, note="closed", week=None, month=None)
-    page = layout.page(replace(report, prices=[report.prices[0], price, *report.prices[2:]], gaps={"SK Hynix": (None, 1.0)},
-                               captive=None, rivals=[], listing=[], sources=[], health=[], cost_usd=None), words, IMAGES)
+    price = replace(report.prices[1], close=None, note="closed", session=None, week=None)
+    page = layout.page(replace(report, prices=[report.prices[0], price, *report.prices[2:]], captive=None, sources=[],
+                               health=[], cost_usd=None), words, IMAGES)
     row = page.split(f"<strong>{price.name}</strong>")[1].split("</tr>")[0]
-    assert "closed" in row and row.count("n/a") >= 2 and "SK Hynix 5d vs S&amp;P 500: (not computed)" in page
-    assert "COMPUTED METRICS" not in page and "AI cost" not in page
+    assert "closed" in row and row.count("n/a") == 2 and "Not computed this week." in section(page, "4")
+    assert "AI cost" not in page
 
 
-def test_a_kept_target_with_a_lower_estimate_says_why_it_counts():
+@pytest.mark.parametrize("value, digits, shown", [
+    (0.08, 2, "+0.08%"), (-1.416, 2, "−1.42%"), (29.96, 2, "+30.0%"), (-53.04, 1, "−53.0%"), (110.8, 1, "+111%"),
+    (0.0, 1, "±0.0%")])
+def test_large_changes_have_fewer_digits(value, digits, shown):
+    assert text(layout._change(value, digits)).strip() == shown and len(shown) <= 6
+
+
+# ------------------------------------------------------------- section 2 to 7
+
+def test_the_decline_begins_at_the_high():
+    page = text(section(layout.page(*load("2026-12-25"), IMAGES), "2"))
+    assert "Phase 5 began at the highest close, ₩2,862,938 on 22 Jun 2026 (adjusted for dividends). It is 6 months old" in page
+    assert "Phase 5 ends when SK Hynix closes at a new 90-day high" in page
+    before = text(section(layout.page(*load("2026-07-31"), IMAGES), "2"))
+    assert "Phase 5 begins when 2 Tier 3 signals are fully fired (now 2)" in before and "began" not in before
+
+
+def test_a_signal_without_news_stands_in_one_line_with_its_status(finished):
+    report, words = finished
+    third = section(layout.page(report, words, IMAGES), "3")
+    rows = re.findall(r"<tr><td><strong>([^<]+)</strong>", third)
+    calm = [name for line in re.findall(r"Nothing new:</span>(.*?)</td>", third)
+            for name in re.findall(r"<span class='nb'>(.+?) <span", line)]
+    assert sorted(rows + calm) == sorted(layout.escape(s.name) for s in report.signals if s.counted)
+    for s in report.signals:
+        if s.counted and (s.moved or s.reading or (words.lines.get(s.id) or Said("")).text):
+            assert layout.escape(s.name) in rows, s.id
+    assert len(calm) + len(rows) == 23 and third.count("status-badge") == 2 * len(rows) + len(calm)
+
+
+def test_the_watched_indicators_stand_in_section_four_only(finished):
+    """The owner asked for it several times: the captive ratio is never in section 3."""
+    page = layout.page(*finished, IMAGES)
+    for signal_id in (CAPTIVE, RIVALS):
+        assert LABEL[signal_id] not in section(page, "3") and f"<h3>{LABEL[signal_id]} &nbsp;" in section(page, "4")
+    assert re.findall(r"<h3>([^<]+) &nbsp;", section(page, "4")) == [LABEL[i] for i in (DRAM, CAPTIVE, RIVALS)]
+
+
+def test_a_changed_signal_never_reads_as_nothing_new():
     report, words = load("2026-07-31")
-    known = next(a for a in report.largest if a.before == a.after and a.points)
-    page = text(layout.page(report, words, IMAGES))
-    assert f"score={layout.signed(known.points, 1, '')} ₩4.2M, FY27 EPS −12%" in page
+    third = section(layout.page(report, replace(words, lines={}), IMAGES), "3")
+    row = third.split("<strong>EPS miss / beat narrows</strong>")[1].split("</tr>")[0]
+    assert "since 29 Jul · was Partially fired" in row and "Changed this week, see the executive summary." in row
 
 
-def test_sources_are_counted_and_only_problems_listed():
+def test_missing_filings_are_not_no_news():
+    report, words = load("2026-12-25")
+    quiet = replace(words, lines={i: s for i, s in words.lines.items() if i != INSIDERS})
+    shown = lambda down: text(section(layout.page(replace(report, down=down), quiet, IMAGES), "3"))
+    assert "The US filings could not be read this week." in shown([layout.SEC]) and "US filings" not in shown([])
+
+
+def test_a_removed_sentence_leaves_the_title_of_its_story():
+    report, words = load("2026-12-25")
+    story = report.news[0]
+    page = layout.page(report, replace(words, lines={"t4_layoffs": Said("", [story.number])}), IMAGES)
+    row = page.split("<strong>Layoffs / fab idling</strong>")[1].split("</tr>")[0]
+    assert layout.escape(story.title, quote=False) in row and layout.escape(story.url) in row
+
+
+def test_the_cards_of_section_four():
+    report, words = load("2026-12-25")
+    fourth = lambda **new: text(section(layout.page(replace(report, **new), words, IMAGES), "4"))
+    whole = fourth()
+    for part in ("DDR5 16Gb spot $49.17 , −4.2% since the last report", "from its 12-week high (last report −13.3%).",
+                 "Contract prices +58% a quarter, from a TrendForce forecast of 31 March, 269 days old.",
+                 "52 of 100 , unchanged: HBM-GDDR / hybrid, partial moat for SK Hynix.",
+                 "Rivals would cost SK Hynix about 32.5% of its profit (CXMT 22.0, Samsung 10.0, Micron 0.5); fires above 20%."):
+        assert part in whole, part
+    assert "last report 48:" in fourth(captive=replace(report.captive, before=48))
+    moved = fourth(dram=replace(report.dram, cell=(1, 5)))
+    assert "The field of the matrix moved from R1/C4 to R1/C5." in moved and "The field" not in whole
+
+
+def test_the_estimates_table_follows_the_rule_of_its_signal(finished):
+    """One rule for both: the signal has the highest status of the three stocks."""
+    report, words = finished
+    table = section(layout.page(report, words, IMAGES), "5b")
+    shown = dict(re.findall(r"<tr><td><strong>([^<]+)</strong></td><td style='background:#\w+'>([^<]+)</td>", table))
+    assert shown == report.cut_status and list(shown) == ["SK Hynix", "Micron", "Samsung"]
+
+
+def test_target_changes_stand_once_and_the_smaller_ones_are_only_counted():
+    whole = text(section(layout.page(*load("2026-07-31"), IMAGES), "5b"))
+    table, below = whole.split("Korea Investment , Thu 30 Jul: SK Hynix ₩3.8M → ₩4.7M (+24%)")
+    assert "Mirae Asset, 29 Jul: ₩4.2M → ₩2.8M (−33%)" in table and "Mirae Asset, 29 Jul: ₩550K → ₩370K (−33%)" in table
+    assert "Mirae" not in below and len(re.findall(r"\((?:−|\+)\d+%\)", below)) == layout.TARGETS - 1
+    assert "All targets changed this week: SK Hynix 8 cut, 2 raised; Samsung 2 cut." in below
+    assert "No broker changed a price target this week." in text(layout.page(*load("2026-12-25"), IMAGES))
+
+
+def test_a_week_with_one_target_change_shows_it_in_the_table_only():
+    report, words = load("2026-07-31")
+    only = [a for a in report.analysts if a.broker == "Mirae Asset" and a.stock == "SK Hynix"]
+    whole = text(section(layout.page(replace(report, analysts=only), words, IMAGES), "5b"))
+    assert whole.count("₩4.2M → ₩2.8M") == 1 and "All targets" not in whole and "No broker" not in whole
+
+
+def test_sources_are_counted_and_only_failures_named():
     report, words = load("2026-12-25")
     found = [Source("TrendForce", "trendforce", "ok", 12, 800), Source("Naver", "korean_press", "quiet", 0, 300),
              Source("SEDaily", "korean_press", "warn", 0, 5200, "0 items"), Source("Finnhub", "finance", "fail", 0, 90, "HTTP 503")]
-    last = text(layout.page(replace(report, sources=found, health=[], cost_usd=0.47, cost_month=1.9), words, IMAGES)
-                .split("id='section-7'")[1])
-    assert "4 sources queried for this report · OK 1 WARN 1 FAIL 1 QUIET 1" in last
-    assert "Finnhub" in last and "HTTP 503" in last and "SEDaily" in last and "TrendForce FAIL" not in last
-    assert "Naver OK" not in last and "Naver QUIET" not in last
-    assert "AI cost: this report $0.47 · weekly reports of the last 30 days $1.90." in last
-    assert "QUIET = reached, and nothing is normal here." in last and "SKIPPED" not in last
-    more = layout.page(replace(report, sources=[*found, Source("FMP", "api", "skipped")]), words, IMAGES)
-    assert "SKIPPED = not asked, for example without a key." in text(more)
+    last = lambda **new: text(section(layout.page(replace(report, health=[], down=[], **new), words, IMAGES), "7"))
+    shown = last(sources=found, cost_usd=0.47, cost_month=1.9)
+    assert "OK 1 WARN 1 FAIL 1 QUIET 1 Failed: Finnhub." in shown and "SEDaily" not in shown and "HTTP 503" not in shown
+    assert "AI cost: this report $0.47, weekly reports of the last 30 days $1.90." in shown
+    many = [replace(found[-1], name=f"Source {n}") for n in range(1, 9)]
+    assert "Source 5 and 3 more." in last(sources=many) and "Source 6" not in last(sources=many)
+    assert "All sources answered." in last(sources=[])
 
 
 # -------------------------------------------------------------------- charts
@@ -346,65 +349,75 @@ def test_charts_are_pictures(finished, name):
     assert picture.startswith(b"\x89PNG") and 10_000 < len(picture) < 200_000
 
 
+def test_a_picture_of_section_four_comes_only_with_something_new():
+    report, words = load("2026-12-25")
+    assert list(drawn(report)) == ["cycle"]
+    assert list(drawn(replace(report, dram=replace(report.dram, cell_before=(1, 3))))) == ["cycle", "matrix"]
+    assert list(drawn(replace(report, captive=replace(report.captive, before=48)))) == ["cycle", "spectrum"]
+    assert list(drawn(replace(report, captive=None))) == ["cycle"]
+    page = layout.page(report, words, {"cycle": "cid:cycle"})
+    assert re.findall(r"<img src='([^']+)'", page) == ["cid:cycle"]
+
+
 @pytest.fixture
-def drawn(monkeypatch):
+def places(monkeypatch):
     """The words of a picture and the space they take, in pixels."""
     figures, words, real = [], [], Text.draw
     monkeypatch.setattr(charts.plt, "close", figures.append)
     monkeypatch.setattr(Text, "draw", lambda self, *args, **more: (words.append(self), real(self, *args, **more)))
 
-    def places(name, report):
+    def draw(name, report):
         CHARTS[name](report)
         fig = figures.pop()
         renderer = fig.canvas.get_renderer()
         shown = [t for t in words if t.get_visible() and t.get_text().strip()]
         return fig, {t: Text.get_window_extent(t, renderer).padded(-2) for t in shown}
-    return places
+    return draw
 
 
 @pytest.mark.parametrize("name", list(CHARTS))
-def test_no_word_of_a_picture_is_cut_off_or_covered(finished, drawn, name):
-    fig, places = drawn(name, finished[0])
-    assert len(places) > 8
-    for text_, box in places.items():
+def test_no_word_of_a_picture_is_cut_off_or_covered(finished, places, name):
+    fig, found = places(name, finished[0])
+    assert len(found) > 8
+    for text_, box in found.items():
         assert box.x0 >= 0 and box.y0 >= 0 and box.x1 <= fig.bbox.x1 and box.y1 <= fig.bbox.y1, text_.get_text()
-    for a, b in combinations(places, 2):
-        assert not places[a].overlaps(places[b]), (a.get_text(), b.get_text())
+    for a, b in combinations(found, 2):
+        assert not found[a].overlaps(found[b]), (a.get_text(), b.get_text())
 
 
 @pytest.mark.parametrize("score", [0, 4, 29, 30, 48, 52, 66, 79, 97, 100])
-def test_the_mark_of_the_bar_stands_at_the_exact_score(drawn, score):
+def test_the_mark_of_the_bar_stands_at_the_exact_score(places, score):
     report, _ = load("2026-12-25")
-    fig, places = drawn("spectrum", replace(report, captive=replace(report.captive, score=score)))
+    fig, found = places("spectrum", replace(report, captive=replace(report.captive, score=score)))
     ax, = fig.axes
     mark, = ax.lines
     assert list(mark.get_ydata()) == [score] and ax.get_ylim() == (0, 100) and not ax.yaxis_inverted()
     assert [p.get_y() for p in ax.patches] == [80, 65, 50, 30, 0]
-    for a, b in combinations(places, 2):
-        assert not places[a].overlaps(places[b]), (a.get_text(), b.get_text())
-    assert all(box.y0 >= 0 and box.y1 <= fig.bbox.y1 for box in places.values())
+    for a, b in combinations(found, 2):
+        assert not found[a].overlaps(found[b]), (a.get_text(), b.get_text())
+    assert all(box.y0 >= 0 and box.y1 <= fig.bbox.y1 for box in found.values())
 
 
-def test_the_note_above_the_chart_says_where_the_last_phase_begins():
-    """At the high once that is behind us, before that where the base case expects the peak."""
-    note = lambda r: text(layout.page(r, words, IMAGES).split("id='section-2'")[1].split("<img")[0])
-    report, words = load("2026-12-25")
-    assert "to the highest close, where Phase 5 begins" in note(report) and "to go, and when." in note(report)
-    assert phase_dates(report)[4] == report.high_day
-    report, words = load("2026-07-31")             # still phase 4, but the base case has placed the peak in June
-    assert "to the highest close, where Phase 5 begins" in note(report) and "to go. The boxes" in note(report)
-    ahead = replace(report, scenarios=[replace(s, window=("Q1 2027", "Q2 2027")) for s in report.scenarios])
-    assert "to the peak the base case expects, where Phase 5 begins" in note(ahead)
-    assert ahead.peak_ahead == phase_dates(ahead)[4] == D("2027-01-01") and report.peak_ahead is None
+def test_the_peak_stands_exactly_where_phase_four_ends(places):
+    """As the owner asked: the high, then phase 5. The mark, the border and the price are one point."""
+    report, _ = load("2026-12-25")
+    fig, found = places("cycle", report)
+    ax, = fig.axes
+    borders = [p.get_x() for p in ax.patches[:5]]
+    to_number = charts.mdates.date2num
+    assert borders[4] == pytest.approx(to_number(report.high_day)) and phase_dates(report)[4] == report.high_day == D("2026-06-22")
+    marks = {(to_number(line.get_xdata()[0]), line.get_ydata()[0]) for line in ax.lines if len(line.get_xdata()) == 1}
+    assert (to_number(report.high_day), report.high) in marks
+    assert max(value for _, value in report.main_closes) == report.high         # no point of the line is higher
+    words = [t.get_text() for t in found]
+    assert "Peak 22 Jun 2026\n₩2,862,938" in words and "31 Jul: SELL alarm" in words and "₩1,178,000\nnow, 24 Dec" in words
 
 
 def test_the_phases_lie_in_order_and_the_present_one_contains_the_day(finished):
     report, _ = finished
     days = phase_dates(report)
     assert len(days) == 6 and days == sorted(days) and len(set(days)) == 6
-    assert days[report.phase - 1] < report.period.end < days[report.phase]
-    if report.phase == 5:
-        assert days[4] <= report.high_day               # the decline begins at the real high, never later
+    assert days[report.phase - 1] <= report.high_day <= report.period.end < days[report.phase]
 
 
 # ------------------------------------------------------------------- numbers
@@ -418,42 +431,3 @@ def test_amounts():
     assert [layout.money(v) for v in (1_178_000, 0.5, None)] == ["₩1,178,000", "₩0.50", "—"]
     assert [layout.short_money(v) for v in (4_200_000, 550_000, 2_850_000)] == ["₩4.2M", "₩550K", "₩2.85M"]
     assert layout.short_money(1700, "$") == "$1,700"
-
-
-# ------------------------------------------------------ scenarios and chances
-
-BEFORE = {"base": 50, "bull": 21, "bear": 29}
-WINDOWS = {c: ("Q3 2027", "Q4 2027") for c in BEFORE}
-
-
-def test_lows_hang_on_the_high_and_only_the_distance_moves():
-    first, later = (scenarios(BEFORE, WINDOWS, 2_800_000, close) for close in (1_300_000, 1_178_000))
-    assert [s.level for s in first] == [s.level for s in later] == pytest.approx([1_190_000, 1_400_000, 980_000])
-    assert [round(s.from_here, 1) for s in later] == [1.0, 18.8, -16.8]
-    base, bull, bear = later
-    assert bull.level > base.level > bear.level and bull.from_here > base.from_here > bear.from_here
-
-
-def moved(signal_id, before, after):
-    return Move(signal_id, before, after, D("2027-01-05"))
-
-
-def test_chances_move_only_as_far_as_the_signals_allow():
-    assert allowed_chances(BEFORE, []) == {"bear": (29, 29), "bull": (21, 21)}
-    up = [moved("t4_capex_slashed", PARTIAL, FIRED)]
-    assert allowed_chances(BEFORE, up) == {"bear": (29, 37), "bull": (16, 21)}
-    assert allowed_chances(BEFORE, [moved("t1_us_adr_event", FIRED, PARTIAL)]) == allowed_chances(BEFORE, [])
-    assert allowed_chances(BEFORE, [], alarm_change=-1) == {"bear": (21, 29), "bull": (21, 26)}
-    settled, notes = settle_chances({"base": 20, "bull": 10, "bear": 70}, BEFORE, up)
-    assert settled == {"base": 47, "bull": 16, "bear": 37} and len(notes) == 2
-
-
-def test_the_base_case_stays_the_most_likely_one():
-    settled, _ = settle_chances({"bear": 48, "bull": 20}, {"base": 40, "bull": 20, "bear": 40},
-                                [moved("t4_capex_slashed", PARTIAL, FIRED)])
-    assert settled["base"] > settled["bear"] and sum(settled.values()) == 100
-
-
-def test_a_window_starts_with_its_first_day():
-    assert window_start("Q3 2027") == D("2027-07-01") and window_start("September 2026") == D("2026-09-01")
-    assert window_start("soon") is None

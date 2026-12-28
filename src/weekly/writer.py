@@ -1,48 +1,47 @@
 """The one step that writes sentences.
 
 By now every status, date, figure and link is final. The writer gets them as
-plain material, answers with text only, and refers to news by number. Its
-chances for the three scenarios are a proposal: code settles them within the
-limits that the changed signals allow.
+plain material, answers with text only, and refers to news by number.
 """
 from __future__ import annotations
 
 import json
-import re
-from dataclasses import dataclass, field, replace
-from datetime import date
+from dataclasses import dataclass
 from typing import Any, Optional
 
 import json_repair
 
 from src.config import LLM_TEMPERATURE, SONNET_MODEL
 from src.weekly import layout
-from src.weekly.catalog import CATALOG, TIER_NAMES, WATCH_ONLY
+from src.weekly.catalog import CATALOG, DEEP, LABEL, WATCH_ONLY
 from src.weekly.layout import day_text, money, number, signed
-from src.weekly.model import CASES, Report, allowed_chances, settle_chances, window_start
-from src.weekly.words import Card, Said, Theme, Words
+from src.weekly.model import Report, Signal
+from src.weekly.words import Said, Words
 
-MAX_TOKENS = 11000
-MAX_NEWS = 80
-QUARTER_DAYS = 92
+MAX_TOKENS = 5000
 
 RULES = """You write the sentences of a weekly report on the memory chip cycle for one private \
-investor. They read it on a phone on Saturday morning and want to know in two minutes what \
-changed this week and whether it matters.
+investor. They read it on a phone on Saturday morning. In one minute they want to know what is new \
+and whether it matters.
 
-What is already fixed. The program has set every status, date, price, figure and link, and \
-prints them next to your text. You cannot change them. Your text explains them.
+What is already fixed. The program has set every status, date, price, figure and link, and prints \
+them next to your text. You cannot change them.
 
 How to write
-- Plain English, short sentences, common words. Explain a technical term once, in a few words.
-- Say what is new this week and what was already known. Do not present old facts as news.
+- Short. The limits below are upper limits, and most texts need fewer words. Leave out what the \
+program prints beside your text and what the reader would not miss.
+- Plain English, common words, one thought per sentence. Avoid technical terms, or explain them in \
+two or three words.
+- Tell each story once, in the place where it matters most.
+- Say what is new this week. Do not present old facts as news.
 - Use only facts from the material. Every figure you write must appear there. Do not calculate new ones.
 - Put the number of the news item in "news" when a sentence rests on it. Never write a source, a \
 link or a news number inside the text.
 - Use dates or weekdays. Never write today, yesterday, tomorrow, overnight or daily.
-- Do not write signal ids, matrix codes or other internal terms. Use the names of the signals.
+- Do not write signal ids, matrix codes or other internal terms. Put the names of signals in quotes: \
+“Guidance cuts”.
 - Leave status words (fired, partially fired, not fired) to the program, except in "moves" and \
-"cards", where they must match the material.
+"lines", where they must match the material.
 - If news items contradict each other, name both sides; the newer one counts. If a claim comes from \
 one unconfirmed report, say "reportedly". A summary of older results is not news, and only what a \
 company says about its own future is guidance.
@@ -52,29 +51,24 @@ Chinese plants press on DDR5; costly memory makes device makers use less of it, 
 fall. Never invent a cause, least of all for a price, and give no move of the whole market a reason of \
 one company.
 - Of a signal that is "watched, not counted" say that the indicator changed, not that a signal fired.
-- A calm week is a fine result. Then say so, and keep everything short.
+- A calm week is a fine result. Then say so and write less.
 
 The parts
-- headline: one sentence, at most 25 words. The most important thing about the week.
-- changed: 1 to 3 sentences, what changed. matters: 1 to 2, what it means for the cycle and for \
-SK Hynix. same: 1 to 2, what did not change. Each at most 40 words. The page prints the headline and \
-these as one paragraph of 5 to 8 sentences and at most 250 words, so they must read well one after \
-the other.
-- moves: one entry for every signal in the list "Signals that changed": what happened, why the \
-status changed, and how solid the evidence is. At most 70 words.
-- cards: one entry for each of the 26 signals. For a signal marked "card": stand says where it \
-stands and what is missing to the next step, at most 45 words; week says what this week added, at \
-most 40 words. For a signal marked "short": stand is one sentence of at most 25 words with the \
-facts behind its status; week is at most 25 words. Leave the text of week empty if the week \
-brought nothing about that signal.
-- chances: your chances for the base, bull and bear case, inside the allowed range. They add up \
-to 100. chance_reason: at most 50 words, why they moved or stayed.
-- windows: first and last quarter in which the turning point is expected, for example "Q3 2027". \
-Keep them unless a signal changed or the window has passed. At most two quarters of change.
-- themes: 3 to 5 themes with 2 to 4 sentences each, at most 40 words per sentence. Only what \
-matters for memory supply, demand, prices, spending or competition. Every sentence cites news.
-- analysts: 1 or 2 sentences about the analyst moves of the week.
-- next: 2 or 3 sentences, which coming event could move which signal, and how."""
+- headline: one sentence of at most 20 words, the week in one line.
+- points: 2 to 4 entries of at most 28 words, the most important first. Each begins with its subject \
+in one to three words and a colon, for example "DRAM spot: ". What happened, and what it means for \
+the cycle or for SK Hynix.
+- next: at most 30 words, printed behind the word "Next:". Which coming events matter most, and which \
+signal each of them could move.
+- moves: one entry of at most 35 words for every signal in the list "SIGNALS THAT CHANGED": what \
+happened, and how solid the evidence is. The program prints the name, the old and the new status \
+before it.
+- lines: one entry for every signal marked "line": at most 16 words with what the week brought on it, \
+or with what is missing to its next status. Also one for every signal marked "card": at most 30 words \
+with what the week added to the figures the program prints. Leave the text empty if there is nothing \
+a holder of memory stocks would miss; the program then lists the signal as unchanged.
+- news: at most 5 entries of at most 20 words, begun like the points: other stories of the week that \
+a holder should know. Only stories that no other part of your text rests on. Fewer are fine."""
 
 
 def _object(**fields: Any) -> dict:
@@ -86,16 +80,11 @@ def _list(of: dict) -> dict:
     return {"type": "array", "items": of}
 
 
-TEXT = {"type": "string"}
-SAID = _object(text=TEXT, news=_list({"type": "integer"}))
-SCHEMA = _object(
-    headline=TEXT, changed=_list(SAID), matters=_list(SAID), same=_list(SAID),
-    moves=_list(_object(signal=TEXT, text=TEXT, news=_list({"type": "integer"}))),
-    cards=_list(_object(signal=TEXT, stand=SAID, week=SAID)),
-    chances=_object(**{c: {"type": "integer"} for c in CASES}), chance_reason=TEXT,
-    windows=_object(**{c: _object(first=TEXT, last=TEXT) for c in CASES}),
-    themes=_list(_object(title=TEXT, items=_list(SAID))),
-    analysts=TEXT, next=_list(SAID))
+TEXT, NUMBERS = {"type": "string"}, _list({"type": "integer"})
+SAID = _object(text=TEXT, news=NUMBERS)
+OF_SIGNAL = _object(signal=TEXT, text=TEXT, news=NUMBERS)
+SCHEMA = _object(headline=TEXT, points=_list(SAID), next=SAID, moves=_list(OF_SIGNAL), lines=_list(OF_SIGNAL),
+                 news=_list(SAID))
 
 
 @dataclass
@@ -105,11 +94,11 @@ class Note:
     latest: str = ""
 
 
-@dataclass
-class Answer:
-    words: Words
-    chances: dict[str, int] = field(default_factory=dict)
-    windows: dict[str, tuple[str, str]] = field(default_factory=dict)
+def wanted(report: Report, signal: Signal) -> str:
+    """What the writer adds to a signal: a computed figure speaks for itself, except in the cards of section 4."""
+    if signal.id in DEEP:
+        return "card"
+    return "line" if report.news_on(signal) and not signal.reading else ""
 
 
 # ------------------------------------------------------------------ material
@@ -136,35 +125,31 @@ def material(report: Report, notes: dict[str, Note], last_brief: str = "") -> st
     out += [f"{name}: {why}" for name, why, new in (
         ("Why the phase changed", r.phase_reason, r.phase != r.phase_before),
         ("Why the alarm changed", r.alarm_reason, r.alarm_level != r.alarm_before)) if new and why]
+    out += [x for x in (r.phase_next, r.alarm_until and f"Tape alarm: {r.alarm_until}") if x]
+
     out += ["", "SIGNALS THAT CHANGED"]
     for m in r.last_moves:
-        out.append(f"- {m.id} | {CATALOG[m.id].name}{' (watched, not counted)' if m.id in WATCH_ONLY else ''} | "
-                   f"{day_text(m.day)} | {m.before} → {m.after} | {m.reason}" + (f" | stepped back because: {m.reversal}" if m.reversal else "")
+        out.append(f"- {m.id} | {LABEL[m.id]}{' (watched, not counted)' if m.id in WATCH_ONLY else ''} | "
+                   f"{day_text(m.day)} | {m.before} → {m.after} | {m.reason}"
+                   + (f" | stepped back because: {m.reversal}" if m.reversal else "")
                    + (f" | decided by news {m.news[0]}" if m.news else ""))
     for m in (m for m in r.moves if m.undone):
-        out.append(f"- changed and changed back: {CATALOG[m.id].name} | {day_text(m.day)} | "
+        out.append(f"- changed and changed back: {LABEL[m.id]} | {day_text(m.day)} | "
                    f"{m.before} → {m.after} | {m.reason}")
     if not r.moves:
         out.append("None.")
 
-    out += ["", "ALL SIGNALS (id | name | tier | status | since | figure | assessment | latest)"]
-    carded = {s.id for s in r.carded}
+    out += ["", "ALL SIGNALS (id | name | tier | status | since | printed figure | assessment | latest | "
+                "on when | off when | what you write)"]
     for s in r.signals:
-        note = notes.get(s.id, Note(""))
-        tier = f"Tier {s.tier}, {TIER_NAMES[s.tier]}" if s.counted else "watched, not counted"
-        out.append(f"- {s.id} | {s.name} | {tier} | {s.status} | {day_text(s.since, year=True)} | "
-                   f"{s.reading or '—'} | {note.stand} | {note.latest}"
-                   + (" | card" if s.id in carded else " | short"))
+        note, rule = notes.get(s.id, Note("")), CATALOG[s.id]
+        out.append(f"- {s.id} | {s.name} | {f'Tier {s.tier}' if s.counted else 'watched, not counted'} | "
+                   f"{s.status} | {day_text(s.since, year=True)} | {s.reading or '—'} | {note.stand or '—'} | "
+                   f"{note.latest or '—'} | {rule.fires} | {rule.ends} | {wanted(r, s) or 'nothing'}")
 
-    out += ["", "RULES OF THE SIGNALS MARKED “card”"]
-    out += [f"- {s.name}: {CATALOG[s.id].rule}" for s in r.carded]
-    near = [f"- {s.name}: {s.near}" for s in r.signals if s.near]
-    if near:
-        out += ["", "CLOSEST TO A CHANGE", *near]
-
-    out += ["", "PRICES (since last report, 1 month, 3 months, 6 months, 1 year)"]
+    out += ["", "PRICES (last day, since the last report, 1 month, 3 months, 6 months, 1 year)"]
     out += [f"- {x.name}: {money(x.close, x.currency)} | " + " | ".join(
-        signed(v) for v in (x.week, x.month, x.quarter, x.half, x.year)) for x in r.prices]
+        signed(v) for v in (x.session, x.week, x.month, x.quarter, x.half, x.year)) for x in r.prices]
     out += ["Days of 4% or more:"] + [
         f"- {day_text(m['day'])}: {m['name']} {signed(m['pct'])}" for m in r.big_days]
     d = r.dram
@@ -174,19 +159,9 @@ def material(report: Report, notes: dict[str, Note], last_brief: str = "") -> st
             f"(last report {signed(d.fall_before)}). Contract growth about {signed(d.growth)} per "
             f"quarter, from {d.contract_source}, {d.contract_age_days} days old."]
 
-    limits = allowed_chances({s.case: s.chance_before for s in r.scenarios}, r.moves,
-                             r.alarm_level - r.alarm_before)
-    out += ["", "SCENARIOS for SK Hynix (chance in the last report | allowed now | window | expected low)"]
-    for s in r.scenarios:
-        allowed = ("the rest up to 100" if s.case == "base" else
-                   "{}% to {}%".format(*limits[s.case]))
-        where = "already passed" if s.from_here >= 0 else f"{signed(s.from_here)} from here"
-        out.append(f"- {s.case}: {s.chance_before}% | {allowed} | {' to '.join(s.window_before or s.window)}"
-                   f" | {money(round(s.level, -3))}, {signed(s.from_high)} from the high, {where}")
-
     out += ["", "NEWS (number | date | source | title | what it says | signals)"]
     out += [f"{n.number} | {day_text(n.day)} | {n.source} | {n.title} | {n.why} | "
-            f"{', '.join(CATALOG[i].name for i in n.signals)}" for n in r.news]
+            f"{', '.join(LABEL[i] for i in n.signals)}" for n in r.news]
     out += ["", "ANALYST MOVES (date | broker | stock | target before → after | what | points)"]
     out += [f"- {day_text(a.day)} | {a.broker} | {a.stock} | {money(a.before, a.currency)} → "
             f"{money(a.after, a.currency)}"
@@ -194,14 +169,11 @@ def material(report: Report, notes: dict[str, Note], last_brief: str = "") -> st
             + f" | {a.label} | {signed(a.points, 1, '')}" for a in r.analysts]
     if r.target_changes:
         out.append(f"Price targets changed: {r.target_changes}")
-    out += ["Points in 30 days, on above 15 points of cuts: " + ", ".join(
-        f"{stock} cuts {number(abs(cuts), 1)}"
-        + (f" (last report {number(abs(r.scores_before[stock][0]), 1)})" if stock in r.scores_before else "")
-        + f", raises {number(raises, 1)}" for stock, (cuts, raises) in r.scores.items())]
+    out += ["Points in 30 days: " + ", ".join(
+        f"{stock} cuts {number(abs(cuts), 1)}, raises {number(raises, 1)}" for stock, (cuts, raises) in r.scores.items())]
     out += ["", "COMING EVENTS (date: event | why | signals it can move)"]
     out += [f"- {'' if e.exact else 'about '}{day_text(e.day, year=True)}: {e.title} | {e.why} | "
-            f"{', '.join(CATALOG[i].name for i in e.signals) or '—'}" for e in r.events]
-    out += ["", "NEXT STEPS OF THE RULES"] + [f"- {x}" for x in r.distances]
+            f"{', '.join(LABEL[i] for i in e.signals) or '—'}" for e in r.events]
     if last_brief:
         out += ["", "THE LAST REPORT SAID (known to the reader, not news)", last_brief]
     return "\n".join(out)
@@ -222,7 +194,7 @@ def request(given: str, wrong: Optional[list[str]] = None) -> dict[str, Any]:
 
 # -------------------------------------------------------------------- answer
 
-def read(text: str) -> Answer:
+def read(text: str) -> Words:
     """The writer's JSON as words. Raises ValueError if it is no answer at all."""
     try:
         raw = json.loads(text)
@@ -240,43 +212,8 @@ def read(text: str) -> Answer:
     def many(key: str) -> list[Said]:
         return [s for s in map(said, raw.get(key) or []) if s.text]
 
-    themes = [Theme(str(t["title"]).strip(), [said(s) for s in t.get("items") or []])
-              for t in raw.get("themes") or []]
-    words = Words(
-        headline=str(raw["headline"]).strip(),
-        changed=many("changed"), matters=many("matters"), same=many("same"),
-        moves={m["signal"]: said(m) for m in raw.get("moves") or []},
-        cards={c["signal"]: Card(said(c.get("stand") or ""), said(c.get("week") or ""))
-               for c in raw.get("cards") or []},
-        chance_reason=str(raw.get("chance_reason") or "").strip(),
-        themes=themes, analysts=str(raw.get("analysts") or "").strip(), next=many("next"))
-    windows = {case: (str(w.get("first", "")).strip(), str(w.get("last", "")).strip())
-               for case, w in (raw.get("windows") or {}).items() if case in CASES}
-    return Answer(words, dict(raw.get("chances") or {}), windows)
+    def by_signal(key: str) -> dict[str, Said]:
+        return {item["signal"]: said(item) for item in raw.get(key) or [] if item.get("signal")}
 
-
-def settle(report: Report, answer: Answer) -> list[str]:
-    """Puts chances and windows into the report, corrected to what is allowed."""
-    before = {s.case: s.chance_before for s in report.scenarios}
-    chances, notes = settle_chances(answer.chances, before, report.moves,
-                                    report.alarm_level - report.alarm_before)
-    changed = bool(report.last_moves) or report.alarm_level != report.alarm_before \
-        or report.phase != report.phase_before
-    for n, s in enumerate(report.scenarios):
-        old = s.window_before or s.window
-        new = answer.windows.get(s.case, old)
-        if new != old and not _window_allowed(old, new, changed, report.period.end):
-            notes.append(f"{s.case} case: window {' to '.join(new)} not allowed, kept {' to '.join(old)}")
-            new = old
-        report.scenarios[n] = replace(s, chance=chances[s.case], window=new)
-    return notes
-
-
-def _window_allowed(old: tuple[str, str], new: tuple[str, str], changed: bool, today: date) -> bool:
-    dates = [window_start(t) for t in (*old, *new)]
-    if None in dates or dates[2] > dates[3] or not all(re.fullmatch(r"(Q[1-4]|[A-Z][a-z]+) 20\d\d", t)
-                                                       for t in new):
-        return False
-    passed = (today - dates[1]).days > QUARTER_DAYS
-    near = all(abs((b - a).days) <= 2 * QUARTER_DAYS + 2 for a, b in zip(dates[:2], dates[2:]))
-    return passed or (changed and near)
+    return Words(headline=str(raw["headline"]).strip(), points=many("points"), next=said(raw.get("next") or ""),
+                 moves=by_signal("moves"), lines=by_signal("lines"), news=many("news"))

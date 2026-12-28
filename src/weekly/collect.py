@@ -13,7 +13,6 @@ import re
 import time
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta, timezone
-from pathlib import Path
 from typing import Any, Callable, Iterable, Optional
 
 import pandas as pd
@@ -46,6 +45,12 @@ SHORT = {"Samsung Electronics": "Samsung"}
 CALL_DAYS = 14                          # a transcript can appear this long after the results
 BROKER_NOTES = 15
 SAME_DOCUMENT = timedelta(days=75)      # the same address again within these days is a repetition
+PRICES = {**ALL_TICKERS, "Nasdaq 100": "^NDX"}          # the daily report does not follow the second index
+# Three searches and five of the six SEC feeds of the daily report only follow the share listing in New York.
+# It is over. What remains of the feeds are the share sales of Micron's managers.
+LISTING = {"SK Hynix F-1 SEC filing", "SK Hynix ADR roadshow", "SK Hynix US listing pricing"}
+SEARCHES = [query for query in GOOGLE_NEWS_QUERIES if query not in LISTING]
+FILINGS = {name: address for name, address in EDGAR_FEEDS.items() if "Form 4" in name}
 PATIENCE = timedelta(hours=14)          # a report waits this long for prices and searches
 
 
@@ -103,7 +108,7 @@ class Harvest:
     benchmark: Optional[pd.Series]
     news: list[NewsItem] = field(default_factory=list)
     searches: tuple[int, int] = (0, 0)  # answered, asked
-    filings: list[NewsItem] = field(default_factory=list)       # SEC, last 30 days
+    filings: list[NewsItem] = field(default_factory=list)       # Micron's managers, last 30 days
     disclosures: dict = field(default_factory=dict)             # Korean filings
     documents: list[dict] = field(default_factory=list)
     actions: list[signal_scoring.BrokerAction] = field(default_factory=list)
@@ -135,9 +140,9 @@ def direct_feeds(hours: int, log: Log) -> list[NewsItem]:
 
 
 def filings(log: Log) -> list[NewsItem]:
-    """SEC filings of the last 30 days, as in the daily report."""
+    """Share sales reported to the SEC in the last 30 days."""
     seen = DiagnosticsCollector()
-    items = news.fetch_edgar_feeds(EDGAR_FEEDS, collector=seen,
+    items = news.fetch_edgar_feeds(FILINGS, collector=seen,
                                    expected_empty_feeds=EXPECTED_EMPTY_EDGAR_FEEDS)
     log.seen(seen.all())
     if any(s.health == "fail" for s in seen.all()):
@@ -155,7 +160,7 @@ def google(since: datetime, now: datetime, log: Log,
     hours = hours_since(since, now)
     window = f"{math.ceil(hours / 24)}d"
     items: list[NewsItem] = []
-    waiting = list(GOOGLE_NEWS_QUERIES)
+    waiting = list(SEARCHES)
     for last_round in (False, True):
         refused = []
         for n, query in enumerate(waiting):
@@ -176,9 +181,8 @@ def google(since: datetime, now: datetime, log: Log,
             sleep(LONG_PAUSE)
     if waiting:
         some = "; ".join(waiting[:3]) + (" and others" if len(waiting) > 3 else "")
-        log.say(f"News: {len(waiting)} of {len(GOOGLE_NEWS_QUERIES)} Google searches were refused twice "
-                f"({some}).")
-    return items, len(GOOGLE_NEWS_QUERIES) - len(waiting)
+        log.say(f"News: {len(waiting)} of {len(SEARCHES)} Google searches were refused twice ({some}).")
+    return items, len(SEARCHES) - len(waiting)
 
 
 DATE_IN_ADDRESS = re.compile(r"/(20\d\d)[/-]?([01]\d)[/-]?([0-3]\d)(?=[/_.-]|$)")
@@ -238,7 +242,7 @@ def closing_prices(end: date, log: Log) -> pd.DataFrame:
     """Closes by name up to `end`, without rows made up for a holiday."""
     seen = DiagnosticsCollector()
     try:
-        frame = prices.fetch_price_history(ALL_TICKERS, period="3y", collector=seen,
+        frame = prices.fetch_price_history(PRICES, period="3y", collector=seen,
                                            fmp_api_key=FMP_API_KEY or None)
     except Exception as error:
         raise NotYet("no closing prices") from error
@@ -247,7 +251,7 @@ def closing_prices(end: date, log: Log) -> pd.DataFrame:
         raise NotYet(f"no closing prices of {MAIN} or the {BENCHMARK}")
     frame = tidy(frame)
     for name in frame:
-        ticker = ALL_TICKERS.get(name, "")
+        ticker = PRICES.get(name, "")
         closed = CLOSED["KR" if ticker.endswith(".KS") or ticker == "^KS11" else "US"]
         holiday = pd.Series([stamp.date() in closed for stamp in frame.index], frame.index)
         frame.loc[holiday & (frame[name] == frame[name].ffill().shift(1)), name] = float("nan")
@@ -475,7 +479,7 @@ def collect(period: Period, since: datetime, now: datetime, log: Log,
     log.say(missing_calls(period.end, results))
     return Harvest(
         now=now, since=since, closes=closes, tape=frame, benchmark=benchmark,
-        news=kept, searches=(answered, len(GOOGLE_NEWS_QUERIES)),
+        news=kept, searches=(answered, len(SEARCHES)),
         filings=log.attempt("SEC filings", lambda: filings(log), []),
         disclosures=korean or {}, documents=documents,
         actions=log.attempt("analyst moves", lambda: analyst_actions(documents, log), []),

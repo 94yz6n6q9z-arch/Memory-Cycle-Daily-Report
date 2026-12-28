@@ -19,14 +19,14 @@ from types import SimpleNamespace as NS
 import numpy as np
 import pandas as pd
 
-from src.analysis import adr_aggregator, adr_filing_detector, competitor_aggregator
+from src.analysis import competitor_aggregator
 from src.analysis.signal_scoring import BrokerAction
-from src.config import ALL_TICKERS, HAIKU_MODEL
+from src.config import HAIKU_MODEL
 from src.data.news import NewsItem
 from src.weekly import dram, report, signals, stories, writer
-from src.weekly.before import CAPTIVE, Before
-from src.weekly.catalog import CATALOG, TIER
-from src.weekly.collect import Harvest, Log
+from src.weekly.before import Before
+from src.weekly.catalog import CAPTIVE, CATALOG, TIER
+from src.weekly.collect import PRICES, Harvest, Log
 from src.weekly.cost import Meter
 from src.weekly.model import FIRED, NOT_FIRED, PARTIAL, Carry
 from src.weekly.period import Period
@@ -50,7 +50,7 @@ def path(*points):
 
 def closes(**changes):
     """By company name. `changes` replaces single companies."""
-    flat = {name: path(("2024-06-03", 90.0), ("2027-01-12", 110.0)) for name in ALL_TICKERS}
+    flat = {name: path(("2024-06-03", 90.0), ("2027-01-12", 110.0)) for name in PRICES}
     flat["SK Hynix"] = path(("2024-06-03", 200e3), ("2025-06-02", 260e3), ("2026-06-22", 2862e3),
                             ("2026-07-31", 1718e3), ("2026-12-01", 1190e3), ("2027-01-12", 1170e3))
     flat["Samsung Electronics"] = path(("2024-06-03", 75e3), ("2026-06-22", 420e3), ("2027-01-12", 184e3))
@@ -113,17 +113,18 @@ def before(**changes):
     through = WEEK.after.isoformat()
     return Before(**{**dict(
         end=WEEK.after, statuses=statuses, since={i: D("2026-10-01") for i in CATALOG},
-        chances={"base": 50, "bull": 21, "bear": 29},
-        windows={"base": ("Q3 2027", "Q4 2027"), "bull": ("Q1 2028", "Q3 2028"), "bear": ("Q1 2027", "Q2 2027")},
         phase=5, phase_since=D("2026-08-08"), alarm=3, alarm_since=D("2026-07-31"),
         carry=Carry(SINCE, {"level": 3, "level_since": "2026-07-31", "through": through},
                     {"current_phase": 5, "phase_5_detected_date_iso": "2026-08-08", "through": through},
                     notes={"t1_lead_times": "Lead times stay long."}, captive=52)), **changes})
 
 
+LISTING = "t1_us_adr_event"          # a signal of the daily report that the weekly one no longer has
+
+
 def daily_state(day, **statuses):
     """What the daily report saves at the end of a run, with other statuses for single signals."""
-    everything = {i: NOT_FIRED for i in CATALOG if i != CAPTIVE} | statuses
+    everything = {i: NOT_FIRED for i in CATALOG if i != CAPTIVE} | {LISTING: FIRED} | statuses
     case = lambda chance, first, last: dict(probability_pct=chance, peak_months_away=1.0, return_to_peak_pct=0.0,
                                             peak_window_start=first, peak_window_end=last)
     return {
@@ -134,7 +135,7 @@ def daily_state(day, **statuses):
             bear_case=case(29, "Q1 2027", "Q2 2027"), delta_from_prior_text="Old.", executive_brief="Old.",
             urgent_attention_needed=False, urgent_attention_text=""),
         "indicator_assessments": [
-            dict(id=i, tier=TIER[i], name=f"Name of {i}", description="", what_to_look_for="", current_status=s,
+            dict(id=i, tier=TIER.get(i, 1), name=f"Name of {i}", description="", what_to_look_for="", current_status=s,
                  where_we_stand=f"Text about {i}.", latest_developments="Old.", relevant_links=[], change_vs_prior="Old.")
             for i, s in everything.items()]}
 
@@ -150,8 +151,7 @@ class Clock(datetime):
 
 def enter(folder, monkeypatch):
     """Makes `folder` the working folder, with price files as the daily report writes them."""
-    for module in (adr_aggregator, adr_filing_detector, competitor_aggregator):
-        monkeypatch.setattr(module, "datetime", Clock)
+    monkeypatch.setattr(competitor_aggregator, "datetime", Clock)
     shutil.copytree(REPO / "data", folder / "data", ignore=shutil.ignore_patterns("*.csv"))
     (folder / "state" / "digests").mkdir(parents=True)
     monkeypatch.chdir(folder)
@@ -160,12 +160,7 @@ def enter(folder, monkeypatch):
         row_id=1, quarter="Q1_2027", segment="conventional_dram_aggregate", low_pct=30.0, high_pct=40.0,
         central_pct=35.0, source="trendforce_press_release", source_url="https://trendforce.example/1",
         published_date="2026-12-20", supersedes_id="", notes="")])
-    captive = dict(status=NOT_FIRED, position_score=52, status_reasoning="In the middle.", market_deployed_cell=(3, 1),
-                   workload_implied_cell=(2, 1), operative_context_tokens=48_820, context_band_name="C2",
-                   frontier_kv_gb_per_1m_tokens=4.62, frontier_model_name="Example model", hbm_bit_demand_index=41.7,
-                   enterprise_ai_run_rate_usd_b=97.0, enterprise_ai_yoy_growth_pct=235.1,
-                   sanity_signal_hbm_price_trend="falling", substitution_risk_notes=[
-                       "Example WSE-3: estimated <1% AI compute share (Single-wafer chip.)"])
+    captive = dict(status=NOT_FIRED, position_score=52, status_reasoning="In the middle.", market_deployed_cell=(3, 1))
     monkeypatch.setattr(signals, "compute_dhcr_snapshot", lambda **_: make_dataclass("Captive", list(captive))(**captive))
 
 
@@ -287,19 +282,14 @@ def finished(folder, monkeypatch, ai=None, last=None, **collected):
 def written(material):
     """A plain report without any figure, which passes every check."""
     changed = material.split("SIGNALS THAT CHANGED")[1].split("ALL SIGNALS")[0]
-    chance = {c: int(re.search(rf"(?m)^- {c}: (\d+)%", material)[1]) for c in ("base", "bull", "bear")}
-    windows = {c: re.search(rf"(?m)^- {c}: [^|]*\|[^|]*\| (.+?) to (.+?) \|", material).groups() for c in chance}
-    news = [int(n) for n in re.findall(r"(?m)^(\d+) \| ", material.split("\nNEWS (")[1].split("ANALYST MOVES")[0])][:1]
-    line = lambda text: {"text": text, "news": news}
+    news = [int(n) for n in re.findall(r"(?m)^(\d+) \| ", material.split("\nNEWS (")[1].split("ANALYST MOVES")[0])]
+    line = lambda text, *numbers: {"text": text, "news": list(numbers)}
     return {
         "headline": "Memory prices fell a little further.",
-        "changed": [line("Buyers of memory chips are waiting.")], "matters": [line("The decline goes on.")],
-        "same": [line("The large orders stand.")],
-        "moves": [{"signal": i, **line("The news of the week decided this.")}
+        "points": [line("Demand: buyers of memory chips are waiting.", *news[:1]), line("Cycle: the decline goes on.")],
+        "next": line("Results come at the end of the month."),
+        "moves": [{"signal": i, **line("The news of the week decided this.", *news[:1])}
                   for i in re.findall(r"(?m)^- (t\d_\w+) \|", changed)],
-        "cards": [{"signal": i, "stand": line("It stands where it stood."), "week": {"text": "", "news": []}}
-                  for i in re.findall(r"(?m)^- (t\d_\w+) \|.*\| (?:card|short)$", material)],
-        "chances": chance, "chance_reason": "Nothing moved them.",
-        "windows": {c: {"first": a, "last": b} for c, (a, b) in windows.items()},
-        "themes": [{"title": "Prices", "items": [line("Spot prices slipped.")]}],
-        "analysts": "Few moves this week.", "next": [line("Results come at the end of the month.")]}
+        "lines": [{"signal": i, **line("It stands where it stood.")}
+                  for i in re.findall(r"(?m)^- (t\d_\w+) \|.*\| (?:card|line)$", material)],
+        "news": [line("Contracts: one more long contract was signed.", n) for n in news[1:2]]}

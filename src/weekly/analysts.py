@@ -13,10 +13,9 @@ from dataclasses import replace
 from datetime import date, timedelta
 
 from src.analysis.signal_scoring import BrokerAction, EpsRevisionsState, compute_rolling_score
-from src.config import (
-    BROKER_AUTHORITY_TIERS, EPS_REVISIONS_TICKERS, EPS_SCORING_THRESHOLDS, INDICATORS, TIER_MULTIPLIERS,
-)
+from src.config import BROKER_AUTHORITY_TIERS, EPS_REVISIONS_TICKERS, TIER_MULTIPLIERS
 from src.data.naver_finance import KOREAN_TO_ENGLISH_BROKER
+from src.weekly.catalog import CUTS_EARLY, CUTS_ON, ONE_CUT
 from src.weekly.changes import Step
 from src.weekly.layout import day_text, number
 from src.weekly.model import FIRED, NOT_FIRED, PARTIAL, Analyst
@@ -24,10 +23,6 @@ from src.weekly.model import FIRED, NOT_FIRED, PARTIAL, Analyst
 STOCKS = {"000660.KS": "SK Hynix", "MU": "Micron", "005930.KS": "Samsung"}
 CONSENSUS = "Finnhub"
 REPEAT_DAYS = 30        # the same broker with the same new target: one move
-ON = -EPS_SCORING_THRESHOLDS["rolling_30d_fire_threshold"]              # points of cuts in 30 days
-EARLY = -EPS_SCORING_THRESHOLDS["rolling_7d_early_warning"]             # points of cuts in 7 days
-ONE_CUT = -next(i for i in INDICATORS if i.id == "t2_eps_revisions").trigger_numeric[
-    "single_broker_target_cut_pct"]["trigger_below"]                    # percent, a single target
 FULL = ("Korea Investment", "NH Investment", "DS Investment")       # too short without the word
 AMOUNTS = re.compile(r"(?:PT )?[₩$][\d,.]+ → [₩$][\d,.]+")            # the page prints them itself
 GROUPS = ("Samsung", "SK", "KB", "DB", "LS", "iM", "Hyundai Motor")     # would read as the company
@@ -97,11 +92,11 @@ def judge(actions: list[BrokerAction], day: date) -> Step:
     """“Profit estimates cut” as of `day`, with the figure that decides."""
     month, week = balance(actions, day), balance(actions, day, 7)
     stock = min(month, key=lambda s: month[s][0])
-    if month[stock][0] < -ON:
+    if month[stock][0] < -CUTS_ON:
         return Step(day, FIRED, f"{stock} has {number(-month[stock][0], 1)} points of analyst cuts in 30 days, "
-                                f"the limit is {number(ON)}")
+                                f"the limit is {number(CUTS_ON)}")
     stock = min(week, key=lambda s: week[s][0])
-    if week[stock][0] < -EARLY:
+    if week[stock][0] < -CUTS_EARLY:
         return Step(day, PARTIAL, f"{stock} got {number(-week[stock][0], 1)} points of analyst cuts within 7 days")
     first = (day - timedelta(days=30)).isoformat()
     large = [a for a in each_once(actions) if a.ticker in STOCKS and first <= a.action_date_iso[:10] <= day.isoformat()
@@ -112,7 +107,12 @@ def judge(actions: list[BrokerAction], day: date) -> Step:
                                   f"{number(-a.target_price_pct_change)}% on "
                                   f"{day_text(date.fromisoformat(a.action_date_iso[:10]), weekday=False)}")
     return Step(day, NOT_FIRED, f"No cut of a target by more than {number(ONE_CUT)}% in the last 30 days, and "
-                                f"no stock with more than {number(ON)} points of cuts")
+                                f"no stock with more than {number(CUTS_ON)} points of cuts")
+
+
+def by_stock(actions: list[BrokerAction], day: date) -> dict[str, str]:
+    """The same rule for each stock alone. The signal has the highest of these statuses."""
+    return {name: judge([a for a in actions if a.ticker == ticker], day).status for ticker, name in STOCKS.items()}
 
 
 def steps(actions: list[BrokerAction], after: date, until: date) -> list[Step]:

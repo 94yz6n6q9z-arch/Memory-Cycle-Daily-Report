@@ -54,7 +54,7 @@ Deep tier `permissions: contents: write` so it can commit `state/digests/` and `
 - `preview` builds the last finished week and attaches the page to the run. Nothing is sent. It costs about as much as a real report.
 - `send` emails the report, also a second time. If the report is saved already, that costs nothing.
 
-**Back to daily.** Set `REPORT_CADENCE` to `daily`. Every weekly report leaves its statuses, chances, tape alarm, cycle phase and relative-strength count in the files the daily brief starts from (`src/weekly/handover.py`), so the daily brief carries on from the last weekly report. The best moment is right after a weekly report, because the daily brief looks back only 36 hours for news.
+**Back to daily.** Set `REPORT_CADENCE` to `daily`. Every weekly report leaves its statuses, tape alarm, cycle phase and relative-strength count in the files the daily brief starts from (`src/weekly/handover.py`), so the daily brief carries on from the last weekly report. The weekly report has no bear, base and bull case and no signal on the US listing; the first daily brief writes its cases anew, and the listing signal stays as the last daily brief left it. The best moment is right after a weekly report, because the daily brief looks back only 36 hours for news.
 
 **Cost limits.** $1 per run, $2 for all tries at one report. Every try leaves a line in `state/weekly/cost.jsonl`, and the end of each report shows its own cost and that of the last 30 days.
 
@@ -142,7 +142,7 @@ For Indicator 3 broker tiers, edit `BROKER_AUTHORITY_TIERS` in `config.py` — s
 ├── .github/workflows/
 │   ├── deep_tier.yml      # 08:00 UTC daily
 │   ├── fast_tier.yml      # weekday 11:00/11:30/12:05 UTC
-│   └── weekly.yml         # hourly from Friday 22:17 UTC until the report is sent
+│   └── weekly.yml         # one start attempt every hour; the report from Friday 22:00 UTC on
 ├── src/
 │   ├── config.py
 │   ├── state.py

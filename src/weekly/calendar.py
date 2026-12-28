@@ -14,7 +14,7 @@ from typing import Optional
 from src.weekly.model import Event
 from src.weekly.period import CALENDAR_UNTIL
 
-AHEAD = 90              # days shown, as in the daily report
+AHEAD = 35              # days shown: five weeks, so the next results of SK Hynix or Micron are often among them
 SOON = 60               # `gap` speaks up when a list ends earlier than this
 EARNINGS, INDUSTRY, FAIR, MACRO = "Earnings", "Industry data", "Conference", "Macro"
 
