@@ -5,11 +5,11 @@ from pathlib import Path
 import pytest
 
 from src.weekly import store
-from src.weekly.catalog import DRAM, LABEL, RIVALS
-from src.weekly.check import LIMITS, figures, problems, without
+from src.weekly.catalog import DRAM, INSIDERS, LABEL, RIVALS, SPREAD
+from src.weekly.check import LIMITS, Problem, figures, problems, tidy, without, worth_a_try
 from src.weekly.model import FIRED, PARTIAL, Move
-from src.weekly.words import Said, Words
-from src.weekly.writer import material, wanted
+from src.weekly.words import Said, Words, sentences
+from src.weekly.writer import material
 
 SAMPLES = Path(__file__).parent / "weekly_samples"
 
@@ -98,7 +98,104 @@ def test_no_signal_changed_only_if_that_is_true(december, july):
     assert one(watched, "No signal changed, but the rivals look weaker.") == []       # an indicator, not a signal
 
 
-def test_length_is_a_reason_to_ask_again_but_not_to_drop(december):
+def test_a_status_word_fits_if_its_news_changed_that_signal(december):
+    """The writer does not always repeat the name of the signal."""
+    report = december[0]
+    moved = replace(report, moves=[Move("t2_ltas_signed", PARTIAL, FIRED, report.period.end, news=[2])])
+    text = "Contracts: the signal went from partially fired to fired."
+    assert one(moved, text, news=[2]) == [] and len(one(moved, text, news=[1])) == 2
+
+
+def test_the_first_time_is_claimed_only_if_a_source_says_so(december):
+    report = december[0]
+    told = replace(report, news=[replace(n, title="Spot under contract, a first since 2023" if n.number == 2 else "Spot falls",
+                                         why="") for n in report.news])
+    text = "Spot: it fell below contracts for the first time."
+    assert one(told, text, news=[2]) == []
+    assert one(told, text, news=[1]) == one(told, text) == ["says “for the first time”, but none of its news does"]
+
+
+def test_other_news_rest_on_a_story(december):
+    assert one(december[0], "Law: it becomes valid.", "news", [1]) == []
+    assert one(december[0], "Law: it becomes valid.", "news") == ["rests on no news item"]
+
+
+def test_words_of_the_signal_step_are_pointed_out_but_stay(december):
+    report, words = december
+    wrong, = [p for p in problems(report, replace(words, points=[Said("Micron: this met the reversal condition.")]), "")
+              if p.place == "points"]
+    assert "reversal condition" in wrong.what and not wrong.drop
+
+
+@pytest.mark.parametrize("places, again", [
+    ([], False), (["next"], False), (["lines/t4_layoffs", "lines/t2_ltas_signed"], False), (["headline"], True),
+    (["points"], True), (["moves/t4_layoffs"], True), (["stands/t4_layoffs"], True), (["next", "news", "news"], True)])
+def test_what_is_worth_a_second_try(places, again):
+    assert worth_a_try([Problem(p, "x", "wrong") for p in places]) is again
+    assert worth_a_try([Problem(p, "", "has no text", drop=False) for p in places]) is again
+    assert not worth_a_try([Problem(p, "x", "too long", drop=False) for p in places])
+    assert worth_a_try([Problem("all", "", "cut off", drop=False)])
+
+
+def test_a_change_and_the_state_of_a_signal_must_have_a_text(december, july):
+    for part, (report, words) in (("stands", december), ("moves", july)):
+        texts = getattr(words, part)
+        missing = lambda left: [(p.place, p.what, p.drop) for p in problems(report, replace(words, **{part: left}), "")
+                                if not p.text]
+        first = next(iter(texts))
+        assert missing(texts) == []
+        for left in ({i: s for i, s in texts.items() if i != first}, {**texts, first: Said("")}):
+            assert missing(left) == [(f"{part}/{first}", "has no text", False)]
+
+
+def test_sentences_are_told_apart():
+    text = "Spot fell 4.2% on Dec. 24. “Prices turn.” ₩3M is the target of J. Kim, vs. 4. No. 2 follows."
+    assert sentences(text) == ["Spot fell 4.2% on Dec. 24.", "“Prices turn.”", "₩3M is the target of J. Kim, vs. 4.", "No. 2 follows."]
+    assert sentences("") == []
+
+
+def new_this_week(report, signal_id, text, *news):
+    said = tidy(report, Words("", [], lines={signal_id: Said(text, list(news))})).lines[signal_id]
+    return said.text, said.news
+
+
+def test_new_this_week_does_not_say_that_nothing_happened(december):
+    report = december[0]
+    assert new_this_week(report, "t4_layoffs", "No new reports of job cuts.", 1) == ("", [])
+    assert new_this_week(report, "t4_layoffs", "There were no job cuts. Samsung hires in Texas.", 1, 2) == ("Samsung hires in Texas.", [2])
+    assert new_this_week(report, "t4_layoffs", "Nothing moved.", 1)[0] == ""
+    assert new_this_week(report, "t4_layoffs", "Notable: Samsung hires.", 1) == ("Notable: Samsung hires.", [1])
+
+
+def test_new_this_week_repeats_no_figure_that_stands_beside_it(december):
+    report = replace(december[0], signals=[
+        replace(s, reading="Spot is 3.6% lower, 124 days in a row", fresh="") if s.id in (SPREAD, INSIDERS) else s
+        for s in december[0].signals])
+    text = "Spot is 3.6% below contracts. Buyers in China wait for 2027."
+    assert new_this_week(report, SPREAD, text, 1) == ("Buyers in China wait for 2027.", [1])
+    assert new_this_week(report, SPREAD, "It has lasted 124 days.")[0] == ""
+    assert new_this_week(report, SPREAD, "Two of 3 makers sell 6% less.")[0] == "Two of 3 makers sell 6% less."
+    assert new_this_week(report, INSIDERS, text, 1) == (text, [1])          # there the sale itself is the news
+
+
+def test_texts_are_cut_to_their_length_from_the_end(december):
+    report, long = december[0], "One maker after the other now signs contracts over seven years with its largest buyers."
+    text, news = new_this_week(report, "t2_ltas_signed", f"{long} Samsung goes first. SK Hynix follows a week later.", 5, 6, 7)
+    assert text == f"{long} Samsung goes first." and news == [5, 6]
+    assert new_this_week(report, "t2_ltas_signed", f"{long[:-1]} and with many of the smaller ones as well, it says.")[0]
+    stand = tidy(report, Words("", [], stands={"t2_ltas_signed": Said(f"{long} {long}")})).stands["t2_ltas_signed"]
+    assert stand.text == long
+
+
+@pytest.mark.parametrize("text, left", [
+    ("Four makers confirmed their plans this week.", "Four makers confirmed their plans."),
+    ("This week, Samsung hired.", "Samsung hired."), ("Prices fell last week, and orders too.", "Prices fell and orders too."),
+    ("This week's fall was small.", "This week's fall was small.")])
+def test_where_we_stand_names_no_week(december, text, left):
+    assert tidy(december[0], Words("", [], stands={"t4_layoffs": Said(text)})).stands["t4_layoffs"].text == left
+
+
+def test_length_is_no_reason_to_drop(december):
     report, _ = december
     text = lambda place, more=0: Said("word " * (LIMITS[place] + more))
     of = lambda more: Words(
@@ -114,27 +211,6 @@ def test_length_is_a_reason_to_ask_again_but_not_to_drop(december):
         (f"lines/{DRAM}", "longer than 38 words", False)]
 
 
-def gaps(report, words, part, text):
-    """What is said about missing entries if the first two that are wanted have this text, or none at all."""
-    asked = [s.id for s in report.signals if part in wanted(report, s)][:2]
-    kept = {i: s for i, s in getattr(words, f"{part}s").items() if i not in asked}
-    given = {} if text is None else dict.fromkeys(asked, Said(text))
-    found = problems(report, replace(words, **{f"{part}s": kept | given}), "")
-    names = f"no entry for: {LABEL[asked[0]]}; {LABEL[asked[1]]}"
-    return [(p.place, p.what == names, p.drop) for p in found if p.what.startswith("no entry for")]
-
-
-def test_every_signal_with_news_needs_an_entry(december):
-    """An empty text is an answer too: nothing worth saying. No entry at all is a gap."""
-    assert gaps(*december, "line", None) == [("lines", True, False)] and gaps(*december, "line", "") == []
-
-
-def test_where_a_signal_stands_must_be_said(december):
-    """Here an empty text is no answer: the reader would look at an empty place."""
-    assert gaps(*december, "stand", None) == gaps(*december, "stand", "") == [("stands", True, False)]
-    assert gaps(*december, "stand", "It stands where it stood.") == []
-
-
 @pytest.mark.parametrize("text, fits", [
     ("Buyers still wait.", True), ("Buyers came back this week.", False), ("Nothing moved in the past week.", False),
     ("Stock covers 2 to 3 weeks.", True), ("The last weekly count was low.", True)])
@@ -142,14 +218,6 @@ def test_a_sentence_that_later_reports_repeat_names_no_week(december, text, fits
     wrong = found(december[0], stands={"t4_layoffs": Said(text)}, given="2 3")
     assert wrong == ([] if fits else ["later reports print this sentence again, so it cannot say “this week”"])
     assert found(december[0], lines={"t4_layoffs": Said(text)}, given="2 3") == []
-
-
-def test_every_change_needs_a_text(july):
-    report, words = july
-    first = report.last_moves[0].id
-    gap, = [p for p in problems(report, replace(words, moves={i: s for i, s in words.moves.items() if i != first}), "")
-            if p.what == "no text for this change"]
-    assert gap.place == f"moves/{first}" and not gap.drop
 
 
 def test_only_the_bad_sentences_are_removed(december):

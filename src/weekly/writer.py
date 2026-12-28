@@ -38,9 +38,10 @@ again in a few words, because it says what was new on that signal.
 - Use only facts from the material. Every figure you write must appear there. Do not calculate new ones.
 - Put the number of the news item in "news" when a sentence rests on it. Never write a source, a \
 link or a news number inside the text.
-- Use dates or weekdays. Never write today, yesterday, tomorrow, overnight or daily.
-- Do not write signal ids, matrix codes or other internal terms. Put the names of signals in quotes: \
-“Guidance cuts”.
+- Use weekdays or dates like 22 Dec. Never write today, yesterday, tomorrow, overnight or daily.
+- Do not write signal ids, matrix codes or other internal terms, such as reversal condition, firing evidence \
+or Scenario B. Put the names of signals in quotes: “Guidance cuts”.
+- Write “for the first time” only if a news item says so.
 - Leave status words (fired, partially fired, not fired) to the program, except in "moves", "stands" \
 and "lines", where they must match the material.
 - If news items contradict each other, name both sides; the newer one counts. If a claim comes from \
@@ -58,23 +59,25 @@ The parts
 - headline: one sentence of at most 20 words, the week in one line.
 - points: 2 to 4 entries of at most 28 words, the most important first. Each begins with its subject \
 in one to three words and a colon, for example "DRAM spot: ". What happened, and what it means for \
-the cycle or for SK Hynix.
+the cycle or for SK Hynix. The texts of "moves" stand right above, so do not tell those stories again.
 - next: at most 30 words, printed behind the word "Next:". Which coming events matter most, and which \
 signal each of them could move.
-- moves: one entry of at most 35 words for every signal in the list "SIGNALS THAT CHANGED": what \
-happened, and how solid the evidence is. The program prints the name, the old and the new status \
-before it.
-- stands: one entry for every signal marked "stand": at most 20 words, printed under "Where we stand" \
-beside "on when". The newest fact or figure that shows how near the signal is to it, with its date if it is \
-older than this week. For a partially fired signal also what is still missing. It is printed again in the \
-next reports until something changes, so write nothing that is true only this week.
-- lines: one entry for every signal marked "line": at most 16 words, printed under "New this week". What \
-the week brought on it, without repeating the text beside it. Also one for every signal marked "card": \
-at most 30 words with what the week added to the figures the program prints. Leave the text empty if no \
-story of the week matters to the signal; the program then says so.
+- moves, for every signal that changed: at most 35 words on what happened and how solid the evidence is. The \
+program prints the name, the old and the new status before it.
+- stands, for every signal marked "stand": at most 20 words, printed under "Where we stand" beside "on when". \
+The lasting fact or figure that shows how near the signal is to it, with its date if it is older than this \
+week. For a partially fired signal also what is still missing. The next reports print it again until something \
+changes, so never write "this week", and leave the story of the week to "lines".
+- lines, for every signal marked "line": at most 16 words, printed under "New this week": the event that \
+matters to the signal. For a signal marked "card" at most 30 words. Repeat no figure that is printed beside it. \
+Leave the text empty if there was no such event; the program then says so. So never write that nothing \
+happened or that something stays as it was.
 - news: at most 5 entries of at most 20 words, begun like the points: other stories of the week that \
-a holder should know. Only stories that fit no signal and that no other part of your text rests on. Fewer \
-are fine."""
+a holder should know, each with its number. Only stories that fit no signal and that no other part of your \
+text rests on. Fewer are fine.
+
+Before you answer, go through your text once more: no status word in headline, points, next and news; no \
+“this week” in stands; no figure that is not in the material; no story told twice; no text over its limit."""
 
 
 def _object(**fields: Any) -> dict:
@@ -86,12 +89,19 @@ def _list(of: dict) -> dict:
     return {"type": "array", "items": of}
 
 
-TEXT, NUMBERS = {"type": "string"}, _list({"type": "integer"})
-SAID = _object(text=TEXT, news=NUMBERS)
-OF_SIGNAL = _object(signal=TEXT, text=TEXT, news=NUMBERS)
-STAND = _object(signal=TEXT, text=TEXT)         # no news: later reports print it again, and their news have other numbers
-SCHEMA = _object(headline=TEXT, points=_list(SAID), next=SAID, moves=_list(OF_SIGNAL), stands=_list(STAND),
-                 lines=_list(OF_SIGNAL), news=_list(SAID))
+TEXT = {"type": "string"}
+SAID = _object(text=TEXT, news=_list({"type": "integer"}))
+
+
+def schema(report: Report) -> dict:
+    """The answer has a place for every text the page needs, so none can be forgotten."""
+    parts = {
+        "moves": {m.id: SAID for m in report.last_moves},
+        # Without news: later reports print these again, and their news have other numbers.
+        "stands": {s.id: TEXT for s in report.signals if "stand" in wanted(report, s)},
+        "lines": {s.id: SAID for s in report.signals if {"line", "card"} & set(wanted(report, s))}}
+    return _object(headline=TEXT, points=_list(SAID), next=SAID, news=_list(SAID),
+                   **{part: _object(**texts) for part, texts in parts.items() if texts})
 
 
 @dataclass
@@ -120,9 +130,11 @@ def material(report: Report, notes: dict[str, Note], last_brief: str = "") -> st
     """Everything the writer may use, as plain text."""
     r, p = report, report.period
     main = next(x for x in r.prices if x.name == "SK Hynix")
+    until = max((n.day for n in r.news), default=p.end)
     out = [
         f"PERIOD: {day_text(p.after)} (last report) to {day_text(p.end, year=True)}. "
-        f"Prices as of {day_text(p.kr_day)} in Korea, {day_text(p.us_day)} in the US.",
+        f"Prices as of {day_text(p.kr_day)} in Korea, {day_text(p.us_day)} in the US."
+        + (f" The news go on until {day_text(until)}. All of them belong to this report." if until > p.end else ""),
         *layout.closed_days(p),
         f"Cycle phase: {layout.phase_text(r.phase)}, last report {layout.phase_text(r.phase_before)}, "
         f"since {day_text(r.phase_since, year=True)}.",
@@ -192,7 +204,7 @@ def material(report: Report, notes: dict[str, Note], last_brief: str = "") -> st
     return "\n".join(out)
 
 
-def request(given: str, wrong: Optional[list[str]] = None) -> dict[str, Any]:
+def request(report: Report, given: str, wrong: Optional[list[str]] = None) -> dict[str, Any]:
     """The question. On a second try it lists what was wrong with the first."""
     text = f"<material>\n{given}\n</material>\n\nWrite the report."
     if wrong:
@@ -201,7 +213,7 @@ def request(given: str, wrong: Optional[list[str]] = None) -> dict[str, Any]:
     return {
         "model": SONNET_MODEL, "max_tokens": MAX_TOKENS, "temperature": LLM_TEMPERATURE,
         "system": RULES, "messages": [{"role": "user", "content": text}],
-        "output_config": {"format": {"type": "json_schema", "schema": SCHEMA}},
+        "output_config": {"format": {"type": "json_schema", "schema": schema(report)}},
     }
 
 
@@ -226,7 +238,7 @@ def read(text: str) -> Words:
         return [s for s in map(said, raw.get(key) or []) if s.text]
 
     def by_signal(key: str) -> dict[str, Said]:
-        return {item["signal"]: said(item) for item in raw.get(key) or [] if item.get("signal")}
+        return {signal_id: said(item) for signal_id, item in (raw.get(key) or {}).items()}
 
     return Words(headline=str(raw["headline"]).strip(), points=many("points"), next=said(raw.get("next") or ""),
                  moves=by_signal("moves"), stands=by_signal("stands"), lines=by_signal("lines"), news=many("news"))

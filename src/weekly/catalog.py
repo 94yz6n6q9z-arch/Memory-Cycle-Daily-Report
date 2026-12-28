@@ -24,6 +24,7 @@ CAPTIVE, RIVALS = "t1_decode_hbm_captive_ratio", "t1_competitor_dynamics"
 DRAM, INSIDERS, ESTIMATES = "t1_spot_decline", "t2_insider_sales", "t2_eps_revisions"
 SPREAD, FIRST_FALL, BELOW_LAST_YEAR = "t2_spot_contract_spread", "t3_contract_decline", "t4_yoy_asp_negative"
 BOOM, PLATEAU = "t2_capex_parabolic", "t3_capex_plateau"        # the spending of the large cloud companies
+BEATS = "t3_eps_miss_guidance"
 # The status of these follows from figures. About the others the week's evidence is read (ask.py).
 BY_CODE = (DRAM, SPREAD, ESTIMATES, "t2_pe_compressed", "t2_hyperscaler_capex_revenue", "t3_relative_strength", CAPTIVE,
            RIVALS)

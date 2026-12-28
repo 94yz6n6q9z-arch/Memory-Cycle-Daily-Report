@@ -80,6 +80,7 @@ def build(period: Period, begun: datetime, meter: Meter, banner: str = "") -> tu
     found = stories.read_news(harvest, meter)
     found += [stories.from_document(d, harvest.results) for d in harvest.documents]
     found += stories.from_filings(harvest, before.known)
+    found += stories.from_results(harvest, period.after)
     table = dram.story(period)
     if table:
         found.append(stories.price_table(table))

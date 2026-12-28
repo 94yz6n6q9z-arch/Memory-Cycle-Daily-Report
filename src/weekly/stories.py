@@ -19,7 +19,7 @@ from src.analysis.capex_ledger import COMPANIES as CLOUD
 from src.data.news import NewsItem
 from src.state import DIGESTS_DIR
 from src.weekly.calendar import COMPANIES
-from src.weekly.catalog import CATALOG, INSIDERS
+from src.weekly.catalog import BEATS, CATALOG, INSIDERS
 from src.weekly.collect import Harvest, headline, keys
 from src.weekly.cost import Meter, text_of
 from src.weekly.layout import day_text
@@ -61,6 +61,7 @@ class Story:
     score: int = SURE
     facts: str = ""             # documents: figures and quotes, for the questions
     printable: bool = True      # may be shown to the reader
+    standing: bool = False      # known before this report: goes with new evidence, but is none itself
 
     @property
     def text(self) -> str:
@@ -200,6 +201,14 @@ def from_filings(harvest: Harvest, known: Iterable[str] = ()) -> list[Story]:
                                  "Korean filing (DART)", row.get("url") or "", datetime.strptime(filed, "%Y%m%d").date(),
                                  signals=[INSIDERS], printable=False))
     return out
+
+
+def from_results(harvest: Harvest, last: date) -> list[Story]:
+    """How far the memory makers beat the estimates. `last`: end of the last report, which knew the older results."""
+    return [Story(f"{b.company} earned ${b.earned:,.2f} per share in its last quarter, {abs(b.percent):.1f}% "
+                  f"{'more' if b.percent >= 0 else 'less'} than the ${b.expected:,.2f} analysts expected",
+                  "Finnhub", "", b.day, signals=[BEATS], printable=False, standing=b.day <= last)
+            for b in harvest.beats]
 
 
 # ------------------------------------------------------------ for the writer

@@ -17,7 +17,7 @@ from src.analysis import capex_ledger
 from src.analysis.capex_ledger import LEDGER_UPDATE_RE, _norm_period
 from src.analysis.competitor_aggregator import aggregate_competitor_extractions
 from src.analysis.competitor_scoring import compute_competitor_snapshot
-from src.analysis.computed_verdicts import evaluate_capex_ocf, evaluate_pe
+from src.analysis.computed_verdicts import REVERSAL_GATED_IDS, evaluate_capex_ocf, evaluate_pe
 from src.config import HYPERSCALERS
 from src.fast_tier import _ingest_capex_guidance_evidence as note_spending_plans
 from src.state import (
@@ -26,7 +26,7 @@ from src.state import (
 from src.weekly import analysts, ask, captive, changes, contracts, dram, readings, replay
 from src.weekly.before import Before
 from src.weekly.catalog import (
-    BELOW_LAST_YEAR, CAPTIVE, CATALOG, DRAM, ESTIMATES, FIRST_FALL, INSIDERS, LABEL, PLATEAU, RIVALS, SPREAD, TIER,
+    BEATS, BELOW_LAST_YEAR, CAPTIVE, CATALOG, DRAM, ESTIMATES, FIRST_FALL, INSIDERS, LABEL, PLATEAU, RIVALS, SPREAD, TIER,
 )
 from src.weekly.changes import Step
 from src.weekly.collect import Harvest, Log
@@ -71,9 +71,10 @@ class Outcome:
 def judge(period: Period, before: Before, harvest: Harvest, stories: list[Story],
           mobile: Optional[str], meter, log: Log) -> Outcome:
     """`mobile`: direction of the LPDDR contract prices, from dram.fetch_prices."""
+    store = load_indicator_evidence_store()
     if before.daily:
         _start_prices(before, log)
-    store = load_indicator_evidence_store()
+        _put_right(before, store, log)
     for signal_id in set(store) & set(before.statuses):     # one last status, that of the last report
         store[signal_id].current_status = before.statuses[signal_id]
     note_spending_plans(store, f"{harvest.now:%Y-%m-%d}")
@@ -98,6 +99,8 @@ def judge(period: Period, before: Before, harvest: Harvest, stories: list[Story]
     found[PLATEAU] = _levelling_off(verdicts[PLATEAU], calls, harvest, period, log)
     if harvest.sales:
         found[INSIDERS].line = readings.share_sale(harvest.sales[0])
+    if harvest.beats:
+        found[BEATS].line = readings.beats(harvest.beats)
     found[RIVALS] = _rivals(period)
     found[CAPTIVE], ratio = _captive_ratio(mobile, before.carry.captive, period)
 
@@ -126,8 +129,8 @@ def judge(period: Period, before: Before, harvest: Harvest, stories: list[Story]
     remember(store, signals, moves, period)
     return Outcome(
         signals=in_order(signals), moves=moves,
-        notes={i: Note(before.carry.notes.get(i, "")) if i in verdicts and not verdicts[i].asked else f.note
-               for i, f in found.items()},
+        notes={i: Note(before.carry.notes.get(i, ""), verdicts[i].held)
+               if i in verdicts and (verdicts[i].held or not verdicts[i].asked) else f.note for i, f in found.items()},
         decided={m.id: found[m.id].decided_by for m in moves if found[m.id].decided_by},
         dram=picture, scores=scores, phase_days=phase_days, phase=phase,
         alarm_days=alarm_days, alarm=alarm, captive=ratio)
@@ -142,6 +145,21 @@ def _start_prices(before: Before, log: Log) -> None:
         if before.statuses[signal_id] != daily:
             log.say(f"{LABEL[signal_id]} on {day_text(before.end)}: {before.statuses[signal_id]} by the monthly "
                     f"contract price, {daily} in the daily report, which goes by a forecast.")
+
+
+def _put_right(before: Before, store: dict[str, IndicatorEvidence], log: Log) -> None:
+    """Also for the first weekly report. The daily one once took a signal back although nothing had reversed. It blocks
+    that since v3.47.0, but the wrong status stayed. A step back without a reversal does not count, so the signal starts
+    as fired, and that is no news of this week either."""
+    for signal_id in REVERSAL_GATED_IDS:
+        daily, entry = before.statuses.get(signal_id), store.get(signal_id)
+        steps = [e for e in (entry.evidence_log if entry else []) if " -> " in e.value]
+        if steps and daily != FIRED and f"{FIRED} -> " in steps[-1].value and "REVERSAL" not in steps[-1].value:
+            before.statuses[signal_id] = FIRED
+            before.since[signal_id] = date.fromisoformat(entry.fired_since) if entry.fired_since else None
+            on = day_text(date.fromisoformat(steps[-1].date), weekday=False)
+            log.say(f"{LABEL[signal_id]} on {day_text(before.end)}: {FIRED}, {daily} in the daily report, which "
+                    f"stepped back on {on} although nothing had reversed.")
 
 
 def _assessments(statuses: dict[str, str]) -> list[SimpleNamespace]:
@@ -311,7 +329,7 @@ def remember(store: dict[str, IndicatorEvidence], signals: list[Signal], moves: 
                 entry.fired_since = m.day.isoformat()
             entry.evidence_log.append(EvidenceEntry(
                 date=m.day.isoformat(), type="data_point", source="weekly report", persistence="live",
-                value=f"{m.before} → {m.after}: {m.reversal or m.reason}",
+                value=f"{m.before} → {m.after}: " + (f"REVERSAL: {m.reversal}" if m.reversal else m.reason),
                 reversal_condition=CATALOG[s.id].ends if m.after == FIRED else CATALOG[s.id].fires))
     save_indicator_evidence_store(store)
     logger.info("signals: " + (", ".join(f"{m.id} {m.before} → {m.after} ({day_text(m.day)})" for m in moves)

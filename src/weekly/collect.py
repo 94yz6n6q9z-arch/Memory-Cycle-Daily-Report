@@ -50,6 +50,8 @@ PRICES = {**ALL_TICKERS, "Nasdaq 100": "^NDX"}          # the daily report does 
 LISTING = {"SK Hynix F-1 SEC filing", "SK Hynix ADR roadshow", "SK Hynix US listing pricing"}
 SEARCHES = [query for query in GOOGLE_NEWS_QUERIES if query not in LISTING]
 SALES_DAYS = 180                        # share sales are read for this time, so the page can name the last one
+REPORTING = {"MU": "Micron", "SKHY": "SK Hynix"}        # memory makers with a share in the US, which Finnhub follows
+QUARTER = 100                           # days in which each of them reports once
 LARGE_SALE = next(i for i in INDICATORS if i.id == INSIDERS).trigger_numeric["form4_value_usd"]["trigger_above"]
 PATIENCE = timedelta(hours=14)          # a report waits this long for prices and searches
 
@@ -71,9 +73,13 @@ class Log:
         self.sources += [Source(s.source_name, s.source_type, s.health, int(s.items_returned or 0),
                                 int(s.latency_ms or 0), _safe(s.error or s.detail)) for s in statuses]
 
-    def answered(self, name: str, kind: str, payload: Any, meta: dict, items: int) -> None:
-        """The same for a source that is asked several times until it answers."""
-        self.seen([status_from_retry_meta(name, kind, payload, meta, items)])
+    def answered(self, name: str, kind: str, payload: Any, meta: dict, items: int, failed: str = "") -> None:
+        """The same for a source that is asked several times until it answers. `failed`: what went wrong although the
+        fetcher calls it an answer."""
+        if failed:
+            self.sources.append(Source(name, kind, "fail", items, 0, _safe(failed)))
+        else:
+            self.seen([status_from_retry_meta(name, kind, payload, meta, items)])
 
     def attempt(self, name: str, fetch: Callable[[], Any], empty: Any = None) -> Any:
         try:
@@ -114,6 +120,19 @@ class Sale:
 
 
 @dataclass
+class Beat:
+    """Earnings per share of the last quarter against what analysts had expected."""
+    company: str
+    day: date
+    earned: float
+    expected: float
+
+    @property
+    def percent(self) -> float:
+        return (self.earned / self.expected - 1) * 100
+
+
+@dataclass
 class Harvest:
     now: datetime
     since: datetime                     # stories from here on belong to this report
@@ -129,6 +148,7 @@ class Harvest:
     pe: dict[str, float] = field(default_factory=dict)
     cash: dict[str, float] = field(default_factory=dict)        # percent of cash flow
     results: dict[str, list[date]] = field(default_factory=dict)    # ticker → past and coming
+    beats: list[Beat] = field(default_factory=list)             # of the memory makers, the last one of each
 
 
 # ---------------------------------------------------------------------- news
@@ -396,17 +416,21 @@ def analyst_actions(documents: list[dict], log: Log) -> list[signal_scoring.Brok
     cuts by one broker in a week must go in one after the other.
     """
     naver, meta = naver_finance.fetch_naver_with_retry()
+    stocks = (naver or {}).get("tickers") or {}
+    failed = {name.replace(" Electronics", ""): str(c["error"]) for name, c in stocks.items() if c.get("error")}
     log.answered("Naver Finance, analyst targets", "scraper", naver, meta,
-                 sum(len(c.get("actions") or []) for c in ((naver or {}).get("tickers") or {}).values()))
+                 sum(len(c.get("actions") or []) for c in stocks.values()), "; ".join(failed.values()))
     if meta.get("status") != "ok":
         log.missing("Korean analyst targets (Naver)")
+    elif failed:
+        log.missing(f"Korean analyst targets ({', '.join(failed)})")
     ratings, meta = finnhub.fetch_finnhub_with_retry()
     log.answered("Finnhub, analyst ratings", "api", ratings, meta, len((ratings or {}).get("tickers") or {}))
     if meta.get("status") != "ok":
         log.missing("US analyst ratings (Finnhub)")
 
     single = [(row.get("published_date_iso", ""), name, {**company, "actions": [row]})
-              for name, company in ((naver or {}).get("tickers") or {}).items()
+              for name, company in stocks.items()
               for row in company.get("actions", [])]
     for _, name, company in sorted(single, key=lambda x: x[0]):
         found = signal_scoring.actions_from_naver({"tickers": {name: company}},
@@ -445,12 +469,13 @@ def fetch_documents(period: Period, log: Log) -> None:
 
     notes, meta = korean_brokers.fetch_mirae_with_retry(
         days_back=max(3, period.days + 1), limit=BROKER_NOTES)
-    log.answered("Broker notes of Mirae Asset", "broker_pdf", notes, meta, len((notes or {}).get("notes") or []))
+    failed = str((notes or {}).get("error") or "")
+    log.answered("Broker notes of Mirae Asset", "broker_pdf", notes, meta, len((notes or {}).get("notes") or []), failed)
     if notes:
         old = {d.get("raw_url") for d in _saved_documents() if d.get("source_type") == "korean_broker_pdf"}
         fresh = [{**n, "published_date_iso": n["listed_date_iso"]} for n in notes["notes"] if n["url"] not in old]
         digester.digest_korean_broker_notes([{**notes, "notes": fresh}])
-    if meta.get("status") != "ok":
+    if failed or meta.get("status") != "ok":
         log.missing("broker notes (Mirae Asset)")
     for path in set(DIGESTS_DIR.glob("*/*_GAP.json")) - placeholders:
         path.unlink()           # "nothing found today" is no document
@@ -465,6 +490,23 @@ def _try_again(calls: dict, read: set[str], log: Log) -> None:
         transcript_sources._save_seen_urls(done)
         log.say(f"The earnings call of {', '.join(sorted({r['company'] for r in lost}))} could not be read. "
                 "The next report tries again.")
+
+
+def beats(end: date, log: Log) -> list[Beat]:
+    """The last results of the memory makers. Articles often leave out by how much they beat the estimates, and that
+    figure decides “EPS miss / beat narrows”."""
+    span = {"from": (end - timedelta(days=QUARTER)).isoformat(), "to": end.isoformat()}
+
+    def fetch() -> list[Beat]:
+        out = []
+        for ticker, name in REPORTING.items():
+            answer = finnhub._get("calendar/earnings", {"symbol": ticker, **span})
+            found = [Beat(name, date.fromisoformat(e["date"]), float(e["epsActual"]), float(e["epsEstimate"]))
+                     for e in (answer or {}).get("earningsCalendar") or []
+                     if e.get("date") and e.get("epsActual") is not None and (e.get("epsEstimate") or 0) > 0]
+            out += sorted(found, key=lambda b: b.day)[-1:]
+        return out
+    return log.attempt("results against estimates (Finnhub)", fetch, [])
 
 
 def read_documents(since: datetime) -> list[dict]:
@@ -547,4 +589,4 @@ def collect(period: Period, since: datetime, now: datetime, log: Log,
         actions=log.attempt("analyst moves", lambda: analyst_actions(documents, log), []),
         pe=log.attempt("P/E values", lambda: price_earnings(log), {}),
         cash=log.attempt("cash flow of the cloud companies", lambda: cash_flow(log), {}),
-        results=results)
+        results=results, beats=beats(period.end, log))

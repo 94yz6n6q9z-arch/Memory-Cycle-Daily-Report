@@ -34,6 +34,13 @@ def test_a_confirmed_date_without_an_expected_one_is_added():
     assert event.title == "NVIDIA: results" and event.day == D("2027-01-20")
 
 
+def test_the_day_a_company_has_named_itself_wins():
+    """The service has TSMC a day early: in Taiwan it is already the 14th."""
+    assert [t for t in titles(calendar.coming(DAY, {"TSM": D("2027-01-13")})) if "TSMC" in t] == [
+        "14 Jan TSMC: fourth-quarter results"]
+    assert len([t for t in titles(calendar.coming(DAY, {"TSM": D("2027-01-25")})) if "TSMC" in t]) == 2
+
+
 @pytest.mark.parametrize("week", range(60))
 def test_the_list_speaks_up_before_it_runs_out(week):
     day = DAY + timedelta(weeks=week)

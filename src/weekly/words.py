@@ -5,7 +5,22 @@ items by number; the page turns the numbers into dated links.
 """
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field, replace
+
+END = re.compile(r"(?:(?<=[.!?])|(?<=[.!?]”))\s+(?=[A-Z0-9“₩$~])")
+# A point after these ends no sentence.
+SHORT_FORM = re.compile(r"\b(?:Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept?|Oct|Nov|Dec|vs|No|Inc|Co|Corp|approx|[A-Z])\.$")
+
+
+def sentences(text: str) -> list[str]:
+    out: list[str] = []
+    for part in END.split(text.strip()):
+        if out and SHORT_FORM.search(out[-1]):
+            out[-1] += f" {part}"
+        elif part:
+            out.append(part)
+    return out
 
 
 @dataclass
@@ -30,6 +45,12 @@ class Words:
         out += [(place, s) for place in ("points", "news") for s in getattr(self, place)]
         out += [(f"{place}/{i}", s) for place in ("moves", "stands", "lines") for i, s in getattr(self, place).items()]
         return [(place, s) for place, s in out if s.text]
+
+    def filled(self, spare: Words) -> Words:
+        """What the check took out of these words, from another try. A line that lost its text still has its sources."""
+        lost = {i for i, s in self.lines.items() if s.news and not s.text and i in spare.lines and spare.lines[i].text}
+        return replace(self, moves={**spare.moves, **self.moves}, stands={**spare.stands, **self.stands},
+                       lines={i: spare.lines[i] if i in lost else s for i, s in self.lines.items()})
 
     def told_once(self, points: int, news: int) -> Words:
         """At most so many entries, and no story among the news that stands further up already."""

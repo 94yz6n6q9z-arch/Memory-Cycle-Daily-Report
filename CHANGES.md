@@ -18,7 +18,26 @@ it already. The model now gets those pages first and searches the web only if
 they do not settle it.
 (5) LOST PRICES — Yahoo's library lost one of 21 prices in that run (TSMC,
 “database is locked”). Lost ones are now asked again.
-- Tests: +5. Failing set identical to the known one.
+(6) A WRONG STEP BACK — on 12 August the daily brief lowered “PC/smartphone
+cuts” from Fired to Partially fired although nothing had reversed; v3.47.0
+blocks only new cases. The first weekly report starts from Fired again and names
+that as a correction, not as news of the week.
+(7) EVERY CHANGE IS CHECKED — the second preview took two signals back, both for
+no good reason: the small model had made the same mistake in both readings. Now
+the model that writes the report gets every proposed change with the rule of the
+signal and its articles, and must quote the decisive one word for word. Code
+looks the quote up in that article. Without it the status stays, and the page
+says why. About one cent per proposed change.
+(8) PROFIT AGAINST ESTIMATES — by how much Micron and SK Hynix beat them comes
+from Finnhub. Articles often leave it out, and “EPS miss / beat narrows” hangs
+on it.
+(9) PAGE — “New this week” no longer says that nothing happened, nor repeats the
+figure beside it. “For the first time” needs a source that says so. At most
+three sources follow a sentence. Mirae Asset and the Korean analyst targets are
+named as not reachable if only an error came back.
+(10) WRITING ROUNDS — a second one only if a text that matters does not fit.
+Too long or repeated sentences are now cut by code, which saves up to 5 cents.
+- Tests: +43. Failing set identical to the known one.
 
 # v3.48.0 (2026-12-28) — weekly report, not switched on
 

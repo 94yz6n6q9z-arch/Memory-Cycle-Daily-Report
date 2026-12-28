@@ -74,6 +74,7 @@ COMPANIES = {"MU": "Micron", "NVDA": "NVIDIA", "MSFT": "Microsoft", "META": "Met
              "GOOGL": "Alphabet", "AMZN": "Amazon", "AMAT": "Applied Materials", "ASML": "ASML",
              "TSM": "TSMC"}
 SAME_EVENT = 21         # days between the expected and the confirmed date
+SAME_DAY = 3            # and between two exact dates of one event
 
 
 def _monthly(day: date, until: date) -> list[Event]:
@@ -94,6 +95,8 @@ def coming(day: date, confirmed: Optional[dict[str, date]] = None, days: int = A
     events = list(LISTED if listed is None else listed)
     for ticker, exact in (confirmed or {}).items():
         name = COMPANIES.get(ticker)
+        if name and any(e.exact and name in e.title and abs((e.day - exact).days) <= SAME_DAY for e in events):
+            continue            # the company has named the day itself; the service is off by a time zone
         near = [e for e in events if name and not e.exact and name in e.title
                 and "GTC" not in e.title and abs((e.day - exact).days) <= SAME_EVENT]
         if near:

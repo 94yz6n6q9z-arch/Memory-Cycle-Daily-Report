@@ -87,10 +87,9 @@ def test_a_calm_week_has_no_changes(december):
 
 def answer(**changes):
     raw = {"headline": "H.", "points": [{"text": "Spot: A.", "news": [2, 2, 1]}], "next": {"text": "N.", "news": []},
-           "moves": [{"signal": "t1_spot_decline", "text": "M.", "news": []}],
-           "stands": [{"signal": "t4_layoffs", "text": "No job cuts."}],
-           "lines": [{"signal": "t1_spot_decline", "text": "S.", "news": [3]}, {"signal": "t4_layoffs", "text": "", "news": []}],
-           "news": [{"text": "I.", "news": [1]}, {"text": " ", "news": []}]}
+           "news": [{"text": "I.", "news": [1]}, {"text": " ", "news": []}],
+           "moves": {"t1_spot_decline": {"text": "M.", "news": []}}, "stands": {"t4_layoffs": "No job cuts."},
+           "lines": {"t1_spot_decline": {"text": "S.", "news": [3]}, "t4_layoffs": {"text": "", "news": []}}}
     return json.dumps({**raw, **changes})
 
 
@@ -106,11 +105,25 @@ def test_the_answer_becomes_words():
             writer.read(nonsense)
 
 
-def test_the_answer_must_have_every_part():
-    """The service checks the form of the answer, so the parts and the schema have to agree."""
-    raw = json.loads(answer())
-    assert writer.SCHEMA["required"] == list(raw) and not writer.SCHEMA["additionalProperties"]
-    assert writer.request("x")["output_config"]["format"]["schema"] is writer.SCHEMA
+def test_the_answer_has_a_place_for_every_text_the_page_needs(december, july):
+    """The service checks the form of the answer, so no signal can be forgotten and none can be added."""
+    for report in (december, july):
+        form = writer.request(report, "x")["output_config"]["format"]["schema"]
+        assert form == writer.schema(report) and form["required"] == list(json.loads(answer()))
+        parts = form["properties"]
+        assert list(parts["moves"]["properties"]) == [m.id for m in report.last_moves]
+        for part, kinds in (("stands", {"stand"}), ("lines", {"line", "card"})):
+            assert parts[part]["required"] == [s.id for s in report.signals if kinds & set(writer.wanted(report, s))]
+            assert not parts[part]["additionalProperties"]
+    calm = writer.schema(replace(december, moves=[]))
+    assert "moves" not in calm["properties"] and writer.read('{"headline": "H."}').moves == {}
+
+
+def test_a_late_report_says_until_when_its_news_go(december):
+    news = [replace(december.news[0], day=D("2026-12-28"))]
+    assert "The news go on until Mon 28 Dec. All of them belong" in writer.material(replace(december, news=news), {})
+    news = [replace(december.news[0], day=D("2026-12-24"))]
+    assert "The news go on" not in writer.material(replace(december, news=news), {})
 
 
 # ------------------------------------------------------------ the second try
@@ -145,8 +158,30 @@ def test_what_is_still_wrong_is_left_out_and_said(monkeypatch, tmp_path):
 
 
 def test_the_better_of_two_answers_is_used(monkeypatch, tmp_path):
-    _, words, _ = writing(monkeypatch, tmp_path, BAD_NEXT, {"headline": "SK Hynix fell 77%.", **BAD_NEXT})
-    assert words.headline == "Memory prices fell a little further."
+    bad = {"headline": "SK Hynix fell 77%."}
+    _, words, asked = writing(monkeypatch, tmp_path, bad, {**bad, **BAD_NEXT})
+    assert len(asked) == 2 and words.headline == "No signal changed this week." and words.next.text
+
+
+def test_a_fault_further_down_is_not_worth_a_second_answer(monkeypatch, tmp_path):
+    page, words, asked = writing(monkeypatch, tmp_path, BAD_NEXT)
+    assert len(asked) == 1 and words.headline and not words.next.text
+    assert "Text check: 1 sentence did not fit the figures and was left out." in page.health
+
+
+def test_a_sentence_lost_in_one_answer_comes_from_the_other(monkeypatch, tmp_path):
+    def told(wrong_stand, **more):
+        def answer(text):
+            plain = {**world.written(text), **more}
+            first = next(iter(plain["stands"]))
+            return plain | {"stands": plain["stands"] | {first: wrong_stand}}
+        return answer
+    answers = [told("Stocks cover 77 weeks.", **BAD_NEXT), told("Stocks are low.", headline="Down 77%.", **BAD_NEXT)]
+    answers[0] = told("Stocks cover 77 weeks.", headline="Down 78%.")
+    ai = world.AI(report=lambda text: answers.pop(0)(text))
+    page, words = world.finished(tmp_path, monkeypatch, ai)
+    assert not answers and "Stocks are low." in [s.text for s in words.stands.values()]
+    assert "Text check: 1 sentence did not fit the figures and was left out." in page.health       # only the headline
 
 
 def test_an_answer_that_is_no_report_is_asked_again(monkeypatch, tmp_path):
@@ -174,8 +209,8 @@ def test_the_writer_cannot_change_a_status(monkeypatch, tmp_path):
     """It answers with a status of its own: neither the report nor the page takes it over."""
     def told(text):
         plain = world.written(text)
-        plain["lines"][0]["text"] = "It has fired."
-        plain["moves"] = [{"signal": "t1_lead_times", "text": "It is fully fired.", "news": []}]
+        plain["lines"][next(iter(plain["lines"]))]["text"] = "It has fired."
+        plain["moves"] = {"t1_lead_times": {"text": "It is fully fired.", "news": []}}
         return plain
     page, words = world.finished(tmp_path, monkeypatch, world.AI(report=told))
     assert page.signal("t1_lead_times").status == "Not fired" and not page.last_moves

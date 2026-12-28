@@ -1,9 +1,9 @@
 """Puts the finished figures together, has the sentences written and checks them.
 
 `build` takes everything from the earlier steps and decides nothing. `write` asks
-the writer, compares the text with the report and asks once more if something
-does not fit. Sentences that still do not fit are left out. `carry` keeps what
-the next run needs.
+the writer, compares the text with the report and asks once more if a sentence
+that matters does not fit, or if many do not. Sentences that still do not fit
+are left out. `carry` keeps what the next run needs.
 """
 from __future__ import annotations
 
@@ -199,9 +199,10 @@ def write(report: Report, outcome: Outcome, brief: str, meter: Meter, log: Log) 
     tries: list[_Try] = []
     wrong: list[str] = []
     for _ in range(2):
-        said = meter.ask("writing", [{"custom_id": "report", "params": writer.request(given, wrong)}])["report"]
+        question = {"custom_id": "report", "params": writer.request(report, given, wrong)}
+        said = meter.ask("writing", [question])["report"]
         try:
-            words = writer.read(text_of(said))
+            words = check.tidy(report, writer.read(text_of(said)))
         except ValueError as error:
             wrong = [f"{error}. Answer with the complete JSON."]
             continue
@@ -209,16 +210,20 @@ def write(report: Report, outcome: Outcome, brief: str, meter: Meter, log: Log) 
         if getattr(said, "stop_reason", "") == "max_tokens":
             found.append(check.Problem("all", "", "the text was too long and is cut off at the end", drop=False))
         tries.append(_Try(words, found))
-        if not found:
-            break
         wrong = [f"{p.place}: {p.what}" + (f" in: {p.text}" if p.text else "") for p in found]
-        logger.warning("text check: " + " | ".join(wrong))
+        if wrong:
+            logger.warning("text check: " + " | ".join(wrong))
+        if not check.worth_a_try(found):
+            break
     if not tries:
         raise RuntimeError(f"the writer gave no usable text: {wrong[0]}")
 
     best = min(tries, key=lambda t: t.rank)
     words = check.without(best.words, best.wrong)
-    lost = best.rank[0]
+    for other in (t for t in tries if t is not best):
+        words = words.filled(check.without(other.words, other.wrong))
+    there = {place for place, _ in words.sentences() if "/" in place}
+    lost = len({(p.place, p.text) for p in best.wrong if p.drop and p.place not in there})
     if lost:
         log.say(f"Text check: {lost} sentence{'s' if lost > 1 else ''} did not fit the figures and "
                 f"{'were' if lost > 1 else 'was'} left out.")

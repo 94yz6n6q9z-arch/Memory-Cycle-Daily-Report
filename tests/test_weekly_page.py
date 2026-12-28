@@ -106,6 +106,15 @@ def test_every_link_is_a_dated_source_and_no_story_is_told_twice(finished):
     assert not told & set(others) and set(others.values()) <= {1}
 
 
+def test_a_sentence_names_at_most_three_different_sources():
+    report, words = load("2026-12-25")
+    first, *others = report.news[:5]
+    news = [first, replace(others[0], source=first.source, day=first.day), *others[1:]]
+    page = layout.page(replace(report, news=news), replace(words, points=[Said("Only this.", [n.number for n in news])]), IMAGES)
+    links = re.findall(r"href='([^']+)'", page.split("Only this.")[1].split("</li>")[0])
+    assert links == [layout.escape(n.url, quote=True) for n in (first, *others[1:3])]
+
+
 def test_text_from_outside_cannot_break_the_page():
     report, words = load("2026-12-25")
     report.news[0] = replace(report.news[0], source="<b>A&B</b>", url="https://x.example/?a='><script>")

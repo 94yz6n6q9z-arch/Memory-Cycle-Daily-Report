@@ -17,7 +17,7 @@ from src.weekly.layout import day_text, money, number, signed
 from src.weekly.model import FIRED, PARTIAL, RANK, Contract, Dram
 
 if TYPE_CHECKING:
-    from src.weekly.collect import Sale
+    from src.weekly.collect import Beat, Sale
 
 SPOT_STEPS = {2: 0.0, 3: -5.0, 4: -10.0, 5: -20.0}      # percent below the high where a column of the matrix begins
 NEXT = {FIRED: "Fires fully", PARTIAL: "Fires partly"}
@@ -130,6 +130,12 @@ def levelling_off(holding: list[str]) -> str:
     """How many of the four large cloud companies hold or cut their guidance."""
     names = f": {' and '.join(holding) if len(holding) < 3 else ', '.join(holding)}" if holding else ""
     return f"{len(holding) or 'None'} of 4 cloud companies hold or cut their spending plans{names}"
+
+
+def beats(last: list[Beat]) -> str:
+    """The last results of the memory makers."""
+    return "Profit per share against estimates: " + ", ".join(
+        f"{b.company} {signed(b.percent)} ({day_text(b.day, weekday=False)})" for b in last)
 
 
 def share_sale(sale: Sale) -> str:

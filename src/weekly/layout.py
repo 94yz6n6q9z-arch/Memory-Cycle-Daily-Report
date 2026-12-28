@@ -33,6 +33,7 @@ SPANS = (("1D", "session"), ("1W", "week"), ("1M", "month"), ("3M", "quarter"), 
 STOCKS = 11             # rows of the price table before the indices
 TARGETS = 3             # changed price targets with a line of their own, besides those in the table
 FAILED = 5              # sources that failed, by name
+LINKS = 3               # sources behind one sentence
 SILENT = timedelta(weeks=3)             # from the first to the fourth report in a row in which a source is empty
 LARGEST = 95_000        # bytes of the page; Gmail cuts off everything after 102 KB
 TINT = {FIRED: "#FCEBEB", PARTIAL: "#FAEEDA", NOT_FIRED: "#ffffff"}      # behind a status in table 5b
@@ -150,10 +151,12 @@ class Page:
     # -- texts ---------------------------------------------------------------
 
     def _links(self, numbers: list[int]) -> str:
-        """The sources behind a sentence, each with its day."""
-        found = [self.news[n] for n in dict.fromkeys(numbers) if n in self.news]
+        """The sources behind a sentence, each with its day. The first ones are enough."""
+        found: dict[tuple, News] = {}
+        for n in (self.news[x] for x in numbers if x in self.news):
+            found.setdefault((n.source, n.day), n)
         links = "; ".join(f"<a href='{escape(n.url, quote=True)}'>{escape(n.source)}, {day_text(n.day, weekday=False)}</a>"
-                          for n in found)
+                          for n in [*found.values()][:LINKS])
         return f" <span class='g'>({links})</span>" if links else ""
 
     def said(self, said: Said, lead: bool = False) -> str:

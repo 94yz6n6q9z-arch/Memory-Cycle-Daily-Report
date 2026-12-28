@@ -227,6 +227,7 @@ class AI:
     """Stands in for the AI service and notes every question.
 
     opinions  signal id → fields of the answer, or one set per reading; else the last status
+    checks    signal id → fields of the check of a change; else it confirms the change by the title of the item
     topics    piece of a headline → signal ids
     events    piece of a headline → event signals, as the extraction step returns them
     scores    piece of a headline → score; else 8 for memory makers and memory words, 1 for others
@@ -235,8 +236,9 @@ class AI:
     """
     MEMORY = re.compile(r"hynix|micron|samsung|dram|hbm|nand|memory|chip", re.I)
 
-    def __init__(self, opinions=None, topics=None, events=None, scores=None, report=None, price=None, fails=()):
-        self.opinions, self.topics = opinions or {}, topics or {}
+    def __init__(self, opinions=None, topics=None, events=None, scores=None, report=None, price=None, fails=(),
+                 checks=None):
+        self.opinions, self.topics, self.checks = opinions or {}, topics or {}, checks or {}
         self.events, self.scores, self.report = events or {}, scores or {}, report
         self.price = price or {"prices": {}, "source": ""}
         self.fails, self.asked, self.batches, self.read = fails, [], {}, {}
@@ -271,6 +273,8 @@ class AI:
             return "report", self.report(text) if callable(self.report) else self.report or written(text)
         if text.startswith("SIGNAL:"):
             return "signal", self._opinion(text)
+        if text.startswith("CHANGE TO CHECK:"):
+            return "check", self._check(text)
         if text.startswith("TrendForce (DRAMeXchange) sets the fixed contract price"):
             return "price", self.price
         if "relevance filter" in text:
@@ -303,6 +307,14 @@ class AI:
                 "evidence_for_change_vs_yesterday": "none", "deciding": 0, "key_quotes_consolidated": [],
                 "confidence": "high", **given}
 
+    def _check(self, text):
+        name = re.search(r"\(id (\w+)\)", text)[1]
+        proposed, item = re.search(r'to "([^"]+)"\n', text)[1], re.search(r"resting on item (\d+)", text)
+        title = item and re.search(rf"(?m)^\[{item[1]}\] [^|]+ \| [^|]+ \| ([^|\n]+)", text)
+        why = text.split("WHAT THE FIRST READER SAYS")[1].split("\n\n")[0].splitlines()[-1].replace("REVERSAL: ", "")
+        return {"status": proposed, "item": int(item[1]) if title else 0, "quote": title[1].strip() if title else "",
+                "reason": why, **self.checks.get(name, {})}
+
     def kinds(self):
         return [kind for kind, _ in self.asked]
 
@@ -333,8 +345,8 @@ def written(material):
         "headline": "Memory prices fell a little further.",
         "points": [line("Demand: buyers of memory chips are waiting.", *news[:1]), line("Cycle: the decline goes on.")],
         "next": line("Results come at the end of the month."),
-        "moves": [{"signal": i, **line("The news of the week decided this.", *news[:1])}
-                  for i in re.findall(r"(?m)^- (t\d_\w+) \|", changed)],
-        "stands": [{"signal": i, "text": "It stands where it stood."} for i, part in parts if "stand" in part],
-        "lines": [{"signal": i, **line("A story of the week.")} for i, part in parts if "line" in part or "card" in part],
+        "moves": {i: line("The news of the week decided this.", *news[:1])
+                  for i in re.findall(r"(?m)^- (t\d_\w+) \|", changed)},
+        "stands": {i: "It stands where it stood." for i, part in parts if "stand" in part},
+        "lines": {i: line("A story of the week.") for i, part in parts if "line" in part or "card" in part},
         "news": [line("Contracts: one more long contract was signed.", n) for n in news[1:2]]}
