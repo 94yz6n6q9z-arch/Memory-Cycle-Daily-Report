@@ -3,11 +3,13 @@
 Asked are the signals that need reading. Those that follow from figures are
 decided in signals.py by code alone: an answer could only contradict them.
 
-A status changes only if a second, independent reading of the same evidence
-moves it the same way, and if one of the two names the piece of evidence that
-decided it. A step back also needs a cited reversal. So a quiet week or a source
-that failed can never change a status, and a signal without any new evidence
-need not be asked about at all.
+The small model reads the evidence of a signal. If its answer would change the
+status, the large model checks this one change and has to copy the words that
+prove it. A change holds only if both go the same way and the copied words stand
+in the item they are said to come from. A step back also needs a cited reversal.
+So a quiet week, a source that failed or a thought that no source states can
+never change a status, and a signal without any new evidence need not be asked
+about at all.
 """
 from __future__ import annotations
 
@@ -15,17 +17,19 @@ import json
 import logging
 import re
 from dataclasses import dataclass, field
+from datetime import date
 from typing import Any, Iterable, Optional
 
 import json_repair
 
 from src.analysis.computed_verdicts import LATCHED_UP_ONLY_IDS
 from src.analysis.signal_reasoner import REASONER_SYSTEM_PROMPT
-from src.config import HAIKU_MODEL, INDICATORS, LLM_TEMPERATURE, Indicator
+from src.config import HAIKU_MODEL, INDICATORS, LLM_TEMPERATURE, SONNET_MODEL, Indicator
 from src.fast_tier import _T4_GATE_MEMORY_TERMS as MEMORY_WORK
 from src.weekly.catalog import BY_CODE, CATALOG
 from src.weekly.catalog import PLATEAU          # asked for figures; its status follows from the guidance ledger
 from src.weekly.cost import Meter, text_of
+from src.weekly.figures import exact, figures, unknown
 from src.weekly.layout import day_text
 from src.weekly.model import FIRED, NOT_FIRED, PARTIAL, RANK
 from src.weekly.period import Period
@@ -37,11 +41,16 @@ ASKED = [i for i in INDICATORS if i.id in CATALOG and i.id not in BY_CODE]
 ARTICLES, DOCUMENTS = 40, 20        # per question; the daily report shows 20 and 10
 FACTS = 6000                        # characters per document
 MAX_TOKENS = 2000
+BRIEFLY = 1000                      # the same in the check of a change, for documents the change does not rest on
+CHECK_TOKENS = 600
+QUOTED = 3                          # words a proof must have at least
+RESTS = 5                           # articles an assessment is traced back to
 
 WEEKLY = """
 
 THIS RUN COVERS A WHOLE PERIOD, {after} TO {end}, NOT ONE DAY
-- Read "today" and "today's news" above as the whole period, and "yesterday" as the last report ({after}).
+- Read "today" and "today's news" above as the whole period, and "yesterday" as the last report ({after}). \
+Everything listed belongs to the period.
 - Every item has a number and a date. Weigh the period as a whole. If items contradict each other, the \
 later and better source counts, and you say so.
 - "deciding" is the number of the item that decided a status different from PRIOR STATUS, otherwise 0. \
@@ -66,6 +75,63 @@ INDICATOR EVIDENCE STORE, why the signal stands where it stands, and what would 
 EVIDENCE OF THE PERIOD (number | date | source | what it says)
 {items}"""
 
+CHECK = """You are the last check before a private investor is told that a signal on the memory chip cycle has \
+changed. A first reader has read the evidence and proposes the change. That reader often goes wrong: it takes an \
+opinion for a fact, adds a figure that no source gives, or reads bad news as good news. Decide from <on_file> and \
+<evidence> alone which status is right.
+
+Statuses
+- Fired: a fact meets "On when" in full.
+- Partially fired: a fact meets it in part, for example one of two sides, or a figure just short of the limit.
+- Not fired: nothing meets it, or what fired it has been reversed.
+
+Rules
+- Every item in <evidence> was collected from the source it names. One item is enough if it reports a fact: an \
+event, a figure, the announcement of a company or the forecast of a research firm. A title counts like a text.
+- If items contradict each other, the later one counts.
+- The last status stays unless one item states the fact that changes it. What is only likely, implied or missing \
+changes nothing.
+- If the figure that counts is not given, for example by how much results beat the estimates, the status stays.
+- A step down needs a fact that meets "Off when" or the reversal condition on file. A quiet week, a share price or \
+a mixed picture is none, and news that fit the signal confirm it.
+- Do not mix up what only sounds alike. The end of a shortage or an expected glut is not a return of demand. A \
+forecast counts only where "On when" speaks of one. What analysts expect is not what a company announces. Other parts \
+of Samsung are not its memory business.
+- What is on file already is nothing new.
+
+Answer
+- status: the right one.
+- item: the number of the item in <evidence> that proves a change, 0 if the last status stays.
+- quote: the words of that item that prove it, copied letter by letter, 3 to 25 words. Empty if the last status stays.
+- reason: at most 25 words for the investor, in plain English and with dates: what happened, or which fact is still \
+missing. Write "On 23 December TrendForce reported that lower prices bring buyers back", not "The reversal condition \
+is met". No item numbers, no thresholds, not a word about statuses or the first reader."""
+
+PROPOSAL = """<signal>
+{name} (id {id}): {fires}
+On when: {what}
+Numbers: {numbers}
+Both sides needed: {stitching}
+Off when: {ends}
+</signal>
+
+<on_file>
+Last status: {prior}
+{store}
+</on_file>
+
+<evidence>
+number | date | source | what it says
+{items}
+</evidence>
+
+<first_reader>
+Proposes "{proposed}" instead of "{prior}", resting on item {deciding}:
+{reasons}
+</first_reader>
+
+Which status is right, and which item in <evidence> proves it?"""
+
 TEXT, TEXTS = {"type": "string"}, {"type": "array", "items": {"type": "string"}}
 FIELDS = {
     "evidence_count": {"type": "integer"}, "evidence_sources": TEXTS, "consensus_direction": TEXT,
@@ -73,18 +139,26 @@ FIELDS = {
     "fired_status": {"type": "string", "enum": [FIRED, PARTIAL, NOT_FIRED]},
     "fired_status_evidence": TEXTS, "evidence_for_change_vs_yesterday": TEXT, "deciding": {"type": "integer"},
     "key_quotes_consolidated": TEXTS, "confidence": {"type": "string", "enum": ["high", "medium", "low"]}}
-SCHEMA = {"type": "object", "properties": FIELDS, "required": list(FIELDS), "additionalProperties": False}
+CHECKED = {"status": FIELDS["fired_status"], "item": {"type": "integer"}, "quote": TEXT, "reason": TEXT}
+
+
+def _schema(fields: dict) -> dict:
+    return {"format": {"type": "json_schema", "schema": {
+        "type": "object", "properties": fields, "required": list(fields), "additionalProperties": False}}}
+
 
 # Notes on who decided a rule and when, for example "(v3.44.0, Name Jul-31: …)". No matter for the
 # question, and a name must not come back in an answer.
 ASIDE = re.compile(r"\s*\((?:v\d[\w.]*, )?(?:per )?[A-Z][a-z]+ (?:[A-Z][a-z]{2}-\d+|\d{4}-\d{2}-\d{2})[^()]*\)")
 # What the settings call "current" was so in spring 2026, for example "Currently Q2 2026 +58-63% QoQ projected."
 OLD = re.compile(r"\s*\(current(?:ly)?\b[^()]*\)|\s*\bCurrently\b[^.]*\.(?=\s|$)")
+# On file: "IDC PC shipments revised -2.4% to -11.3%". Read as a range, it came out wrong in the second preview.
+REVISED = re.compile(r"\brevised (?=-?\d[\d.]*% to\b)")
 
 
 @dataclass
 class Verdict:
-    """What the readings of one signal come to."""
+    """What the reading of one signal comes to."""
     status: str
     reasons: list[str] = field(default_factory=list)
     change: str = ""                    # what the period added or changed
@@ -94,6 +168,8 @@ class Verdict:
     sources: list[str] = field(default_factory=list)
     texts: list[str] = field(default_factory=list)      # every reading in full, for the guidance ledger
     asked: bool = True                  # False: nothing new, so the last assessment stands
+    held: str = ""                      # why a change that was proposed did not hold
+    rests: list[Story] = field(default_factory=list)    # the articles the reasons come from
 
 
 # ---------------------------------------------------------------- questions
@@ -115,69 +191,116 @@ def evidence(indicator: Indicator, stories: list[Story]) -> list[Story]:
     return sorted(articles[:ARTICLES] + documents[:DOCUMENTS], key=lambda s: (s.day, s.title))
 
 
-def question(indicator: Indicator, prior: Optional[str], store: Any, items: list[Story]) -> str:
-    lines = [f"[{n}] {s.day} | {s.source} | {s.title}" + (f" | {s.note}" if s.note else "")
-             + (f" | {s.facts[:FACTS]}" if s.facts else "") for n, s in enumerate(items, 1)]
-    text = QUESTION.format(
-        name=indicator.name, id=indicator.id, tier=indicator.tier, what=OLD.sub("", indicator.what_to_look_for),
-        patterns=json.dumps(indicator.trigger_patterns[:15], ensure_ascii=False),
+def _listed(items: list[Story], full: Iterable[int] = ()) -> str:
+    """The evidence, numbered. `full`: numbers of the documents that are shown at length, all if there are none."""
+    full = set(full)
+    return "\n".join(
+        f"[{n}] {s.day} | {s.source} | {s.title}" + (f" | {s.note}" if s.note else "")
+        + (f" | {s.facts[:FACTS if not full or n in full else BRIEFLY]}" if s.facts else "")
+        for n, s in enumerate(items, 1))
+
+
+def _rule(indicator: Indicator, prior: Optional[str], store: Any) -> dict[str, Any]:
+    """What both questions say about a signal."""
+    return dict(
+        name=indicator.name, id=indicator.id, what=OLD.sub("", indicator.what_to_look_for),
         numbers=json.dumps(indicator.trigger_numeric, ensure_ascii=False, default=str),
-        cadence=indicator.cadence or "—", stitching=indicator.stitching or "—", prior=prior or "unknown",
-        store=store.format_for_layer2_prompt() if store else "(nothing on file)",
-        items="\n".join(lines) or "None. Nothing in the period mentions this signal.")
+        stitching=indicator.stitching or "—", prior=prior or "unknown",
+        store=REVISED.sub("revised from ", store.format_for_layer2_prompt()) if store else "(nothing on file)")
+
+
+def question(indicator: Indicator, prior: Optional[str], store: Any, items: list[Story]) -> str:
+    text = QUESTION.format(
+        **_rule(indicator, prior, store), tier=indicator.tier, cadence=indicator.cadence or "—",
+        patterns=json.dumps(indicator.trigger_patterns[:15], ensure_ascii=False),
+        items=_listed(items) or "None. Nothing in the period mentions this signal.")
     return ASIDE.sub("", text)
 
 
-def _request(name: str, text: str, period: Period) -> dict:
-    rules = REASONER_SYSTEM_PROMPT + WEEKLY.format(after=day_text(period.after, year=True),
-                                                   end=day_text(period.end, year=True))
+def proposal(indicator: Indicator, prior: str, store: Any, items: list[Story], reading: dict) -> str:
+    """The question of the check: the change, what the first reader says for it, and the same evidence."""
+    rule = CATALOG[indicator.id]
+    return ASIDE.sub("", PROPOSAL.format(
+        **_rule(indicator, prior, store), fires=rule.fires, ends=rule.ends, proposed=reading["fired_status"],
+        deciding=reading.get("deciding") or "—", reasons=_texts_of(reading),
+        items=_listed(items, [reading.get("deciding") or 0])))
+
+
+def _request(name: str, text: str, period: Period, until: Optional[date] = None) -> dict:
+    """`until`: the day of the newest story, if the report is late and has collected some after the period."""
+    rules = REASONER_SYSTEM_PROMPT + WEEKLY.format(
+        after=day_text(period.after, year=True), end=day_text(max(period.end, until or period.end), year=True))
     return {"custom_id": name, "params": {
         "model": HAIKU_MODEL, "max_tokens": MAX_TOKENS, "temperature": LLM_TEMPERATURE, "system": rules,
-        "messages": [{"role": "user", "content": text}],
-        "output_config": {"format": {"type": "json_schema", "schema": SCHEMA}}}}
+        "messages": [{"role": "user", "content": text}], "output_config": _schema(FIELDS)}}
 
 
-def _read(answer: Any) -> dict:
+def check_request(name: str, text: str) -> dict:
+    return {"custom_id": name, "params": {
+        "model": SONNET_MODEL, "max_tokens": CHECK_TOKENS, "temperature": 0, "system": CHECK,
+        "messages": [{"role": "user", "content": text}], "output_config": _schema(CHECKED)}}
+
+
+def _checked(answer: Any, prior: str) -> dict:
+    """Without a usable answer nothing changes."""
+    found = {"status": prior, "item": 0, "quote": "", "reason": ""}
+    try:
+        return {**found, **_read(answer, "status")}
+    except ValueError as error:
+        logger.warning(f"check of a change: {error}")
+        return found
+
+
+def _read(answer: Any, status: str = "fired_status") -> dict:
+    """The fields of an answer. `status`: the name of the one that must not be missing."""
     text = text_of(answer)
     try:
         found = json.loads(text)
     except ValueError:                  # only possible when the answer was cut off
         found = json_repair.loads(text)
-    if not isinstance(found, dict) or found.get("fired_status") not in RANK:
+    if not isinstance(found, dict) or found.get(status) not in RANK:
         raise ValueError(f"no usable answer: {text[:200]!r}")
     return found
 
 
 # ----------------------------------------------------------------- verdicts
 
-def decide(signal_id: str, prior: Optional[str], readings: list[dict], items: list[Story]) -> Verdict:
-    """One verdict from one or two readings. See the rules at the top of this file."""
-    if prior not in RANK or readings[0]["fired_status"] == prior or signal_id == PLATEAU:
-        return _verdict(readings[0], readings)
-
-    steps = [RANK[r["fired_status"]] - RANK[prior] for r in readings]
-    named = [items[r["deciding"] - 1] for r in readings
-             if isinstance(r.get("deciding"), int) and 1 <= r["deciding"] <= len(items)]
-    ended = [m[1].strip() for m in (REVERSAL.search(str(r.get("evidence_for_change_vs_yesterday")))
-                                    for r in readings) if m]
-    written = " ".join(_texts_of(r) for r in readings)
-    if steps[0] < 0 and signal_id in LATCHED_UP_ONLY_IDS:
-        held = "This signal stays on once it has fired"
-    elif steps[0] > 0 and signal_id == "t4_layoffs" and not any(
-            w in f"{written} {' '.join(s.text for s in named)}".lower() for w in MEMORY_WORK):
-        held = "The reported cuts are not in memory operations"
-    elif len(steps) < 2 or steps[0] * steps[1] <= 0 or not named or (steps[0] < 0 and not ended):
-        held = "The evidence of the period is not clear enough for a change"
+def decide(signal_id: str, prior: str, reading: dict, check: dict, items: list[Story]) -> Verdict:
+    """What becomes of a change the reading proposes. See the rules at the top of this file."""
+    step, sure = (RANK[status] - RANK[prior] for status in (reading["fired_status"], check["status"]))
+    item = items[check["item"] - 1] if 1 <= check["item"] <= len(items) else None
+    reason, quote = check["reason"].strip(), check["quote"].strip()
+    if step < 0 and signal_id in LATCHED_UP_ONLY_IDS:
+        why = reason = "This signal stays on once it has fired."
+    elif step * sure <= 0:
+        why = "the check does not confirm it"
+    elif item is None or not stated(item, quote):
+        why, reason = f"the source does not say “{quote}”", "No source of the period states it clearly enough."
+    elif step < 0 and not REVERSAL.search(_texts_of(reading)):
+        why, reason = "no reversal is cited", "Nothing that fired the signal has ended."
+    elif step > 0 and signal_id == "t4_layoffs" and not any(
+            w in f"{_texts_of(reading)} {reason} {quote} {item.text}".lower() for w in MEMORY_WORK):
+        why = reason = "The reported cuts are not in memory operations."
     else:
-        step = min(steps, key=abs)      # of two readings the smaller step counts
-        out = _verdict(readings[steps.index(step)], readings)
-        out.decided_by, out.reversal = named[0], ended[0] if step < 0 else ""
-        return out
-    logger.warning(f"{signal_id}: {prior} → {[r['fired_status'] for r in readings]} not accepted. {held}.")
-    return Verdict(prior, [held], texts=[_texts_of(r) for r in readings])
+        rank = RANK[prior] + min(step, sure, key=abs)       # of the two the smaller step counts
+        logger.info(f"{signal_id}: {prior} → {reading['fired_status']} confirmed by “{quote}” ({item.source})")
+        return Verdict(next(s for s, r in RANK.items() if r == rank), [f"The source says: “{quote}”"], reason,
+                       reason if step < 0 else "", item, reason, [item.source])
+    logger.warning(f"{signal_id}: {prior} → {reading['fired_status']} not accepted, {why}. {reason}")
+    return Verdict(prior, held=reason or "The evidence of the period is not clear enough for a change.")
 
 
 REVERSAL = re.compile(r"REVERSAL\s*:\s*(.+)", re.S)
+
+
+def stated(item: Story, quote: str) -> bool:
+    """Do the copied words stand in the item, whatever the punctuation? “…” may stand for words left out."""
+    def words(text: str) -> str:
+        return f" {' '.join(re.findall(r'[^\W_]+', text.lower()))} "
+
+    given = words(f"{item.title} {item.note} {item.facts}".replace("\\n", " "))
+    parts = [p for p in map(words, re.split(r"\.{3}|…", quote)) if p.strip()]
+    return sum(len(p.split()) for p in parts) >= QUOTED and all(p in given for p in parts)
 
 
 def _texts_of(reading: dict) -> str:
@@ -185,13 +308,42 @@ def _texts_of(reading: dict) -> str:
                                       reading.get("evidence_for_change_vs_yesterday")) if x)
 
 
-def _verdict(reading: dict, readings: list[dict]) -> Verdict:
+def _verdict(signal_id: str, reading: dict, asked: str, items: list[Story]) -> Verdict:
+    """`asked` is the question: a reason with a figure that does not stand in it is left out, for the next reports
+    would repeat it."""
     change = REVERSAL.sub(r"\1", str(reading.get("evidence_for_change_vs_yesterday") or "")).strip()
-    return Verdict(reading["fired_status"], [str(r) for r in reading.get("fired_status_evidence") or []],
-                   "" if change.lower().rstrip(".") in ("none", "n/a", "") else change,
-                   summary=str(reading.get("consensus_direction") or ""),
+    known, reasons, rests = figures(asked), [], []
+    for text in map(str, [reading.get("consensus_direction") or "", *(reading.get("fired_status_evidence") or [])]):
+        lost = unknown(text, known)
+        if lost:
+            logger.warning(f"{signal_id}: left out, no source gives {', '.join(lost)}: “{text}”")
+        rests += [s for s in sources_of(text, items) if s not in rests] if not lost else []
+        reasons.append("" if lost else NUMBERED.sub("", text).strip(" :"))
+    return Verdict(reading["fired_status"], [r for r in reasons[1:] if r],
+                   "" if change.lower().rstrip(".") in ("none", "n/a", "") else change, summary=reasons[0],
                    sources=[str(s) for s in reading.get("evidence_sources") or []],
-                   texts=[_texts_of(r) for r in readings])
+                   texts=[_texts_of(reading)], rests=rests[:RESTS])
+
+
+# The reading names its items as “Evidence [14] (12-22): …” or “… (items 1, 2, 5)”. The reader has another list.
+NUMBERED = re.compile(r"\s*\((?:items?|evidence)\s+\d[^()]*\)|\s*(?:\b(?:evidence|items?)\s*)?\[(?:items?\s*)?(\d[\d, ]*)\]"
+                      r"(?:\s*\(\d\d-\d\d\))?", re.I)
+ALIKE = 4                           # words a sentence and its source share at least
+
+
+def sources_of(text: str, items: list[Story]) -> list[Story]:
+    """The items a sentence comes from: those it numbers, else the one that shares its figures or most of its words."""
+    def words(s: str) -> set[str]:
+        return {w for w in re.findall(r"[^\W_]+", s.lower()) if len(w) > 2}
+
+    mine, values = words(NUMBERED.sub("", text)), exact(NUMBERED.sub("", text))
+    rated = [(len(values & exact(f"{s.text} {s.facts}")), len(mine & words(s.text)), s) for s in items]
+    numbers = {int(n) for hit in NUMBERED.finditer(text) for n in re.findall(r"\d+", hit[1] or hit[0])}
+    named = [r for n, r in enumerate(rated, 1) if n in numbers]
+    if named and (not values or any(figure for figure, _, _ in named)):
+        return [s for _, _, s in named]
+    figure, shared, best = max(rated, key=lambda r: (r[0], r[1], r[2].day), default=(0, 0, None))
+    return [best] if figure or shared >= ALIKE and shared * 2 >= len(mine) else []
 
 
 def ask(stories: list[Story], prior: dict[str, str], store: dict[str, Any], period: Period, meter: Meter,
@@ -205,23 +357,24 @@ def ask(stories: list[Story], prior: dict[str, str], store: dict[str, Any], peri
     items = {i.id: evidence(i, stories) for i in ASKED}
     items[PLATEAU] = sorted(items[PLATEAU] + [c for c in calls if c not in items[PLATEAU]],
                             key=lambda s: (s.day, s.title))
-    requests = {i.id: _request(i.id, question(i, prior.get(i.id), store.get(i.id), items[i.id]), period)
-                for i in ASKED if items[i.id] or prior.get(i.id) not in RANK}
+    until = max((s.day for s in stories), default=None)
+    requests = {i.id: _request(i.id, question(i, prior.get(i.id), store.get(i.id), items[i.id]), period, until)
+                for i in ASKED if any(not s.standing for s in items[i.id]) or prior.get(i.id) not in RANK}
 
     answers = meter.ask("signals", list(requests.values()))
-    readings = {i: [_read(answers[i])] for i in requests}
-    unsure = [i for i in requests if _moves(i, prior.get(i), readings[i][0])]
-    answers = meter.ask("signals", [requests[i] for i in unsure])
-    for i in unsure:
-        readings[i].append(_read(answers[i]))
-    logger.info(f"signals: {len(requests)} asked, {len(ASKED) - len(requests)} without new evidence, "
-                f"{len(unsure)} read twice")
-    return {i.id: decide(i.id, prior.get(i.id), readings[i.id], items[i.id]) if i.id in readings
-            else Verdict(prior[i.id], asked=False) for i in ASKED}
+    first = {i: _read(answers[i]) for i in requests}
+    new = [i for i in ASKED if i.id in first and i.id != PLATEAU and prior.get(i.id) in RANK
+           and first[i.id]["fired_status"] != prior[i.id]]
+    # The figures of spending plans go into the guidance ledger, so they are read twice.
+    plans = [requests[i] for i in first if i == PLATEAU and "LEDGER_UPDATE" in _texts_of(first[i])]
+    answers = meter.ask("signals", plans + [check_request(
+        i.id, proposal(i, prior[i.id], store.get(i.id), items[i.id], first[i.id])) for i in new])
 
-
-def _moves(signal_id: str, prior: Optional[str], reading: dict) -> bool:
-    """Would this reading change something? Then the evidence is read a second time."""
-    if signal_id == PLATEAU:
-        return "LEDGER_UPDATE" in _texts_of(reading)
-    return prior in RANK and reading["fired_status"] != prior
+    out = {i.id: Verdict(prior.get(i.id, NOT_FIRED), asked=False) for i in ASKED}
+    out |= {i: _verdict(i, r, requests[i]["params"]["messages"][0]["content"], items[i]) for i, r in first.items()}
+    out |= {i.id: decide(i.id, prior[i.id], first[i.id], _checked(answers[i.id], prior[i.id]), items[i.id]) for i in new}
+    if plans:
+        out[PLATEAU].texts.append(_texts_of(_read(answers[PLATEAU])))
+    logger.info(f"signals: {len(requests)} asked, {len(ASKED) - len(requests)} without new evidence, {len(new)} changes "
+                f"proposed, {sum(bool(v.held) for v in out.values())} of them not accepted")
+    return out

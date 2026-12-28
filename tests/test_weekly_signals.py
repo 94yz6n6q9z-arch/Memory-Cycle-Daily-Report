@@ -6,7 +6,9 @@ import pytest
 
 import weekly_world as world
 from src.analysis import capex_ledger, dhcr
-from src.state import IndicatorEvidence, load_indicator_evidence_store, save_indicator_evidence_store
+from src.state import (
+    EvidenceEntry, IndicatorEvidence, load_indicator_evidence_store, save_indicator_evidence_store,
+)
 from src.weekly import signals, stories
 from src.weekly.catalog import INSIDERS
 from src.weekly.collect import Log, Sale
@@ -57,7 +59,7 @@ def test_nothing_is_asked_or_computed_about_the_us_listing(folder):
     assert not any(world.LISTING in text for kind, text in ai.asked if kind == "signal")
 
 
-def test_a_change_needs_two_readings_and_is_dated_by_the_story_behind_it():
+def test_a_change_is_checked_and_dated_by_the_story_behind_it():
     ai = world.AI(topics={"supply contract": ["t4_capex_slashed"]}, opinions={"t4_capex_slashed": {
         "fired_status": FIRED, "deciding": 1, "evidence_for_change_vs_yesterday": "Micron stops a second plant."}})
     out = judge(ai)
@@ -66,7 +68,28 @@ def test_a_change_needs_two_readings_and_is_dated_by_the_story_behind_it():
     assert move.reason == "Micron stops a second plant."
     assert out.decided["t4_capex_slashed"].title == NEWS[3].title
     assert status(out, "t4_capex_slashed").since == D("2027-01-07")
-    assert ai.kinds().count("signal") == 2
+    assert ai.kinds()[-2:] == ["signal", "check"] and ai.kinds().count("signal") == 1
+
+
+def test_a_new_assessment_comes_with_the_one_it_replaces():
+    """What a status rests on is often older than the week, so the writer needs both."""
+    out = judge(world.AI(topics={"contract": ["t1_lead_times"]}))
+    note = out.notes["t1_lead_times"]
+    assert note.stand.startswith("Assessment of t1_lead_times.") and note.file == "Lead times stay long."
+    assert all(n.file == "" for i, n in out.notes.items() if i != "t1_lead_times")
+
+
+def test_a_change_that_does_not_hold_leaves_the_assessment_and_says_what_is_missing():
+    why = "Micron signed a contract. It cut no spending."
+    ai = world.AI(topics={"supply contract": ["t4_capex_slashed"]}, checks={"t4_capex_slashed": {
+        "status": PARTIAL, "item": 0, "quote": "", "reason": why}}, opinions={"t4_capex_slashed": {
+            "fired_status": FIRED, "deciding": 1, "evidence_for_change_vs_yesterday": "Micron stops a second plant."}})
+    last = world.before()
+    last.carry.notes["t4_capex_slashed"] = "Micron trimmed its plan by 4%."
+    out = judge(ai, before=last)
+    assert out.moves == [] and status(out, "t4_capex_slashed").status == PARTIAL
+    note = out.notes["t4_capex_slashed"]
+    assert (note.stand, note.latest) == ("Micron trimmed its plan by 4%.", why)
 
 
 def test_the_store_says_what_the_report_says(folder):
@@ -78,7 +101,7 @@ def test_the_store_says_what_the_report_says(folder):
     store = load_indicator_evidence_store()
     assert {i: e.current_status for i, e in store.items()} == {s.id: s.status for s in out.signals}
     entry = store["t1_oem_inventory"].evidence_log[-1]
-    assert entry.value == "Fired → Partially fired: Suppliers now hold six weeks of stock."
+    assert entry.value == "Fired → Partially fired: REVERSAL: Suppliers now hold six weeks of stock."     # can be searched for
     assert entry.date == "2027-01-06" and entry.reversal_condition.startswith("Hidden stock at device makers")
     assert out.moves[0].reversal == "Suppliers now hold six weeks of stock."
 
@@ -89,6 +112,45 @@ def test_price_rules_move_on_their_own_day_and_reach_the_phase():
     move, = [m for m in out.moves if m.id == "t3_relative_strength"]
     assert move.after == FIRED and move.day == D("2027-01-05") and "Micron" in move.reason
     assert "Micron" in status(out, move.id).reading
+
+
+def test_the_first_report_does_not_sell_its_own_price_rule_as_news():
+    """The daily report goes by a forecast, so it may have had both signals elsewhere on the same day."""
+    world.contract_prices({"2026-06": 39.0, "2026-07": 39.0, **world.PRICES_BY_MONTH})
+    log, now = Log(), {s.id: s.status for s in judge().signals}
+    daily = {signals.DRAM: FIRED, signals.SPREAD: NOT_FIRED}
+    assert all(now[i] != told for i, told in daily.items())
+    out = judge(before=world.before(statuses=daily, daily=True), log=log)
+    assert not [m for m in out.moves if m.id in daily]
+    assert {i: (status(out, i).status, status(out, i).before) for i in daily} == {i: (now[i], now[i]) for i in daily}
+    assert sum("in the daily report, which goes by a forecast" in line for line in log.health) == 2
+    later = judge(before=world.before(statuses=daily))      # after a weekly report every difference is a change
+    assert {m.id for m in later.moves} >= set(daily)
+
+
+def test_the_first_report_puts_a_wrong_step_back_right_without_calling_it_news():
+    """F21: on 12 August the daily report took “PC/smartphone cuts” back although nothing had reversed."""
+    world.contract_prices({"2026-06": 39.0, "2026-07": 39.0, **world.PRICES_BY_MONTH})
+    cuts, back = "t1_demand_destruction", "Layer 2 transition Fired -> Partially fired. Reasoning: strong demand for AI."
+
+    def first(*steps, **more):
+        entries = [EvidenceEntry(day, "data_point", value, "Layer 2 reasoner", "live", "") for day, value in steps]
+        save_indicator_evidence_store({cuts: IndicatorEvidence(cuts, PARTIAL, "2026-04-15", "2026-12-31", entries)})
+        log = Log()
+        out = judge(before=world.before(statuses={cuts: PARTIAL}, **more), log=log)
+        assert not [m for m in out.moves if m.id == cuts]
+        return status(out, cuts), [line for line in log.health if "nothing had reversed" in line]
+    now, lines = first(("2026-04-15", "IDC lowers its forecast."), ("2026-08-12", back), daily=True)
+    assert (now.status, now.before, now.since) == (FIRED, FIRED, D("2026-04-15"))
+    assert lines == ["PC/smartphone cuts on Fri 1 Jan: Fired, Partially fired in the daily report, which stepped back on "
+                     "12 Aug although nothing had reversed."]
+
+    for steps, more in (
+            ([("2026-08-12", f"{back} REVERSAL: IDC raised its forecast.")], {"daily": True}),      # that was right
+            ([("2026-08-12", back), ("2026-10-01", "Not fired -> Partially fired. New.")], {"daily": True}),    # old
+            ([("2026-08-12", back)], {})):                          # a weekly report has its own last status
+        now, lines = first(*steps, **more)
+        assert now.status == PARTIAL and lines == []
 
 
 def test_a_dram_day_that_came_and_went_is_kept_as_undone():

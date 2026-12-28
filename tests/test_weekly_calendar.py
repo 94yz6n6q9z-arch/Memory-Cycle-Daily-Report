@@ -34,6 +34,13 @@ def test_a_confirmed_date_without_an_expected_one_is_added():
     assert event.title == "NVIDIA: results" and event.day == D("2027-01-20")
 
 
+def test_the_day_a_company_has_named_itself_wins():
+    """The service has TSMC a day early: in Taiwan it is already the 14th."""
+    assert [t for t in titles(calendar.coming(DAY, {"TSM": D("2027-01-13")})) if "TSMC" in t] == [
+        "14 Jan TSMC: fourth-quarter results"]
+    assert len([t for t in titles(calendar.coming(DAY, {"TSM": D("2027-01-25")})) if "TSMC" in t]) == 2
+
+
 @pytest.mark.parametrize("week", range(60))
 def test_the_list_speaks_up_before_it_runs_out(week):
     day = DAY + timedelta(weeks=week)
@@ -47,6 +54,16 @@ def test_the_list_speaks_up_before_it_runs_out(week):
 def test_every_entry_can_be_printed():
     for e in calendar.LISTED:
         assert e.title and e.why and not e.why.endswith(".") and e.day.weekday() < 5 or "becomes law" in e.title
+
+
+def test_the_day_of_the_last_results_is_known():
+    """Sixth preview: “SK Hynix posted record Q3 revenue” stood among the news of Christmas week."""
+    hynix = "SK Hynix: third-quarter results came on Wed 28 Oct 2026. What they said is known, not news."
+    assert calendar.last_results(D("2026-12-25"), {"Micron"}) == [
+        hynix, "Samsung: full third-quarter results came about Thu 29 Oct 2026. What they said is known, not news."]
+    assert calendar.last_results(D("2026-12-25"), {"SK Hynix", "Samsung"}) == calendar.last_results(D("2026-10-27")) == []
+    assert calendar.last_results(D("2027-01-28"), {"Samsung"}) == [
+        "SK Hynix: fourth-quarter results came about Thu 28 Jan 2027. What they said is known, not news."]
 
 
 def test_the_report_asks_for_new_market_holidays_in_december():

@@ -7,6 +7,7 @@ the period, read from the history of the repository.
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timedelta, timezone
@@ -24,6 +25,8 @@ from src.weekly.words import Words
 DAILY = "state/prior_state.json"
 RECORDS = timedelta(days=6)     # a status from the first days on record may be older than the records
 EMPTY = ("fail", "warn")        # a source that failed, and one that answered without anything new
+# “IDC PC forecast -2.4% to -11.3%” in the daily report is no range: the forecast was cut from the first to the second.
+CUT = re.compile(r"\bforecast (?=-\d[\d.]*% to -\d)")
 
 
 @dataclass
@@ -42,6 +45,7 @@ class Before:
     known: set[str] = field(default_factory=set)        # stories the reader has seen
     brief: str = ""                                     # what the last report said
     sources: list[Source] = field(default_factory=list)
+    daily: bool = False                                 # it was a daily report: the first weekly one follows it
 
     def dated(self, now: list[Source]) -> list[Source]:
         """The sources of this run. One that is empty again keeps the day on which that began, so that a broken
@@ -118,7 +122,8 @@ def from_daily(after: date, repo: Path = Path(".")) -> Before:
     began = phase.get("phase_5_detected_date_iso")
     saved = datetime.fromisoformat(state["saved_at_iso"]).replace(tzinfo=timezone.utc)
     read = {i.id for i in ASKED}
-    notes = {item["id"]: f"Daily report of {day_text(saved.date())}: {ASIDE.sub('', item['where_we_stand'])}"
+    notes = {item["id"]: f"Daily report of {day_text(saved.date())}: "
+                         + CUT.sub("forecast cut from ", ASIDE.sub("", item["where_we_stand"]))
              for item in state["indicator_assessments"] if item["id"] in read and item.get("where_we_stand")}
     return Before(
         end=after, statuses=now,
@@ -128,4 +133,5 @@ def from_daily(after: date, repo: Path = Path(".")) -> Before:
         carry=Carry(
             collected_at=saved, notes=notes,
             alarm={"level": int(alarm["level"]), "level_since": alarm["level_since"], "through": seen},
-            phase={**phase, "through": seen}, captive=captive["current"]["position_score"]))
+            phase={**phase, "through": seen}, captive=captive["current"]["position_score"]),
+        daily=True)

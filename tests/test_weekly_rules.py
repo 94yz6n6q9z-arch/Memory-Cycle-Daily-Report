@@ -6,7 +6,7 @@ import pytest
 from src.weekly import analysts, readings
 from src.weekly.catalog import CUTS_EARLY, CUTS_ON, ONE_CUT
 from src.weekly.changes import Step, moves
-from src.weekly.collect import Sale
+from src.weekly.collect import Beat, Sale
 from src.weekly.model import FIRED, NOT_FIRED, PARTIAL, Contract, Dram
 from weekly_world import D, action
 
@@ -182,6 +182,16 @@ def test_each_computed_line_says_where_the_signal_stands():
 def test_the_figure_of_the_last_report_is_named_only_if_it_was_another():
     assert readings.last_time("115%", "102%") == "Last report: 102%"
     assert readings.last_time("115%", "115%") == "" == readings.last_time("115%")
+
+
+def test_the_last_results_in_full():
+    """They tell the writer which figures in the news are from an older quarter."""
+    day = D("2026-12-17")
+    full, short = Beat("Micron", day, 39.93, 38.5, 63.61e9, 62.3e9, 68.4e9), Beat("SK Hynix", day, 88_000, 81_000.5, 104.3e12)
+    assert readings.results([full, short]) == [
+        "Micron, Thu 17 Dec 2026: earned 39.93 per share, analysts had expected 38.50. Revenue 63.6 billion, expected "
+        "62.3 billion. For the quarter that is running analysts expect revenue of 68.4 billion.",
+        "SK Hynix, Thu 17 Dec 2026: earned 88,000.00 per share, analysts had expected 81,000.50. Revenue 104.3 trillion."]
 
 
 def test_the_last_share_sale_says_who_how_much_and_when():

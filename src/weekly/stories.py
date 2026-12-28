@@ -11,6 +11,7 @@ import logging
 import re
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
+from itertools import zip_longest
 from pathlib import Path
 from typing import Any, Iterable, Sequence
 
@@ -19,7 +20,7 @@ from src.analysis.capex_ledger import COMPANIES as CLOUD
 from src.data.news import NewsItem
 from src.state import DIGESTS_DIR
 from src.weekly.calendar import COMPANIES
-from src.weekly.catalog import CATALOG, INSIDERS
+from src.weekly.catalog import BEATS, CATALOG, INSIDERS
 from src.weekly.collect import Harvest, headline, keys
 from src.weekly.cost import Meter, text_of
 from src.weekly.layout import day_text
@@ -61,6 +62,7 @@ class Story:
     score: int = SURE
     facts: str = ""             # documents: figures and quotes, for the questions
     printable: bool = True      # may be shown to the reader
+    standing: bool = False      # known before this report: goes with new evidence, but is none itself
 
     @property
     def text(self) -> str:
@@ -202,16 +204,36 @@ def from_filings(harvest: Harvest, known: Iterable[str] = ()) -> list[Story]:
     return out
 
 
+def from_results(harvest: Harvest, last: date) -> list[Story]:
+    """How far the memory makers beat the estimates. `last`: end of the last report, which knew the older results.
+
+    The amounts stand without a currency: Finnhub gives those of SK Hynix in won.
+    """
+    return [Story(f"{b.company} earned {b.earned:,.2f} per share in its last quarter, {abs(b.percent):.1f}% "
+                  f"{'more' if b.percent >= 0 else 'less'} than the {b.expected:,.2f} analysts expected",
+                  "Finnhub", "", b.day, signals=[BEATS], printable=False, standing=b.day <= last)
+            for b in harvest.beats]
+
+
 # ------------------------------------------------------------ for the writer
 
 def printed(stories: list[Story], until: date, must: Sequence[Story] = (), limit: int = PRINTED) -> list[News]:
-    """The numbered news of the report: what decided a change first, then the best.
+    """The numbered news of the report: `must` first, then the best on every signal in turn.
 
+    In the fourth preview a third of the list told one story, SK Hynix's new HBM4E, and what the assessments of other
+    signals rested on was missing.
     `until` is the day of collection. All stories were first seen after the last
     report. Some are older, such as a call whose text came out late; they keep their date.
     """
-    first = [s for n, s in enumerate(must) if s.url and s not in must[:n]]
-    rest = [s for s in stories if s.printable and s.day <= until and s not in first]
+    rest = [s for s in stories if s.printable and s.day <= until]
     rest.sort(key=lambda s: (s.score, bool(s.signals), s.day), reverse=True)
-    chosen = sorted((first + rest)[:limit], key=lambda s: s.day, reverse=True)
+    lanes: dict[str, list[Story]] = {}
+    for s in rest:
+        for signal_id in s.signals or [""]:
+            lanes.setdefault(signal_id, []).append(s)
+    chosen: list[Story] = []
+    for s in [s for s in must if s.url] + [s for turn in zip_longest(*lanes.values()) for s in turn if s]:
+        if s not in chosen and len(chosen) < limit:
+            chosen.append(s)
+    chosen.sort(key=lambda s: s.day, reverse=True)
     return [News(n, s.title, s.source, s.url, s.day, s.signals, s.note) for n, s in enumerate(chosen, 1)]

@@ -1,9 +1,8 @@
 """Puts the finished figures together, has the sentences written and checks them.
 
 `build` takes everything from the earlier steps and decides nothing. `write` asks
-the writer, compares the text with the report and asks once more if something
-does not fit. Sentences that still do not fit are left out. `carry` keeps what
-the next run needs.
+the writer, has every sentence read a second time against its sources, and leaves
+out what still does not fit the report. `carry` keeps what the next run needs.
 """
 from __future__ import annotations
 
@@ -16,7 +15,7 @@ import pandas as pd
 from src.analysis.phase_detector import compute_trailing_high
 from src.analysis.tape_circuit_breaker import compute_tcb_components
 from src.config import CYCLE_TROUGH_DATE, HYPERSCALERS, PHASE_5_DETECTION, WIDER_BASKET
-from src.weekly import analysts, calendar, check, contracts, dram, layout, readings, replay, stories, writer
+from src.weekly import analysts, calendar, check, contracts, dram, editor, layout, readings, replay, stories, writer
 from src.weekly.ask import ASKED
 from src.weekly.before import Before
 from src.weekly.collect import PRICES, Harvest, Log
@@ -72,7 +71,8 @@ def build(period: Period, before: Before, harvest: Harvest, outcome: Outcome, fo
         news=news, analysts=_analysts(harvest, before, period), scores=outcome.scores,
         cut_status=analysts.by_stock(harvest.actions, period.end),
         largest=analysts.weightiest(harvest.actions, period.end, most=1),
-        captive=outcome.captive, events=_events(harvest, period), phase_next=_phase_next(harvest, outcome, period.end))
+        captive=outcome.captive, events=_events(harvest, period), phase_next=_phase_next(harvest, outcome, period.end),
+        results=readings.results(harvest.beats) + calendar.last_results(period.end, {b.company for b in harvest.beats}))
 
 
 def carry(period: Period, before: Before, harvest: Harvest, outcome: Outcome) -> Carry:
@@ -94,7 +94,8 @@ def carry(period: Period, before: Before, harvest: Harvest, outcome: Outcome) ->
 
 def _numbered(found: list[Story], outcome: Outcome, until: date) -> tuple[list[News], list[Move]]:
     """The printed news, and each change with the number of the item that decided it."""
-    news = stories.printed(found, until, list(outcome.decided.values()))
+    rests = [s for note in outcome.notes.values() for s in note.rests if s.printable and s.day <= until]
+    news = stories.printed(found, until, [*outcome.decided.values(), *rests])
     numbers = {(n.title, n.url): n.number for n in news}
     moves = []
     for m in outcome.moves:
@@ -180,48 +181,52 @@ def _phase_next(harvest: Harvest, outcome: Outcome, end: date) -> str:
 
 # ----------------------------------------------------------------- sentences
 
-@dataclass
-class _Try:
-    words: Words
-    wrong: list[check.Problem]
-
-    @property
-    def rank(self) -> tuple[int, int]:
-        return sum(p.drop for p in self.wrong), len(self.wrong)
-
-
 def write(report: Report, outcome: Outcome, brief: str, meter: Meter, log: Log) -> Words:
     """The sentences of the report.
 
     Raises if there is no usable text: a report without its summary is not sent.
     """
     given = writer.material(report, outcome.notes, brief)
-    tries: list[_Try] = []
-    wrong: list[str] = []
+    proven = writer.material(report, {}, brief, news=False)
+    wrong = ""
     for _ in range(2):
-        said = meter.ask("writing", [{"custom_id": "report", "params": writer.request(given, wrong)}])["report"]
+        question = {"custom_id": "report", "params": writer.request(report, given, wrong)}
+        said = meter.ask("writing", [question])["report"]
         try:
             words = writer.read(text_of(said))
+            if getattr(said, "stop_reason", "") == "max_tokens":
+                raise ValueError("it was too long and is cut off at the end")
         except ValueError as error:
-            wrong = [f"{error}. Answer with the complete JSON."]
+            wrong = f"{error}. Answer with the complete JSON."
+            logger.warning(f"writer: {wrong}")
             continue
-        found = check.problems(report, words, given)
-        if getattr(said, "stop_reason", "") == "max_tokens":
-            found.append(check.Problem("all", "", "the text was too long and is cut off at the end", drop=False))
-        tries.append(_Try(words, found))
-        if not found:
-            break
-        wrong = [f"{p.place}: {p.what}" + (f" in: {p.text}" if p.text else "") for p in found]
-        logger.warning("text check: " + " | ".join(wrong))
-    if not tries:
-        raise RuntimeError(f"the writer gave no usable text: {wrong[0]}")
+        words = _second_reading(report, words, given, proven, meter, log)
+        if words.points:
+            return replace(words, headline=words.headline or layout.headline(report)).told_once(check.POINTS, check.NEWS)
+        wrong = "nothing is left of the summary after the check. Take every claim from the material."
+    raise RuntimeError(f"the writer gave no usable text: {wrong}")
 
-    best = min(tries, key=lambda t: t.rank)
-    words = check.without(best.words, best.wrong)
-    lost = best.rank[0]
+
+def _second_reading(report: Report, words: Words, given: str, proven: str, meter: Meter, log: Log) -> Words:
+    """The words after the corrections, without the sentences that still do not fit."""
+    words = check.tidy(report, words)
+    faults = check.problems(report, words, given, proven)
+    question = {"custom_id": "second", "params": editor.request(report, words, given, [str(p) for p in faults])}
+    try:
+        answer = text_of(meter.ask("writing", [question])["second"])
+        words = check.tidy(report, editor.corrected(report, words, answer, given))
+    except ValueError as error:                 # the check by code still holds
+        logger.warning(f"second reading: {error}")
+        log.say("The second reading of the texts brought no usable answer.")
+    before, words = words, check.pared(report, words, given, proven)
+    for (place, old), (_, new) in zip(before.sentences(), words.sentences()):
+        if old != new:
+            logger.info(f"text check, {place}: “{old.text}” → “{new.text}”")
+    faults = check.problems(report, words, given, proven)
+    if faults:
+        logger.warning("text check: " + " | ".join(map(str, faults)))
+    lost = len({(p.place, p.text) for p in faults if p.drop})
     if lost:
-        log.say(f"Text check: {lost} sentence{'s' if lost > 1 else ''} did not fit the figures and "
-                f"{'were' if lost > 1 else 'was'} left out.")
-    if not words.points:
-        raise RuntimeError("nothing is left of the summary after the check")
-    return replace(words, headline=words.headline or layout.headline(report)).told_once(check.POINTS, check.NEWS)
+        log.say(f"Text check: {lost} sentence{'s' if lost > 1 else ''} left out, because no source said so or because "
+                f"{'they told' if lost > 1 else 'it told'} something twice.")
+    return check.without(words, faults)

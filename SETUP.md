@@ -41,12 +41,12 @@ Deep tier `permissions: contents: write` so it can commit `state/digests/` and `
 
 ## Weekly report
 
-`weekly.yml` runs one report a week in place of the daily one. Two repository variables decide (Settings → Secrets and variables → Actions → Variables). Without them nothing changes.
+`weekly.yml` runs one report a week in place of the daily one. Since 28 December 2026 it runs as a trial next to the daily one: with TRIAL in the subject, and only to the mailbox it is sent from. The trial writes only to `state/weekly/`, so the daily brief never notices it, and it ends by itself with the report of the date `LAST_TRIAL` in `src/weekly/start.py`. Two repository variables decide more (Settings → Secrets and variables → Actions → Variables).
 
 | Variable | Value | Effect |
 |---|---|---|
 | `REPORT_CADENCE` | `weekly` | The weekly report comes, the daily jobs stop. `daily`, or no variable, means daily. |
-| `WEEKLY_TRIAL` | `on` | The weekly report comes as well, with TRIAL in the subject, and only to the mailbox it is sent from. It writes only to `state/weekly/`, so the daily brief never notices it. |
+| `WEEKLY_TRIAL` | `off` | Ends the trial at once. |
 
 **When.** The first start after Friday 22:00 UTC builds the report. GitHub starts scheduled jobs hours late, so the workflow has 24 timers, one for each hour of the day. Most starts find nothing to do and stop within seconds. One timer for all hours would not do: GitHub keeps only one start of a timer waiting, so in a test it began twice in 13 hours. If something fails, the later ones try again until Monday night. If prices or news searches are not available yet, the report waits for them until Saturday noon UTC and then goes out with the gap named. If a week is missed, the next report covers two weeks and says so.
 
@@ -62,7 +62,7 @@ Deep tier `permissions: contents: write` so it can commit `state/digests/` and `
 - *not sent yet*: nothing went out by Sunday noon UTC, or the tries or the money are used up. The text names the last state.
 - *did it arrive?*: the run ended while the email was being sent. There is never an automatic second email. If it did not arrive, start the workflow with `send`.
 
-**Weekday saver.** On weekdays one short start keeps the DRAM prices of the day and the direct news feeds, which would be gone by Friday. No AI, no email.
+**Weekday saver.** On weekdays one short start keeps the DRAM prices of the day and the direct news feeds, which would be gone by Friday. Another reads the notes of Mirae Asset: since 23 December 2026 its page is open to visitors from abroad only on Korean working days from 7:30 to 18:00. Both go to `state/weekly/saver/`. No AI, no email.
 
 **Every December.** Add the market holidays of the coming year in `src/weekly/period.py` and the known dates in `src/weekly/calendar.py`. The report says so when a list runs out.
 

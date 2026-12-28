@@ -56,6 +56,12 @@ def test_both_signals_through_the_year_2026(files):
         ("02-02", NOT_FIRED), ("03-02", PARTIAL), ("04-20", NOT_FIRED), ("12-08", PARTIAL), ("12-21", FIRED)]
 
 
+def test_where_both_signals_stood_a_week_before_christmas(files):
+    assert dram.standing(dram.steps, WEEK.after) == (FIRED, D("2026-12-01"))
+    assert dram.standing(dram.spread, WEEK.after) == (PARTIAL, D("2026-12-08"))
+    assert dram.standing(dram.steps, D("2026-10-30")) == (NOT_FIRED, None)      # since May, longer than it looks back
+
+
 def test_a_new_contract_price_counts_on_its_own_day_without_a_spot_price(files):
     """It comes out on the 1st, also on a holiday."""
     add(contracts.FILE, month="2026-12", usd=70.0, known="2027-01-01")

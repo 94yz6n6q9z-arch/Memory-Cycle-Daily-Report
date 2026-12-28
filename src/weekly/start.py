@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass
-from datetime import datetime, time, timedelta, timezone
+from datetime import date, datetime, time, timedelta, timezone
 
 from src.weekly import records
 from src.weekly.period import WEEKLY, due, latest
@@ -21,9 +21,15 @@ from src.weekly.period import WEEKLY, due, latest
 PREVIEW, SEND = "preview", "send"           # the choices of a start by hand
 SAVER = records.FOLDER / "saver"
 SAVER_FROM = time(10, 30)                   # UTC, when TrendForce has the prices of the day
+# Since 23 December 2026 Mirae Asset answers visitors from abroad only on Korean working days
+# from 7:30 to 18:00. The report is built at the weekend, so its notes are read on weekdays.
+KOREA = timezone(timedelta(hours=9))
+NOTES = SAVER / "notes"
+NOTES_FROM, NOTES_TO = time(7, 35), time(17, 45)
 BUSY = timedelta(hours=2, minutes=45)       # the workflow stops a run after two and a half hours
 UNSURE = timedelta(hours=1)
 SUNDAY_NOON = timedelta(days=1, hours=14)   # after the opening on Friday 22:00 UTC
+LAST_TRIAL = date(2027, 1, 1)               # two trials are agreed: the reports up to this Friday
 
 
 @dataclass(frozen=True)
@@ -34,6 +40,16 @@ class Plan:
     advice: str = ""                        # its text
 
 
+def day_due(now: datetime) -> bool:
+    return now.weekday() < 5 and now.time() >= SAVER_FROM and not (SAVER / f"{now:%Y-%m-%d}.json").exists()
+
+
+def notes_due(now: datetime) -> bool:
+    korea = now.astimezone(KOREA)
+    return (korea.weekday() < 5 and NOTES_FROM <= korea.time() < NOTES_TO
+            and not (NOTES / f"{korea:%Y-%m-%d}.json").exists())
+
+
 def decide(now: datetime, wish: str = "", cadence: str = "daily", trial: bool = False) -> Plan:
     if wish:
         return Plan("report", f"started by hand: {wish}")
@@ -41,6 +57,7 @@ def decide(now: datetime, wish: str = "", cadence: str = "daily", trial: bool = 
         return Plan(why="the daily report is on")
 
     period = latest(now, WEEKLY, records.went_out())
+    over = cadence != WEEKLY and period.end > LAST_TRIAL
     entry = records.sent().get(period.key, {})
     state = entry.get("state", "")
     age = now - datetime.fromisoformat(entry["at"]) if entry else timedelta(0)
@@ -49,7 +66,7 @@ def decide(now: datetime, wish: str = "", cadence: str = "daily", trial: bool = 
                     alarm=f"Weekly report {period.key}: did it arrive?",
                     advice="The report is saved, but the run ended while the email was being sent. If it did not "
                            "arrive, start the workflow “Weekly report” by hand with “send”. That costs nothing.")
-    if due(now, WEEKLY, records.went_out()):
+    if due(now, WEEKLY, records.went_out()) and not over:
         late = now >= period.opens + SUNDAY_NOON
         alarm = f"Weekly report {period.key}: not sent yet" if late else ""
         advice = (f"Last state: {state or 'not started'}{', ' + entry['why'] if entry.get('why') else ''}. "
@@ -61,9 +78,11 @@ def decide(now: datetime, wish: str = "", cadence: str = "daily", trial: bool = 
                         alarm=f"Weekly report {period.key}: not sent yet",
                         advice=advice.replace("goes on trying until Monday night", "has stopped trying"))
         return Plan("report", f"the report of {period.key} is due", alarm, advice if late else "")
-    if now.weekday() < 5 and now.time() >= SAVER_FROM and not (SAVER / f"{now:%Y-%m-%d}.json").exists():
+    if day_due(now):
         return Plan("saver", "the prices and headlines of today are not saved yet")
-    return Plan(why=f"the report of {period.key} is {state or 'not due'}")
+    if notes_due(now):
+        return Plan("saver", "the broker notes of today are not read yet")
+    return Plan(why="the trial is over" if over else f"the report of {period.key} is {state or 'not due'}")
 
 
 def main() -> None:

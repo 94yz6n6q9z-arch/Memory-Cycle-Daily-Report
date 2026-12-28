@@ -6,7 +6,7 @@ import pytest
 
 import weekly_world as world
 from src.weekly import stories
-from src.weekly.collect import Sale, keys
+from src.weekly.collect import Beat, Sale, keys
 from src.weekly.cost import Meter
 from src.weekly.model import NOT_FIRED
 from weekly_world import D, NOW, WEEK, item
@@ -106,6 +106,14 @@ def test_share_sales_and_korean_filings_become_evidence():
     assert not again[0].printable               # the reader knows it from the last report
 
 
+def test_results_against_estimates_are_evidence_once():
+    harvest = world.harvest(beats=[Beat("Micron", D("2027-01-05"), 39.93, 38.5), Beat("SK Hynix", D("2026-10-28"), 7.0, 7.5)])
+    new, old = stories.from_results(harvest, WEEK.after)
+    assert new.title == "Micron earned 39.93 per share in its last quarter, 3.7% more than the 38.50 analysts expected"
+    assert "6.7% less than the 7.50" in old.title and new.signals == ["t3_eps_miss_guidance"]
+    assert [s.standing for s in (new, old)] == [False, True] and not new.printable        # a figure, no article
+
+
 # ------------------------------------------------------------ for the writer
 
 def test_what_decided_a_change_is_always_printed():
@@ -117,6 +125,17 @@ def test_what_decided_a_change_is_always_printed():
     assert len(news) == stories.PRINTED and news[-1].title == "Old call"
     assert [n.number for n in news] == list(range(1, 81))
     assert not {"table", "next week", "n0"} & {n.title for n in news}
+
+
+def test_a_loud_story_does_not_crowd_out_the_others():
+    story = lambda title, score, *signals: stories.Story(title, "S", f"https://a.com/{title}", D("2027-01-06"), signals=list(signals),
+                                                 score=score)
+    loud = [story(f"HBM {n}", 9, "t2_ltas_signed") for n in range(9)]
+    quiet = [story("Stocks", 6, "t1_oem_inventory"), story("Law", 5), story("Both", 6, "t4_layoffs", "t1_oem_inventory")]
+    must = story("Proof", 1, "t2_ltas_signed")
+    news = stories.printed([*loud, *quiet, must], NOW.date(), [must], limit=6)
+    assert sorted(n.title for n in news) == ["Both", "HBM 0", "HBM 1", "Law", "Proof", "Stocks"]
+    assert [n.number for n in news] == [1, 2, 3, 4, 5, 6] and len(stories.printed([*loud, *quiet], NOW.date())) == 12
 
 
 def test_the_price_table_is_evidence_for_the_price_signals():

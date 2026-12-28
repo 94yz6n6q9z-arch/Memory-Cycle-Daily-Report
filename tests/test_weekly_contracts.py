@@ -85,7 +85,22 @@ def test_a_new_price_is_saved_with_the_page_that_states_it(file):
     text = question["messages"][0]["content"]
     assert "Find the price for 2026-11. It was published on 2026-12-01 or a little later." in text
     assert "2026-08 $46.5, 2026-09 $48, 2026-10 $50." in text and "(nothing found)" in text
-    assert question["tools"][0]["max_uses"] == 2
+    assert "for 2026-11, search the web" in text and question["tools"][0]["max_uses"] == 2
+
+
+def test_the_web_is_searched_only_if_the_press_does_not_settle_it(file, monkeypatch):
+    monkeypatch.setattr(contracts, "press", lambda month: ["[https://press.example/1] DDR5 16Gb: 50 → 51"])
+    good = '{"prices": {"2026-11": 51.0, "2026-10": 50.0}, "source": "https://press.example/1"}'
+    ai, _, prices = update(good)
+    question, = ai.asked
+    text = question["messages"][0]["content"]
+    assert "tools" not in question and "search the web" not in text and "DDR5 16Gb: 50 → 51" in text
+    assert prices["2026-11"] == 51.0
+
+    world.contract_prices(MONTHS)
+    ai, log, prices = update('{"prices": {"2026-11": 51.0}, "source": ""}', good)      # no month to check it against
+    assert ["tools" in question for question in ai.asked] == [False, True]
+    assert prices["2026-11"] == 51.0 and log.down == []
 
 
 def test_a_file_that_was_edited_by_hand_takes_the_next_month_too(file):

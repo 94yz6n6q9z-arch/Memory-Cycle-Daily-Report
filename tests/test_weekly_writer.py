@@ -2,13 +2,15 @@
 import json
 from dataclasses import replace
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
 import weekly_world as world
 from src.weekly import check, store, writer
-from src.weekly.catalog import BY_CODE, CATALOG, DEEP, RIVALS
+from src.weekly.catalog import BY_CODE, CATALOG, DEEP, EARNINGS, RIVALS
 from src.weekly.model import FIRED, PARTIAL, Move
+from src.weekly.stories import Story
 from src.weekly.words import Said
 from weekly_world import D
 
@@ -26,10 +28,13 @@ def july():
 
 
 def test_the_material_holds_everything_that_is_settled(july):
-    given = writer.material(july, {"t2_eps_revisions": writer.Note("Cuts pile up.", "Four brokers.")}, "Calm.")
+    note = writer.Note("Cuts pile up.", "Four brokers.", file="Daily report of Fri 24 Jul: Two cuts.")
+    given = writer.material(replace(july, results=["Micron: earned 39.93 per share."]), {"t2_eps_revisions": note}, "Calm.")
     for line in ("PERIOD: Fri 24 Jul (last report) to Fri 31 Jul 2026.", "Tape alarm: 3 · SELL, last report 0 · Clear",
                  "Why the alarm changed: ", "Phase 5 begins when 2 Tier 3 signals", "- t2_eps_revisions | EPS revision flip |",
-                 "Cuts pile up. | Four brokers. | Analysts turn: their cuts of one stock add up to more than 15 points in 30 days |",
+                 "Cuts pile up. | Four brokers. | Daily report of Fri 24 Jul: Two cuts. | Analysts turn: their cuts of one stock "
+                 "add up to more than 15 points in 30 days |",
+                 "\n\nLAST RESULTS (each in the currency of the company)\n- Micron: earned 39.93 per share.\n\nNEWS (",
                  "Days of 4% or more:", "ANALYST MOVES", "Price targets changed: SK Hynix 8 cut, 2 raised", "COMING EVENTS",
                  "THE LAST REPORT SAID (known to the reader, not news)\nCalm."):
         assert line in given, line
@@ -40,6 +45,28 @@ def test_the_material_holds_everything_that_is_settled(july):
         " + ".join(writer.wanted(july, s)) or "nothing" for s in july.signals]
     pe = next(s for s in july.signals if s.id == "t2_pe_compressed")
     assert f"| {pe.reading}. {pe.fresh} |" in next(row for row in rows if pe.id in row)     # what the reader sees beside it
+
+
+def test_the_writer_sees_the_text_it_replaces(december):
+    """What a signal rests on would be lost after a week, if only the newest assessment came along."""
+    asked, calm = "t2_ltas_signed", "t4_layoffs"
+    stand = "HBM is booked through 2029."
+    report = replace(december, signals=[replace(s, stand=stand, reading="") if s.id in (asked, calm) else s for s in december.signals],
+                     news=[replace(n, signals=[asked]) for n in december.news[:1]])
+    rows = {row.split(" | ")[0][2:]: row for row in writer.material(report, {asked: writer.Note("Longer.", file="Of 18 Dec: Long.")}
+                                                                    ).splitlines() if " | " in row and row.startswith("- t")}
+    assert f"| — | Longer. | — | Of 18 Dec: Long. In the last report: {stand} |" in rows[asked] and rows[asked].endswith("| stand + line")
+    assert f"| {stand.rstrip('.')} | — | — | — |" in rows[calm] and rows[calm].endswith("| nothing")
+
+
+def test_the_writer_sees_from_which_news_an_assessment_comes(july):
+    item, note = july.news[3], "Cuts pile up."
+    known = [Story(n.title, n.source, n.url, n.day) for n in (item, july.news[0])]
+    gone = Story("Not printed", "S", "u", item.day)
+    given = writer.material(july, {"t4_layoffs": writer.Note(note, rests=[known[0], gone, known[1]])}, "Calm.")
+    assert f"| {note} (from news {item.number}, {july.news[0].number}) | " in given
+    proven = writer.material(july, {}, "Calm.", news=False)
+    assert note not in proven and item.title in given and "\nNEWS (" not in proven and "ANALYST MOVES (" in proven
 
 
 def test_the_cases_and_the_listing_are_not_mentioned(december):
@@ -55,8 +82,9 @@ def test_the_writer_is_asked_only_for_what_no_figure_says(december):
         wanted, news = writer.wanted(calm, s), calm.news_on(s)
         if s.id in DEEP:
             assert wanted == ["card"]
-        else:
-            assert wanted == ["stand"] * (news and not s.reading and s.id not in BY_CODE) + ["line"] * news, s.id
+        else:                                               # of the P/E the figures are the news
+            assert wanted == ["stand"] * (news and not s.reading and s.id not in BY_CODE) + ["line"] * (
+                news and s.id != EARNINGS), s.id
     kinds = {tuple(writer.wanted(calm, s)) for s in calm.signals}
     assert kinds == {(), ("card",), ("line",), ("stand", "line")}
     first = [s for s in december.signals if not s.reading and not s.stand and s.id not in {*BY_CODE, *DEEP}]
@@ -70,7 +98,7 @@ def test_the_writer_is_told_less_than_the_check_allows():
     assert set(told) == set(check.LIMITS)
     for place, most in told.items():
         assert f"at most {most} words" in parts and most < check.LIMITS[place] <= most * 1.35, place
-    assert f"points: 2 to {check.POINTS} entries" in parts and f"news: at most {check.NEWS} entries" in parts
+    assert f"points: 3 or {check.POINTS} entries" in parts and f"news: at most {check.NEWS} entries" in parts
 
 
 def test_the_writer_sees_which_changes_are_only_watched(december):
@@ -106,54 +134,122 @@ def test_the_answer_becomes_words():
             writer.read(nonsense)
 
 
-def test_the_answer_must_have_every_part():
-    """The service checks the form of the answer, so the parts and the schema have to agree."""
-    raw = json.loads(answer())
-    assert writer.SCHEMA["required"] == list(raw) and not writer.SCHEMA["additionalProperties"]
-    assert writer.request("x")["output_config"]["format"]["schema"] is writer.SCHEMA
+def test_the_question_names_every_text_the_page_needs(december, july):
+    """The form lets only these signals through. The check finds one that was forgotten."""
+    for report in (december, july):
+        question = writer.request(report, "x")
+        form, asked = question["output_config"]["format"]["schema"], question["messages"][0]["content"]
+        assert form == writer.schema(report) and form["required"] == list(json.loads(answer()))
+        for part, ids in (("moves", [m.id for m in report.last_moves]),
+                          ("stands", [s.id for s in report.signals if "stand" in writer.wanted(report, s)]),
+                          ("lines", [s.id for s in report.signals if {"line", "card"} & set(writer.wanted(report, s))])):
+            assert ids and form["properties"][part]["items"]["properties"]["signal"]["enum"] == ids
+            assert f"\n- {part}: {', '.join(ids)}" in asked
+    calm = replace(december, moves=[])
+    assert "moves" not in writer.schema(calm)["properties"] and writer.read('{"headline": "H."}').moves == {}
+    assert "\n- moves: none\n" in writer.request(calm, "x")["messages"][0]["content"]
 
 
-# ------------------------------------------------------------ the second try
+def test_the_form_of_the_answer_does_not_grow_with_the_news(december):
+    """The third preview failed on this: the service refuses a form it finds too large."""
+    parts = lambda form: json.dumps(form).count('"type"')
+    news = [replace(december.news[0], number=n, signals=[s.id]) for n, s in enumerate(december.signals, 1)]
+    busy = replace(december, news=news, moves=[Move(s.id, FIRED, PARTIAL, december.period.end, "R", "E")
+                                               for s in december.signals])
+    assert len(writer.per_signal(busy)["lines"]) == len(december.signals) - 1 > len(writer.per_signal(december)["lines"])
+    assert parts(writer.schema(busy)) == parts(writer.schema(december)) == 32
 
-def writing(monkeypatch, tmp_path, *answers):
+
+def test_a_late_report_says_until_when_its_news_go(december):
+    news = [replace(december.news[0], day=D("2026-12-28"))]
+    assert "The news go on until Mon 28 Dec. All of them belong" in writer.material(replace(december, news=news), {})
+    news = [replace(december.news[0], day=D("2026-12-24"))]
+    assert "The news go on" not in writer.material(replace(december, news=news), {})
+
+
+# -------------------------------------------------------- the second reading
+
+def writing(monkeypatch, tmp_path, *answers, second=None):
     """Has the made-up week written; the writer gives these answers one after the other."""
     left = list(answers)
 
     def told(text):
         change = left.pop(0)
         return change if isinstance(change, str) else {**world.written(text), **change}
-    ai = world.AI(report=told)
+    ai = world.AI(report=told, second=second)
     page, words = world.finished(tmp_path, monkeypatch, ai)
-    return page, words, [t for kind, t in ai.asked if kind == "report"]
+    assert not left
+    return page, words, {kind: [t for k, t in ai.asked if k == kind] for kind in ("report", "second")}
 
 
 BAD_NEXT = {"next": {"text": "Targets fell overnight.", "news": []}}
 
 
-def test_a_wrong_sentence_is_sent_back_once(monkeypatch, tmp_path):
-    page, words, asked = writing(monkeypatch, tmp_path, {"headline": "SK Hynix fell 77% today."}, {})
-    assert words.headline == "Memory prices fell a little further." and len(asked) == 2
-    assert "A first version failed these checks" in asked[1] and "figure that was not in the material: 77" in asked[1]
+def corrects(place, text, verdict="changed", news=()):
+    return {"texts": [{"place": place, "unproven": "x", "verdict": verdict, "text": text, "news": list(news)}]}
+
+
+def test_every_text_is_read_a_second_time(monkeypatch, tmp_path):
+    page, words, asked = writing(monkeypatch, tmp_path, {})
+    assert len(asked["report"]) == len(asked["second"]) == 1 and "<faults>\nnone\n</faults>" in asked["second"][0]
+    assert words.headline == "Memory prices fell a little further." and not any("Text check" in line for line in page.health)
+
+
+def test_a_wrong_sentence_is_corrected(monkeypatch, tmp_path):
+    page, words, asked = writing(monkeypatch, tmp_path, {"headline": "SK Hynix fell 77% today."},
+                                 second=corrects("headline", "SK Hynix fell."))
+    assert words.headline == "SK Hynix fell." and "figure that was not in the material: 77 in: SK Hynix" in asked["second"][0]
     assert not any("Text check" in line for line in page.health)
 
 
 def test_what_is_still_wrong_is_left_out_and_said(monkeypatch, tmp_path):
-    bad = {"headline": "SK Hynix fell 77%.", **BAD_NEXT}
-    page, words, asked = writing(monkeypatch, tmp_path, bad, bad)
-    assert len(asked) == 2 and words.headline == "No signal changed this week." and words.next.text == ""
-    assert "Text check: 2 sentences did not fit the figures and were left out." in page.health
+    page, words, _ = writing(monkeypatch, tmp_path, {"headline": "SK Hynix fell 77%.", **BAD_NEXT},
+                             second=corrects("headline", "SK Hynix fell 78%."))
+    assert words.headline == "No signal changed this week." and words.next.text == ""
+    assert "Text check: 2 sentences left out, because no source said so or because they told something twice." in page.health
 
 
-def test_the_better_of_two_answers_is_used(monkeypatch, tmp_path):
-    _, words, _ = writing(monkeypatch, tmp_path, BAD_NEXT, {"headline": "SK Hynix fell 77%.", **BAD_NEXT})
-    assert words.headline == "Memory prices fell a little further."
+def test_a_text_that_nothing_proves_is_dropped(monkeypatch, tmp_path):
+    page, words, _ = writing(monkeypatch, tmp_path, {}, second=corrects("next", "", "drop"))
+    assert words.next.text == "" and words.headline and not any("Text check" in line for line in page.health)
+
+
+def test_a_forgotten_text_is_added(monkeypatch, tmp_path):
+    """The form has no place of its own for each of them."""
+    left_out = []
+
+    def told(text):
+        plain = world.written(text)
+        left_out.append(plain["stands"].pop(0)["signal"])
+        return plain
+    ai = world.AI(report=told, second=lambda text: corrects(f"stands/{left_out[0]}", "Stocks are low."))
+    _, words = world.finished(tmp_path, monkeypatch, ai)
+    asked = [t for kind, t in ai.asked if kind == "second"]
+    assert len(asked) == 1 and f"\nstands/{left_out[0]}: has no text\n" in asked[0]
+    assert words.stands[left_out[0]].text == "Stocks are low."
+
+
+def test_without_a_second_reading_the_check_by_code_still_holds(monkeypatch, tmp_path):
+    page, words, _ = writing(monkeypatch, tmp_path, BAD_NEXT, second="I cannot do that.")
+    assert words.headline == "Memory prices fell a little further." and not words.next.text
+    assert "The second reading of the texts brought no usable answer." in page.health
+    assert "Text check: 1 sentence left out, because no source said so or because it told something twice." in page.health
 
 
 def test_an_answer_that_is_no_report_is_asked_again(monkeypatch, tmp_path):
     _, words, asked = writing(monkeypatch, tmp_path, "I cannot do that.", {})
-    assert words.headline and "Answer with the complete JSON" in asked[1]
+    assert words.headline and "Answer with the complete JSON" in asked["report"][1] and len(asked["second"]) == 1
     with pytest.raises(RuntimeError, match="no usable text"):
         writing(monkeypatch, tmp_path / "again", "No.", "No.")
+
+
+def test_an_answer_that_was_cut_off_is_asked_again(monkeypatch, tmp_path):
+    ai = world.AI()
+    create = ai._create
+    ai._create = lambda **q: SimpleNamespace(**{**vars(create(**q)), **(
+        {"stop_reason": "max_tokens"} if q.get("system") == writer.RULES and ai.kinds().count("report") == 1 else {})})
+    _, words = world.finished(tmp_path, monkeypatch, ai)
+    assert words.headline and ai.kinds().count("report") == 2 and ai.kinds().count("second") == 1
 
 
 def test_without_a_summary_there_is_no_report(monkeypatch, tmp_path):
@@ -164,9 +260,11 @@ def test_without_a_summary_there_is_no_report(monkeypatch, tmp_path):
 
 def test_a_story_is_told_once_and_too_many_entries_are_cut(monkeypatch, tmp_path):
     say = lambda text, *news: {"text": text, "news": list(news)}
-    wordy = {"points": [say(f"Point {n}: x.", 1) for n in "abcdef"], "news": [say("Again: x.", 1), say("New: y.", 2), say("Same: z.", 2)]}
-    _, words, _ = writing(monkeypatch, tmp_path, wordy, wordy)
-    assert [s.text for s in words.points] == ["Point a: x.", "Point b: x.", "Point c: x.", "Point d: x."]
+    points = ["Rents: rise again.", "Buyers: wait.", "Taxes: stay low.", "Makers: build new plants.", "Costs: fall."]
+    wordy = {"points": [say(p, 1) for p in (points[0], "Rents: still rise.", *points[1:])],
+             "news": [say("Again: x.", 1), say("New: y.", 2), say("Same: z.", 2)]}
+    _, words, _ = writing(monkeypatch, tmp_path, wordy)
+    assert [s.text for s in words.points] == points[:4]
     assert [s.text for s in words.news] == ["New: y."]
 
 

@@ -23,7 +23,7 @@ from src.analysis import competitor_aggregator
 from src.analysis.signal_scoring import BrokerAction
 from src.config import HAIKU_MODEL
 from src.data.news import NewsItem
-from src.weekly import captive, contracts, dram, report, signals, stories, writer
+from src.weekly import captive, contracts, dram, editor, report, signals, stories, writer
 from src.weekly.before import Before
 from src.weekly.catalog import CAPTIVE, CATALOG, TIER
 from src.weekly.collect import PRICES, Harvest, Log
@@ -227,16 +227,20 @@ class AI:
     """Stands in for the AI service and notes every question.
 
     opinions  signal id → fields of the answer, or one set per reading; else the last status
+    checks    signal id → fields of the check of a change; else it confirms the change by the title of the item
     topics    piece of a headline → signal ids
     events    piece of a headline → event signals, as the extraction step returns them
     scores    piece of a headline → score; else 8 for memory makers and memory words, 1 for others
     price     the answer to the question about a missing contract price; else none was found
     fails     words of a question that gets no answer
+    second    the answer of the second reader, or a function of its question; else every text is right
     """
     MEMORY = re.compile(r"hynix|micron|samsung|dram|hbm|nand|memory|chip", re.I)
 
-    def __init__(self, opinions=None, topics=None, events=None, scores=None, report=None, price=None, fails=()):
-        self.opinions, self.topics = opinions or {}, topics or {}
+    def __init__(self, opinions=None, topics=None, events=None, scores=None, report=None, price=None, fails=(),
+                 checks=None, second=None):
+        self.opinions, self.topics, self.checks = opinions or {}, topics or {}, checks or {}
+        self.second = second or {"texts": []}
         self.events, self.scores, self.report = events or {}, scores or {}, report
         self.price = price or {"prices": {}, "source": ""}
         self.fails, self.asked, self.batches, self.read = fails, [], {}, {}
@@ -269,8 +273,12 @@ class AI:
     def _answer(self, system, text):
         if system == writer.RULES:
             return "report", self.report(text) if callable(self.report) else self.report or written(text)
+        if system == editor.RULES:
+            return "second", self.second(text) if callable(self.second) else self.second
         if text.startswith("SIGNAL:"):
             return "signal", self._opinion(text)
+        if text.startswith("<signal>"):
+            return "check", self._check(text)
         if text.startswith("TrendForce (DRAMeXchange) sets the fixed contract price"):
             return "price", self.price
         if "relevance filter" in text:
@@ -303,6 +311,14 @@ class AI:
                 "evidence_for_change_vs_yesterday": "none", "deciding": 0, "key_quotes_consolidated": [],
                 "confidence": "high", **given}
 
+    def _check(self, text):
+        name = re.search(r"\(id (\w+)\)", text)[1]
+        proposed, item = re.search(r'Proposes "([^"]+)"', text)[1], re.search(r"resting on item (\d+)", text)
+        title = item and re.search(rf"(?m)^\[{item[1]}\] [^|]+ \| [^|]+ \| ([^|\n]+)", text)
+        why = text.split("\n</first_reader>")[0].splitlines()[-1].replace("REVERSAL: ", "")
+        return {"status": proposed, "item": int(item[1]) if title else 0, "quote": title[1].strip() if title else "",
+                "reason": why, **self.checks.get(name, {})}
+
     def kinds(self):
         return [kind for kind, _ in self.asked]
 
@@ -329,12 +345,13 @@ def written(material):
     parts = re.findall(r"(?m)^- (t\d_\w+) \|.*\| (.+)$", signals)
     news = [int(n) for n in re.findall(r"(?m)^(\d+) \| ", material.split("\nNEWS (")[1].split("ANALYST MOVES")[0])]
     line = lambda text, *numbers: {"text": text, "news": list(numbers)}
+    each = lambda ids, text, *numbers: [{"signal": i, **line(text, *numbers)} for i in ids]
     return {
         "headline": "Memory prices fell a little further.",
         "points": [line("Demand: buyers of memory chips are waiting.", *news[:1]), line("Cycle: the decline goes on.")],
         "next": line("Results come at the end of the month."),
-        "moves": [{"signal": i, **line("The news of the week decided this.", *news[:1])}
-                  for i in re.findall(r"(?m)^- (t\d_\w+) \|", changed)],
-        "stands": [{"signal": i, "text": "It stands where it stood."} for i, part in parts if "stand" in part],
-        "lines": [{"signal": i, **line("A story of the week.")} for i, part in parts if "line" in part or "card" in part],
+        "moves": each(re.findall(r"(?m)^- (t\d_\w+) \|", changed), "The news of the week decided this.", *news[:1]),
+        "stands": each([i for i, part in parts if "stand" in part], "It stands where it stood."),
+        "lines": [{"signal": i, **line(f"New: {i.split('_', 1)[1].replace('_', ' ')}.", *news[:1])}
+                  for i, part in parts if "line" in part or "card" in part],
         "news": [line("Contracts: one more long contract was signed.", n) for n in news[1:2]]}

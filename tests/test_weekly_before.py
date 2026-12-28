@@ -98,6 +98,8 @@ def history(tmp_path):
     def run(day, without=None, **statuses):
         state = world.daily_state(day, **statuses)
         state["indicator_assessments"] = [a for a in state["indicator_assessments"] if a["id"] != without]
+        next(a for a in state["indicator_assessments"] if a["id"] == "t1_demand_destruction")["where_we_stand"] = (
+            "IDC PC forecast -2.4% to -11.3% for 2026.")
         files = {"prior_state": state, "dhcr_state": {"current": {"status": NOT_FIRED, "position_score": 52}},
                  "phase_state": {"current_phase": 5, "phase_5_detected_date_iso": "2026-08-08"},
                  "tcb_state": {"level": 3, "level_since": "2026-07-31", "last_verdict": {"last_date": "2026-12-18"}}}
@@ -124,6 +126,7 @@ def test_the_first_weekly_report_compares_itself_with_the_daily_one(history, tmp
     assert got.carry.alarm == {"level": 3, "level_since": "2026-07-31", "through": "2026-12-18"}
     assert got.carry.phase["through"] == "2026-12-18" and got.carry.captive == 52
     assert got.carry.notes["t2_ltas_signed"] == "Daily report of Sat 19 Dec: Text about t2_ltas_signed."
+    assert got.carry.notes["t1_demand_destruction"].endswith(": IDC PC forecast cut from -2.4% to -11.3% for 2026.")
     assert "t3_relative_strength" not in got.carry.notes    # computed anew every week
 
 

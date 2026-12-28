@@ -10,6 +10,7 @@ sentences.
 """
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import date, timedelta
 from html import escape
 from typing import Optional
@@ -26,13 +27,14 @@ from src.weekly.look import badge, banner, table, trigger
 from src.weekly.model import (
     FIRED, NOT_FIRED, PARTIAL, Analyst, Captive, Event, Move, Price, Report, Research, Signal,
 )
-from src.weekly.words import Said, Words
+from src.weekly.words import Said, Words, apart, repeats
 
 PHASES = ("Trough", "Recovery", "Expansion", "Boom", "Decline")
 SPANS = (("1D", "session"), ("1W", "week"), ("1M", "month"), ("3M", "quarter"), ("6M", "half"), ("1Y", "year"))
 STOCKS = 11             # rows of the price table before the indices
 TARGETS = 3             # changed price targets with a line of their own, besides those in the table
 FAILED = 5              # sources that failed, by name
+LINKS = 3               # sources behind one sentence
 SILENT = timedelta(weeks=3)             # from the first to the fourth report in a row in which a source is empty
 LARGEST = 95_000        # bytes of the page; Gmail cuts off everything after 102 KB
 TINT = {FIRED: "#FCEBEB", PARTIAL: "#FAEEDA", NOT_FIRED: "#ffffff"}      # behind a status in table 5b
@@ -150,10 +152,12 @@ class Page:
     # -- texts ---------------------------------------------------------------
 
     def _links(self, numbers: list[int]) -> str:
-        """The sources behind a sentence, each with its day."""
-        found = [self.news[n] for n in dict.fromkeys(numbers) if n in self.news]
+        """The sources behind a sentence, each with its day. The first ones are enough."""
+        found: dict[tuple, News] = {}
+        for n in (self.news[x] for x in numbers if x in self.news):
+            found.setdefault((n.source, n.day), n)
         links = "; ".join(f"<a href='{escape(n.url, quote=True)}'>{escape(n.source)}, {day_text(n.day, weekday=False)}</a>"
-                          for n in found)
+                          for n in [*found.values()][:LINKS])
         return f" <span class='g'>({links})</span>" if links else ""
 
     def said(self, said: Said, lead: bool = False) -> str:
@@ -325,7 +329,8 @@ class Page:
     def _row(self, s: Signal) -> str:
         """The name of each column stands before its text as well, for a phone, where the row becomes a block. What we
         look for is the same every week, so it is printed a little lighter."""
-        stand = _sentence(s.reading) or self.said(self.w.stands.get(s.id) or Said(s.stand)) or _grey("No assessment yet.")
+        text = (self.w.stands.get(s.id) or Said(s.stand)).text
+        stand = _sentence(s.reading or apart(text, (self.w.lines.get(s.id) or Said("")).text)) or _grey("No assessment yet.")
         cells = ((" class='lf'", "Look for", _sentence(CATALOG[s.id].fires)), ("", "Now", stand), ("", "New", self._new(s)))
         return (f"<tr><td><strong>{escape(s.name)}</strong> {self._status(s)}</td>" + "".join(
             f"<td{look}><span class='lb'>{name}:</span> {text}</td>" for look, name, text in cells) + "</tr>")
@@ -341,7 +346,10 @@ class Page:
             code = f"Price targets: {r.target_changes}"
         if s.id == CAPTIVE and r.captive and r.captive.research and r.captive.research.day > r.period.after:
             code = f"{_sentence(code)} The half-yearly research is new".strip()
-        line = self.said(self.w.lines.get(s.id) or Said("")) if card or s.id not in DEEP else "More in section 4."
+        said, stand = self.w.lines.get(s.id) or Said(""), (self.w.stands.get(s.id) or Said("")).text
+        if not s.reading and repeats(said.text, stand) and apart(stand, said.text) == stand:
+            said = replace(said, text="That is this week's news.")      # the column beside it tells the same
+        line = self.said(said) if card or s.id not in DEEP else "More in section 4."
         text = " ".join(x for x in (_sentence(code), line) if x)
         if not text and s.moved:
             text = "Changed this week, see the executive summary."
@@ -425,7 +433,7 @@ class Page:
         if len(others) > TARGETS:
             out.append(f"<p class='p'>All targets changed this week: {escape(r.target_changes)}.</p>")
         if not changed:
-            out.append("<p class='p'>No broker changed a price target this week.</p>")
+            out.append("<p class='p'>The broker data show no changed price target this week.</p>")
         return "".join(out) + (
             f"<p class='nt'>Points: the size of a cut times the weight of the broker. A stock fires above {CUTS_ON:.0f} in "
             f"30 days. {CUTS_EARLY:.0f} in 7 days, or one target cut by more than {ONE_CUT:.0f}%, is half way.</p>")
