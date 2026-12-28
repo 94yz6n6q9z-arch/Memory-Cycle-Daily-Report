@@ -89,19 +89,33 @@ def _list(of: dict) -> dict:
     return {"type": "array", "items": of}
 
 
-TEXT = {"type": "string"}
-SAID = _object(text=TEXT, news=_list({"type": "integer"}))
+TEXT, NUMBERS = {"type": "string"}, _list({"type": "integer"})
+SAID = _object(text=TEXT, news=NUMBERS)
+
+
+def per_signal(report: Report) -> dict[str, list[str]]:
+    """The ids of the signals each part needs a text for."""
+    return {"moves": [m.id for m in report.last_moves],
+            "stands": [s.id for s in report.signals if "stand" in wanted(report, s)],
+            "lines": [s.id for s in report.signals if {"line", "card"} & set(wanted(report, s))]}
 
 
 def schema(report: Report) -> dict:
-    """The answer has a place for every text the page needs, so none can be forgotten."""
-    parts = {
-        "moves": {m.id: SAID for m in report.last_moves},
-        # Without news: later reports print these again, and their news have other numbers.
-        "stands": {s.id: TEXT for s in report.signals if "stand" in wanted(report, s)},
-        "lines": {s.id: SAID for s in report.signals if {"line", "card"} & set(wanted(report, s))}}
-    return _object(headline=TEXT, points=_list(SAID), next=SAID, news=_list(SAID),
-                   **{part: _object(**texts) for part, texts in parts.items() if texts})
+    """The form of the answer: lists, so that it is as small in a busy week as in a calm one.
+
+    With a place of its own for every text, the service refused it as too large (third preview, 28 December 2026).
+    What is needed stands in the question, and the check finds what is missing.
+    """
+    def entries(ids: list[str], **fields: dict) -> dict:
+        return {"type": "array", "items": _object(signal={"type": "string", "enum": ids}, **fields)}
+
+    needed = per_signal(report)
+    parts = {"moves": dict(text=TEXT, news=NUMBERS),
+             "stands": dict(text=TEXT),         # no news: later reports print it again, and their news have other numbers
+             "lines": dict(text=TEXT, news=NUMBERS)}
+    return _object(headline=TEXT, points=_list(SAID), next=SAID,
+                   **{part: entries(needed[part], **fields) for part, fields in parts.items() if needed[part]},
+                   news=_list(SAID))
 
 
 @dataclass
@@ -206,7 +220,8 @@ def material(report: Report, notes: dict[str, Note], last_brief: str = "") -> st
 
 def request(report: Report, given: str, wrong: Optional[list[str]] = None) -> dict[str, Any]:
     """The question. On a second try it lists what was wrong with the first."""
-    text = f"<material>\n{given}\n</material>\n\nWrite the report."
+    text = f"<material>\n{given}\n</material>\n\nWrite the report. One entry for each of these signals:"
+    text += "".join(f"\n- {part}: {', '.join(ids) or 'none'}" for part, ids in per_signal(report).items())
     if wrong:
         text += ("\n\nA first version failed these checks. Avoid them:\n"
                  + "\n".join(f"- {w}" for w in wrong))
@@ -238,7 +253,7 @@ def read(text: str) -> Words:
         return [s for s in map(said, raw.get(key) or []) if s.text]
 
     def by_signal(key: str) -> dict[str, Said]:
-        return {signal_id: said(item) for signal_id, item in (raw.get(key) or {}).items()}
+        return {item["signal"]: said(item) for item in raw.get(key) or [] if isinstance(item, dict) and item.get("signal")}
 
     return Words(headline=str(raw["headline"]).strip(), points=many("points"), next=said(raw.get("next") or ""),
                  moves=by_signal("moves"), stands=by_signal("stands"), lines=by_signal("lines"), news=many("news"))

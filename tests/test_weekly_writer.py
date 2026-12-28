@@ -87,9 +87,10 @@ def test_a_calm_week_has_no_changes(december):
 
 def answer(**changes):
     raw = {"headline": "H.", "points": [{"text": "Spot: A.", "news": [2, 2, 1]}], "next": {"text": "N.", "news": []},
-           "news": [{"text": "I.", "news": [1]}, {"text": " ", "news": []}],
-           "moves": {"t1_spot_decline": {"text": "M.", "news": []}}, "stands": {"t4_layoffs": "No job cuts."},
-           "lines": {"t1_spot_decline": {"text": "S.", "news": [3]}, "t4_layoffs": {"text": "", "news": []}}}
+           "moves": [{"signal": "t1_spot_decline", "text": "M.", "news": []}],
+           "stands": [{"signal": "t4_layoffs", "text": "No job cuts."}],
+           "lines": [{"signal": "t1_spot_decline", "text": "S.", "news": [3]}, {"signal": "t4_layoffs", "text": "", "news": []}],
+           "news": [{"text": "I.", "news": [1]}, {"text": " ", "news": []}]}
     return json.dumps({**raw, **changes})
 
 
@@ -105,18 +106,30 @@ def test_the_answer_becomes_words():
             writer.read(nonsense)
 
 
-def test_the_answer_has_a_place_for_every_text_the_page_needs(december, july):
-    """The service checks the form of the answer, so no signal can be forgotten and none can be added."""
+def test_the_question_names_every_text_the_page_needs(december, july):
+    """The form lets only these signals through. The check finds one that was forgotten."""
     for report in (december, july):
-        form = writer.request(report, "x")["output_config"]["format"]["schema"]
+        question = writer.request(report, "x")
+        form, asked = question["output_config"]["format"]["schema"], question["messages"][0]["content"]
         assert form == writer.schema(report) and form["required"] == list(json.loads(answer()))
-        parts = form["properties"]
-        assert list(parts["moves"]["properties"]) == [m.id for m in report.last_moves]
-        for part, kinds in (("stands", {"stand"}), ("lines", {"line", "card"})):
-            assert parts[part]["required"] == [s.id for s in report.signals if kinds & set(writer.wanted(report, s))]
-            assert not parts[part]["additionalProperties"]
-    calm = writer.schema(replace(december, moves=[]))
-    assert "moves" not in calm["properties"] and writer.read('{"headline": "H."}').moves == {}
+        for part, ids in (("moves", [m.id for m in report.last_moves]),
+                          ("stands", [s.id for s in report.signals if "stand" in writer.wanted(report, s)]),
+                          ("lines", [s.id for s in report.signals if {"line", "card"} & set(writer.wanted(report, s))])):
+            assert ids and form["properties"][part]["items"]["properties"]["signal"]["enum"] == ids
+            assert f"\n- {part}: {', '.join(ids)}" in asked
+    calm = replace(december, moves=[])
+    assert "moves" not in writer.schema(calm)["properties"] and writer.read('{"headline": "H."}').moves == {}
+    assert "\n- moves: none\n" in writer.request(calm, "x")["messages"][0]["content"]
+
+
+def test_the_form_of_the_answer_does_not_grow_with_the_news(december):
+    """The third preview failed on this: the service refuses a form it finds too large."""
+    parts = lambda form: json.dumps(form).count('"type"')
+    news = [replace(december.news[0], number=n, signals=[s.id]) for n, s in enumerate(december.signals, 1)]
+    busy = replace(december, news=news, moves=[Move(s.id, FIRED, PARTIAL, december.period.end, "R", "E")
+                                               for s in december.signals])
+    assert len(writer.per_signal(busy)["lines"]) == len(december.signals) > len(writer.per_signal(december)["lines"])
+    assert parts(writer.schema(busy)) == parts(writer.schema(december)) == 32
 
 
 def test_a_late_report_says_until_when_its_news_go(december):
@@ -173,8 +186,8 @@ def test_a_sentence_lost_in_one_answer_comes_from_the_other(monkeypatch, tmp_pat
     def told(wrong_stand, **more):
         def answer(text):
             plain = {**world.written(text), **more}
-            first = next(iter(plain["stands"]))
-            return plain | {"stands": plain["stands"] | {first: wrong_stand}}
+            first, *others = plain["stands"]
+            return plain | {"stands": [first | {"text": wrong_stand}, *others]}
         return answer
     answers = [told("Stocks cover 77 weeks.", **BAD_NEXT), told("Stocks are low.", headline="Down 77%.", **BAD_NEXT)]
     answers[0] = told("Stocks cover 77 weeks.", headline="Down 78%.")
@@ -182,6 +195,22 @@ def test_a_sentence_lost_in_one_answer_comes_from_the_other(monkeypatch, tmp_pat
     page, words = world.finished(tmp_path, monkeypatch, ai)
     assert not answers and "Stocks are low." in [s.text for s in words.stands.values()]
     assert "Text check: 1 sentence did not fit the figures and was left out." in page.health       # only the headline
+
+
+def test_a_forgotten_text_is_asked_for_again(monkeypatch, tmp_path):
+    """The form no longer has a place for each of them."""
+    left_out = []
+
+    def told(text):
+        plain = world.written(text)
+        if not left_out:
+            left_out.append(plain["stands"].pop(0)["signal"])
+        return plain
+    ai = world.AI(report=told)
+    _, words = world.finished(tmp_path, monkeypatch, ai)
+    asked = [t for kind, t in ai.asked if kind == "report"]
+    assert len(asked) == 2 and f"- stands/{left_out[0]}: has no text" in asked[1]
+    assert words.stands[left_out[0]].text == "It stands where it stood."
 
 
 def test_an_answer_that_is_no_report_is_asked_again(monkeypatch, tmp_path):
@@ -209,8 +238,8 @@ def test_the_writer_cannot_change_a_status(monkeypatch, tmp_path):
     """It answers with a status of its own: neither the report nor the page takes it over."""
     def told(text):
         plain = world.written(text)
-        plain["lines"][next(iter(plain["lines"]))]["text"] = "It has fired."
-        plain["moves"] = {"t1_lead_times": {"text": "It is fully fired.", "news": []}}
+        plain["lines"][0]["text"] = "It has fired."
+        plain["moves"] = [{"signal": "t1_lead_times", "text": "It is fully fired.", "news": []}]
         return plain
     page, words = world.finished(tmp_path, monkeypatch, world.AI(report=told))
     assert page.signal("t1_lead_times").status == "Not fired" and not page.last_moves
