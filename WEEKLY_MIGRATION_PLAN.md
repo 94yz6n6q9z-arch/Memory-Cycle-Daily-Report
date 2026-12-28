@@ -221,13 +221,15 @@ The first job of the day is planned for 06:33 UTC. When it really started:
 
 GitHub starts timed jobs when it has room, not at the planned minute. The jump began on 27 August, while the repo was still private. It is not a result of going public, and nothing in the code causes it.
 
-**Fix: do not rely on one start time.** GitHub gets one start attempt every hour. Each attempt only looks at the clock and at the list of sent reports. Too early or already sent: it stops within seconds, without AI and without cost. The first attempt that really starts after Friday 22:00 UTC, when the US market has closed, does the work.
+**Fix: do not rely on one start time.** The weekly job gets 24 timers, one for each hour of the day. Each start only looks at the clock and at the list of sent reports. Too early or already sent: it stops within seconds, without AI and without cost. The first one that really starts after Friday 22:00 UTC, when the US market has closed, does the work.
 
-Replayed with the delays of the last six weeks, the work would have started 30 minutes after 22:00 UTC in the middle case and 60 minutes after it at worst. A single Friday-night start would have come 10 hours late, and 21.5 at worst. The work itself takes 20 to 60 minutes, so the report should be waiting when you get up on Saturday.
+Replayed with the delays of the last six weeks, the work would have started 30 minutes after 22:00 UTC in the middle case and about an hour after it at worst. A single Friday-night start would have come 10 hours late, and 21.5 at worst. The work itself takes 20 to 60 minutes, so the report should be waiting when you get up on Saturday.
 
-This is a calculation, not proof. A test of the start attempts alone has therefore been running since 27 December. If they fail, the next step is a small outside timer.
+**What the start-time test showed on its first day.** It runs with one timer for all hours, as I had first planned for the report, and that is not enough: GitHub started it twice in 13 hours. It keeps only one start of a timer waiting, and what falls due meanwhile is lost. With such a timer the work would have begun 2 to 7.5 hours after the close on the last six Fridays, and up to 15 hours after 22:00 UTC on other evenings. Separate timers hold: the daily jobs have three each, and all three started on 198 of 199 job days since September, however late.
 
-The old daily path keeps its present start times. The new path's own daily mode (section 6) would use the same hourly attempts; the first one after 04:00 UTC does the work.
+That GitHub treats 24 timers like three is still an assumption. The first day with the weekly code on `main` shows it, without any report being built. If some are lost, a run that starts on Friday can wait for the close. The last resort is a small outside timer.
+
+The old daily path keeps its present start times. The new path's own daily mode (section 6) would use the same timers; the first start after 04:00 UTC does the work.
 
 ---
 
@@ -239,7 +241,7 @@ The old daily path keeps its present start times. The new path's own daily mode 
 
 **Repaired on 27 December.** The check that blocked five weeks of reports (`fast_tier.yml:239–307`) could have done so again, in a public repo too. It now ignores runs that have been active for more than two hours, and a manual start always goes through.
 
-**Private again?** Possible after the switch. The plan needs about 1,000 of the 2,000 free minutes a month, most of them for the hourly start attempts. It works the same either way.
+**Private again?** Possible after the switch. The plan needs about 1,000 of the 2,000 free minutes a month, most of them for the 24 starts a day. It works the same either way.
 
 ---
 
@@ -266,7 +268,7 @@ All of these are in the daily report today, except F1, which is repaired. **The 
 | F15 | **Placeholders crowd out documents.** Each run writes "nothing new" files per company (`src/analysis/digester.py:1051–1094`) | 13 of the last 14 documents | Keep only the newest per company | 3 |
 | F16 | **Base and bull scenarios show 0%.** The price (−58.9% from the high) is already below their expected lows (−57.5% and −50%) | 26 December | The weekly report has no cases any more. Only the daily one still shows this | 4 |
 | F17 | Smaller items: LPDDR contract history is never saved (`fast_tier.yml:448`); ties between competitor figures are broken at random (`src/analysis/competitor_aggregator.py:200`, `:205`) ◆; no Korean holiday calendar (`src/data/prices.py:146–167`); a failed overnight job is silent; wrong dates in the text | LPDDR file absent from `data/`; 25 December prices flagged stale because Korea was closed; the source table shows the stock prices as empty although they arrived; Micron's results of 17 December dated the 21st, SK Hynix's of 29 July dated 27 August | One small fix each | 3 |
-| F18 | **Reports arrive hours late** (section 7) | 9.4 hours in the middle case since mid-November, 20.7 at worst | Hourly start attempts | 1 test (running), 3 built |
+| F18 | **Reports arrive hours late** (section 7) | 9.4 hours in the middle case since mid-November, 20.7 at worst | 24 timers, one per hour, because GitHub started a single hourly one only twice in 13 hours | 1 test (running), 3 built |
 | F19 | **The documents step lacks the Finnhub key** and therefore loads every company through the paid proxy (`deep_tier.yml:218–231`) | Key missing in 35 of 35 logs; 17 or 18 pages a night | Add the key | 2 |
 | F20 | **The warning for missing earnings transcripts never runs.** Its code landed inside a description text (`src/data/transcript_sources.py:1455–1475`), and its test only checks that the words are in the file | In none of 72 logs | Move it into the code; test it with a missing transcript | 3 |
 | F21 | ◆ **"Demand destruction" shows a wrong status since 12 August.** It fell from "Fired" to "Partially fired" that day. `CHANGES.md` (v3.47.0) calls this an error, and a check now blocks new ones (`src/analysis/computed_verdicts.py:184`), but the old status was never put back | "Partially fired" in every report since; no reversal is on file. TrendForce put world smartphone production in the third quarter 19.9% below the year before, which fits "Fired" | Not set back by hand. In the weekly report it returns to "Fired" as soon as two readings of the evidence agree; the trials will show that. If they do not, I ask you | 5 |
@@ -362,7 +364,7 @@ The most dangerous group: the code counts how often the job ran, not how much ti
 
 | # | Where | What it does now | What breaks | Weekly treatment |
 |---|---|---|---|---|
-| W1 | `deep_tier.yml:99–101`, `fast_tier.yml:97–99` | Monday to Saturday, three planned starts each | Starts hours late | A new workflow with one start attempt every hour (section 7). The old two run only while the setting says `daily` |
+| W1 | `deep_tier.yml:99–101`, `fast_tier.yml:97–99` | Monday to Saturday, three planned starts each | Starts hours late | A new workflow with 24 timers, one per hour (section 7). The old two run only while the setting says `daily` |
 | W2 | `fast_tier.yml:76` | Starts after the overnight job, linked by the exact workflow name | Renaming a workflow breaks the link | The new workflow does documents and report in one job; no link needed |
 | W3 | `fast_tier.yml:172`, `:375` | A manual start forces a full run *and an email* | A test run would send a report | Manual choices: preview (no email) or send |
 | W4 | `fast_tier.yml:130`, `src/config.py:2713` | 55-minute limit; 8-minute wait for the half-price service, then full price | Nothing breaks, but a weekly run can wait longer | Up to an hour per step (20 minutes for documents) and 90 minutes in all, then a direct call. None of the last 72 batches needed the fallback |
@@ -651,7 +653,7 @@ Tests and trials add about $1.50 of AI cost in total.
 ### Step 1 — Small urgent changes *(live since 27 December)*
 - Research on 1 April and 1 October only; guard 150 days (K2, W8).
 - Stuck-run check: runs that have been active for more than two hours no longer count, and manual starts are never held back (F1).
-- Start-time test: one attempt per hour that only writes its start time to its log. No AI, no email, no saved data. It pauses by itself on 31 January.
+- Start-time test: one timer for all hours that only writes its start time to its log. No AI, no email, no saved data. It pauses by itself on 31 January. Its first day showed that one timer is not enough (section 7).
 - **Tested:** the October situation was replayed with real run records. The old check stops the report, the new one lets it through. Two real runs at the same time still send one email. The full test suite shows no new failure.
 - **Still to be seen:** the first daily report with the repaired check, and the first start after Friday 22:00 UTC on 1 January.
 - **Way back:** each change is its own commit and can be undone alone.
@@ -673,7 +675,7 @@ Tests and trials add about $1.50 of AI cost in total.
 | Checked | Result |
 |---|---|
 | **The daily report is unchanged.** Complete run without network, old and new code, same inputs | Same email, same AI questions, same saved data |
-| **Test suite** | 543 new tests pass, those of step 4 included. The 41 known failures are the same, by name; no new one |
+| **Test suite** | 549 new tests pass, those of step 4 included. The 41 known failures are the same, by name; no new one |
 | **DRAM price rule** on the 173 past runs that have data | Same status in all of them |
 | **Analyst rule** on 169 past runs | Same status in 140. The other 29 are explained: in 11 the daily rule never worked (F2), in 10 the AI had been stricter than the rule and in 8 milder. The same with the repaired weights (F31) |
 | **Tape alarm, phase, relative strength** on made-up prices | One weekly replay gives the same as one daily run per session. How often the report runs no longer matters |
@@ -697,7 +699,7 @@ Tests and trials add about $1.50 of AI cost in total.
 - **Done when** you say the format is right. Nothing weekly goes to `main` before that.
 
 ### Step 5 — Two trial weekends *(2 and 9 January)*
-- Merge with the setting on `daily`, after the full test suite has run on the merged code.
+- Merge with the setting on `daily`, after the full test suite has run on the merged code. From then on the list of runs shows when GitHub starts the 24 timers.
 - One preview by hand (Actions → Weekly report → Run workflow): real sources and real AI, no email. It shows faults that no test here can show, and whether Finnhub hands out the share sales with the free key.
 - A second setting, `WEEKLY_TRIAL`, then builds the weekly report next to the daily one. The email is marked "TRIAL" and goes only to the mailbox it is sent from. It writes only its own files.
 - These settings cannot be read or changed from the coding environment. Either you set `WEEKLY_TRIAL` in the browser, or one line in `weekly.yml` turns it on for the two weekends.
@@ -733,7 +735,7 @@ Tests and trials add about $1.50 of AI cost in total.
 
 | Risk | Likelihood | Effect | Protection |
 |---|---|---|---|
-| The hourly start attempts do not help as calculated | Medium | Report arrives later on Saturday | Tested alone in step 1; outside timer as next step |
+| GitHub loses some of the 24 timers | Low | Report arrives later on Saturday | The first day on `main` shows it. Then a run that waits for the close, and last an outside timer |
 | The one weekly run fails | Medium | Report late | Every later attempt retries until Monday; an issue is opened if nothing was sent by Sunday noon UTC |
 | Two starts work at the same time | Medium | Double cost, two emails | Own lock, saved before anything is paid for |
 | Google refuses part of the searches. It refused 41 on Monday 21 December, 16 the day after, at most 4 on the other days of that week | High | Gaps in the week's news | Slower pace, second round, then a new try every hour until Saturday noon UTC; the report names what is missing |
@@ -768,7 +770,7 @@ A plain `pytest` stops at the file that cannot be loaded; use `pytest --continue
 
 **After step 1:** 1,460 passed, 41 failed, 1 file cannot be loaded. The difference is 14 new tests and one outdated schedule test, now corrected.
 
-**On the branch `weekly-migration`:** 2,033 passed, 543 of them new. The same 41 failed.
+**On the branch `weekly-migration`:** 2,039 passed, 549 of them new. The same 41 failed.
 
 ---
 
@@ -792,6 +794,7 @@ A plain `pytest` stops at the file that cannot be loaded; use `pytest --continue
 | The full format of the daily email, half as long | Still far too long for a weekly look. Then an eighth of the words, without the cases and the US listing |
 | An eighth of the words: signals without news as bare names, graphs only when something moved | Cut too far. The names do not explain themselves, and the graphs are your own work. Now a quarter of the words, with three short texts per signal and all graphs |
 | The SEC refusals: cause probable, feed optional | Cause found in the change of 8 August, and a better source connected (F14) |
+| One timer for all hours, for the early start | 24 timers. In the test GitHub started a single one only twice in 13 hours (section 7) |
 | About $2.95, then $3.05 a month from April | About $2.50. The writing step is now measured; it needs about a third of what I had planned |
 
 **Compared with the earlier skim**
@@ -813,7 +816,7 @@ A plain `pytest` stops at the file that cannot be loaded; use `pytest --continue
 - Real invoices, for the AI and for the proxy.
 - A complete weekly run with real sources, AI and mail server. The preview and the trials of step 5 are for that.
 - How many of a week's results Google returns per search. The coding environment cannot reach it; the first trial will show it.
-- That the hourly start attempts work as calculated. The test is running.
+- That GitHub starts all 24 timers of one job. It does so with three. The first day on `main` shows the rest.
 - How today's small model does with 50 headlines per question. The test in section 3.3 used the newer model; the silent test of step 2 checks today's.
 - How the email looks in your mail app. The trials cover this.
 - Whether Finnhub hands out Micron's share sales with the free key. Its own pages say so, one other page says it is paid. The preview shows it; if not, the report names the source as failed.
