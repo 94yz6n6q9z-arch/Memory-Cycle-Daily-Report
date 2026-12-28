@@ -7,6 +7,7 @@ from types import SimpleNamespace as NS
 import pandas as pd
 import pytest
 
+import weekly_world as world
 from src import state
 from src.analysis import signal_scoring
 from src.config import ALL_TICKERS, GOOGLE_NEWS_QUERIES
@@ -401,7 +402,7 @@ def test_new_documents_are_read_once_and_dated_by_their_list(monkeypatch, tmp_pa
         {"company": "Micron", "availability": "full_transcript", "source_url": "https://t/micron"},
         {"company": "TSMC", "availability": "full_transcript", "source_url": "https://t/tsmc"},
         {"company": "Dell", "availability": "nothing", "source_url": None}]}
-    seen, asked = {"https://t/old", "https://t/micron", "https://t/tsmc"}, []
+    seen = {"https://t/old", "https://t/micron", "https://t/tsmc"}
 
     def digest_calls(payload):                  # the AI fails on TSMC; a placeholder is left for it
         (tmp_path / "2027-01-04" / "transcript_TSMC_2027-01-08_GAP.json").write_text("{}")
@@ -411,16 +412,24 @@ def test_new_documents_are_read_once_and_dated_by_their_list(monkeypatch, tmp_pa
     monkeypatch.setattr(collect.transcript_sources, "_load_seen_urls", lambda: set(seen))
     monkeypatch.setattr(collect.transcript_sources, "_save_seen_urls", lambda urls: (seen.clear(), seen.update(urls)))
     monkeypatch.setattr(collect.digester, "digest_transcript_results", digest_calls)
-    note = {"title": "SK Hynix", "listed_date_iso": "2027-01-06", "extracted_text": "Text"}
-    monkeypatch.setattr(collect.digester, "digest_korean_broker_notes", asked.extend)
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(state, "DIGESTS_DIR", tmp_path)
+    note = {"title": "SK Hynix (000660 KS/Buy)", "published_date_iso": "2027-01-06", "source_type": "korean_broker_pdf",
+            "source_id": "Mirae Asset Securities / 2027-01-06 / SK Hynix", "char_count_input": 900,
+            "digested_at_iso": "2027-01-06T01:20:00", **world.DOCUMENT}
     log = Log()
-    collect.fetch_documents(WEEK, log, [{"notes": [{**note, "url": "https://b/1"}, {**note, "url": "https://b/2"}]},
-                                        {"notes": [{**note, "url": "https://b/2"}]}, {"notes": []}])
+    collect.fetch_documents(WEEK, log, [{"notes": [{**note, "raw_url": "https://b/1"}, {**note, "raw_url": "https://b/2"}]},
+                                        {"notes": [{**note, "raw_url": "https://b/2"}]}, {"notes": []}])
     assert seen == {"https://t/old", "https://t/micron"}
     assert log.health == ["The earnings call of TSMC could not be read. The next report tries again."]
-    assert [(n["url"], n["published_date_iso"]) for n in asked[0]["notes"]] == [("https://b/2", "2027-01-06")]
     assert [p.name for p in tmp_path.glob("*/*_GAP.json")] == ["transcript_Micron_2027-01-04_GAP.json"]
-    assert asked[0]["broker"] == "Mirae Asset Securities"
+    new, = tmp_path.glob("*/broker_*.json")         # as if the overnight job had read it now
+    assert new.name == "broker_Mirae_Asset_Securities_2027-01-06_SK_Hynix__000660_KS_Buy_.json"
+    filed = json.loads(new.read_text())
+    assert {**filed, "digested_at_iso": ""} == {**note, "raw_url": "https://b/2", "digested_at_iso": ""}
+    assert filed["digested_at_iso"] != note["digested_at_iso"]      # new to this report, whenever the saver read it
+    rivals, = (json.loads(line) for path in tmp_path.glob("state/extraction_log_*.jsonl") for line in path.read_text().splitlines())
+    assert (rivals["source"], rivals["competitor_signals"]) == ("mirae_asset", {"samsung_hbm4_share_pct": 30})
     assert log.down == [] and (log.sources[-1].name, log.sources[-1].items) == ("Broker notes of Mirae Asset", 2)
 
     log = Log()

@@ -3,8 +3,8 @@
 The weekly report runs next to the daily one, with TRIAL in the subject and
 only to the mailbox it is sent from. The daily brief is unchanged.
 (1) TWO REPORTS — the week to 25 December and the week to 1 January. Then the
-trial ends by itself (LAST_TRIAL in src/weekly/start.py). Only the free weekday
-saver goes on, so the first real report finds its prices and headlines.
+trial ends by itself (LAST_TRIAL in src/weekly/start.py). Only the weekday saver
+goes on, so the first real report finds its prices and headlines.
 (2) SETTINGS — WEEKLY_TRIAL = off ends the trial at once. REPORT_CADENCE =
 weekly makes the switch: the daily brief stops, the weekly report goes to
 everybody. Both are repository variables; see SETUP.md.
@@ -52,7 +52,10 @@ preview). It is now the same small one whatever the week brings. If a form is
 refused all the same, the question is asked again without it.
 (13) MIRAE ASSET — since 23 December its page answers visitors from abroad only
 on Korean working days from 7:30 to 18:00. The weekday saver now reads its notes
-in these hours, every day, and the report takes them from there.
+in these hours, every day, and the report takes them from there. The small model
+reads a new note at once, for about a cent that the report saves on Saturday. Only
+its answer is stored, as for the daily brief, neither the text nor the page: the
+repository is public.
 (14) OLD STORIES — websites publish an old story again under a new date, and the
 search takes it for new: in the fifth preview Micron's outlook of June came back
 as news of 27 December, and two more like it. state/weekly/seen.tsv keeps the
@@ -80,7 +83,7 @@ a text along, not the whole text.
 headlines of the daily brief since May. The weekly report no longer reads them. One
 of them had the price-fixing lawsuit of June as news of 26 December. The writer also
 gets the day on which SK Hynix and Samsung last reported.
-- Tests: +134. Failing set identical to the known one.
+- Tests: +141. Failing set identical to the known one.
 
 # v3.48.0 (2026-12-28) — weekly report, not switched on
 

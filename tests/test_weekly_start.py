@@ -65,7 +65,7 @@ def test_the_first_start_after_friday_evening_builds_the_report():
 
 
 def test_the_trial_ends_by_itself():
-    """Two emails are agreed. After them only the free saver goes on, so a later switch misses nothing."""
+    """Two emails are agreed. After them only the weekday saver goes on, so a later switch misses nothing."""
     assert decide(at("2026-12-28T17:17"), trial=True).job == "report"
     records.mark("2026-12-25", "sent", at("2026-12-28T17:40"))
     assert decide(at("2027-01-01T22:17"), trial=True).job == "report"

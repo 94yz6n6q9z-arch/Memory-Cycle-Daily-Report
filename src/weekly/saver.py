@@ -1,16 +1,21 @@
-"""Keeps on weekdays what the report cannot get at the weekend, without AI, paid services or email.
+"""Keeps on weekdays what the report cannot get at the weekend, without paid services or email.
 
 TrendForce shows only the DRAM prices of the day, some news feeds hold only their
 last stories, and the page of Mirae Asset is closed to visitors from abroad at the
 weekend. One file per day in state/weekly/saver, kept for eight weeks; the broker
 notes in its folder notes, kept for three.
+
+The AI reads a new broker note at once, for about a cent, and only what it took from
+the note is saved. The text belongs to the broker, and the repository is public.
 """
 from __future__ import annotations
 
 import json
 import logging
 from datetime import datetime, timedelta
+from pathlib import Path
 
+from src.analysis import digester
 from src.data import korean_brokers
 from src.data.news import NewsItem
 from src.weekly import collect, dram
@@ -52,7 +57,11 @@ def save_day(now: datetime) -> None:
 
 
 def save_notes(now: datetime) -> None:
-    """The new notes of Mirae Asset. If its page cannot be read, there is no file, and the next start tries again."""
+    """What the AI takes from the new notes of Mirae Asset, in the form of the overnight job.
+
+    If the page cannot be read, there is no file, and the next start tries again. A note the AI
+    did not answer about is asked for again on the next day.
+    """
     old = {path: json.loads(path.read_text(encoding="utf-8")) for path in sorted(NOTES.glob("*.json"))}
     last = max((datetime.fromisoformat(reading["at"]) for reading in old.values()), default=now - KEEP_NOTES)
     try:
@@ -62,16 +71,19 @@ def save_notes(now: datetime) -> None:
     if found.get("error"):
         logger.warning(f"broker notes: {found['error']}")
         return
-    known = {note["url"] for reading in old.values() for note in reading["notes"]}
-    fresh = [{name: note[name] for name in ("title", "url", "listed_date_iso", "extracted_text")}
-             for note in found["notes"] if note["url"] not in known]
+    for note in found["notes"]:
+        if note["html_path"]:
+            Path(note["html_path"]).unlink(missing_ok=True)     # the shared step keeps a copy of the page
+    known = collect.broker_notes_read() | {note["raw_url"] for reading in old.values() for note in reading["notes"]}
+    fresh = [{**note, "published_date_iso": note["listed_date_iso"]} for note in found["notes"] if note["url"] not in known]
+    read = [digest.to_dict() for digest in digester.digest_korean_broker_notes([{"broker": found["broker"], "notes": fresh}])]
     NOTES.mkdir(parents=True, exist_ok=True)
     (NOTES / f"{now.astimezone(KOREA):%Y-%m-%d}.json").write_text(json.dumps(
-        {"at": now.isoformat(timespec="seconds"), "notes": fresh}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        {"at": now.isoformat(timespec="seconds"), "notes": read}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     for path in old:
         if path.stem < f"{now - KEEP_NOTES:%Y-%m-%d}":
             path.unlink()
-    logger.info(f"broker notes: {len(fresh)} new")
+    logger.info(f"broker notes: {len(fresh)} new, {len(read)} read")
 
 
 def notes(since: datetime) -> list[dict]:

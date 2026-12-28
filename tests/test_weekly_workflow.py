@@ -83,5 +83,10 @@ def test_every_setting_of_the_daily_steps_is_passed_on():
     assert daily <= settings("weekly", "weekly")
 
 
+def test_the_saver_can_ask_the_ai_but_not_send_an_email():
+    saver, = (step for step in workflow("weekly")[0]["jobs"]["weekly"]["steps"] if "src.weekly.run saver" in step.get("run", ""))
+    assert saver["env"] == {"ANTHROPIC_API_KEY": "${{ secrets.ANTHROPIC_API_KEY }}"}
+
+
 def test_the_first_weekly_report_covers_a_normal_week():
     assert Period(WEEK.after, WEEK.end).missed == 0
