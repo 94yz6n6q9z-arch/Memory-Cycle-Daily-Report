@@ -59,11 +59,16 @@ it, and the half-yearly research behind it with the figures before (captive.py).
 AI sales count only quarters that have a yearly figure: $121B. The daily brief
 takes the newest entry even if that figure is missing, so companies drop out of
 its sum: $97B today, $49B from 31 December. It is unchanged.
+(18) TIMERS — weekly.yml has 24 of them, one per hour. The start-time test of
+v3.47.1 has one for all hours, and it began only twice in its first 13 hours:
+GitHub keeps one start of a timer waiting, and what falls due meanwhile is lost.
+The three separate timers of each daily job all started on 198 of 199 job days
+since September, up to 21 hours late.
 - Checked: complete brief run offline with the old and the new code gives the
   same email, saved state and AI questions. The weekly DRAM rule gives the same
   status in all 173 saved runs with data. After a weekly report the daily brief,
   run offline, starts from all 24 statuses the two reports share.
-- Tests: +543. Failing set identical (41 known ones).
+- Tests: +549. Failing set identical (41 known ones).
 
 # v3.47.2 (2026-12-27) — silent test of leaner news steps
 

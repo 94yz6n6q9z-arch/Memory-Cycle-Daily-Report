@@ -1,8 +1,8 @@
 """Decides what a start of the weekly workflow has to do. Costs nothing.
 
 GitHub starts scheduled jobs late, and now and then not at all. So the workflow
-starts every hour: the first start after Friday 22:00 UTC builds the report,
-the later ones find it sent and stop. This runs before anything is installed
+has a timer for every hour: the first start after Friday 22:00 UTC builds the
+report, the later ones find it sent and stop. This runs before anything is installed
 and needs only the standard library.
 
 Nobody is told about a delay that solves itself. An issue is opened once per

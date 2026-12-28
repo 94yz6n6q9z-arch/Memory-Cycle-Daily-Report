@@ -2,6 +2,7 @@
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+import pytest
 import yaml
 
 from src.weekly import start
@@ -25,14 +26,17 @@ def hits(cron, moment):
             and fits(month, moment.month) and fits(weekday, moment.isoweekday() % 7))
 
 
-def starts(name, first, last):
-    crons = [entry["cron"] for entry in workflow(name)[0]["on"]["schedule"]]
-    moment, out = first, []
-    while moment < last:
-        if any(hits(cron, moment) for cron in crons):
-            out.append(moment)
-        moment += timedelta(minutes=1)
-    return out
+def starts(name, first, last, late=timedelta(0)):
+    """When the runs begin if GitHub is `late`. It keeps one start of each timer waiting, no more."""
+    out = []
+    for timer in (entry["cron"] for entry in workflow(name)[0]["on"]["schedule"]):
+        moment = begun = first
+        while moment < last:
+            if moment >= begun and hits(timer, moment):
+                begun = moment + late
+                out.append(begun)
+            moment += timedelta(minutes=1)
+    return sorted(out)
 
 
 def test_a_start_every_hour_as_long_as_the_report_may_be_built():
@@ -41,12 +45,12 @@ def test_a_start_every_hour_as_long_as_the_report_may_be_built():
     assert all(b - a <= timedelta(hours=1) for a, b in zip(planned, planned[1:]))
 
 
-def test_a_start_that_comes_hours_late_still_begins_soon_after_the_close():
-    """GitHub was 10 hours late in the middle case, so attempts planned before the close count most."""
-    planned = starts("weekly", WEEK.opens - timedelta(days=1), WEEK.closes)
-    for late in range(0, 23 * 60, 7):
-        begun = min(p for p in (p + timedelta(minutes=late) for p in planned) if p >= WEEK.opens)
-        assert begun - WEEK.opens <= timedelta(hours=1), f"{late / 60:.1f} hours late"
+@pytest.mark.parametrize("hours", [0, 1.4, 5.5, 9.6, 14, 21.4, 23.5])
+def test_a_start_that_comes_hours_late_still_begins_soon_after_the_close(hours):
+    """GitHub was 10 hours late in the middle case, so attempts planned before the close count most. One timer for
+    all hours would not do: most of its attempts would fall due while an older one waits, and be lost."""
+    begun = starts("weekly", WEEK.opens - timedelta(days=1), WEEK.opens + timedelta(hours=2), timedelta(hours=hours))
+    assert min(b for b in begun if b >= WEEK.opens) - WEEK.opens <= timedelta(hours=1)
 
 
 def test_the_saver_has_several_starts_on_every_weekday():

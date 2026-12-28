@@ -48,7 +48,7 @@ Deep tier `permissions: contents: write` so it can commit `state/digests/` and `
 | `REPORT_CADENCE` | `weekly` | The weekly report comes, the daily jobs stop. `daily`, or no variable, means daily. |
 | `WEEKLY_TRIAL` | `on` | The weekly report comes as well, with TRIAL in the subject, and only to the mailbox it is sent from. It writes only to `state/weekly/`, so the daily brief never notices it. |
 
-**When.** The first start after Friday 22:00 UTC builds the report. GitHub starts scheduled jobs hours late, so there is one attempt every hour of every day. Most of them find nothing to do and stop within seconds. If something fails, the later ones try again until Monday night. If prices or news searches are not available yet, the report waits for them until Saturday noon UTC and then goes out with the gap named. If a week is missed, the next report covers two weeks and says so.
+**When.** The first start after Friday 22:00 UTC builds the report. GitHub starts scheduled jobs hours late, so the workflow has 24 timers, one for each hour of the day. Most starts find nothing to do and stop within seconds. One timer for all hours would not do: GitHub keeps only one start of a timer waiting, so in a test it began twice in 13 hours. If something fails, the later ones try again until Monday night. If prices or news searches are not available yet, the report waits for them until Saturday noon UTC and then goes out with the gap named. If a week is missed, the next report covers two weeks and says so.
 
 **By hand.** Actions → Weekly report → Run workflow:
 - `preview` builds the last finished week and attaches the page to the run. Nothing is sent. It costs about as much as a real report.
@@ -142,7 +142,7 @@ For Indicator 3 broker tiers, edit `BROKER_AUTHORITY_TIERS` in `config.py` — s
 ├── .github/workflows/
 │   ├── deep_tier.yml      # 08:00 UTC daily
 │   ├── fast_tier.yml      # weekday 11:00/11:30/12:05 UTC
-│   └── weekly.yml         # one start attempt every hour; the report from Friday 22:00 UTC on
+│   └── weekly.yml         # 24 timers, one per hour; the report from Friday 22:00 UTC on
 ├── src/
 │   ├── config.py
 │   ├── state.py

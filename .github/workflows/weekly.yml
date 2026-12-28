@@ -17,11 +17,38 @@ name: Weekly report
 
 on:
   schedule:
-    # One attempt every hour of every day. GitHub starts them late, by up to 21 hours
-    # at the end of 2026, so the first one that begins after Friday 22:00 UTC was often
-    # planned for Friday noon. It does the work. The others stop after a few seconds.
+    # A timer for each hour of the day. GitHub starts them late, by up to 21 hours at the
+    # end of 2026, so the first one that begins after Friday 22:00 UTC was often planned
+    # for Friday noon. It does the work. The others stop after a few seconds.
     # On weekdays one of them saves prices and headlines that would be gone by Friday.
-    - cron: "17 * * * *"
+    #
+    # Do not replace them by one timer for all hours ("17 * * * *"): GitHub keeps only one
+    # start of a timer waiting, and what falls due meanwhile is lost. In the test of
+    # 28 December 2026 such a timer began twice in 13 hours.
+    - cron: "17 0 * * *"
+    - cron: "17 1 * * *"
+    - cron: "17 2 * * *"
+    - cron: "17 3 * * *"
+    - cron: "17 4 * * *"
+    - cron: "17 5 * * *"
+    - cron: "17 6 * * *"
+    - cron: "17 7 * * *"
+    - cron: "17 8 * * *"
+    - cron: "17 9 * * *"
+    - cron: "17 10 * * *"
+    - cron: "17 11 * * *"
+    - cron: "17 12 * * *"
+    - cron: "17 13 * * *"
+    - cron: "17 14 * * *"
+    - cron: "17 15 * * *"
+    - cron: "17 16 * * *"
+    - cron: "17 17 * * *"
+    - cron: "17 18 * * *"
+    - cron: "17 19 * * *"
+    - cron: "17 20 * * *"
+    - cron: "17 21 * * *"
+    - cron: "17 22 * * *"
+    - cron: "17 23 * * *"
   workflow_dispatch:
     inputs:
       what:
