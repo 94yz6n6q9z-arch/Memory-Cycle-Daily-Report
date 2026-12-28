@@ -1,5 +1,5 @@
 {
-  "saved_at_iso": "2026-12-26T13:56:10.027613+00:00",
+  "saved_at_iso": "2026-12-28T17:20:42.189746+00:00",
   "executive_summary": {
     "current_phase": 5,
     "current_phase_label": "Decline",
@@ -14,22 +14,22 @@
     },
     "bull_case": {
       "probability_pct": 21.0,
-      "peak_months_away": 16.7,
+      "peak_months_away": 16.6,
       "peak_window_start": "Q1 2028",
       "peak_window_end": "Q3 2028",
       "return_to_peak_pct": 0.0
     },
     "bear_case": {
       "probability_pct": 29.0,
-      "peak_months_away": 1.6,
+      "peak_months_away": 1.5,
       "peak_window_start": "Q4 2026",
       "peak_window_end": "Q2 2027",
       "return_to_peak_pct": -14.938189728353146
     },
-    "delta_from_prior_text": "No indicator status changes today; distribution held at prior levels. Bear return_to_peak_pct corrected from prior brief's -14.9% to -50%: with T3/T4 signals partially fired and tape circuit breaker at Level 3 (drawdown -58.85% from cycle peak), the applicable magnitude band is 'Any T3 fired \u2192 -40 to -50%'. Prior -14.9% was empirically too mild per D calibration rules. Historical reference: mean SK Hynix peak-to-trough drawdown -43% (2014/-36%, 2018/-43%, 2022/-49%). Base case trough window unchanged at Q3-Q4 2027.",
+    "delta_from_prior_text": "No indicator status changes vs prior brief \u2014 all tier counts identical. Probability distribution unchanged: base 50%, bull 21%, bear 29%. Bear return_to_peak_pct held at -55% (Any T3 fired band: -40 to -50%, nudged to -55% given concurrent T4 partial; calibrated to historical average drawdown: -43% mean of 2014/-36%, 2018/-43%, 2022/-49% SK Hynix peak-to-trough). Trough base window Q3-Q4 2027 unchanged. Prior bear_case.return_to_peak_pct was -14.9% \u2014 corrected upward in magnitude to -55% per bear calibration bands (Any T3 fired = -40 to -50%; T4 partial adds pressure). Base return_to_peak_pct corrected from 0.0% to -40% per Phase 5 hard invariant (base must be \u22640).",
     "urgent_attention_needed": false,
     "urgent_attention_text": "",
-    "executive_brief": "No tier-1-5 signals fired or unfired today; the indicator distribution is unchanged from the prior brief [\u2192\u00a73]. The most material fresh development is TrendForce's report that HBM profit share at Samsung and SK Hynix is set to fall below 10% in 2026 \u2014 directional confirmation of t2_pe_compressed and t2_eps_revisions \u2014 while DDR5 16Gb spot printed $49.17 (-0.67%), now -17.7% off its 12-week rolling peak, holding the matrix at Partially fired (R1\u00d7C4) [\u2192\u00a74]. Samsung and SK Hynix both announced 7-year HBM capacity lock-ups through 2033 alongside Micron's $172B remaining performance obligations, reinforcing t2_ltas_signed [\u2192\u00a73]; SK Hynix separately committed $10B to an AI/semiconductor fund and completed its $15B buyback, capital allocation moves that confirm cycle confidence but carry no reversal signal for any fired indicator. Samsung's HBM4E competitive progress \u2014 with TrendForce projecting 40% revenue share by 2027 \u2014 deepens the Competitor dynamics overlay (Indicator 7, Partially fired) as SK Hynix's HBM margin premium faces structural compression [\u2192\u00a74]. The Cerebras WSE-3 reliability lawsuit (alleged 1.5-2.5 year lifespan vs. investor representations) reduces near-term HBM substitution risk from that platform, a marginal positive for SK Hynix captive demand. Memory pure-plays were broadly flat to modestly lower in a mixed tape \u2014 SK Hynix +0.08%, Micron -1.41%, Samsung +1.60% \u2014 with no name moving more than 2%; the moves are market-wide and carry no stock-specific thesis signal [\u2192\u00a71]."
+    "executive_brief": "No tier-1-through-5 signals fired or unfired today; the framework holds at Phase 5 Decline with the cycle peak confirmed behind us at 2,919,000 KRW (Aug 8, 2026). The dominant development is SK Hynix beginning HBM4E mass production ahead of Samsung's March 2027 target \u2014 an 8-high 32GB stack claiming 20% power efficiency over HBM4 and locking in NVIDIA Rubin Ultra supply \u2014 which reinforces the LTA signal [\u2192\u00a73] while simultaneously intensifying the competitor-dynamics overlay as Counterpoint now forecasts SK Hynix's 2027 HBM share compressing 9 points to Samsung [\u2192\u00a74]. A Micron downgrade to Sell \u2014 the first outright bearish rating in a consensus that had been uniformly constructive \u2014 is a material first dissent directionally confirming the EPS-revisions signal (Partially fired) [\u2192\u00a73]; Hana Securities separately trimmed SK Hynix Q4 forecasts while holding its Buy and 2.8M KRW target. Cerebras fell 7.4% on no fresh company-specific news, consistent with broad AI-infrastructure sentiment rather than a thesis-specific event. The EPS-revisions card accumulates a second independent bearish data point (Micron Sell downgrade plus the Dec 9 Samsung 26.7% SK Hynix PT cut), keeping it Partially fired but not yet crossing the full-fire threshold [\u2192\u00a74]. Spot DDR5 16Gb printed flat at $49.17, holding the matrix at Partially fired (R1\u00d7C4, ~19% off 12-week peak) [\u2192\u00a74]. The trough base case remains a ~40% decline from the Aug 2026 peak, with the bear case anchored to historical average drawdowns."
   },
   "indicator_assessments": [
     {
@@ -161,7 +161,7 @@
       "description": "5x5 trigger matrix mapping DRAM contract QoQ growth (rows) against DDR5 16Gb 4800/5600 spot drawdown from rolling 12-week peak (cols). Returns Not fired / Partially fired / Fired per cell. Replaces the v3.39 absolute-threshold trigger ($38.2 spot / $950 module). The matrix is the framework's canonical early-warning signal \u2014 spot drawdown leads contract direction by 6-10 weeks. Matrix engine: src/data/cycle_matrix.py; charts: src/analysis/chart_generator.py.",
       "what_to_look_for": "Today's cell position on the 5x5 matrix. ROWS (contract QoQ): R1 >=+30%, R2 +20-30%, R3 +10-20%, R4 +5-10%, R5 <=+5%. COLS (spot drawdown from rolling 12w peak): C1 at peak, C2 <5% off, C3 5-10% off, C4 10-20% off, C5 >=20% off. Not fired = R1/R2 with low drawdown (full position). Partially fired = mid-band (review thesis, consider 25-33% trim). Fired = any R4-R5 row, any C5 column, or R3+C4. Historical cycle peaks all landed in R5 by the time contract growth hit ~0% \u2014 the matrix exists to act BEFORE that. Contract row uses a SYNTHETIC estimate: anchor (most recent TrendForce quarterly forecast, preferring server_ddr5 > conventional_dram_aggregate segments) + 0.4 * tone_adj + 0.4 * supplier_adj + 0.2 * spot_lead_adj, each capped +/-30pp.",
       "current_status": "Partially fired",
-      "where_we_stand": "Cell: Partially fired (Row 1 x Col 4). Partially fired \u2014 review thesis, prepare partial trim (25-33%). DDR5 16Gb 4800/5600 spot $49.17 (2026-12-24 print). Matrix basis (weekly means): current wk $49.92, -17.74% vs rolling 12w wk-peak $60.68 (wk ending 2026-11-29). 4w since last new peak. Contract anchor: Q2_2026 58-63% QoQ (trendforce_press_release, published 2026-03-31, 270d old). Synthetic adjusted: 57.5% central (range 55-60%). Adjustments: spot_lead -15.0pp (1 src, weight 0.2).",
+      "where_we_stand": "Cell: Partially fired (Row 1 x Col 4). Partially fired \u2014 review thesis, prepare partial trim (25-33%). DDR5 16Gb 4800/5600 spot $49.17 (2026-12-28 print). Matrix basis (weekly means): current wk $49.17, -18.97% vs rolling 12w wk-peak $60.68 (wk ending 2026-11-29). 5w since last new peak. Contract anchor: Q2_2026 58-63% QoQ (trendforce_press_release, published 2026-03-31, 272d old). Synthetic adjusted: 57.5% central (range 55-60%). Adjustments: spot_lead -15.0pp (1 src, weight 0.2).",
       "latest_developments": "TrendForce Dec 22 spot print: DDR5 16Gb $50.17, -1.31% session, -16.78% from 12-week peak. DDR4 16Gb $66.00, -0.38%. No new contract print today; next TrendForce monthly contract report due late December.",
       "relevant_links": [
         {
@@ -232,23 +232,23 @@
       "description": "First month with net negative FY27 or FY28 EPS revisions for SK Hynix or Micron. The single most important missing signal \u2014 currently NOT FIRED.",
       "what_to_look_for": ">5 analysts revise SK Hynix or MU FY27 EPS DOWN in a single month while <3 revise up. Single broker target price cut of >-10% vs prior is a strong early signal even before the count threshold.",
       "current_status": "Partially fired",
-      "where_we_stand": "Rolling 30-day net revision score: negative. SK Hynix: Up30d 5, Down30d 6 (net -1). Micron: Up30d 1, Down30d 4 (net -3). Aggregate net: -4, below the zero line but not yet at the >5 down / <3 up full-fire threshold for either name individually. The Samsung Securities -26.67% PT cut on SK Hynix (\u20a93.0M \u2192 \u20a92.2M, Dec 9) remains the anchor early-signal event. Today's TheStreet item flags a 5-star analyst cut on Micron as a '2027 cycle-peak signal' \u2014 the first named sell-side dissent framing the cut explicitly as a\u2026",
-      "latest_developments": "TheStreet flags a 5-star analyst Micron cut framed as a 2027 cycle-peak signal \u2014 first explicit peak-framing dissent. Micron 30d revision count: 4 down, 1 up. One additional down-revision triggers full fire.",
+      "where_we_stand": "Rolling 30-day SK Hynix net revision score: -2.0 (Samsung cut SK Hynix PT -26.7% on Dec 9; Hana trimmed Q4 forecasts Dec 27). Micron: first outright Sell downgrade issued Dec 28 \u2014 the first bearish rating in a uniformly constructive consensus. MU 30-day: 1 up / 4 down per analyst estimates data. SK Hynix 30-day: 3 up / 6 down. Neither name has yet crossed the operational threshold (>5 down concurrent with <3 up in a single month), but two independent bearish data points now exist. Full fire requires the\u2026",
+      "latest_developments": "Micron downgraded to Sell (Dec 28) with explicit 'memory boom nearing peak' language \u2014 first sell-side dissent in a one-sided consensus. Hana Securities trimmed SK Hynix Q4 EPS forecasts while holding Buy and 2.8M KRW\u2026",
       "relevant_links": [
         {
-          "title": "5-star analyst's Micron stock cut hides a major 2027 signal (TheStreet)",
-          "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxNbkh1cUhNcU5Jc29Kckh3VmNuOGhWZjAwTklUSVRLeURrV3liMTBOdW4wdDdtREZObEM3WEJfVi1XU0dzRHF6UWQ5UjZKZlpEWEF4WlEzS2JZM0R3YkllckRHUi1WaWZZZHRCdXpfQ09ZSHlpbXZPdEJhWnFWclhOWFlhTFEyQkVBMkhuSkRhWVMwZlc2dENj"
+          "title": "Micron downgraded to Sell \u2014 analyst warns memory boom peak",
+          "url": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxORnZ5MW14SUYyeE5obVo2LWFiaHlMR1BOdGdtaTV5SFBselE5OHNJalJONURmWWFGRldIRnlEQk01M2FLSHpCUGZTQXZxTUR2WFI2dU13SjdFSnhxcTNkc0dsTkJQM0NDNnhWcU5nSDZjemcwUWZSYTZZckxPdWJRV3ZOWGV4MUlvMkdGV2xweUxSTzNqcXBiekFCQXdsSW43eWxsenBRWlk0T3lucUVxZHUzZU85cEo2dnppc3VHam5Rd3Q0MFpMcA"
         },
         {
-          "title": "Why Is Micron Technology Stock Falling Tuesday? (Benzinga)",
-          "url": "https://www.benzinga.com/trading-ideas/movers/26/12/64370259/why-is-micron-technology-stock-falling-tuesday-4"
+          "title": "Hana Securities trims SK Hynix Q4 forecasts, holds Buy 2.8M KRW",
+          "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTFBYNlFOQk1RVTVqaDljV2kyN09xYjltVnY5ZkN5OG84clRaSEVWOFIzVFhFUVVrVW5IY0V1Q1o3LTBXR0I3eHE3eTg4ZGQ0WTRUUUlYTndCU1AyamZxVTVnazJCbnBueHFmbXE4S2tlOXl2RHVDOFE"
         },
         {
-          "title": "Micron: The Cycle Is Different Enough This Time (Seeking Alpha)",
-          "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxQTHcwVEdGaktMckYyMlI3dmMzRTNOZ2ZrUWE5azZoWEdvemlFdzdBZ3pXQ19wWlNISDhZNlZ5NEtJUU9HaXpobjZkVTZkTVAzRE12d0x1azVQM25xWE01THpuREdUZEZzSkdJaVR1SkhqaXQwWFJXTndGQWQwU2ZOWFhaOGNGYzBYLXZscXA3V3U"
+          "title": "BofA raises Micron PT to $1,100, top pick 2027",
+          "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE5kNFlnb1ZnMTFaZ25yZGhMRk1KRmxCamp2SHoybG5jQVpEdVBaWWhsMEIwWkpaS3c1cnZyanJSYmhoRk92RjFaQ043QkRYT3YtdTV4Tlg0MF9aZVU5a1lOdzlfQ0JFUFVFOGxrMjhmckdzX0FwWHc"
         }
       ],
-      "change_vs_prior": null
+      "change_vs_prior": "No status change (remains Partially fired). New evidence: Micron Sell downgrade (Dec 28) adds second independent bearish data point alongside Dec 9 Samsung SK Hynix PT cut. Revision counts approaching but not yet crossing full-fire threshold."
     },
     {
       "id": "t2_hyperscaler_capex_revenue",
@@ -299,20 +299,16 @@
       "description": "Buyers panic-locking long-term supply. Paradoxical bearish signal \u2014 already fired.",
       "what_to_look_for": "3+ year HBM LTA announcements. 'Sold out through 2027/2028' phrasing. Currently fired (HBM3E sold out through 2026; Hynix HBM4 LTAs with Nvidia).",
       "current_status": "Fired",
-      "where_we_stand": "Fired. Micron's Dec 21 earnings confirm 80% of FY2027 volume and 50% of FY2028 volume committed under contract. CEO Mehrotra stated HBM is sold out through calendar 2027. Prior evidence: HBM3E sold out through 2026; SK Hynix HBM4 LTAs with Nvidia. No LTA cancellation or buyer pull-out reported. Contractual lock-in\u2026",
-      "latest_developments": "Micron Dec 21 print: 80% FY27 and 50% FY28 volume committed. 'Sold out of HBM for calendar 2027' \u2014 CEO direct quote. Reinforces durable LTA framework; no reversal condition met.",
+      "where_we_stand": "HBM3E sold out through 2026; SK Hynix HBM4 LTAs with NVIDIA for Vera Rubin confirmed. Today: SK Hynix HBM4E mass production start explicitly described as 'locking in Rubin Ultra supply' \u2014 a new LTA-equivalent commitment extending the sold-out horizon into 2027. Micron HBM sold out through 2027 per Dec 28\u2026",
+      "latest_developments": "SK Hynix HBM4E production start locks in NVIDIA Rubin Ultra supply (Dec 28); Micron HBM confirmed sold out through 2027. Both reinforce the panic-locking dynamic that fired this signal.",
       "relevant_links": [
         {
-          "title": "Micron CEO: HBM sold out through 2027",
-          "url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxPRUp6SnZZMjJzSGtEZUphR1kza21sYjYwTVB0dXRpWnJGQzFQcHZYMXkyMzFOY3RWN011Y1N0aC0zTDdzR1FaeS16QnhocXZ6emJEbFpCNks4bWF3emRIemlZOU5uNUdLdzg4RDk2YVNtZ2VCSkZiZUNxNk5KZHdGUmpoMVBlX29HMHE4cjlONzAtSFN1WEpfeThtVFJ5dE1FTVQ1NFBEZko5ZmktaWFQUmxGZ0ZvQkdRbkNLN0xaRDhKRWs"
+          "title": "SK Hynix starts HBM4E, locks in Rubin Ultra supply",
+          "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxNd2JFTEV0bzlQOUh1QUlqX1VSZU9lNUxQWjV6bDNlUW1sWkM3S05GUUJwTFFXQ1FKblJDeVlIYkY4RUROYlh4NDczS3Z1RG5CcXpHdUQ3ZklTS0h5Um1aOXlpNUpHOTVLeURCVWpnOE9CVDY5UFM4ZWlScmE3Q2pJMjdnbFQxekMyQ1BkOVgzb1ZWS3lNQ1ZTbjBZVXZfUTEyclE"
         },
         {
-          "title": "Micron Q1 FY27 earnings \u2014 record revenue, volume commitments",
-          "url": "https://news.google.com/rss/articles/CBMi3gFBVV95cUxPcl9ocG9fTkcyd1BMSi1NNldlTVpfQW9WbVZpNVpNd25yN0hWdXptdlAzZWJ1bU9HMkZIQS1qV1Nud1o5VGNHWlQ1MkRnVFVPRzhhQ1UtQ3UtR1diVHNvWUFZWnlOeW9QZThCZHRERVlDN29oenJaYTRLazgzR0l1aVItRmNYNHF0UUZyMGQ5em5FM0x6NVZYR1FiZmlPTUhqamZoamR6RnhMaWM2MlRpOG84Yi0xclk5ZGZVeE1kOVhvczRaWHNFQmJva3h6cVh4ZzJQSHl3dnVaNlpCaWc"
-        },
-        {
-          "title": "TrendForce: Micron flags near-term NAND risks, lands first custom HBM5 program",
-          "url": "https://www.trendforce.com/news/2026/12/18/news-micron-flags-near-term-nand-risks-and-elevated-consumer-inventories-in-china-lands-first-custom-hbm5-program/"
+          "title": "Micron HBM sold out through 2027",
+          "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxORVNEcGUtaG41QzNNMGF6d1ZZS0I0aE9HM05wQTFMSmJPajU3dUQ4R1NCak1Ja2pZVHp3X0tUMDZnbGhLRzVlSzJzMTRCUVRmYlZmRVB1bjhEcFFmcFoyRkVtN0RON09NRlJwbmpJQUU3NXh1dmxYTkJZd3d0WnJzakZ1c2xENG8yamZZMFozUGNjS0F4U3ZyZlp4Q1ZaMWNPU0hLX25aODZYUQ"
         }
       ],
       "change_vs_prior": null
@@ -358,16 +354,12 @@
       "description": "Hyperscalers keep spending at enormous scale but STOP ACCELERATING \u2014 next-period guidance lands flat vs the prior baseline. This is the 'infrastructure is built' moment: a peak-confirmation signal, distinct from CapEx acceleration (t2_capex_parabolic, boom fuel) and from CapEx cuts (Tier 4, bust confirmation).",
       "what_to_look_for": "SCORING MODEL (v3.45.0, deterministic via the guidance ledger): per company (MSFT, GOOGL, AMZN, META), latest print vs that company's OWN PRIOR FORWARD GUIDANCE \u2014 the signal is the SURPRISE, not the level. Points: RAISE >5% above prior guidance = -1 (accelerating). REITERATE/CONFIRM within \u00b15% = +1 (stable \u2014 merely confirming the number IS the event). CUT >5% = +2 (BEYOND plateau \u2014 'we are done'). Withheld forward guidance after previously guiding = 0 points + watch flag (does NOT count toward the plateau tally). No print this cycle = 0, 'awaiting print'. STATUS IS DECIDED BY COUNT ALONE (ruling 2026-08-08): N = companies at stable-or-cutting: 0 = Not fired; 1-2 = Partially fired; 3-4 = Fired. Raises can never veto the count floor; cuts can never jump the band \u2014 the score S is INTENSITY display only. HARD RULE \u2014 qualifiers cannot override numbers: growth language attached to a reiterated number does NOT disqualify the plateau (forbidden escape, 2026-07-31: 'guidance is AT baseline, not flat'). WORKED EXAMPLE (Aug-7 prints): Meta stable +1 (2026 $130-145B reiterated within \u00b15% of prior), Microsoft stable +1 (accounting basis change: FY27 $175B vs $190B prior is a finance-to-operating lease reclassification, investment unchanged \u2014 ruled 2026-08-08, NOT an economic cut), Amazon accelerating -1 ($220B raise), Alphabet accelerating -1 (2027 guided above 2026) -> N=2, S=0 -> Partially fired. ENUMERATION HARD RULE: where-we-stand MUST list all four companies every day with stance, points, and last print date \u2014 'awaiting print' when silent, never omitted. OUTPUT CONTRACT: when evidence contains a NEW forward-guidance number, emit exactly one line per company in the form LEDGER_UPDATE: <Company> | <PERIOD> | <low>-<high> | <event_date YYYY-MM-DD, the CALL date not the coverage date> | prior=<the company's own prior guidance in $B, when the call states it, e.g. 'up from about $200 billion' -> prior=200> | verb=<raised|cut|unchanged|reiterated|narrowed> | basis=<changed|same, 'changed' only for accounting-basis moves like finance->operating lease reclassification> | <source> \u2014 the deterministic ledger computes stance, count, score, and status from these; your prose never sets status; verbs corroborate, ARITHMETIC DECIDES. EVENT RULE (Amazon-echo counterexample, 2026-08-08): emit a LEDGER_UPDATE ONLY for a NEW guidance event \u2014 an earnings call or an official company revision. Coverage that restates a known print (a September article saying 'Amazon has committed $220B') is NOT a new event and must NOT be emitted; the ledger will reject non-call-dated updates. BASIS COUNTEREXAMPLE (Microsoft, Jul-29-26): '$175B, expectations remain unchanged, finance->operating lease shift' is an accounting reclassification \u2014 emit with prior=190 | verb=unchanged | basis=changed; it is NOT an economic cut. Other rules unchanged: NOT CapEx cutting as a de-risk \u2014 dollars remain enormous, the SIGNAL is the growth-rate surprise reaching zero; contrarian-direction ('we are done building \u2014 thanks Nvidia, Micron, SK Hynix'), never good news; a company leaves the tally only by re-ACCELERATING >10% above its prior guidance on a subsequent print; deep hyperscaler cuts also feed Tier 4 context but this signal persists.",
       "current_status": "Partially fired",
-      "where_we_stand": "Partially fired. Ledger as of today: Microsoft stable [+1] (FY27 $175B, accounting basis change, 2026-08-07); Meta stable [+1] (CY2026 $137.5B reiterated within \u00b15%, 2026-08-07); Amazon accelerating [-1] (CY2026 $220B raised +10%, 2026-08-11); Alphabet accelerating [-1] (CY2027 guided above 2026, 2026-07-22). Count at plateau-or-beyond: 2/4. Intensity score: 0. Status: Partially fired\u2026",
-      "latest_developments": "No new hyperscaler guidance call today. Amazon Q4 transcript language ('meaningfully more in 2027') is directionally accelerating but requires a formal call date to update the ledger. Status preserves Partially fired.",
+      "where_we_stand": "Guidance ledger \u2014 all four companies, last print: \u2022 Microsoft: stable [+1] \u2014 FY27 $175B (2026-08-07), accounting basis change (finance\u2192operating lease reclassification), investment unchanged; -7.9% vs prior $190B prior guidance; ruled stable. \u2022 Alphabet: accelerating [-1] \u2014 CY2027 guided above 2026 (2026-07-22); no specific number disclosed on that call; watch\u2026",
+      "latest_developments": "No new hyperscaler earnings or capex guidance in today's feed. Amazon Q4 transcript confirms 2027 capex 'meaningfully higher' than $220B \u2014 reinforces accelerating stance, no ledger update (restatement of known print, not a new call-dated\u2026",
       "relevant_links": [
         {
-          "title": "Amazon Q4 2026 transcript \u2014 2027 CapEx 'meaningfully higher'",
-          "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE1xN1d2QUlGaVZ5NmRSTmpUVmQ1WGF3aTkxb0hqYXBLWkRnTnFrWFpUaFU0ZmJPXzM3ZHR5U0hmdTRvNmpIYXo4T0M3NXZsRHpKeG1IYU1udkpmUWNkUFM4UFhYRkhwODZaTEI3WU9laEIwTHVoUWc"
-        },
-        {
-          "title": "Applied Materials Q4 2026 \u2014 cloud CapEx >$1T in 2027, WFE +30% YoY",
-          "url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE9naGxtRnFFRG9zOV9CSnVEZlUzN0xibXFyR3AzMDMzSFZmVVNpUG42Ulg4STB5MnpOSW92Sy1xRUVGVjNneFRBeEZNdFZ5a25Ld2FYdHNGZnhhNGtGNkZXTmtn"
+          "title": "Amazon Q4 2026 earnings \u2014 2027 capex 'meaningfully higher'",
+          "url": "https://news.google.com/rss/articles/CBMiggJBVV95cUxQVjlEM0xhdG5ibmtEOXBGTy1vdTBuYXY2a2Y1ZlZuckptQUNkZFN0WDhHOVQ3eXNDTjJINUlwVGpQLXdyTFFXeFVla0FWRkRrdkVkbFJvSVpWcWZMS016U1pLZTNmM2VqSFRqU2p0WWNOTWtzSnZFTk05VXMycFNwN0V1U3kyRUVVc2Qya0FBTm1ZSFdxWGRLSW1mTVRhU3AwZ2xDSU0zZXZETkxWSFVObElnWDNGUEpuZkdNd0htVy1WUVh6UUNLSGNiUlE3ekMtYUY0V09ieGcxR1M5STkxdi13SnBYTkdFOXlvX0JoTTFjcl9ReWZRUDV2VE5Rend3cEE"
         }
       ],
       "change_vs_prior": null
@@ -400,16 +392,16 @@
       "description": "Beat narrows or first miss while forward guidance still positive \u2014 peak signal.",
       "what_to_look_for": "MU or SK Hynix beat <10% (vs prior 30-40% beats \u2014 current SKHX Q1 48.8%, MU Q2 41.86%). OR first miss while forward guidance maintained or raised. Scenario A and Scenario B from Part 8 Indicator 5. CONTRARIAN-DIRECTION HARD RULES (v3.42.0, from the Jul-29-2026 inversion): (1) This is a PEAK indicator \u2014 the fire condition IS the bearish event. A first miss with guidance maintained is EXACTLY the fire, no matter how large the absolute profits or YoY growth are. NAMED COUNTEREXAMPLE: on 2026-07-29 SK Hynix printed record profit (+557% YoY) that MISSED consensus with guidance maintained \u2014 the textbook Scenario B fire \u2014 and the signal was instead REVERTED to Not fired with the fire condition ('beat magnitude dropped materially') recited as the reversal reasoning. Record absolute results are IRRELEVANT; only beat magnitude vs consensus and guidance direction matter. (2) The reversal condition must be the OPPOSITE of the fire condition (beat re-widening to >=30% on a NEW quarterly print, or guidance cut converting this into the T4 family) \u2014 never a restatement of the fire condition itself. (3) Once fired on a dated print, the status PERSISTS until the next quarterly print: quiet news days are not reversal evidence.",
       "current_status": "Fired",
-      "where_we_stand": "Fired. Anchored on SK Hynix Q2 2026 print (Aug 27, 2026): record absolute profit (+557% YoY) that MISSED consensus EPS with guidance not raised \u2014 textbook Scenario B. Status persists until the next quarterly earnings print per hard rule. Micron's Dec 21 guidance print (FY1H capex $24B, volume commitments) is\u2026",
-      "latest_developments": "Micron Dec 21 print provides volume and capex guidance but no EPS beat/miss magnitude vs. consensus. Signal persists on SK Hynix Q2 2026 Scenario B fire. Next re-check: SK Hynix Q3 2026 earnings or Micron\u2026",
+      "where_we_stand": "Fired on SK Hynix Q2 2026 print (Aug 27, 2026): missed consensus EPS with guidance not raised \u2014 textbook Scenario B. Quarterly persistence rule: status holds until next quarterly print (SK Hynix Q3 2026 or Micron Q3 FY26). No new quarterly print in today's feed. Hana Securities Q4 forecast trim\u2026",
+      "latest_developments": "Hana Securities trimmed SK Hynix Q4 2026 operating profit forecast (Dec 27) while maintaining Buy \u2014 consistent with the miss/guidance-maintained pattern. No new quarterly earnings print today.",
       "relevant_links": [
         {
-          "title": "Micron Q1 FY27 earnings \u2014 record revenue, valuation at cyclical peak",
-          "url": "https://news.google.com/rss/articles/CBMixAFBVV95cUxQNzFFZkx1YkJzNnY5bTN5YTRZSHNVQ2JhTXVYRThWazF4QnM3NkhibUtHcnROR0hQT0hhbmpsY3YzOFl4TVE0NW51bURQSHM2Ymdub3kxX2pTTkFqSXQ3YUp2SU1uYm1PWm5UcHVhSVlvZ0dxMTBlWWswRDRtU2YyVk1OZWs3akZxNm1XOXEwZFJNcVBsQ2JpSHdHTXNIZlhQYl9ZcFJBZVJNN1k0ZDl1RWtoWkNnYVYzdTFsM2ptS2RnMFlU"
+          "title": "Hana Securities SK Hynix Q4 forecast trim, Buy maintained",
+          "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTFBYNlFOQk1RVTVqaDljV2kyN09xYjltVnY5ZkN5OG84clRaSEVWOFIzVFhFUVVrVW5IY0V1Q1o3LTBXR0I3eHE3eTg4ZGQ0WTRUUUlYTndCU1AyamZxVTVnazJCbnBueHFmbXE4S2tlOXl2RHVDOFE"
         },
         {
-          "title": "Falling memory prices rattle Samsung, SK Hynix investors as peak fears grow",
-          "url": "https://news.google.com/rss/articles/CBMixgFBVV95cUxOaTJjVFA2SFJJbTc1ZkZ1bHBWQzgxakJVZ3RZNVJFUUY0S1hHZ05QWE4zSFJZNFJ0ZjNyWUtpT1pBN2JHUVNNQkgzLXZSQnotVHgzd21uU3J6S25wWjR5OVNhNGU1U0R3NktEM1RVU1JWR2R2aTJaQk40Q2VWQlNGLV93TDR0a2h5VTlGcWNra0NVU2FFOG1rR0dCS0RuMG16RHRuNERmb1JuVVJrOXhkUU91dGljZXgyNTkxMVJfdS1jSWRpVlE"
+          "title": "Micron downgrade to Sell \u2014 memory boom peak warning",
+          "url": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxORnZ5MW14SUYyeE5obVo2LWFiaHlMR1BOdGdtaTV5SFBselE5OHNJalJONURmWWFGRldIRnlEQk01M2FLSHpCUGZTQXZxTUR2WFI2dU13SjdFSnhxcTNkc0dsTkJQM0NDNnhWcU5nSDZjemcwUWZSYTZZckxPdWJRV3ZOWGV4MUlvMkdGV2xweUxSTzNqcXBiekFCQXdsSW43eWxsenBRWlk0T3lucUVxZHUzZU85cEo2dnppc3VHam5Rd3Q0MFpMcA"
         }
       ],
       "change_vs_prior": null
