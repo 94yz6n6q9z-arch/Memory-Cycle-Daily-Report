@@ -1,0 +1,30 @@
+# Temporary, only on this branch: can GitHub's machines read the pages with the DRAM contract prices?
+# No AI, no email, no secrets. The answer is saved in access_check.txt on this branch.
+name: Source access check (temporary, no AI, no email)
+
+on:
+  push:
+    branches: [claude/source-access-check]
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -q -r requirements.txt
+      - run: python tools/access_check.py
+      - name: Save the answer on this branch
+        run: |
+          git config user.name "memory-cycle-brief-bot"
+          git config user.email "bot@memory-cycle-brief"
+          git add access_check.txt
+          git commit -q -m "Access check: answer"
+          git push -q origin HEAD:claude/source-access-check
