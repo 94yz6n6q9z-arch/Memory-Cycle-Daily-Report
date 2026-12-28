@@ -341,12 +341,12 @@ def written(material):
     parts = re.findall(r"(?m)^- (t\d_\w+) \|.*\| (.+)$", signals)
     news = [int(n) for n in re.findall(r"(?m)^(\d+) \| ", material.split("\nNEWS (")[1].split("ANALYST MOVES")[0])]
     line = lambda text, *numbers: {"text": text, "news": list(numbers)}
+    each = lambda ids, text, *numbers: [{"signal": i, **line(text, *numbers)} for i in ids]
     return {
         "headline": "Memory prices fell a little further.",
         "points": [line("Demand: buyers of memory chips are waiting.", *news[:1]), line("Cycle: the decline goes on.")],
         "next": line("Results come at the end of the month."),
-        "moves": {i: line("The news of the week decided this.", *news[:1])
-                  for i in re.findall(r"(?m)^- (t\d_\w+) \|", changed)},
-        "stands": {i: "It stands where it stood." for i, part in parts if "stand" in part},
-        "lines": {i: line("A story of the week.") for i, part in parts if "line" in part or "card" in part},
+        "moves": each(re.findall(r"(?m)^- (t\d_\w+) \|", changed), "The news of the week decided this.", *news[:1]),
+        "stands": each([i for i, part in parts if "stand" in part], "It stands where it stood."),
+        "lines": each([i for i, part in parts if "line" in part or "card" in part], "A story of the week."),
         "news": [line("Contracts: one more long contract was signed.", n) for n in news[1:2]]}
