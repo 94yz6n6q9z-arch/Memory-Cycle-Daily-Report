@@ -109,8 +109,8 @@ def test_share_sales_and_korean_filings_become_evidence():
 def test_results_against_estimates_are_evidence_once():
     harvest = world.harvest(beats=[Beat("Micron", D("2027-01-05"), 39.93, 38.5), Beat("SK Hynix", D("2026-10-28"), 7.0, 7.5)])
     new, old = stories.from_results(harvest, WEEK.after)
-    assert new.title == "Micron earned $39.93 per share in its last quarter, 3.7% more than the $38.50 analysts expected"
-    assert "6.7% less than the $7.50" in old.title and new.signals == ["t3_eps_miss_guidance"]
+    assert new.title == "Micron earned 39.93 per share in its last quarter, 3.7% more than the 38.50 analysts expected"
+    assert "6.7% less than the 7.50" in old.title and new.signals == ["t3_eps_miss_guidance"]
     assert [s.standing for s in (new, old)] == [False, True] and not new.printable        # a figure, no article
 
 

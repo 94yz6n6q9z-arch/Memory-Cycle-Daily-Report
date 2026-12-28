@@ -74,15 +74,19 @@ EVIDENCE OF THE PERIOD (number | date | source | what it says)
 {items}"""
 
 CHECK = """You are the last check before a private investor is told that a signal on the memory chip cycle has \
-changed. A first reader proposes the change. That reader often goes wrong: it takes an opinion for a fact, adds \
-a figure that no source gives, or reads bad news as good news. Decide from the evidence alone which status is right.
+changed. A first reader has read the evidence and proposes the change. That reader often goes wrong: it takes an \
+opinion for a fact, adds a figure that no source gives, or reads bad news as good news. Decide from <on_file> and \
+<evidence> alone which status is right.
 
 Statuses
-- Fired: a fact in the evidence or on file meets "On when" in full.
+- Fired: a fact meets "On when" in full.
 - Partially fired: a fact meets it in part, for example one of two sides, or a figure just short of the limit.
 - Not fired: nothing meets it, or what fired it has been reversed.
 
 Rules
+- Every item in <evidence> was collected from the source it names. One item is enough if it reports a fact: an \
+event, a figure, the announcement of a company or the forecast of a research firm. A title counts like a text.
+- If items contradict each other, the later one counts.
 - The last status stays unless one item states the fact that changes it. What is only likely, implied or missing \
 changes nothing.
 - If the figure that counts is not given, for example by how much results beat the estimates, the status stays.
@@ -95,28 +99,35 @@ of Samsung are not its memory business.
 
 Answer
 - status: the right one.
-- item: the number of the item that proves a change, 0 if the last status stays.
+- item: the number of the item in <evidence> that proves a change, 0 if the last status stays.
 - quote: the words of that item that prove it, copied letter by letter, 3 to 25 words. Empty if the last status stays.
 - reason: at most 25 words for the investor, in plain English and with dates: what happened, or which fact is still \
-missing. No rule names, not a word about the first reader."""
+missing. No rule names, no item numbers, not a word about statuses or the first reader."""
 
-PROPOSAL = """CHANGE TO CHECK: {name} (id {id}), from "{prior}" to "{proposed}"
-What it is about: {fires}
+PROPOSAL = """<signal>
+{name} (id {id}): {fires}
 On when: {what}
 Numbers: {numbers}
 Both sides needed: {stitching}
 Off when: {ends}
+</signal>
 
-LAST STATUS: {prior}
-
-ON FILE, why it stands there and what would reverse it:
+<on_file>
+Last status: {prior}
 {store}
+</on_file>
 
-WHAT THE FIRST READER SAYS, resting on item {deciding}:
+<evidence>
+number | date | source | what it says
+{items}
+</evidence>
+
+<first_reader>
+Proposes "{proposed}" instead of "{prior}", resting on item {deciding}:
 {reasons}
+</first_reader>
 
-EVIDENCE OF THE PERIOD (number | date | source | what it says)
-{items}"""
+Which status is right, and which item in <evidence> proves it?"""
 
 TEXT, TEXTS = {"type": "string"}, {"type": "array", "items": {"type": "string"}}
 FIELDS = {
