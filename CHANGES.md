@@ -38,11 +38,13 @@ HBM card counts two signs, because nothing ever filled the third.
 (10) TRIALS — an email marked TRIAL goes only to the mailbox it is sent from.
 (11) BROKERS — a Korean broker counts the same under its Korean and its English
 name. The daily brief gives the Korean spelling the lowest weight.
+(12) INSIDER SALES — part 8D of the listing card counts sales at SK Hynix within
+90 days. The daily brief also counts purchases and the sales of Micron's managers.
 - Checked: complete brief run offline with the old and the new code gives the
   same email, saved state and AI questions. The weekly DRAM rule gives the same
   status in all 173 saved runs with data. After a weekly report the daily brief,
   run offline, starts from all 25 statuses of that report.
-- Tests: +495. Failing set identical (41 known ones).
+- Tests: +499. Failing set identical (41 known ones).
 
 # v3.47.2 (2026-12-27) — silent test of leaner news steps
 

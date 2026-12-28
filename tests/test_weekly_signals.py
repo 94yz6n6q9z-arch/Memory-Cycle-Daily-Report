@@ -208,6 +208,23 @@ def test_the_listing_parts_have_no_event_ahead_once_the_shares_trade():
     assert signals.listing_parts(statuses, state, True)[2].fact == "sold 4.5% below the Korean price"
 
 
+def test_insider_sales_are_those_of_sk_hynix_in_the_last_90_days(folder):
+    """The saved list of 26 December: a purchase in July and two sales at Micron made the part partially fired."""
+    old = [{"insider": "Chairman", "role": "SK Group Chairman", "usd_m": 3.41, "date": "2026-07-31"},
+           {"insider": "Micron EVP", "role": "Executive Vice President", "usd_m": 14.01, "date": "2026-12-21"}]
+    state = lambda *sales: {signals.SALES: {"current_status": PARTIAL, "current_state": {
+        "insider_sales_in_window": [*old, *sales], "insider_sales_total_usd_m_in_window": 17.42}}}
+    show = lambda state: signals.listing_parts({"8D": state[signals.SALES]["current_status"]}, state, True)
+    before = state()
+    part, = show(signals.recent_sales(before, D("2027-01-08")))
+    assert (part.status, part.fact) == (NOT_FIRED, "") and before == state()
+    sale = {"insider": "Kim", "role": "CFO of SK hynix", "usd_m": 12, "date": "2026-10-10T00:00:00Z"}
+    part, = show(signals.recent_sales(state(sale), D("2027-01-08")))
+    assert (part.status, part.fact) == (PARTIAL, "$12.0M in 90 days")
+    assert show(signals.recent_sales(state(sale), D("2027-01-09")))[0].status == NOT_FIRED       # 91 days
+    assert signals.recent_sales({}, D("2027-01-08"))[signals.SALES]["current_status"] == "Pre-event"
+
+
 def test_the_length_of_context_is_kept_by_the_week_and_compared_with_a_quarter_ago(folder):
     file = folder / signals.CONTEXT
     entry = lambda day, tokens: {"date": day, "operative_context_tokens": tokens, "band": "C2"}

@@ -17,7 +17,7 @@ from types import SimpleNamespace
 from typing import Any, Optional
 
 from src.analysis import capex_ledger
-from src.analysis.adr_aggregator import aggregate_adr_extractions
+from src.analysis.adr_aggregator import _evaluate_sub_status, aggregate_adr_extractions
 from src.analysis.adr_event_tracking import (PHASE_COMPLETED, PHASE_TRADING, STATUS_PRE_EVENT, compute_adr_snapshot,
                                              cycle_phase_4_late_from_indicators, load_adr_state)
 from src.analysis.capex_ledger import LEDGER_UPDATE_RE, _norm_period
@@ -53,6 +53,7 @@ PARTS = {"7A": "CXMT, DRAM from China", "7B": "Samsung HBM4 and HBM4E", "7C": "M
          "7D": "HBF, flash in place of HBM", "8A": "F-1 filing and its banks", "8B": "Roadshow demand",
          "8C": "Pricing day", "8D": "Insider sales above $10M"}
 DONE, NO_FIGURE = (PHASE_TRADING, PHASE_COMPLETED), "No figure"
+SALES, SALES_DAYS = "sub_8d_insider_sales_in_window", 90
 SAME_CALL = timedelta(days=14)      # sources date one and the same earnings call differently
 CONTEXT = Path("state/context_length_state.json")
 OTHERS = re.compile(r"(.+?): estimated (\S+) AI compute share")      # chips that work without HBM
@@ -359,16 +360,32 @@ def quarter_ago(history: list[dict]) -> Optional[dict]:
 def _listing(statuses: dict[str, str], captive: int, period: Period) -> Found:
     """After all others: a listing at the peak of the cycle counts more, and they say where the cycle is."""
     aggregate_adr_extractions()
+    state = recent_sales(load_adr_state(), period.end)
     late = cycle_phase_4_late_from_indicators(_assessments(statuses), {"position_score": captive})
-    snapshot = compute_adr_snapshot(cycle_phase_4_late=late)
+    snapshot = compute_adr_snapshot(state=state, cycle_phase_4_late=late)
     line = readings.listing(snapshot.lifecycle_phase, snapshot.peak_coincidence_active)
     return Found([Step(period.end, snapshot.composite_status, line[0])], line, details=listing_parts(
-        {s.sub_id: s.status for s in snapshot.subs}, load_adr_state(), snapshot.lifecycle_phase in DONE))
+        {s.sub_id: s.status for s in snapshot.subs}, state, snapshot.lifecycle_phase in DONE))
+
+
+def recent_sales(state: dict, day: date) -> dict:
+    """Part 8D over the last 90 days, as its rule says. The saved list goes back to July and names Micron's managers
+    too, whose sales have a signal of their own. The file itself stays as it is."""
+    part, first = state.get(SALES) or {}, day - timedelta(days=SALES_DAYS)
+    facts = part.get("current_state") or {}
+    kept = [e for e in facts.get("insider_sales_in_window") or []
+            if first.isoformat() <= str(e.get("date"))[:10] <= day.isoformat()
+            and "micron" not in f"{e.get('insider')} {e.get('role')}".lower()]
+    facts = {**facts, "insider_sales_in_window": kept,
+             "insider_sales_total_usd_m_in_window": sum(float(e.get("usd_m") or 0) for e in kept)}
+    status, label = _evaluate_sub_status(SALES, {"current_state": facts}, "")
+    return {**state, SALES: {**part, "current_state": facts, "current_status": status, "status_pill_label": label}}
 
 
 def listing_parts(statuses: dict[str, str], state: dict, done: bool) -> list[Part]:
     """Once the shares trade nothing lies ahead of the event any more. A part without a figure says so."""
-    filing, show, pricing = _known_facts(state, "sub_8a_f1_filing", "sub_8b_roadshow_demand", "sub_8c_pricing_day")
+    filing, show, pricing, sales = _known_facts(
+        state, "sub_8a_f1_filing", "sub_8b_roadshow_demand", "sub_8c_pricing_day", SALES)
     facts, discount = {}, pricing.get("pricing_discount_pct")
     if filing.get("f1_filed"):
         day = re.match(r"20\d\d-\d\d-\d\d", str(filing.get("f1_filing_date")))
@@ -379,6 +396,8 @@ def listing_parts(statuses: dict[str, str], state: dict, done: bool) -> list[Par
     if discount is not None or done:
         facts["8C"] = ("discount to the Korean price not known" if discount is None else
                        f"sold {discount:g}% below the Korean price")
+    if sales.get("insider_sales_total_usd_m_in_window"):
+        facts["8D"] = f"${sales['insider_sales_total_usd_m_in_window']:,.1f}M in {SALES_DAYS} days"
     late = {"8C": NO_FIGURE} if done else {}
     return [Part(key, PARTS[key], late.get(key, NOT_FIRED if done else status) if status == STATUS_PRE_EVENT else status,
                  fact=facts.get(key, "")) for key, status in statuses.items()]

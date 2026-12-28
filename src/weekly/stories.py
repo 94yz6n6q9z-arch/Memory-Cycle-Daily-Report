@@ -45,6 +45,8 @@ ON_PRICES = ["t1_price_cuts_no_demand", "t2_spot_contract_spread", "t3_contract_
 STATE = Path("state")
 MAKERS = {"skhynix": "SK Hynix", "samsung": "Samsung"}
 TICKERS = {name: ticker for ticker, name in COMPANIES.items()}
+SELLS = re.compile(r"\b(?:sells?|selling|sold|sales?|offload\w*|unload\w*)\b", re.I)
+AT_HYNIX = re.compile(r"hynix|\bsk (?:group|square)\b", re.I)
 
 
 @dataclass
@@ -86,7 +88,8 @@ def read_news(harvest: Harvest, meter: Meter) -> list[Story]:
 
     answers = _texts(meter.ask("news", lean.sort_requests(best) + lean.event_requests(chosen)))
     found = {row["index"]: row for row in lean.read_sorted(answers, best, limit=BEST)["relevant_news"]}
-    log_events(lean.read_events(answers, chosen, f"{harvest.now:%Y-%m-%dT%H:%M:%SZ}"), harvest)
+    log_events([e for e in lean.read_events(answers, chosen, f"{harvest.now:%Y-%m-%dT%H:%M:%SZ}")
+                if not _other_insiders(e)], harvest)
 
     out = []
     for n, (item, score) in enumerate(best):
@@ -97,6 +100,13 @@ def read_news(harvest: Harvest, meter: Meter) -> list[Story]:
                          signals=[i for i in row["indicators"] if i in CATALOG] if row else [],
                          printable=row is not None))
     return out
+
+
+def _other_insiders(event: dict) -> bool:
+    """Part 8D counts what insiders of SK Hynix sell. The daily report also counts their purchases and Micron's sales."""
+    title = event.get("evidence") or ""
+    return bool((event.get("adr_signals") or {}).get("insider_sale_event")) and not (
+        SELLS.search(title) and AT_HYNIX.search(title))
 
 
 def price_table(item: NewsItem) -> Story:

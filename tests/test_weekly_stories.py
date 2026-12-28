@@ -48,6 +48,17 @@ def test_events_are_logged_once_with_the_day_of_the_article():
     assert not log.exists()                                 # known from the week before
 
 
+@pytest.mark.parametrize("title, counts", [
+    ("SK hynix executives sell $12 million of shares", True),
+    ("Chairman Chey Tae-won Buys SK Hynix Shares for 4.79 Billion Won", False),
+    ("Insider Selling: Micron Technology EVP Sells $14,014,350.00 in Stock", False)])
+def test_only_sales_at_sk_hynix_count_for_the_listing(title, counts):
+    sale = {"insider_sale_event": {"insider": "A", "role": "CFO", "usd_m": 12.0, "date": "2027-01-04"}}
+    read([item(title, "2027-01-04")], events={title: {"adr_signals": sale}}, scores={title: 8})
+    log = Path("state/extraction_log_2027-01-08.jsonl")
+    assert (log.exists() and "insider_sale_event" in log.read_text(encoding="utf-8")) == counts
+
+
 # ---------------------------------------------------- documents and filings
 
 def document(company="Micron", day="2026-12-22", **more):
