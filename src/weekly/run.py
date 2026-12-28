@@ -77,7 +77,8 @@ def build(period: Period, begun: datetime, meter: Meter, banner: str = "") -> tu
     mobile = dram.fetch_prices(log)
     dram.read_articles(harvest.news, meter)
     found = stories.read_news(harvest, meter)
-    found += [stories.from_document(d, harvest.results) for d in harvest.documents] + stories.from_filings(harvest)
+    found += [stories.from_document(d, harvest.results) for d in harvest.documents]
+    found += stories.from_filings(harvest, before.known)
     table = dram.story(period)
     if table:
         found.append(stories.price_table(table))
@@ -93,7 +94,7 @@ def build(period: Period, begun: datetime, meter: Meter, banner: str = "") -> tu
     except Exception as error:                      # this report does not need it, only a way back to daily
         logger.exception("hand-over to the daily report")
         log.say(f"The files for a way back to the daily report were not updated ({type(error).__name__}).")
-    page.down, page.health, page.sources, page.sample = log.down, log.health, log.sources, banner
+    page.down, page.health, page.sources, page.sample = log.down, log.health, before.dated(log.sources), banner
     page.cost_usd = sum(records.spent_on(period.key)) + meter.total
     page.cost_month = records.spent(begun) + meter.total
     return page, words, kept

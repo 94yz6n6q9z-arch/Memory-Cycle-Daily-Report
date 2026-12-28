@@ -12,10 +12,10 @@ brief. A phase change needs two different trading days in both directions.
 last report. A change is read a second time and needs the item that decides
 it; a step back needs its REVERSAL. Statuses, phase and alarm are final before
 a sentence is written.
-(4) TEXT — the writer only writes, about 350 to 500 words. Code compares every
+(4) TEXT — the writer only writes, about 400 to 650 words. Code compares every
 figure, level and date with the material, has faults corrected once and leaves
 out what still does not fit.
-(5) COST — about 30 cents per report: half-price batches, one meter for all AI
+(5) COST — about 33 cents per report: half-price batches, one meter for all AI
 calls, at most $1 per run and $2 per report. Free sources come first, so waiting
 for prices costs nothing.
 (6) SENDING — state and report are pushed before the email goes out. An
@@ -29,27 +29,41 @@ _ingest_capex_guidance_evidence; broker notes carry listed_date_iso as well.
 The daily workflows skip scheduled starts while REPORT_CADENCE is weekly.
 (9) PAGE — the daily email cut down to what a week needs (src/weekly/look.py,
 layout.py): same order of sections, headings, colours, boxes, tables and signal
-names, but about 1,500 words instead of 11,000, or 8 phone screens instead of 81.
-A story stands in one place. A signal on which the week brought nothing is listed
-with its status alone. The pictures of section 4 come only when something moved.
-On a phone wide tables become blocks. The subject says how many signals changed;
-Tier 3 is counted out of its six signals; the calendar covers five weeks.
+names, but about 2,600 words instead of 11,000, or 14 phone screens instead of 81.
+Every signal has three short texts: what we look for, where we stand, what is new
+this week. A story stands in one place. The sentence on where a signal stands is
+kept from report to report until news on it comes in. On a phone wide tables
+become blocks. The subject says how many signals changed; Tier 3 is counted out
+of its six signals; the calendar covers five weeks.
 (10) LEFT OUT — the bear, base and bull cases with anchor and sanity check: they
 no longer help in phase 5. The US listing, which is done: its card and rules,
-three Google searches and five of the six SEC feeds.
+three Google searches and five of the six SEC feeds. The sixth: see (15).
 (11) PRICES — the last day (1D) stands next to the week (1W). The indices are the
-SOX (^SOX) and the Nasdaq 100 (^NDX).
-(12) CYCLE CHART — the highest close lies on the border between phases 4 and 5.
-The day of the SELL alarm is marked.
+S&P 500 (^GSPC), the Nasdaq 100 (^NDX) and the SOX (^SOX).
+(12) GRAPHS — all of them, every week, as pictures that travel with the email:
+cycle chart, DRAM cycle matrix, DDR5 spot and contract, DHCR matrix, captive-ratio
+spectrum. In the cycle chart the highest close lies on the border between phases
+4 and 5, and the day of the SELL alarm is marked.
 (13) TRIALS — an email marked TRIAL goes only to the mailbox it is sent from.
 (14) BROKERS — a Korean broker counts the same under its Korean and its English
 name. The daily brief gives the Korean spelling the lowest weight. The table of
 section 5b follows the rule of the EPS signal, stock by stock.
+(15) INSIDER SALES — the SEC has refused all six feeds since 8 August (v3.46.1):
+the change for another feed took the contact line out of the requests. Even a
+working feed gives titles only, without seller and amount. The weekly report reads
+the sales of Micron's managers from Finnhub. The daily brief is unchanged.
+(16) SILENT SOURCES — a source that fails is shown with the day since when, and
+one that brought nothing in four reports in a row is named.
+(17) CAPTIVE RATIO — the card shows the score, what it is made of, what would move
+it, and the half-yearly research behind it with the figures before (captive.py).
+AI sales count only quarters that have a yearly figure: $121B. The daily brief
+takes the newest entry even if that figure is missing, so companies drop out of
+its sum: $97B today, $49B from 31 December. It is unchanged.
 - Checked: complete brief run offline with the old and the new code gives the
   same email, saved state and AI questions. The weekly DRAM rule gives the same
   status in all 173 saved runs with data. After a weekly report the daily brief,
   run offline, starts from all 24 statuses the two reports share.
-- Tests: +487. Failing set identical (41 known ones).
+- Tests: +543. Failing set identical (41 known ones).
 
 # v3.47.2 (2026-12-27) — silent test of leaner news steps
 

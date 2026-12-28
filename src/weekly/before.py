@@ -8,21 +8,22 @@ from __future__ import annotations
 
 import json
 import subprocess
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Iterator, Optional
 
 from src.weekly import store
 from src.weekly.ask import ASIDE, ASKED
-from src.weekly.catalog import CAPTIVE, CATALOG
+from src.weekly.catalog import CAPTIVE, CATALOG, INSIDERS
 from src.weekly.collect import keys
 from src.weekly.layout import day_text
-from src.weekly.model import Analyst, Carry, Dram, Report
+from src.weekly.model import Analyst, Carry, Dram, Report, Signal, Source
 from src.weekly.words import Words
 
 DAILY = "state/prior_state.json"
 RECORDS = timedelta(days=6)     # a status from the first days on record may be older than the records
+EMPTY = ("fail", "warn")        # a source that failed, and one that answered without anything new
 
 
 @dataclass
@@ -36,9 +37,17 @@ class Before:
     alarm_since: Optional[date]
     carry: Carry
     dram: Optional[Dram] = None
+    stands: dict[str, str] = field(default_factory=dict)            # the sentence on where a signal stood
     analysts: Optional[list[Analyst]] = None            # moves the last report showed
     known: set[str] = field(default_factory=set)        # stories the reader has seen
     brief: str = ""                                     # what the last report said
+    sources: list[Source] = field(default_factory=list)
+
+    def dated(self, now: list[Source]) -> list[Source]:
+        """The sources of this run. One that is empty again keeps the day on which that began, so that a broken
+        source cannot stay unnoticed for months."""
+        old = {s.name: s.since or self.end for s in self.sources if s.health in EMPTY}
+        return [replace(s, since=old.get(s.name)) if s.health in EMPTY else s for s in now]
 
 
 def last(after: date, folder: Path = store.FOLDER, repo: Path = Path(".")) -> Before:
@@ -53,13 +62,20 @@ def last(after: date, folder: Path = store.FOLDER, repo: Path = Path(".")) -> Be
 
 def from_weekly(report: Report, words: Words, carry: Carry) -> Before:
     told = [words.headline] + [s.text for s in words.points]
+
+    def stood(s: Signal) -> str:
+        """For a week without a new figure or story. An old figure needs its date, the last share sale has one."""
+        if s.reading:
+            return s.reading if s.id == INSIDERS else f"{s.reading} (report of {day_text(report.period.end, weekday=False)})"
+        return words.stands[s.id].text if s.id in words.stands else s.stand
+    stands = {s.id: stood(s) for s in report.signals}
     return Before(
         end=report.period.end,
         statuses={s.id: s.status for s in report.signals}, since={s.id: s.since for s in report.signals},
         phase=report.phase, phase_since=report.phase_since,
         alarm=report.alarm_level, alarm_since=report.alarm_since, carry=carry,
-        dram=report.dram, analysts=report.analysts,
-        known={k for n in report.news for k in keys(n.title, n.url)}, brief=" ".join(told))
+        dram=report.dram, stands={i: text for i, text in stands.items() if text}, analysts=report.analysts,
+        known={k for n in report.news for k in keys(n.title, n.url)}, brief=" ".join(told), sources=report.sources)
 
 
 # ------------------------------------------------------ from the daily report

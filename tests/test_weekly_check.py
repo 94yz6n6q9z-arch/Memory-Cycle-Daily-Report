@@ -102,24 +102,45 @@ def test_length_is_a_reason_to_ask_again_but_not_to_drop(december):
     text = lambda place, more=0: Said("word " * (LIMITS[place] + more))
     of = lambda more: Words(
         headline=text("headline", more).text, points=[text("points", more)], next=text("next", more), news=[text("news", more)],
-        moves={"t4_layoffs": text("moves", more)}, lines={"t4_layoffs": text("lines", more), DRAM: text("cards", more)})
+        moves={"t4_layoffs": text("moves", more)}, stands={"t4_layoffs": text("stands", more)},
+        lines={"t4_layoffs": text("lines", more), DRAM: text("cards", more)})
     long = lambda more: [(p.place, p.what, p.drop) for p in problems(report, of(more), "") if "longer" in p.what]
     assert long(0) == [] and long(1) == [
         ("headline", "longer than 25 words", False), ("next", "longer than 38 words", False),
         ("points", "longer than 35 words", False), ("news", "longer than 26 words", False),
-        ("moves/t4_layoffs", "longer than 44 words", False), ("lines/t4_layoffs", "longer than 21 words", False),
+        ("moves/t4_layoffs", "longer than 44 words", False), ("stands/t4_layoffs", "longer than 26 words", False),
+        ("lines/t4_layoffs", "longer than 21 words", False),
         (f"lines/{DRAM}", "longer than 38 words", False)]
+
+
+def gaps(report, words, part, text):
+    """What is said about missing entries if the first two that are wanted have this text, or none at all."""
+    asked = [s.id for s in report.signals if part in wanted(report, s)][:2]
+    kept = {i: s for i, s in getattr(words, f"{part}s").items() if i not in asked}
+    given = {} if text is None else dict.fromkeys(asked, Said(text))
+    found = problems(report, replace(words, **{f"{part}s": kept | given}), "")
+    names = f"no entry for: {LABEL[asked[0]]}; {LABEL[asked[1]]}"
+    return [(p.place, p.what == names, p.drop) for p in found if p.what.startswith("no entry for")]
 
 
 def test_every_signal_with_news_needs_an_entry(december):
     """An empty text is an answer too: nothing worth saying. No entry at all is a gap."""
-    report, words = december
-    asked = [s.id for s in report.signals if wanted(report, s) == "line"][:2]
-    lines = lambda text: {i: s for i, s in words.lines.items() if i not in asked} | text
-    gaps = lambda text: [p for p in problems(report, replace(words, lines=lines(text)), "") if p.what.startswith("no entry for")]
-    missing, = gaps({})
-    assert missing.what == f"no entry for: {LABEL[asked[0]]}; {LABEL[asked[1]]}" and not missing.drop
-    assert gaps({i: Said("") for i in asked}) == []
+    assert gaps(*december, "line", None) == [("lines", True, False)] and gaps(*december, "line", "") == []
+
+
+def test_where_a_signal_stands_must_be_said(december):
+    """Here an empty text is no answer: the reader would look at an empty place."""
+    assert gaps(*december, "stand", None) == gaps(*december, "stand", "") == [("stands", True, False)]
+    assert gaps(*december, "stand", "It stands where it stood.") == []
+
+
+@pytest.mark.parametrize("text, fits", [
+    ("Buyers still wait.", True), ("Buyers came back this week.", False), ("Nothing moved in the past week.", False),
+    ("Stock covers 2 to 3 weeks.", True), ("The last weekly count was low.", True)])
+def test_a_sentence_that_later_reports_repeat_names_no_week(december, text, fits):
+    wrong = found(december[0], stands={"t4_layoffs": Said(text)}, given="2 3")
+    assert wrong == ([] if fits else ["later reports print this sentence again, so it cannot say “this week”"])
+    assert found(december[0], lines={"t4_layoffs": Said(text)}, given="2 3") == []
 
 
 def test_every_change_needs_a_text(july):

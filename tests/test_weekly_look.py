@@ -14,7 +14,7 @@ from src.weekly.model import FIRED, NOT_FIRED, PARTIAL, Source
 
 SAMPLES = Path(__file__).parent / "weekly_samples"
 DAILY = Path(template.__file__).read_text(encoding="utf-8")
-IMAGES = {name: f"cid:{name}" for name in ("cycle", "matrix", "spectrum")}
+IMAGES = {name: f"cid:{name}" for name in ("cycle", "matrix", "spot", "captive", "spectrum")}
 RULE = re.compile(r"([^{}]+)\{([^{}]*)\}")
 
 
@@ -104,7 +104,7 @@ def test_the_rows_stand_in_the_order_of_the_daily_email(page):
     names = {i.id: layout.escape(i.short_label) for i in INDICATORS}
     third, fourth = page.split("<h2>3. ")[1].split("<h2>4. ")[0], page.split("<h2>4. ")[1].split("<h2>5. ")[0]
     rows = [r for r in re.findall(r"<tr><td><strong>([^<]+)</strong>", third)]
-    assert rows == [names[i] for i in ids if names[i] in rows]
+    assert rows == [names[i] for i in ids if i not in SECTION_4_ONLY_INDICATORS] and len(rows) == 23
     for signal_id in SECTION_4_ONLY_INDICATORS & set(ORDER):
         assert names[signal_id] in fourth and names[signal_id] not in third
 
@@ -130,12 +130,13 @@ def test_figures_and_badges_stay_whole(page):
     whole = next(names for names, body in rules(look.OWN) if "word-break: normal" in body)
     assert whole == ".n, .tg td, .status-badge"
     assert "word-break: break-word" in dict(rules(look.SHARED))["td"] and "(max-width: 760px)" in look.OWN
-    assert page.count("<table class='tg'") == 3
+    assert page.count("<table class='tg'") == 4         # prices, research, estimates, calendar
 
 
 def test_no_table_is_wider_than_a_phone(page):
     """Each table either turns into blocks or has at most seven narrow columns on a phone."""
-    for attributes, body in re.findall(r"<table([^>]*)>(.*?)</table>", page, re.S):
+    assert page.count("<table><tbody><tr><td class='pic'") == 2         # two pairs of pictures: blocks on a phone
+    for attributes, body in re.findall(r"<table( [^>]*)>(.*?)</table>", page, re.S):
         head = re.search(r"<thead><tr>(.*?)</tr>", body, re.S)
         columns = len(re.findall(r"<th(?![^>]*wide)", head[1]))
         assert "class='st'" in attributes or columns <= 7, attributes
@@ -144,15 +145,20 @@ def test_no_table_is_wider_than_a_phone(page):
 def test_large_changes_do_not_touch_on_a_phone(page):
     first = page.split("<h2>1. ")[1].split("<h2>2. ")[0]
     cells = re.findall(r"<td class='n nb'>(.*?)</td>", first)
-    assert len(cells) == 13 * 6
+    assert len(cells) == 14 * 6
     for cell in cells:
         assert re.fullmatch(r"[−+±]\d{1,3}(\.\d{1,2})?%|n/a", re.sub(r"<[^>]+>", "", cell)) and len(cell) < 45, cell
 
 
-def test_a_status_stands_beside_its_signal_on_a_phone(page):
-    """Where the table turns into blocks the column of the badges is hidden, so each name carries its own."""
+def test_each_text_of_a_signal_has_its_name_on_a_phone(page):
+    """Where the table turns into blocks its heads are gone, so each cell names itself."""
     third = page.split("<h2>3. ")[1].split("<h2>4. ")[0]
-    for row in re.findall(r"<tr><td><strong>.*?</tr>", third, re.S):
-        name, status, text = re.findall(r"<td.*?</td>", row, re.S)
-        shown = re.search(r"<span class='ph'>(.*)</span></td>$", name, re.S)[1]
-        assert "class='wide'" in status and shown in status and "status-badge" in shown and re.sub(r"<[^>]+>", "", text).strip()
+    assert set(re.findall(r"<th[^>]*>([^<]+)</th>", third)) == {
+        "Indicator", "What we look for", "Where we stand", "New this week"}
+    rows = re.findall(r"<tr><td><strong>.*?</tr>", third, re.S)
+    for row in rows:
+        name, *texts = re.findall(r"<td.*?</td>", row, re.S)
+        assert name.count("status-badge") == 1
+        assert [re.search(r"<span class='lb'>([^<]+):</span> \S", t)[1] for t in texts] == ["Look for", "Now", "New"], name
+    wide, narrow = look.OWN.split("@media")
+    assert ".lb { display: none; }" in wide and ".lb { display: inline !important;" in narrow and len(rows) == 23

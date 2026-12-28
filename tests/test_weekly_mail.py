@@ -7,28 +7,36 @@ from dataclasses import replace
 import pytest
 
 import weekly_world as world
-from src.weekly import layout, mail
+from src.weekly import charts, layout, mail
 from src.weekly.layout import title
 from weekly_world import WEEK
 
 
+@pytest.fixture(scope="module")
+def week(tmp_path_factory):
+    """The invented week with its pictures, made once."""
+    with pytest.MonkeyPatch.context() as patch:
+        report, words = world.finished(tmp_path_factory.mktemp("week"), patch)
+    return report, words, charts.drawn(report)
+
+
 @pytest.fixture
-def message(tmp_path, monkeypatch):
+def message(week, monkeypatch):
+    report, words, pictures = week
     monkeypatch.setattr(mail, "SMTP_USER", "sender@example.com")
     monkeypatch.setattr(mail, "SMTP_PASSWORD", "x")
     monkeypatch.setattr(mail, "EMAIL_TO", "reader@example.com")
-    report, words = world.finished(tmp_path, monkeypatch)
+    draw = charts.drawn
+    monkeypatch.setattr(charts, "drawn", lambda r: pictures if r is report else draw(r))
     return report, words, mail.message(report, words)
 
 
 def test_the_message_holds_page_charts_and_text(message):
     report, words, mail_ = message
     assert mail_["Subject"] == title(report) and mail_["To"] == "reader@example.com"
-    assert [i["Content-ID"] for i in mail_.get_payload()[1].get_payload()[1:]] == ["<cycle>"]       # nothing else moved
-    moved = replace(report, dram=replace(report.dram, cell_before=(1, 1)), captive=replace(report.captive, before=40))
-    text, related = mail.message(moved, words).get_payload()
+    text, related = mail_.get_payload()
     page, *images = related.get_payload()
-    assert [i["Content-ID"] for i in images] == ["<cycle>", "<matrix>", "<spectrum>"]
+    assert [i["Content-ID"] for i in images] == ["<cycle>", "<matrix>", "<spot>", "<captive>", "<spectrum>"]
     assert all(i.get_content_type() == "image/png" and len(i.get_content()) > 5000 for i in images)
     html = page.get_content()
     assert all(html.count(f"src='cid:{i['Content-ID'][1:-1]}'") == 1 for i in images) and "data:image" not in html
@@ -62,14 +70,16 @@ def test_without_a_figure_for_the_captive_ratio_there_is_no_picture_of_it(messag
     report, words, _ = message
     without = mail.message(replace(report, captive=None), words)
     page, *images = without.get_payload()[1].get_payload()
-    assert [i["Content-ID"] for i in images] == ["<cycle>"] and "cid:spectrum" not in page.get_content()
+    assert [i["Content-ID"] for i in images] == ["<cycle>", "<matrix>", "<spot>"]
+    assert not re.search("cid:(captive|spectrum)", page.get_content())
 
 
 def test_the_plain_text_reads_like_the_page(message):
     _, words, mail_ = message
     text = mail_.get_payload()[0].get_content()
     for part in ("Week ending Friday, January 8, 2027", "Executive summary", f"- {words.points[0].text}",
-                 f"Next: {words.next.text}", "1. Performance overview", "SK Hynix", "4. Deep dive", "7. Data sources"):
+                 f"Next: {words.next.text}", "1. Performance overview", "SK Hynix", "4. Deep dive", "7. Data sources",
+                 "Layoffs / fab idling Not fired since 1 Oct  Look for: Job cuts or idle lines"):
         assert part in text, part
     assert not re.search(r"<(?!\d)", text) and "&amp;" not in text and "\n\n\n" not in text
     assert "color:" not in text and ".exec-summary" not in text
@@ -79,10 +89,10 @@ def test_the_plain_text_names_every_cell_once():
     page = ("<html><head><style>.x { color: red; }</style><title>T</title></head><body><ul><li>One</li><li>Two</li></ul>"
             "<table class='st'><thead><tr><th>Signal</th><th>Status</th></tr></thead><tbody>"
             "<tr><td>DRAM price<span class='ph'>Fired</span></td><td class='wide'>Fired</td>"
-            "<td>High &amp; dry</td></tr></tbody></table>"
+            "<td><span class='lb'>Now:</span> High &amp; dry</td></tr></tbody></table>"
             "<table class='tg'><thead><tr><th>Ticker</th><th>1W</th></tr></thead><tbody>"
             "<tr><td>Micron</td><td>+1%</td></tr></tbody></table></body></html>")
-    assert mail.plain(page) == "- One\n- Two\n\nDRAM price  Fired  High & dry\n\nTicker  1W\nMicron  +1%\n"
+    assert mail.plain(page) == "- One\n- Two\n\nDRAM price  Fired  Now: High & dry\n\nTicker  1W\nMicron  +1%\n"
 
 
 class Server:

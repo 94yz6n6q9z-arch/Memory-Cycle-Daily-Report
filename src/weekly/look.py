@@ -66,9 +66,9 @@ OWN = """
 .ev .g, .ev a { color: inherit; }
 .ev a { text-decoration: underline; }
 .n, .tg td, .status-badge { word-break: normal; overflow-wrap: normal; }
-.cm { line-height: 2; }
-.cm .nb { margin-right: 12px; }
-.cm .status-badge { line-height: 1.5; }
+.lb { display: none; }
+.lf { color: #5F5E5A; }
+.pic { border: none; padding: 0 4px; }
 @media only screen and (max-width: 760px) {
 body { padding: 12px !important; }
 .exec-summary, .exec-brief, .urgent-banner { padding: 12px !important; }
@@ -77,7 +77,8 @@ body { padding: 12px !important; }
 .st tr { border-bottom: 1px solid #e0ddd4; padding: 7px 0; }
 .st td { border: none !important; padding: 2px 10px !important; font-size: 14px !important; }
 .ph { display: block !important; }
-.st .ph { display: inline !important; }
+.lb { display: inline !important; color: #888; font-size: 12px; font-weight: 600; }
+.pic { display: block !important; width: auto !important; padding: 0 0 8px !important; }
 .p, .li, .news-item { font-size: 14px !important; }
 .g { font-size: 12px !important; }
 .tg th, .tg td { padding: 6px 2px !important; font-size: 11px !important; letter-spacing: -0.2px; }

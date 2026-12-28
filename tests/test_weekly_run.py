@@ -60,6 +60,8 @@ def home(tmp_path, monkeypatch):
     monkeypatch.setattr(run.last_report, "last", lambda after: world.before())
     monkeypatch.setattr(run.mail, "send", lambda message: here.send(message))
     monkeypatch.setattr(repo, "PAUSES", ())
+    for name in ("matrix_chart", "spot_chart", "captive_chart", "spectrum_chart"):       # they have tests of their own
+        monkeypatch.setattr(charts, name, lambda report: b"\x89PNG")
     return here
 
 
@@ -182,7 +184,7 @@ def test_a_preview_sends_nothing_and_saves_only_its_cost(home):
     assert run.make(WEEK, world.AI(), trial=True, wish="preview") == "preview"
     assert not home.mails and home.changed() == ["state/weekly/cost.jsonl"]
     page = run.PREVIEW_PAGE.read_text()
-    assert "Preview. Nothing was sent" in page and page.count("data:image/png;base64,") == 1
+    assert "Preview. Nothing was sent" in page and page.count("data:image/png;base64,") == 5
 
 
 def test_a_second_run_stays_away_from_a_running_one(home):

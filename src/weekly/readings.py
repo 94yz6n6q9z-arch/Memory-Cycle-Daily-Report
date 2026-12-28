@@ -1,28 +1,36 @@
-"""One line per computed signal: the figure behind it and the limit it is judged by.
+"""Where a signal stands, in one line, if a figure says it. The limit stands beside it on the page (catalog.py).
 
-The limits come from the rule modules, so a changed rule changes the line as well.
+What is said here about the tape alarm and the phase comes from the rule modules, so a changed rule changes the text.
 """
 from __future__ import annotations
 
 from datetime import date
-from typing import Optional
+from typing import TYPE_CHECKING, Optional
 
 from src.analysis.capex_ledger import company_stance
 from src.analysis.tape_circuit_breaker import DEESC_DD_RECOVERY, DEESC_SESSIONS_ABOVE_MA50
 from src.config import PHASE_5_DETECTION
 from src.data.cycle_matrix import MATRIX
-from src.weekly.catalog import CUTS_ON, LABEL
+from src.weekly.catalog import ESTIMATES, LABEL
 from src.weekly.changes import Step
 from src.weekly.layout import day_text, money, number, signed
 from src.weekly.model import FIRED, PARTIAL, RANK, Dram
 
-PE_LIMIT = {"SK Hynix": 5.0, "Samsung": 6.0, "Micron": 8.0}
-CASH_ON, CASH_OFF = 50.0, 40.0
-BEHIND, SPOT_STEPS = -10.0, {2: 0.0, 3: -5.0, 4: -10.0, 5: -20.0}
-HOLDING_ON = 3          # of the four large cloud companies
-RIVALS_PARTLY, RIVALS_ON = 10.0, 20.0
+if TYPE_CHECKING:
+    from src.weekly.collect import Sale
+
+SPOT_STEPS = {2: 0.0, 3: -5.0, 4: -10.0, 5: -20.0}      # percent below the high where a column of the matrix begins
 NEXT = {FIRED: "Fires fully", PARTIAL: "Fires partly"}
-ESTIMATES = f"“{LABEL['t2_eps_revisions']}”"
+CUTS = f"“{LABEL[ESTIMATES]}”"
+
+
+def last_time(now: str, before: str = "") -> str:
+    """What the same figures were in the last report, if they were others."""
+    return f"Last report: {before}" if before and before != now else ""
+
+
+def each(values: dict[str, float]) -> str:
+    return ", ".join(f"{name} {number(value, 1)}" for name, value in values.items())
 
 
 def dram_price(dram: Dram) -> str:
@@ -38,38 +46,50 @@ def dram_price(dram: Dram) -> str:
     return f"Weekly spot average {fall}, contracts about {signed(dram.growth, 0)} a quarter"
 
 
+def dram_change(dram: Dram) -> str:
+    spot, before = money(dram.spot, "$"), f"Last report: {signed(dram.fall_before)} from the high"
+    text = (f"Spot {signed((dram.spot / dram.spot_before - 1) * 100)} to {spot}" if dram.spot != dram.spot_before
+            else f"Spot unchanged at {spot}")
+    if round(dram.growth) != round(dram.growth_before):
+        before += f", contracts about {signed(dram.growth_before, 0)}"
+    return f"{text}. {before}"
+
+
 def estimates(scores: dict[str, tuple[float, float]], last: Step) -> str:
     """Points of analyst cuts in 30 days. Raises never hide a cut. Half way to Fired, the reason comes first."""
     reason = f"{last.reason}. " if last.status == PARTIAL else ""
-    points = ", ".join(f"{stock} {number(abs(cut), 1)}" for stock, (cut, _) in scores.items())
-    return f"{reason}Analyst cuts in 30 days: {points} points; fires above {number(CUTS_ON)}"
+    return f"{reason}Analyst cuts in 30 days: {each({stock: abs(cut) for stock, (cut, _) in scores.items()})} points"
 
 
 def price_earnings(values: dict[str, float], as_of: Optional[date]) -> str:
     old = f" (figures of {day_text(as_of, weekday=False)})" if as_of else ""
-    return ("P/E on next year's profit: " + ", ".join(
-        f"{stock} {number(value, 1)} (fires below {number(PE_LIMIT[stock])})" for stock, value in values.items()) + old)
+    return f"P/E on next year's profit: {each(values)}{old}"
 
 
 def cash_flow(mean: float) -> str:
     """Mean of the four large cloud companies over two quarters."""
-    return (f"The four large cloud companies spend {number(mean)}% of their operating cash flow; "
-            f"fires above {number(CASH_ON)}%")
+    return f"The four spend {number(mean)}% of their operating cash flow, average of the last two quarters"
 
 
-def strength(gaps: dict[str, tuple[float, float]], status: str, calm_days: int = 0) -> str:
+def gaps(points: dict[str, tuple[float, float]]) -> str:
+    return ", ".join(f"{stock} {signed(five, 1, '')} and {signed(twenty, 1, '')}" for stock, (five, twenty) in points.items())
+
+
+def strength(points: dict[str, tuple[float, float]], status: str, calm_days: int = 0) -> str:
     """Points against the S&P 500 over 5 and 20 days."""
-    text = "Against the S&P 500 over 5 and 20 days: " + ", ".join(
-        f"{stock} {signed(five, 1, '')} and {signed(twenty, 1, '')}" for stock, (five, twenty) in gaps.items())
-    if status == FIRED:
-        return f"{text} points; ends after 5 calm sessions in a row, now {calm_days}"
-    return f"{text} points; fires below {signed(BEHIND, 0, '')} in both"
+    ends = f"; ends after 5 calm sessions in a row, now {calm_days}" if status == FIRED else ""
+    return f"Against the S&P 500 over 5 and 20 days: {gaps(points)} points{ends}"
 
 
 def levelling_off(holding: list[str]) -> str:
     """How many of the four large cloud companies hold or cut their guidance."""
     names = f": {' and '.join(holding) if len(holding) < 3 else ', '.join(holding)}" if holding else ""
-    return f"{len(holding) or 'None'} of 4 cloud companies hold or cut their spending plans{names}; fires at {HOLDING_ON}"
+    return f"{len(holding) or 'None'} of 4 cloud companies hold or cut their spending plans{names}"
+
+
+def share_sale(sale: Sale) -> str:
+    """`sale`: the newest large one at Micron."""
+    return f"Last sale above $1M at Micron: {sale.name}, {sale.price} on {day_text(sale.day, weekday=False)}"
 
 
 def spending_plans(ledger: dict[str, dict]) -> dict[str, str]:
@@ -90,15 +110,10 @@ def spending_plans(ledger: dict[str, dict]) -> dict[str, str]:
     return out
 
 
-def captive_ratio(score: int, before: Optional[int]) -> str:
-    return f"{score} of 100" + ("" if before is None else ", unchanged" if score == before else f", last report {before}")
-
-
 def competitors(parts: dict[str, float]) -> str:
     """Share of SK Hynix's profit that the rivals would cost, in percent."""
-    shares = ", ".join(f"{name} {number(share, 1)}" for name, share in parts.items() if share)
-    return (f"Rivals would cost SK Hynix about {number(sum(parts.values()), 1)}% of its profit"
-            f"{f' ({shares})' if shares else ''}; fires above {number(RIVALS_ON)}%")
+    shares = each({name: share for name, share in parts.items() if share})
+    return f"Rivals would cost SK Hynix about {number(sum(parts.values()), 1)}% of its profit{f' ({shares})' if shares else ''}"
 
 
 # ------------------------------------------------------------ phase and alarm
@@ -144,8 +159,8 @@ def phase_reason(day: dict) -> str:
               f"{below.format(number(rule['drawdown_threshold_a_pct']))}, both for "
               f"{rule['anti_whipsaw_days_a']} days or more."),
         "B": (f"A Tier 4 signal and at least {rule['t2_total_fire_count_threshold']} Tier 2 signals are fully "
-              f"fired, {ESTIMATES} among them, and {below.format(number(rule['drawdown_threshold_b_pct']))}."),
-        "C": (f"{ESTIMATES} is fully fired and {below.format(number(rule['drawdown_threshold_c_pct']))}, "
+              f"fired, {CUTS} among them, and {below.format(number(rule['drawdown_threshold_b_pct']))}."),
+        "C": (f"{CUTS} is fully fired and {below.format(number(rule['drawdown_threshold_c_pct']))}, "
               f"a high that is {rule['stale_high_min_days_c']} days old or more."),
     }[day["met"][0]]
 
@@ -162,6 +177,6 @@ def phase_step(phase: int, tier3_on: int, close: float, high_90: Optional[float]
     age = f" (now {high_age})" if high_age is not None else ""
     return (f"Phase 5 begins when {rule['t3_fire_count_threshold']} Tier 3 signals are fully fired (now {tier3_on}) "
             f"and SK Hynix is {number(rule['drawdown_threshold_a_pct'])}% below its 90-day high{fall}, both for "
-            f"{rule['anti_whipsaw_days_a']} days. Or when {ESTIMATES} is fully fired (now {'yes' if estimates_on else 'no'}), "
+            f"{rule['anti_whipsaw_days_a']} days. Or when {CUTS} is fully fired (now {'yes' if estimates_on else 'no'}), "
             f"with the price {number(rule['drawdown_threshold_c_pct'])}% below that high and the high "
             f"{rule['stale_high_min_days_c']} days old{age}.")

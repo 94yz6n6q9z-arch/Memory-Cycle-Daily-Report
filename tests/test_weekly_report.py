@@ -34,10 +34,11 @@ def test_the_last_day_is_measured_against_the_session_before(made):
         assert rows[name].session == pytest.approx((series.iloc[-1] / series.iloc[-2] - 1) * 100)
 
 
-def test_the_indices_are_the_sox_and_the_nasdaq_100(made):
-    """The shared settings call ^SOX by the name of another index and do not know ^NDX."""
+def test_the_indices_are_those_the_owner_asked_for(made):
+    """In this order. The shared settings call ^SOX by the name of another index and do not know ^NDX."""
     last = made().prices[11:]
-    assert [(p.name, p.ticker, p.currency) for p in last] == [("SOX", "^SOX", ""), ("Nasdaq 100", "^NDX", "")]
+    assert [(p.name, p.ticker, p.currency) for p in last] == [
+        ("S&P 500", "^GSPC", ""), ("Nasdaq 100", "^NDX", ""), ("SOX", "^SOX", "")]
     assert ALL_TICKERS[report.SOX] == "^SOX" and [p.name for p in made().prices[:11]] == [
         report.SHOWN.get(name, name) for name in WIDER_BASKET]
 
@@ -47,7 +48,7 @@ def test_the_table_names_what_is_missing_or_old(made):
     prices.loc[pd.Timestamp("2027-01-08"):, "ASML"] = float("nan")
     page = made(closes=prices.drop(columns=["Nasdaq 100"]))
     rows = {p.name: p for p in page.prices}
-    assert len(rows) == len(report.TABLE) == 13 and rows["Nasdaq 100"].close is None and rows["Nasdaq 100"].note == "no data"
+    assert len(rows) == len(report.TABLE) == 14 and rows["Nasdaq 100"].close is None and rows["Nasdaq 100"].note == "no data"
     said = " ".join(page.health)
     assert "The prices of Nasdaq 100 are missing." in said and "The prices of ASML end on Thu 7 Jan." in said
 
@@ -92,6 +93,24 @@ def test_the_page_says_how_far_the_next_step_is(made):
     page = made()
     assert page.phase_next.startswith("Phase 5 ends when SK Hynix closes at a new 90-day high")
     assert page.alarm_level and "10 closes in a row" in page.alarm_until
+
+
+def test_the_chart_of_spot_and_contract_has_its_days(made):
+    """Up to the last day of the report, and never a price or a forecast from after it."""
+    page = made()
+    days = [day for day, _ in page.dram_days]
+    assert days == sorted(days) and len(days) > 30 and days[-1] == WEEK.end and page.dram_days[-1][1] == page.dram.spot
+    assert page.growths and all(day <= WEEK.end for day, _ in page.growths) and page.growths[-1][1] == page.dram.growth
+
+
+def test_the_next_report_learns_what_the_cloud_companies_spent(tmp_path, monkeypatch):
+    world.enter(tmp_path, monkeypatch)
+    from types import SimpleNamespace as NS
+    last = world.before()
+    last.carry.cash = 102.0
+    out = NS(notes={}, alarm={}, phase={}, captive=NS(score=52))
+    assert report.carry(WEEK, last, world.harvest(), out).cash == pytest.approx(114.75)
+    assert report.carry(WEEK, last, world.harvest(cash={"Meta": 90.0}), out).cash == 102.0      # three are missing
 
 
 def test_the_table_of_estimates_and_the_signal_agree(made):

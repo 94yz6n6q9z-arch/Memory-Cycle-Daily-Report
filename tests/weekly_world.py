@@ -23,7 +23,7 @@ from src.analysis import competitor_aggregator
 from src.analysis.signal_scoring import BrokerAction
 from src.config import HAIKU_MODEL
 from src.data.news import NewsItem
-from src.weekly import dram, report, signals, stories, writer
+from src.weekly import captive, dram, report, signals, stories, writer
 from src.weekly.before import Before
 from src.weekly.catalog import CAPTIVE, CATALOG, TIER
 from src.weekly.collect import PRICES, Harvest, Log
@@ -140,6 +140,37 @@ def daily_state(day, **statuses):
             for i, s in everything.items()]}
 
 
+# ------------------------------------------------------------- captive ratio
+
+# Cells count from 0. The market buys row 4, column 2 of the page.
+RATIO = dict(status=NOT_FIRED, position_score=52, status_reasoning="In the middle.", market_deployed_cell=(3, 1),
+             workload_implied_cell=(2, 1), frontier_kv_gb_per_1m_tokens=4.6, frontier_model_name="Model B",
+             operative_context_tokens=52000, enterprise_ai_run_rate_usd_b=121.0, enterprise_ai_yoy_growth_pct=231.2,
+             substitution_risk_notes=["Cerebras WSE-3: estimated <1% AI compute share"],
+             sanity_signal_hbm_price_trend="falling")
+
+
+def length(day, value, before=None, found=None):
+    """One research of a request length. `found`: a shorter one, held up by the set minimum."""
+    return dict(date=day, value=value, previous_value=before, candidate=found or value,
+                binding_rule="floor" if found else "candidate")
+
+
+# Two kinds of use, researched twice, and an answer that was not accepted.
+LENGTHS = {
+    "typical_context_tokens": {
+        "consumer_chat": {"history": [length("2026-05-25", 10000), length("2026-10-01", 8000, 10000, found=3000)]},
+        "coding_agents": {"history": [length("2026-05-25", 90000), length("2026-10-01", 96000, 90000),
+                                      dict(date="2026-12-01", status="divergent")]}},
+    "volume_shares": {"history": [
+        dict(date="2026-05-25", shares={"consumer_chat": 60, "coding_agents": 40}),
+        dict(date="2026-10-01", shares={"consumer_chat": 50, "coding_agents": 50},
+             previous_shares={"consumer_chat": 60, "coding_agents": 40}), dict(date="2026-11-01")]}}
+MODELS = {"_metadata": {}, "llm_worker_frontier": {"history": [
+    dict(date="2026-05-25", frontier_model="Model A", committed_kv_gb_per_1m=6.6),
+    dict(date="2026-10-01", frontier_model="Model B", committed_kv_gb_per_1m=4.6)]}}
+
+
 # ------------------------------------------------------------------- folder
 
 class Clock(datetime):
@@ -160,8 +191,9 @@ def enter(folder, monkeypatch):
         row_id=1, quarter="Q1_2027", segment="conventional_dram_aggregate", low_pct=30.0, high_pct=40.0,
         central_pct=35.0, source="trendforce_press_release", source_url="https://trendforce.example/1",
         published_date="2026-12-20", supersedes_id="", notes="")])
-    captive = dict(status=NOT_FIRED, position_score=52, status_reasoning="In the middle.", market_deployed_cell=(3, 1))
-    monkeypatch.setattr(signals, "compute_dhcr_snapshot", lambda **_: make_dataclass("Captive", list(captive))(**captive))
+    monkeypatch.setattr(captive.dhcr, "compute_dhcr_snapshot", lambda **_: make_dataclass("Ratio", list(RATIO))(**RATIO))
+    for path, content in ((captive.LENGTHS, LENGTHS), (captive.MODELS, MODELS)):
+        path.write_text(json.dumps(content), encoding="utf-8")
 
 
 def workdays(first, last):
@@ -281,7 +313,8 @@ def finished(folder, monkeypatch, ai=None, last=None, **collected):
 
 def written(material):
     """A plain report without any figure, which passes every check."""
-    changed = material.split("SIGNALS THAT CHANGED")[1].split("ALL SIGNALS")[0]
+    changed, signals = material.split("SIGNALS THAT CHANGED")[1].split("\nPRICES (")[0].split("ALL SIGNALS")
+    parts = re.findall(r"(?m)^- (t\d_\w+) \|.*\| (.+)$", signals)
     news = [int(n) for n in re.findall(r"(?m)^(\d+) \| ", material.split("\nNEWS (")[1].split("ANALYST MOVES")[0])]
     line = lambda text, *numbers: {"text": text, "news": list(numbers)}
     return {
@@ -290,6 +323,6 @@ def written(material):
         "next": line("Results come at the end of the month."),
         "moves": [{"signal": i, **line("The news of the week decided this.", *news[:1])}
                   for i in re.findall(r"(?m)^- (t\d_\w+) \|", changed)],
-        "lines": [{"signal": i, **line("It stands where it stood.")}
-                  for i in re.findall(r"(?m)^- (t\d_\w+) \|.*\| (?:card|line)$", material)],
+        "stands": [{"signal": i, "text": "It stands where it stood."} for i, part in parts if "stand" in part],
+        "lines": [{"signal": i, **line("A story of the week.")} for i, part in parts if "line" in part or "card" in part],
         "news": [line("Contracts: one more long contract was signed.", n) for n in news[1:2]]}

@@ -10,175 +10,225 @@
    "status": "Fired",
    "before": "Fired",
    "since": null,
-   "reading": ""
+   "reading": "",
+   "fresh": "",
+   "stand": ""
   },
   {
    "id": "t1_efficiency_shock",
    "status": "Fired",
    "before": "Fired",
    "since": null,
-   "reading": ""
+   "reading": "",
+   "fresh": "",
+   "stand": ""
   },
   {
    "id": "t1_lead_times",
    "status": "Not fired",
    "before": "Not fired",
    "since": null,
-   "reading": ""
+   "reading": "",
+   "fresh": "",
+   "stand": ""
   },
   {
    "id": "t1_oem_inventory",
    "status": "Fired",
    "before": "Fired",
    "since": null,
-   "reading": ""
+   "reading": "",
+   "fresh": "",
+   "stand": ""
   },
   {
    "id": "t1_price_cuts_no_demand",
    "status": "Fired",
    "before": "Fired",
    "since": null,
-   "reading": ""
+   "reading": "",
+   "fresh": "",
+   "stand": ""
   },
   {
    "id": "t1_spot_decline",
    "status": "Not fired",
    "before": "Not fired",
    "since": null,
-   "reading": "Fires partly when the weekly spot average falls below $45.84, now $50.93 (±0.0% from its 12-week high)"
+   "reading": "Fires partly when the weekly spot average falls below $45.84, now $50.93 (±0.0% from its 12-week high)",
+   "fresh": "Spot +0.3% to $50.97. Last report: ±0.0% from the high, contracts about +51%",
+   "stand": ""
   },
   {
    "id": "t2_capex_parabolic",
    "status": "Fired",
    "before": "Fired",
    "since": null,
-   "reading": ""
+   "reading": "",
+   "fresh": "",
+   "stand": ""
   },
   {
    "id": "t2_eps_revisions",
    "status": "Fired",
    "before": "Not fired",
    "since": "2026-07-29",
-   "reading": "Analyst cuts in 30 days: SK Hynix 33.0, Micron 0.0, Samsung 16.5 points; fires above 15"
+   "reading": "Analyst cuts in 30 days: SK Hynix 33.0, Micron 0.0, Samsung 16.5 points",
+   "fresh": "",
+   "stand": ""
   },
   {
    "id": "t2_hyperscaler_capex_revenue",
    "status": "Fired",
    "before": "Fired",
    "since": null,
-   "reading": "The four large cloud companies spend 90% of their operating cash flow; fires above 50%"
+   "reading": "The four spend 90% of their operating cash flow, average of the last two quarters",
+   "fresh": "Last report: 80%",
+   "stand": ""
   },
   {
    "id": "t2_insider_sales",
    "status": "Fired",
    "before": "Fired",
    "since": null,
-   "reading": ""
+   "reading": "Last sale above $1M at Micron: Sanjay Mehrotra, $37.3M on 24 Jul",
+   "fresh": "",
+   "stand": ""
   },
   {
    "id": "t2_ltas_signed",
    "status": "Fired",
    "before": "Fired",
    "since": null,
-   "reading": ""
+   "reading": "",
+   "fresh": "",
+   "stand": ""
   },
   {
    "id": "t2_pe_compressed",
    "status": "Fired",
    "before": "Fired",
    "since": "2026-07-23",
-   "reading": "P/E on next year's profit: SK Hynix 4.6 (fires below 5), Samsung 4.5 (fires below 6), Micron 5.3 (fires below 8) (figures of 29 Jul)"
+   "reading": "P/E on next year's profit: SK Hynix 4.6, Samsung 4.5, Micron 5.3 (figures of 29 Jul)",
+   "fresh": "Last report: SK Hynix 4.2, Samsung 4.1, Micron 6.2",
+   "stand": ""
   },
   {
    "id": "t2_spot_contract_spread",
    "status": "Fired",
    "before": "Fired",
    "since": null,
-   "reading": ""
+   "reading": "",
+   "fresh": "",
+   "stand": ""
   },
   {
    "id": "t3_capex_plateau",
    "status": "Not fired",
    "before": null,
    "since": null,
-   "reading": "None of 4 cloud companies hold or cut their spending plans; fires at 3"
+   "reading": "None of 4 cloud companies hold or cut their spending plans",
+   "fresh": "",
+   "stand": ""
   },
   {
    "id": "t3_contract_decline",
    "status": "Not fired",
    "before": "Not fired",
    "since": null,
-   "reading": ""
+   "reading": "",
+   "fresh": "",
+   "stand": ""
   },
   {
    "id": "t3_eps_miss_guidance",
    "status": "Fired",
    "before": "Partially fired",
    "since": "2026-07-29",
-   "reading": ""
+   "reading": "",
+   "fresh": "",
+   "stand": ""
   },
   {
    "id": "t3_relative_strength",
    "status": "Fired",
    "before": "Not fired",
    "since": "2026-07-30",
-   "reading": "Against the S&P 500 over 5 and 20 days: SK Hynix −3.4 and −33.0, Micron −11.7 and −15.7 points; ends after 5 calm sessions in a row, now 0"
+   "reading": "Against the S&P 500 over 5 and 20 days: SK Hynix −3.4 and −33.0, Micron −11.7 and −15.7 points; ends after 5 calm sessions in a row, now 0",
+   "fresh": "",
+   "stand": ""
   },
   {
    "id": "t3_supplier_inventory_rebuild",
    "status": "Not fired",
    "before": "Not fired",
    "since": null,
-   "reading": ""
+   "reading": "",
+   "fresh": "",
+   "stand": ""
   },
   {
    "id": "t3_wfe_orders_crack",
    "status": "Not fired",
    "before": "Not fired",
    "since": null,
-   "reading": ""
+   "reading": "",
+   "fresh": "",
+   "stand": ""
   },
   {
    "id": "t4_capex_slashed",
    "status": "Not fired",
    "before": "Not fired",
    "since": null,
-   "reading": ""
+   "reading": "",
+   "fresh": "",
+   "stand": ""
   },
   {
    "id": "t4_guidance_cuts",
    "status": "Not fired",
    "before": "Not fired",
    "since": null,
-   "reading": ""
+   "reading": "",
+   "fresh": "",
+   "stand": ""
   },
   {
    "id": "t4_layoffs",
    "status": "Not fired",
    "before": "Not fired",
    "since": "2026-07-24",
-   "reading": ""
+   "reading": "",
+   "fresh": "",
+   "stand": ""
   },
   {
    "id": "t4_yoy_asp_negative",
    "status": "Not fired",
    "before": "Not fired",
    "since": null,
-   "reading": ""
+   "reading": "",
+   "fresh": "",
+   "stand": ""
   },
   {
    "id": "t1_decode_hbm_captive_ratio",
    "status": "Not fired",
    "before": "Not fired",
    "since": null,
-   "reading": "52 of 100, unchanged"
+   "reading": "52 of 100",
+   "fresh": "",
+   "stand": ""
   },
   {
    "id": "t1_competitor_dynamics",
    "status": "Fired",
    "before": "Fired",
    "since": "2026-07-14",
-   "reading": "Rivals would cost SK Hynix about 20.5% of its profit (CXMT 10.0, Samsung 10.0, Micron 0.5); fires above 20%"
+   "reading": "Rivals would cost SK Hynix about 20.5% of its profit (CXMT 10.0, Samsung 10.0, Micron 0.5)",
+   "fresh": "",
+   "stand": ""
   }
  ],
  "moves": [
@@ -375,18 +425,18 @@
    "ticker": "CBRS"
   },
   {
-   "name": "SOX",
-   "close": null,
+   "name": "S&P 500",
+   "close": 7489.72,
    "currency": "",
-   "day": null,
+   "day": "2026-07-31",
    "session": null,
-   "week": null,
+   "week": 1.0488425494942,
    "month": null,
    "quarter": null,
    "half": null,
    "year": null,
-   "note": "not in this sample",
-   "ticker": "^SOX"
+   "note": "",
+   "ticker": "^GSPC"
   },
   {
    "name": "Nasdaq 100",
@@ -401,6 +451,20 @@
    "year": null,
    "note": "not in this sample",
    "ticker": "^NDX"
+  },
+  {
+   "name": "SOX",
+   "close": null,
+   "currency": "",
+   "day": null,
+   "session": null,
+   "week": null,
+   "month": null,
+   "quarter": null,
+   "half": null,
+   "year": null,
+   "note": "not in this sample",
+   "ticker": "^SOX"
   }
  ],
  "big_days": [
@@ -730,6 +794,470 @@
   ],
   "note": ""
  },
+ "dram_days": [
+  [
+   "2025-07-07",
+   8.0
+  ],
+  [
+   "2025-07-14",
+   8.0
+  ],
+  [
+   "2025-07-21",
+   8.19
+  ],
+  [
+   "2025-07-28",
+   8.42
+  ],
+  [
+   "2025-08-04",
+   8.65
+  ],
+  [
+   "2025-08-11",
+   8.87
+  ],
+  [
+   "2025-08-18",
+   9.24
+  ],
+  [
+   "2025-08-25",
+   9.81
+  ],
+  [
+   "2025-09-01",
+   10.37
+  ],
+  [
+   "2025-09-08",
+   10.94
+  ],
+  [
+   "2025-09-15",
+   11.5
+  ],
+  [
+   "2025-09-22",
+   12.55
+  ],
+  [
+   "2025-09-29",
+   13.6
+  ],
+  [
+   "2025-10-06",
+   14.65
+  ],
+  [
+   "2025-10-13",
+   15.7
+  ],
+  [
+   "2025-10-20",
+   17.45
+  ],
+  [
+   "2025-10-27",
+   19.48
+  ],
+  [
+   "2025-11-03",
+   21.52
+  ],
+  [
+   "2025-11-10",
+   23.55
+  ],
+  [
+   "2025-11-17",
+   25.6
+  ],
+  [
+   "2025-11-24",
+   27.7
+  ],
+  [
+   "2025-12-01",
+   29.8
+  ],
+  [
+   "2025-12-08",
+   31.9
+  ],
+  [
+   "2025-12-15",
+   34.0
+  ],
+  [
+   "2025-12-22",
+   35.58
+  ],
+  [
+   "2025-12-29",
+   37.16
+  ],
+  [
+   "2026-01-05",
+   38.74
+  ],
+  [
+   "2026-01-12",
+   40.32
+  ],
+  [
+   "2026-01-19",
+   41.76
+  ],
+  [
+   "2026-01-26",
+   43.1
+  ],
+  [
+   "2026-02-02",
+   44.43
+  ],
+  [
+   "2026-02-09",
+   44.57
+  ],
+  [
+   "2026-02-16",
+   43.8
+  ],
+  [
+   "2026-02-23",
+   43.04
+  ],
+  [
+   "2026-03-02",
+   41.98
+  ],
+  [
+   "2026-03-09",
+   40.17
+  ],
+  [
+   "2026-03-12",
+   39.4
+  ],
+  [
+   "2026-03-16",
+   39.0
+  ],
+  [
+   "2026-03-23",
+   38.3
+  ],
+  [
+   "2026-03-30",
+   37.6
+  ],
+  [
+   "2026-04-02",
+   36.83
+  ],
+  [
+   "2026-04-06",
+   36.92
+  ],
+  [
+   "2026-04-08",
+   37.0
+  ],
+  [
+   "2026-04-09",
+   36.99
+  ],
+  [
+   "2026-04-10",
+   37.03
+  ],
+  [
+   "2026-04-13",
+   37.08
+  ],
+  [
+   "2026-04-14",
+   37.1
+  ],
+  [
+   "2026-04-20",
+   38.5
+  ],
+  [
+   "2026-04-24",
+   38.67
+  ],
+  [
+   "2026-04-27",
+   38.5
+  ],
+  [
+   "2026-04-28",
+   38.67
+  ],
+  [
+   "2026-04-30",
+   38.87
+  ],
+  [
+   "2026-05-04",
+   38.81
+  ],
+  [
+   "2026-05-05",
+   38.83
+  ],
+  [
+   "2026-05-06",
+   38.83
+  ],
+  [
+   "2026-05-08",
+   39.0
+  ],
+  [
+   "2026-05-11",
+   39.83
+  ],
+  [
+   "2026-05-12",
+   40.27
+  ],
+  [
+   "2026-05-13",
+   40.37
+  ],
+  [
+   "2026-05-14",
+   40.37
+  ],
+  [
+   "2026-05-15",
+   41.17
+  ],
+  [
+   "2026-05-18",
+   41.12
+  ],
+  [
+   "2026-05-19",
+   41.1
+  ],
+  [
+   "2026-05-25",
+   41.667
+  ],
+  [
+   "2026-05-26",
+   41.667
+  ],
+  [
+   "2026-05-27",
+   41.667
+  ],
+  [
+   "2026-05-28",
+   41.833
+  ],
+  [
+   "2026-05-29",
+   41.9
+  ],
+  [
+   "2026-06-01",
+   42.267
+  ],
+  [
+   "2026-06-02",
+   42.567
+  ],
+  [
+   "2026-06-03",
+   42.833
+  ],
+  [
+   "2026-06-04",
+   43.233
+  ],
+  [
+   "2026-06-05",
+   43.4
+  ],
+  [
+   "2026-06-08",
+   43.567
+  ],
+  [
+   "2026-06-09",
+   44.0
+  ],
+  [
+   "2026-06-10",
+   44.5
+  ],
+  [
+   "2026-06-11",
+   44.667
+  ],
+  [
+   "2026-06-12",
+   44.833
+  ],
+  [
+   "2026-06-16",
+   45.233
+  ],
+  [
+   "2026-06-17",
+   45.4
+  ],
+  [
+   "2026-06-18",
+   46.0
+  ],
+  [
+   "2026-06-22",
+   46.167
+  ],
+  [
+   "2026-06-23",
+   46.5
+  ],
+  [
+   "2026-06-24",
+   46.667
+  ],
+  [
+   "2026-06-25",
+   46.733
+  ],
+  [
+   "2026-06-26",
+   46.733
+  ],
+  [
+   "2026-06-29",
+   46.733
+  ],
+  [
+   "2026-06-30",
+   46.833
+  ],
+  [
+   "2026-07-01",
+   46.833
+  ],
+  [
+   "2026-07-02",
+   46.667
+  ],
+  [
+   "2026-07-03",
+   46.667
+  ],
+  [
+   "2026-07-06",
+   47.0
+  ],
+  [
+   "2026-07-07",
+   47.067
+  ],
+  [
+   "2026-07-08",
+   47.067
+  ],
+  [
+   "2026-07-09",
+   47.767
+  ],
+  [
+   "2026-07-10",
+   47.8
+  ],
+  [
+   "2026-07-13",
+   48.333
+  ],
+  [
+   "2026-07-14",
+   48.5
+  ],
+  [
+   "2026-07-15",
+   48.567
+  ],
+  [
+   "2026-07-16",
+   49.333
+  ],
+  [
+   "2026-07-17",
+   49.667
+  ],
+  [
+   "2026-07-20",
+   49.767
+  ],
+  [
+   "2026-07-21",
+   50.0
+  ],
+  [
+   "2026-07-22",
+   50.333
+  ],
+  [
+   "2026-07-23",
+   50.5
+  ],
+  [
+   "2026-07-24",
+   50.833
+  ],
+  [
+   "2026-07-27",
+   50.833
+  ],
+  [
+   "2026-07-28",
+   50.933
+  ],
+  [
+   "2026-07-29",
+   50.933
+  ],
+  [
+   "2026-07-30",
+   50.967
+  ],
+  [
+   "2026-07-31",
+   50.967
+  ]
+ ],
+ "growths": [
+  [
+   "2026-01-05",
+   57.5
+  ],
+  [
+   "2026-02-02",
+   92.5
+  ],
+  [
+   "2026-03-31",
+   60.5
+  ],
+  [
+   "2026-07-31",
+   50.5
+  ]
+ ],
  "news": [
   {
    "number": 1,
@@ -935,6 +1463,17 @@
     "t1_competitor_dynamics"
    ],
    "why": "Samsung expects its HBM4 sales to more than triple in the third quarter"
+  },
+  {
+   "number": 19,
+   "title": "Micron CEO cashes out $37 million: is this a red flag for MU investors?",
+   "source": "Invezz",
+   "url": "https://invezz.com/news/2026/07/29/micron-ceo-cashes-out-37-million-is-this-a-red-flag-for-mu-investors/",
+   "day": "2026-07-29",
+   "signals": [
+    "t2_insider_sales"
+   ],
+   "why": "Sanjay Mehrotra sold 40,000 shares for $37.3 million on 24 July, under a plan of 30 January"
   }
  ],
  "analysts": [
@@ -1983,7 +2522,87 @@
   "cell": [
    4,
    2
-  ]
+  ],
+  "needed": [
+   3,
+   2
+  ],
+  "memory": 6.6,
+  "model": "DeepSeek V4-Pro",
+  "context": 47690,
+  "sales": 121.0,
+  "growth": 231.19,
+  "quarter": "2026-Q1",
+  "others": [
+   [
+    "Cerebras WSE-3",
+    "<1%"
+   ],
+   [
+    "Groq LPU v2",
+    "<1%"
+   ],
+   [
+    "Etched Sohu",
+    "<0.5%"
+   ]
+  ],
+  "trend": "rising",
+  "ahead": "Requests of 200K tokens on average would lift the score to 65; a model that needs less than 4 GB would take it to 40",
+  "research": {
+   "day": "2026-05-25",
+   "next": "2026-10-01",
+   "uses": [
+    {
+     "name": "Consumer chat",
+     "share": 32,
+     "share_before": 27,
+     "length": 11000,
+     "length_before": 8500,
+     "found": null
+    },
+    {
+     "name": "Coding agents",
+     "share": 8,
+     "share_before": 20,
+     "length": 100000,
+     "length_before": 100000,
+     "found": 60000
+    },
+    {
+     "name": "Company agents",
+     "share": 51,
+     "share_before": 27,
+     "length": 65000,
+     "length_before": 65000,
+     "found": 32000
+    },
+    {
+     "name": "Developers (API)",
+     "share": 7,
+     "share_before": 16,
+     "length": 40000,
+     "length_before": 40000,
+     "found": 10167
+    },
+    {
+     "name": "Other",
+     "share": 2,
+     "share_before": 10,
+     "length": 11000,
+     "length_before": 8500,
+     "found": null
+    }
+   ],
+   "average": 47690,
+   "average_before": 47095,
+   "average_found": 25571,
+   "score_found": 42,
+   "memory": 6.6,
+   "memory_before": 6.6,
+   "model": "DeepSeek V4-Pro",
+   "model_before": "DeepSeek V4-Pro"
+  }
  },
  "sources": []
 },
@@ -2041,10 +2660,78 @@
    ]
   }
  },
+ "stands": {
+  "t1_lead_times": {
+   "text": "HBM is sold out, and no maker reports LPDDR5X deliveries in less than 26 weeks.",
+   "news": []
+  },
+  "t1_price_cuts_no_demand": {
+   "text": "TrendForce reported on 28 April that cheaper DDR5 brought no buyers back. We have seen no report of their return.",
+   "news": []
+  },
+  "t1_oem_inventory": {
+   "text": "Device makers held about 10 weeks of memory, suppliers 2 to 3 (TrendForce, September 2025).",
+   "news": []
+  },
+  "t1_efficiency_shock": {
+   "text": "Google's method TurboQuant of 24 March cuts the working memory of an AI request to one sixth.",
+   "news": []
+  },
+  "t1_demand_destruction": {
+   "text": "IDC expects up to 11.3% fewer PCs in 2026, Counterpoint 2% fewer phones.",
+   "news": []
+  },
+  "t2_capex_parabolic": {
+   "text": "Amazon and Alphabet will spend more in 2027 than in 2026. Meta gives no figure for 2027 yet.",
+   "news": []
+  },
+  "t2_ltas_signed": {
+   "text": "SK Hynix has long contracts with about ten customers, Samsung with the five largest data center operators.",
+   "news": []
+  },
+  "t2_spot_contract_spread": {
+   "text": "DDR4 has sold below its contract price since 1 April. DDR5 is still above it.",
+   "news": []
+  },
+  "t3_contract_decline": {
+   "text": "Contract prices still rise: SK Hynix sold its DRAM for 30% more than the quarter before.",
+   "news": []
+  },
+  "t3_supplier_inventory_rebuild": {
+   "text": "Suppliers held only 2 to 3 weeks of stock (TrendForce, September 2025).",
+   "news": []
+  },
+  "t3_wfe_orders_crack": {
+   "text": "Neither ASML nor Applied Materials has reported falling orders.",
+   "news": []
+  },
+  "t3_eps_miss_guidance": {
+   "text": "SK Hynix missed estimates on 29 July. That counts until a quarter beats them by 30% or more.",
+   "news": []
+  },
+  "t4_yoy_asp_negative": {
+   "text": "Prices are far above last year's: SK Hynix's revenue grew 257% in the second quarter.",
+   "news": []
+  },
+  "t4_guidance_cuts": {
+   "text": "SK Hynix and Samsung kept a positive outlook with their second-quarter results.",
+   "news": []
+  },
+  "t4_capex_slashed": {
+   "text": "No maker cuts spending; Samsung starts a second fab in Taylor, Texas, this year.",
+   "news": []
+  },
+  "t4_layoffs": {
+   "text": "No maker has announced job cuts or idle lines in memory.",
+   "news": []
+  }
+ },
  "lines": {
   "t1_lead_times": {
-   "text": "HBM is sold out, and no maker reports shorter lead times for LPDDR5X.",
-   "news": []
+   "text": "Samsung expects the shortage to get worse in 2027.",
+   "news": [
+    7
+   ]
   },
   "t1_efficiency_shock": {
    "text": "OpenAI cut its cheapest model's price by 80%, thanks to software that needs less computing.",
@@ -2053,7 +2740,13 @@
    ]
   },
   "t1_demand_destruction": {
-   "text": "IDC expects PC sales to fall by up to 11.3% in 2026, Counterpoint phones by 2%.",
+   "text": "Apple's CEO compared the rise of memory prices to a hundred-year flood.",
+   "news": [
+    17
+   ]
+  },
+  "t2_eps_revisions": {
+   "text": "",
    "news": []
   },
   "t2_capex_parabolic": {
@@ -2062,45 +2755,61 @@
     12
    ]
   },
+  "t2_hyperscaler_capex_revenue": {
+   "text": "Meta was left with $784 million of free cash flow, 91% less than a year ago.",
+   "news": [
+    11
+   ]
+  },
   "t2_ltas_signed": {
-   "text": "SK Hynix has about ten customers with long contracts, Samsung the five largest data centers.",
-   "news": []
+   "text": "Samsung's new contracts run at least five years, with upfront payments and floor prices.",
+   "news": [
+    7
+   ]
   },
   "t2_insider_sales": {
-   "text": "Micron's CEO sold in March 2026; SK Group's chairman bought SK Hynix shares on 30 July.",
+   "text": "Micron's CEO sold this block; SK Group's chairman bought SK Hynix shares for 4.8 billion won.",
    "news": [
+    19,
     14
    ]
   },
-  "t2_spot_contract_spread": {
-   "text": "DDR4 has sold below its contract price since April; DDR5 spot is still above contract.",
+  "t3_relative_strength": {
+   "text": "",
    "news": []
+  },
+  "t3_capex_plateau": {
+   "text": "Amazon raised its plan. Microsoft's fell, but only because long leases are counted differently.",
+   "news": [
+    9,
+    10
+   ]
   },
   "t3_contract_decline": {
-   "text": "Contract prices still rise: SK Hynix sold its DRAM for 30% more than the quarter before.",
-   "news": []
-  },
-  "t3_wfe_orders_crack": {
-   "text": "Neither ASML nor Applied Materials has reported falling orders.",
-   "news": []
-  },
-  "t3_eps_miss_guidance": {
-   "text": "Stays on at least until the next quarterly results.",
-   "news": []
-  },
-  "t4_guidance_cuts": {
-   "text": "SK Hynix and Samsung kept a positive outlook with their results.",
-   "news": []
-  },
-  "t4_capex_slashed": {
-   "text": "No maker cuts spending; Samsung starts a second fab in Taylor, Texas, this year.",
-   "news": []
-  },
-  "t1_spot_decline": {
    "text": "TrendForce expects DRAM to stay short in 2027, while NAND supply eases.",
    "news": [
     16
    ]
+  },
+  "t3_wfe_orders_crack": {
+   "text": "ASML fell 5.8% on Monday, after a report that China builds lithography machines in series.",
+   "news": [
+    2
+   ]
+  },
+  "t3_eps_miss_guidance": {
+   "text": "",
+   "news": []
+  },
+  "t4_guidance_cuts": {
+   "text": "Samsung earned a record 89.5 trillion won in the second quarter.",
+   "news": [
+    8
+   ]
+  },
+  "t1_spot_decline": {
+   "text": "",
+   "news": []
   },
   "t1_decode_hbm_captive_ratio": {
    "text": "",
@@ -2113,26 +2822,7 @@
    ]
   }
  },
- "news": [
-  {
-   "text": "Microsoft: its plan for 2026 fell from $190 billion to $175 billion, but only because long leases are counted differently.",
-   "news": [
-    10
-   ]
-  },
-  {
-   "text": "Samsung: operating profit of 89.5 trillion won, a record.",
-   "news": [
-    8
-   ]
-  },
-  {
-   "text": "Apple: its CEO compared the rise of memory prices to a hundred-year flood.",
-   "news": [
-    17
-   ]
-  }
- ]
+ "news": []
 },
 "carry": {
  "collected_at": "2026-07-31T00:00:00+00:00",
@@ -2148,5 +2838,6 @@
  "notes": {},
  "pe": {},
  "pe_day": null,
+ "cash": null,
  "captive": null
 }}

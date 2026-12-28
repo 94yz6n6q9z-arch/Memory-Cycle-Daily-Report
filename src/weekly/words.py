@@ -20,14 +20,15 @@ class Words:
     points: list[Said]                                      # what the reader must know, the most important first
     next: Said = field(default_factory=lambda: Said(""))    # which coming event could move what
     moves: dict[str, Said] = field(default_factory=dict)    # by signal id: why a status changed
-    lines: dict[str, Said] = field(default_factory=dict)    # by signal id: where it stands
+    stands: dict[str, Said] = field(default_factory=dict)   # by signal id: where it stands
+    lines: dict[str, Said] = field(default_factory=dict)    # by signal id: what the week brought
     news: list[Said] = field(default_factory=list)          # other stories of the week
 
     def sentences(self) -> list[tuple[str, Said]]:
         """Every text with the place it stands in, for the check."""
         out = [("headline", Said(self.headline)), ("next", self.next)]
         out += [(place, s) for place in ("points", "news") for s in getattr(self, place)]
-        out += [(f"{place}/{i}", s) for place in ("moves", "lines") for i, s in getattr(self, place).items()]
+        out += [(f"{place}/{i}", s) for place in ("moves", "stands", "lines") for i, s in getattr(self, place).items()]
         return [(place, s) for place, s in out if s.text]
 
     def told_once(self, points: int, news: int) -> Words:

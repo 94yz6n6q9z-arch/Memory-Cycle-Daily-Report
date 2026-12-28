@@ -5,14 +5,16 @@ from datetime import timedelta
 import pytest
 
 import weekly_world as world
-from src.analysis import capex_ledger
+from src.analysis import capex_ledger, dhcr
 from src.state import IndicatorEvidence, load_indicator_evidence_store, save_indicator_evidence_store
 from src.weekly import signals, stories
-from src.weekly.collect import Log
+from src.weekly.catalog import INSIDERS
+from src.weekly.collect import Log, Sale
 from src.weekly.cost import Meter
 from src.weekly.model import FIRED, NOT_FIRED, PARTIAL
 from weekly_world import D, NEWS, WEEK, action, closes, path
 
+REAL_RATIO = dhcr.compute_dhcr_snapshot         # before the invented week replaces it
 
 @pytest.fixture(autouse=True)
 def folder(tmp_path, monkeypatch):
@@ -77,7 +79,7 @@ def test_the_store_says_what_the_report_says(folder):
     assert {i: e.current_status for i, e in store.items()} == {s.id: s.status for s in out.signals}
     entry = store["t1_oem_inventory"].evidence_log[-1]
     assert entry.value == "Fired → Partially fired: Suppliers now hold six weeks of stock."
-    assert entry.date == "2027-01-06" and entry.reversal_condition.startswith("Suppliers under 3 weeks")
+    assert entry.date == "2027-01-06" and entry.reversal_condition.startswith("Hidden stock at device makers")
     assert out.moves[0].reversal == "Suppliers now hold six weeks of stock."
 
 
@@ -112,11 +114,44 @@ def test_missing_values_never_switch_a_signal(folder):
     before.carry.pe, before.carry.pe_day = {"SK Hynix": 2.2, "Micron": 3.7, "Samsung": 2.4}, WEEK.after
     out = judge(before=before, log=log, pe={"Micron": 9.5}, cash={"Microsoft": 10.0}, actions=[])
     assert out.moves == []
-    assert "SK Hynix 2.2 (fires below 5), Micron 9.5 (" in status(out, "t2_pe_compressed").reading
-    assert "figures of 1 Jan" in status(out, "t2_pe_compressed").reading
+    assert status(out, "t2_pe_compressed").reading == (
+        "P/E on next year's profit: SK Hynix 2.2, Micron 9.5, Samsung 2.4 (figures of 1 Jan)")
+    assert status(out, "t2_pe_compressed").fresh == "Last report: SK Hynix 2.2, Micron 3.7, Samsung 2.4"
     assert status(out, "t2_hyperscaler_capex_revenue").reading == ""
     assert log.down == ["cash flow of the cloud companies"]
     assert judge(before=before, pe={}).moves == []
+
+
+def test_each_figure_comes_with_that_of_the_last_report():
+    before = world.before()
+    before.carry.pe, before.carry.cash, before.carry.captive = {"SK Hynix": 2.5, "Micron": 4.1, "Samsung": 2.4}, 102.2, 48
+    out = judge(before=before)
+    fresh = lambda signal_id, last=out: status(last, signal_id).fresh
+    assert fresh("t2_pe_compressed") == "Last report: SK Hynix 2.5, Micron 4.1, Samsung 2.4"
+    assert fresh("t2_hyperscaler_capex_revenue") == "Last report: 102%" and "115%" in status(out, "t2_hyperscaler_capex_revenue").reading
+    assert fresh("t1_decode_hbm_captive_ratio") == "Last report: 48 of 100"
+    assert fresh("t1_spot_decline").startswith("Spot unchanged at $50.00. Last report: ")
+    assert fresh("t3_relative_strength").startswith("Last report: SK Hynix ")
+    before.carry.pe, before.carry.cash = {"SK Hynix": 2.3, "Micron": 3.8, "Samsung": 2.4}, 114.75      # the same as now
+    again = judge(before=before)
+    assert fresh("t2_pe_compressed", again) == "" == fresh("t2_hyperscaler_capex_revenue", again)
+
+
+def test_the_sentence_of_the_last_report_stays_until_the_status_changes():
+    stands = {"t4_layoffs": "No job cuts.", "t4_capex_slashed": "Micron paused one plant."}
+    ai = world.AI(topics={"supply contract": ["t4_capex_slashed"]}, opinions={"t4_capex_slashed": {
+        "fired_status": FIRED, "deciding": 1, "evidence_for_change_vs_yesterday": "Micron stops a second plant."}})
+    out = judge(ai, before=world.before(stands=stands))
+    assert status(out, "t4_layoffs").stand == "No job cuts." and status(out, "t4_capex_slashed").stand == ""
+
+
+def test_the_newest_share_sale_says_where_that_signal_stands():
+    sales = [Sale("Scott Deboer", D("2026-10-16"), D("2026-10-20"), 28_545, 25_690_500.0),
+             Sale("Ann Older", D("2026-08-18"), D("2026-08-20"), 15_000, 14e6)]
+    assert status(judge(sales=sales), INSIDERS).reading == "Last sale above $1M at Micron: Scott Deboer, $25.7M on 16 Oct"
+    last = world.before(stands={INSIDERS: "Last sale above $1M at Micron: Ann Older, $14.0M on 18 Aug"})
+    unknown = status(judge(before=last), INSIDERS)              # nothing read this week: the last known one stands
+    assert unknown.reading == "" and unknown.stand.endswith("on 18 Aug")
 
 
 # ------------------------------------------------ cloud spending levelling off
@@ -185,12 +220,12 @@ def test_the_writer_learns_what_each_rival_does():
 
 
 def test_the_real_captive_ratio_takes_these_arguments(monkeypatch):
-    from src.analysis.dhcr import compute_dhcr_snapshot
-    monkeypatch.setattr(signals, "compute_dhcr_snapshot", compute_dhcr_snapshot)
-    found, captive = signals._captive_ratio("falling", 50, WEEK)
-    assert 0 <= captive.score <= 100 and found.steps[0].status in (FIRED, PARTIAL, NOT_FIRED)
-    assert found.line == f"{captive.score} of 100, last report 50" and captive.before == 50
-    assert all(1 <= n <= 5 for n in captive.cell) and found.note.stand
+    monkeypatch.setattr(dhcr, "compute_dhcr_snapshot", REAL_RATIO)
+    found, ratio = signals._captive_ratio("falling", 50, WEEK)
+    assert 0 <= ratio.score <= 100 and found.steps[0].status in (FIRED, PARTIAL, NOT_FIRED) and found.note.stand
+    assert found.line == f"{ratio.score} of 100" and ratio.before == 50 and found.fresh == "Last report: 50 of 100"
+    assert all(1 <= n <= 5 for n in (*ratio.cell, *ratio.needed)) and ratio.cell[0] >= ratio.needed[0]
+    assert ratio.memory > 0 and ratio.model and ratio.context > 0 and ratio.sales > 0 and ratio.quarter and ratio.ahead
 
 
 def test_the_alarm_and_the_phase_are_replayed_from_the_last_session():

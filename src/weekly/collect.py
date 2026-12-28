@@ -19,9 +19,8 @@ import pandas as pd
 
 from src.analysis import digester, signal_scoring, tape_circuit_breaker
 from src.config import (
-    ALL_TICKERS, CORE_TICKERS, EDGAR_FEEDS, EXPECTED_EMPTY_EDGAR_FEEDS, FMP_API_KEY,
-    GOOGLE_NEWS_QUERIES, HYPERSCALERS, IR_SOURCES, MOTLEY_FOOL_TICKERS, RSS_FEEDS,
-    WATCH_GOOGLE_QUERIES, YAHOO_TRANSCRIPT_TICKERS,
+    ALL_TICKERS, CORE_TICKERS, FMP_API_KEY, GOOGLE_NEWS_QUERIES, HYPERSCALERS, INDICATORS,
+    IR_SOURCES, MOTLEY_FOOL_TICKERS, RSS_FEEDS, WATCH_GOOGLE_QUERIES, YAHOO_TRANSCRIPT_TICKERS,
 )
 from src.data import (
     dart, estimates, finnhub, korean_brokers, lab_blog_scrapers, naver_finance, news, prices,
@@ -29,9 +28,10 @@ from src.data import (
 )
 from src.data.news import NewsItem
 from src.diagnostics import DiagnosticsCollector, status_from_retry_meta
-from src.state import DIGESTS_DIR
+from src.state import DIGESTS_DIR, Criticality, fetch_with_retry
 from src.weekly.calendar import AHEAD, COMPANIES
-from src.weekly.layout import day_text
+from src.weekly.catalog import INSIDERS
+from src.weekly.layout import SALES, day_text
 from src.weekly.model import Source
 from src.weekly.period import CLOSED, Period
 from src.weekly.replay import BENCHMARK, MAIN, tidy, up_to
@@ -45,12 +45,12 @@ SHORT = {"Samsung Electronics": "Samsung"}
 CALL_DAYS = 14                          # a transcript can appear this long after the results
 BROKER_NOTES = 15
 SAME_DOCUMENT = timedelta(days=75)      # the same address again within these days is a repetition
-PRICES = {**ALL_TICKERS, "Nasdaq 100": "^NDX"}          # the daily report does not follow the second index
-# Three searches and five of the six SEC feeds of the daily report only follow the share listing in New York.
-# It is over. What remains of the feeds are the share sales of Micron's managers.
+PRICES = {**ALL_TICKERS, "Nasdaq 100": "^NDX"}          # the daily report does not follow this index
+# Three searches of the daily report only follow the share listing in New York. It is over.
 LISTING = {"SK Hynix F-1 SEC filing", "SK Hynix ADR roadshow", "SK Hynix US listing pricing"}
 SEARCHES = [query for query in GOOGLE_NEWS_QUERIES if query not in LISTING]
-FILINGS = {name: address for name, address in EDGAR_FEEDS.items() if "Form 4" in name}
+SALES_DAYS = 180                        # share sales are read for this time, so the page can name the last one
+LARGE_SALE = next(i for i in INDICATORS if i.id == INSIDERS).trigger_numeric["form4_value_usd"]["trigger_above"]
 PATIENCE = timedelta(hours=14)          # a report waits this long for prices and searches
 
 
@@ -100,6 +100,20 @@ def _safe(text: Optional[str]) -> str:
 
 
 @dataclass
+class Sale:
+    """What one manager of Micron sold on one day."""
+    name: str
+    day: date
+    filed: date                         # when the SEC published it
+    shares: int
+    dollars: float
+
+    @property
+    def price(self) -> str:
+        return f"${self.dollars / 1e6:,.1f}M"
+
+
+@dataclass
 class Harvest:
     now: datetime
     since: datetime                     # stories from here on belong to this report
@@ -108,7 +122,7 @@ class Harvest:
     benchmark: Optional[pd.Series]
     news: list[NewsItem] = field(default_factory=list)
     searches: tuple[int, int] = (0, 0)  # answered, asked
-    filings: list[NewsItem] = field(default_factory=list)       # Micron's managers, last 30 days
+    sales: list[Sale] = field(default_factory=list)             # large ones at Micron, the newest first
     disclosures: dict = field(default_factory=dict)             # Korean filings
     documents: list[dict] = field(default_factory=list)
     actions: list[signal_scoring.BrokerAction] = field(default_factory=list)
@@ -136,17 +150,6 @@ def direct_feeds(hours: int, log: Log) -> list[NewsItem]:
     for status in seen.all():
         if status.health == "fail":
             log.missing(status.source_name)
-    return items
-
-
-def filings(log: Log) -> list[NewsItem]:
-    """Share sales reported to the SEC in the last 30 days."""
-    seen = DiagnosticsCollector()
-    items = news.fetch_edgar_feeds(FILINGS, collector=seen,
-                                   expected_empty_feeds=EXPECTED_EMPTY_EDGAR_FEEDS)
-    log.seen(seen.all())
-    if any(s.health == "fail" for s in seen.all()):
-        log.missing("SEC filings")
     return items
 
 
@@ -246,6 +249,9 @@ def closing_prices(end: date, log: Log) -> pd.DataFrame:
                                            fmp_api_key=FMP_API_KEY or None)
     except Exception as error:
         raise NotYet("no closing prices") from error
+    for status in seen.all():
+        if status.source_type == "yfinance":        # the shared step counts too late, so its own note always says 0
+            status.items_returned = int(frame.notna().any().sum())
     log.seen(seen.all())
     if any(name not in frame or not frame[name].notna().any() for name in (MAIN, BENCHMARK)):
         raise NotYet(f"no closing prices of {MAIN} or the {BENCHMARK}")
@@ -323,6 +329,47 @@ def results_dates(end: date, log: Log) -> dict[str, list[date]]:
                 out[ticker] = sorted(days)
         return out
     return log.attempt("results calendar (Finnhub)", fetch, {})
+
+
+def share_sales(now: datetime, log: Log) -> list[Sale]:
+    """Large share sales by managers and directors of Micron, the newest first.
+
+    They must report each one to the SEC within two business days (Form 4). Finnhub reads these reports and
+    gives the name, the number of shares and the price. The feed of the SEC itself, which the daily report
+    asks, has headlines only, and refuses every request that names no contact.
+    """
+    span = {"symbol": "MU", "from": (now - timedelta(days=SALES_DAYS)).date().isoformat(),
+            "to": now.date().isoformat()}
+
+    def fetch() -> list[dict]:
+        try:
+            return finnhub._get("stock/insider-transactions", span)["data"] or []
+        except Exception as error:      # its text holds the address with the key, and a retry logs the text
+            raise RuntimeError(_safe(f"{type(error).__name__}: {error}")) from None
+    rows, meta = fetch_with_retry("Finnhub_share_sales", fetch, Criticality.IMPORTANT)
+    log.answered("Finnhub, share sales at Micron", "api", rows, meta, len(rows or []))
+    if meta["status"] != "ok":
+        log.missing(SALES)
+
+    lots: dict[tuple, list[tuple[int, float]]] = {}
+    for row in rows or []:              # S: sold on the market. Grants, gifts and shares kept for taxes do not count
+        if row.get("transactionCode") == "S" and row.get("change") and row.get("transactionPrice"):
+            form = row["filingDate"], row["transactionDate"], row["name"]
+            lots.setdefault(form, []).append((abs(int(row["change"])), float(row["transactionPrice"])))
+    found: dict[tuple, Sale] = {}
+    for (filed, day, name), sold in sorted(lots.items()):
+        sale = Sale(_person(name), date.fromisoformat(day), date.fromisoformat(filed),
+                    sum(n for n, _ in sold), sum(n * price for n, price in sold))
+        if (day, name) not in found or sale.dollars > found[day, name].dollars:     # else the same form, corrected
+            found[day, name] = sale
+    return sorted((s for s in found.values() if s.dollars > LARGE_SALE), key=lambda s: s.day, reverse=True)
+
+
+def _person(name: str) -> str:
+    """The SEC puts the family name first: `DEBOER SCOTT J` → Scott Deboer."""
+    last, *first = name.split()
+    said = " ".join([*(word for word in first if len(word.strip(".")) > 1), last])
+    return said.title() if name.isupper() else said
 
 
 # ----------------------------------------------------------------- analysts
@@ -480,7 +527,7 @@ def collect(period: Period, since: datetime, now: datetime, log: Log,
     return Harvest(
         now=now, since=since, closes=closes, tape=frame, benchmark=benchmark,
         news=kept, searches=(answered, len(SEARCHES)),
-        filings=log.attempt("SEC filings", lambda: filings(log), []),
+        sales=log.attempt(SALES, lambda: share_sales(now, log), []),
         disclosures=korean or {}, documents=documents,
         actions=log.attempt("analyst moves", lambda: analyst_actions(documents, log), []),
         pe=log.attempt("P/E values", lambda: price_earnings(log), {}),

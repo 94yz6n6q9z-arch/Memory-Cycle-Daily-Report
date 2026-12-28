@@ -13,7 +13,7 @@ import json_repair
 
 from src.config import LLM_TEMPERATURE, SONNET_MODEL
 from src.weekly import layout
-from src.weekly.catalog import CATALOG, DEEP, LABEL, WATCH_ONLY
+from src.weekly.catalog import BY_CODE, CATALOG, DEEP, LABEL, WATCH_ONLY
 from src.weekly.layout import day_text, money, number, signed
 from src.weekly.model import Report, Signal
 from src.weekly.words import Said, Words
@@ -32,7 +32,8 @@ How to write
 program prints beside your text and what the reader would not miss.
 - Plain English, common words, one thought per sentence. Avoid technical terms, or explain them in \
 two or three words.
-- Tell each story once, in the place where it matters most.
+- Tell each story once, in the place where it matters most. Only the line of a signal may name it \
+again in a few words, because it says what was new on that signal.
 - Say what is new this week. Do not present old facts as news.
 - Use only facts from the material. Every figure you write must appear there. Do not calculate new ones.
 - Put the number of the news item in "news" when a sentence rests on it. Never write a source, a \
@@ -40,8 +41,8 @@ link or a news number inside the text.
 - Use dates or weekdays. Never write today, yesterday, tomorrow, overnight or daily.
 - Do not write signal ids, matrix codes or other internal terms. Put the names of signals in quotes: \
 “Guidance cuts”.
-- Leave status words (fired, partially fired, not fired) to the program, except in "moves" and \
-"lines", where they must match the material.
+- Leave status words (fired, partially fired, not fired) to the program, except in "moves", "stands" \
+and "lines", where they must match the material.
 - If news items contradict each other, name both sides; the newer one counts. If a claim comes from \
 one unconfirmed report, say "reportedly". A summary of older results is not news, and only what a \
 company says about its own future is guidance.
@@ -63,12 +64,17 @@ signal each of them could move.
 - moves: one entry of at most 35 words for every signal in the list "SIGNALS THAT CHANGED": what \
 happened, and how solid the evidence is. The program prints the name, the old and the new status \
 before it.
-- lines: one entry for every signal marked "line": at most 16 words with what the week brought on it, \
-or with what is missing to its next status. Also one for every signal marked "card": at most 30 words \
-with what the week added to the figures the program prints. Leave the text empty if there is nothing \
-a holder of memory stocks would miss; the program then lists the signal as unchanged.
+- stands: one entry for every signal marked "stand": at most 20 words, printed under "Where we stand" \
+beside "on when". The newest fact or figure that shows how near the signal is to it, with its date if it is \
+older than this week. For a partially fired signal also what is still missing. It is printed again in the \
+next reports until something changes, so write nothing that is true only this week.
+- lines: one entry for every signal marked "line": at most 16 words, printed under "New this week". What \
+the week brought on it, without repeating the text beside it. Also one for every signal marked "card": \
+at most 30 words with what the week added to the figures the program prints. Leave the text empty if no \
+story of the week matters to the signal; the program then says so.
 - news: at most 5 entries of at most 20 words, begun like the points: other stories of the week that \
-a holder should know. Only stories that no other part of your text rests on. Fewer are fine."""
+a holder should know. Only stories that fit no signal and that no other part of your text rests on. Fewer \
+are fine."""
 
 
 def _object(**fields: Any) -> dict:
@@ -83,8 +89,9 @@ def _list(of: dict) -> dict:
 TEXT, NUMBERS = {"type": "string"}, _list({"type": "integer"})
 SAID = _object(text=TEXT, news=NUMBERS)
 OF_SIGNAL = _object(signal=TEXT, text=TEXT, news=NUMBERS)
-SCHEMA = _object(headline=TEXT, points=_list(SAID), next=SAID, moves=_list(OF_SIGNAL), lines=_list(OF_SIGNAL),
-                 news=_list(SAID))
+STAND = _object(signal=TEXT, text=TEXT)         # no news: later reports print it again, and their news have other numbers
+SCHEMA = _object(headline=TEXT, points=_list(SAID), next=SAID, moves=_list(OF_SIGNAL), stands=_list(STAND),
+                 lines=_list(OF_SIGNAL), news=_list(SAID))
 
 
 @dataclass
@@ -94,11 +101,17 @@ class Note:
     latest: str = ""
 
 
-def wanted(report: Report, signal: Signal) -> str:
-    """What the writer adds to a signal: a computed figure speaks for itself, except in the cards of section 4."""
+def wanted(report: Report, signal: Signal) -> list[str]:
+    """The texts the writer adds to a signal.
+
+    A figure says by itself where a signal stands. Without one, the sentence of the last report stays as long as
+    the week brings nothing on the signal.
+    """
     if signal.id in DEEP:
-        return "card"
-    return "line" if report.news_on(signal) and not signal.reading else ""
+        return ["card"]
+    news = report.news_on(signal)
+    stand = signal.id not in BY_CODE and not signal.reading and (news or not signal.stand)
+    return ["stand"] * stand + ["line"] * news
 
 
 # ------------------------------------------------------------------ material
@@ -139,13 +152,14 @@ def material(report: Report, notes: dict[str, Note], last_brief: str = "") -> st
     if not r.moves:
         out.append("None.")
 
-    out += ["", "ALL SIGNALS (id | name | tier | status | since | printed figure | assessment | latest | "
+    out += ["", "ALL SIGNALS (id | name | tier | status | since | printed beside it | assessment | latest | "
                 "on when | off when | what you write)"]
     for s in r.signals:
         note, rule = notes.get(s.id, Note("")), CATALOG[s.id]
+        printed = ". ".join(x for x in (s.reading or s.stand.rstrip("."), s.fresh) if x)
         out.append(f"- {s.id} | {s.name} | {f'Tier {s.tier}' if s.counted else 'watched, not counted'} | "
-                   f"{s.status} | {day_text(s.since, year=True)} | {s.reading or '—'} | {note.stand or '—'} | "
-                   f"{note.latest or '—'} | {rule.fires} | {rule.ends} | {wanted(r, s) or 'nothing'}")
+                   f"{s.status} | {day_text(s.since, year=True)} | {printed or '—'} | {note.stand or '—'} | "
+                   f"{note.latest or '—'} | {rule.fires} | {rule.ends} | {' + '.join(wanted(r, s)) or 'nothing'}")
 
     out += ["", "PRICES (last day, since the last report, 1 month, 3 months, 6 months, 1 year)"]
     out += [f"- {x.name}: {money(x.close, x.currency)} | " + " | ".join(
@@ -216,4 +230,4 @@ def read(text: str) -> Words:
         return {item["signal"]: said(item) for item in raw.get(key) or [] if item.get("signal")}
 
     return Words(headline=str(raw["headline"]).strip(), points=many("points"), next=said(raw.get("next") or ""),
-                 moves=by_signal("moves"), lines=by_signal("lines"), news=many("news"))
+                 moves=by_signal("moves"), stands=by_signal("stands"), lines=by_signal("lines"), news=many("news"))

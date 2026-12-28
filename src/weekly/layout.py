@@ -1,16 +1,16 @@
 """The weekly page: the daily email its owner knows, cut down to what a week needs.
 
-Same order of sections, same boxes, tables and colours (see look.py). A story
-stands in one place only. A signal on which the week brought nothing is listed
-with its status alone, and the pictures of section 4 come only in a week in which
-they show something else than in the last report.
+Same order of sections, same boxes, tables, colours and pictures (see look.py and
+charts.py). A story stands in one place only. Every signal says what we look for,
+where it stands and what the week brought, even if that is nothing: the names
+alone do not explain themselves.
 
 All figures, dates, statuses and links come from the report. The words only add
 sentences.
 """
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, timedelta
 from html import escape
 from typing import Optional
 
@@ -19,10 +19,13 @@ from src.config import CYCLE_PHASE_DURATIONS_MONTHS
 from src.email_module.template import _CATEGORY_TINTS, TIER_COLORS, TIER_LABELS
 from src.weekly import look
 from src.weekly.catalog import (
-    BOOM, CAPTIVE, CUTS_EARLY, CUTS_ON, DRAM, INSIDERS, LABEL, ONE_CUT, PLATEAU, RIVALS, WATCH_ONLY,
+    BOOM, CAPTIVE, CATALOG, CUTS_EARLY, CUTS_ON, DEEP, DRAM, ESTIMATES, INSIDERS, LABEL, ONE_CUT, PLATEAU, RIVALS,
+    WATCH_ONLY,
 )
 from src.weekly.look import badge, banner, table, trigger
-from src.weekly.model import FIRED, NOT_FIRED, PARTIAL, Analyst, Event, Move, Price, Report, Signal
+from src.weekly.model import (
+    FIRED, NOT_FIRED, PARTIAL, Analyst, Captive, Event, Move, Price, Report, Research, Signal,
+)
 from src.weekly.words import Said, Words
 
 PHASES = ("Trough", "Recovery", "Expansion", "Boom", "Decline")
@@ -30,10 +33,11 @@ SPANS = (("1D", "session"), ("1W", "week"), ("1M", "month"), ("3M", "quarter"), 
 STOCKS = 11             # rows of the price table before the indices
 TARGETS = 3             # changed price targets with a line of their own, besides those in the table
 FAILED = 5              # sources that failed, by name
+SILENT = timedelta(weeks=3)             # from the first to the fourth report in a row in which a source is empty
 LARGEST = 95_000        # bytes of the page; Gmail cuts off everything after 102 KB
 TINT = {FIRED: "#FCEBEB", PARTIAL: "#FAEEDA", NOT_FIRED: "#ffffff"}      # behind a status in table 5b
 HEALTH = ("ok", "warn", "fail", "quiet", "skipped")
-SEC = "SEC filings"     # what is missing when no filing could be read
+SALES = "share sales at Micron"         # as a source that could not be read
 # Score, colour, memory type, moat of SK Hynix. The zones of the daily spectrum.
 SPECTRUM = (
     (80, "#A6D89B", "HBM dominant", "(R4/C5, R5/C4-C5)", "Strongest moat",
@@ -79,6 +83,12 @@ def short_money(value: float, currency: str = "₩") -> str:
         if currency == "₩" and value >= size:
             return f"₩{f'{value / size:.2f}'.rstrip('0').rstrip('.')}{letter}"
     return money(value, currency)
+
+
+def tokens(count: float) -> str:
+    """The length of a request: 8.5K, 200K, 1M tokens."""
+    size, letter, digits = (1e6, "M", 1) if count >= 1e6 else (1e3, "K", 1 if count < 1e4 else 0)
+    return f"{f'{count / size:.{digits}f}'.removesuffix('.0')}{letter}"
 
 
 def phase_text(phase: int) -> str:
@@ -170,7 +180,7 @@ class Page:
         lines = [f"Week ending {p.end:%A, %B} {p.end.day}, {p.end.year} · {prices}", *closed_days(p)]
         if p.missed:
             lines.append(f"This report covers {p.missed + 1} weeks, because the one before did not go out.")
-        away = [name for name in r.down if name != SEC]         # the signal on insider sales names that one
+        away = [name for name in r.down if name != SALES]       # “Insider sales” names that one
         if away:
             lines.append(f"Not reachable this week: {', '.join(away)}.")
         if r.sample:
@@ -305,61 +315,92 @@ class Page:
     def tiers(self) -> str:
         out = ["<h2>3. Tier indicators — weekly status</h2>"]
         for tier, name in TIER_LABELS.items():
-            rows, calm = [], []
-            for s in (s for s in self.r.signals if s.tier == tier and s.counted):
-                text = _sentence(s.reading) or self.said(self.w.lines.get(s.id) or Said(""))
-                if not text and s.moved:
-                    text = "Changed this week, see the executive summary."
-                if not text and s.id == INSIDERS and SEC in self.r.down:
-                    text = "The US filings could not be read this week."
-                if text:
-                    rows.append(self._row(s, text))
-                else:
-                    calm.append(f"<span class='nb'>{escape(s.name)} {badge(s.status)}</span>")
-            if calm:
-                rows.append(f"<tr><td colspan='3' class='cm'><span class='g'>Nothing new:</span> {' '.join(calm)}</td></tr>")
+            rows = [self._row(s) for s in self.r.signals if s.tier == tier and s.counted]
             out.append(f"<h3 style='background:{TIER_COLORS[tier]};padding:6px 10px;border-radius:3px'>"
                        f"{escape(name.partition(' (')[0])}</h3>"
-                       + table([("Indicator", 22), ("Status", 20), ("Where we stand", 58)], rows))
+                       + table([("Indicator", 18), ("What we look for", 25), ("Where we stand", 29), ("New this week", 28)],
+                               rows))
         return "".join(out)
 
-    def _row(self, s: Signal, text: str) -> str:
+    def _row(self, s: Signal) -> str:
+        """The name of each column stands before its text as well, for a phone, where the row becomes a block. What we
+        look for is the same every week, so it is printed a little lighter."""
+        stand = _sentence(s.reading) or self.said(self.w.stands.get(s.id) or Said(s.stand)) or _grey("No assessment yet.")
+        cells = ((" class='lf'", "Look for", _sentence(CATALOG[s.id].fires)), ("", "Now", stand), ("", "New", self._new(s)))
+        return (f"<tr><td><strong>{escape(s.name)}</strong> {self._status(s)}</td>" + "".join(
+            f"<td{look}><span class='lb'>{name}:</span> {text}</td>" for look, name, text in cells) + "</tr>")
+
+    def _status(self, s: Signal) -> str:
         since = " · ".join([f"since {day_text(s.since, weekday=False)}"] * bool(s.since) + [f"was {s.before}"] * s.moved)
-        status = badge(s.status) + (f" <span class='g'>{since}</span>" if since else "")
-        return (f"<tr><td><strong>{escape(s.name)}</strong> <span class='ph'>{status}</span></td>"
-                f"<td class='wide'>{status}</td><td>{text}</td></tr>")
+        return badge(s.status) + (f" {_grey(since)}" if since else "")
+
+    def _new(self, s: Signal, card: bool = False) -> str:
+        """What the week brought: the change of the figure, then the writer's line. `card`: for section 4."""
+        r, code = self.r, s.fresh
+        if s.id == ESTIMATES and r.target_changes:
+            code = f"Price targets: {r.target_changes}"
+        if s.id == CAPTIVE and r.captive and r.captive.research and r.captive.research.day > r.period.after:
+            code = f"{_sentence(code)} The half-yearly research is new".strip()
+        line = self.said(self.w.lines.get(s.id) or Said("")) if card or s.id not in DEEP else "More in section 4."
+        text = " ".join(x for x in (_sentence(code), line) if x)
+        if not text and s.moved:
+            text = "Changed this week, see the executive summary."
+        if not text and s.id == INSIDERS and SALES in r.down:
+            text = "Micron's share sales could not be read this week."
+        return text or _grey("No news that matters." if r.news_on(s) else "Nothing new.")
 
     # -- 4 deep dives --------------------------------------------------------
 
     def deep_dives(self) -> str:
+        """DRAM has its row in section 3 as well. The two others are only watched and stand here alone."""
         out = ["<h2>4. Deep dive</h2>"]
-        for signal_id, (text, picture) in ((DRAM, self._dram()), (CAPTIVE, self._captive()), (RIVALS, self._rivals())):
-            s, line = self.r.signal(signal_id), self.said(self.w.lines.get(signal_id) or Said(""))
-            out.append(f"<h3>{escape(s.name)} &nbsp;{badge(s.status)}</h3><p class='p'>{text} {line}</p>{picture}")
+        for signal_id, card in ((DRAM, self._dram), (CAPTIVE, self._captive), (RIVALS, self._rivals)):
+            s, (texts, rest) = self.r.signal(signal_id), card()
+            if not s.counted:
+                texts = {"What we look for": _sentence(CATALOG[signal_id].fires), **texts}
+            out.append(f"<h3>{escape(s.name)} &nbsp;{self._status(s)}</h3>" + "".join(
+                f"<p class='p'><strong>{head}:</strong> {text}</p>"
+                for head, text in {**texts, "New this week": self._new(s, card=True)}.items() if text) + rest)
         return "".join(out)
 
-    def _dram(self) -> tuple[str, str]:
+    def _dram(self) -> tuple[dict[str, str], str]:
         d = self.r.dram
-        moved = (f"The field of the matrix moved from R{d.cell_before[0]}/C{d.cell_before[1]} to R{d.cell[0]}/C{d.cell[1]}."
-                 if d.cell != d.cell_before else "")
-        return " ".join(x for x in (
-            f"DDR5 16Gb spot <strong>{money(d.spot, '$')}</strong>, {signed((d.spot / d.spot_before - 1) * 100)} since the "
-            f"last report; the weekly average is {signed(d.fall)} from its 12-week high (last report {signed(d.fall_before)}). "
-            f"Contract prices <strong>{signed(d.growth, 0)}</strong> a quarter, from {escape(d.contract_source)}, "
-            f"{d.contract_age_days} days old.", escape(d.note), moved) if x), self._image(
-                "matrix", "Cycle matrix with the position now and at the last report")
+        return {"Where we stand": " ".join(x for x in (
+            f"DDR5 16Gb costs <strong>{money(d.spot, '$')}</strong> on the spot market. The weekly average, "
+            f"{money(d.average, '$')}, is {signed(d.fall)} from its 12-week high. Contract prices {_per_quarter(d.growth)}, "
+            f"from {escape(d.contract_source)}, {d.contract_age_days} days old.", escape(d.note)) if x)}, self._pictures(
+                44, "matrix", "Cycle matrix with the position now and at the last report",
+                self._image("spot", "DDR5 spot price and the estimate of contract growth over time"))
 
-    def _captive(self) -> tuple[str, str]:
+    def _captive(self) -> tuple[dict[str, str], str]:
         c = self.r.captive
         if c is None:
-            return "Not computed this week.", ""
+            return {"Where we stand": "Not computed this week."}, ""
         _, _, kind, _, moat, _ = next(zone for zone in SPECTRUM if c.score >= zone[0])
-        return (f"<strong>{c.score} of 100</strong>, "
-                f"{'unchanged' if c.before in (None, c.score) else f'last report {c.before}'}: {escape(kind)}, "
-                f"{escape(moat.lower())} for SK Hynix.", self._image("spectrum", "SK Hynix HBM captive-ratio spectrum"))
+        ahead = c.cell[0] - c.needed[0]
+        market = (f"The market buys {'one row' if ahead == 1 else f'{ahead} rows'} above that need" if ahead else
+                  "The market buys the same")
+        sales = (f" AI sales of the large cloud companies run at <strong>${number(c.sales)}B</strong> a year"
+                 f"{f', {signed(c.growth, 0)}' if c.growth is not None else ''}{_quarter(c.quarter)}." if c.sales else "")
+        return {
+            "Where we stand": (
+                f"<strong>{c.score} of 100</strong>: {escape(kind)}, {escape(moat.lower())} for SK Hynix. The most "
+                f"efficient large AI model, {escape(c.model)}, needs {number(c.memory, 1)} GB of memory for 1M tokens, and "
+                f"an average request has {tokens(c.context)} tokens: field R{c.needed[0]}/C{c.needed[1]}. {market}: "
+                f"R{c.cell[0]}/C{c.cell[1]}.{sales}"),
+            "What would move it": _sentence(c.ahead), "Cross-check": _signs(c),
+        }, self._pictures(
+            50, "captive", "Matrix of memory need per token and length of context",
+            self._image("spectrum", f"SK Hynix HBM captive-ratio spectrum, {c.score} of 100")) + (
+            _research(c.research) if c.research else "")
 
-    def _rivals(self) -> tuple[str, str]:
-        return _sentence(self.r.signal(RIVALS).reading), ""
+    def _rivals(self) -> tuple[dict[str, str], str]:
+        return {"Where we stand": _sentence(self.r.signal(RIVALS).reading)}, ""
+
+    def _pictures(self, width: int, name: str, text: str, second: str) -> str:
+        """Two pictures side by side, one below the other on a phone."""
+        return (f"<table><tbody><tr><td class='pic' style='width:{width}%'>{self._image(name, text)}</td>"
+                f"<td class='pic' style='width:{100 - width}%'>{second}</td></tr></tbody></table>")
 
     # -- 5 news --------------------------------------------------------------
 
@@ -420,18 +461,83 @@ class Page:
             pills = " ".join(f"<span class='validation-pill validation-{kind}'>{kind.upper()} {n}</span>"
                             for kind, n in counts.items() if n)
             out.append(f"<div class='validation-summary'>{pills}</div>")
-        failed = [s.name for s in r.sources if s.health == "fail"]
-        more = f" and {len(failed) - FAILED} more" if len(failed) > FAILED else ""
-        lines = [*([f"Failed: {'; '.join(failed[:FAILED])}{more}."] if failed else []), *r.health]
+        failed = [s.name + (f" (since {day_text(s.since, weekday=False)})" if s.since else "")
+                  for s in r.sources if s.health == "fail"]
+        silent = [s.name for s in r.sources if s.health == "warn" and s.since and r.period.end - s.since >= SILENT]
+        lines = [*_named("Failed", failed), *_named("Nothing new for four weeks or more, please check", silent), *r.health]
         if not lines and not r.down:
             lines = ["All sources answered."]
         if r.cost_usd is not None:
             month = f", weekly reports of the last 30 days ${r.cost_month:.2f}" if r.cost_month else ""
             lines.append(f"AI cost: this report ${r.cost_usd:.2f}{month}.")
-        return "".join(out) + "".join(f"<p class='p'>{escape(line)}</p>" for line in lines)
+        return "".join(out) + "".join(f"<p class='p'>{escape(line)}</p>" for line in lines) + (
+            "<p class='nt'>WARN: answered, but had nothing new. QUIET: the same, and normal for that source.</p>"
+            if any(s.health in ("warn", "quiet") for s in r.sources) else "")
+
+
+def _named(what: str, names: list[str]) -> list[str]:
+    more = f" and {len(names) - FAILED} more" if len(names) > FAILED else ""
+    return [f"{what}: {'; '.join(names[:FAILED])}{more}."] if names else []
+
+
+def _per_quarter(growth: float) -> str:
+    """Contract prices: the fall this card waits for needs a verb of its own."""
+    if not round(growth):
+        return "stay the same from quarter to quarter"
+    return f"{'rise' if growth > 0 else 'fall'} about <strong>{number(abs(growth))}%</strong> a quarter"
+
+
+# ------------------------------------------------------------- captive ratio
+
+def _quarter(name: str) -> str:
+    """"2026-Q1": the sales figures are only as new as the last one the research found."""
+    if not name:
+        return ""
+    year, n = name.split("-Q")
+    return f" (figures of the {('first', 'second', 'third', 'fourth')[int(n) - 1]} quarter of {year})"
+
+
+def _signs(c: Captive) -> str:
+    """Two signs that speak for or against the pull to HBM. The daily email names a third one, the number of
+    news items about other chips, but nothing counts them there: it always shows 0."""
+    if not (c.others and c.trend):
+        return ""
+    small = all(share.startswith("<") for _, share in c.others)
+    chips = ", ".join(f"{name} {share}" for name, share in c.others)
+    signs = [(small, f"chips that work without it have {'almost no' if small else 'gained a'} share of AI computing "
+                     f"({chips})"), (c.trend == "rising", f"DRAM prices of the last 90 days are {c.trend}")]
+    yes = sum(ok for ok, _ in signs)
+    return escape(f"{yes} of 2 signs back{'s' if yes == 1 else ''} the pull to HBM. "
+                  + " ".join(f"{'Yes' if ok else 'No'}: {text}." for ok, text in signs), quote=False)
+
+
+def _research(r: Research) -> str:
+    """What the half-yearly research behind the captive ratio found."""
+    def was(now: str, before: str) -> str:
+        return f"{now} {_grey(f'(was {before})')}" if before != now else now
+
+    rows = [(escape(u.name), was(f"{u.share:.0f}%", f"{u.share_before:.0f}%"), was(tokens(u.length), tokens(u.length_before)))
+            for u in r.uses]
+    rows.append(("<strong>Average request</strong>", "", was(tokens(r.average), tokens(r.average_before))))
+    at_minimum = [u for u in r.uses if u.found is not None]
+    note = (f"{len(at_minimum)} of the {len(r.uses)} lengths stand at a set minimum, because the research found shorter "
+            f"requests. With the lengths as found, the average would be about {tokens(r.average_found)} tokens and the "
+            f"score {r.score_found}. " if at_minimum else "")
+    older = (f", was {number(r.memory_before, 1)} GB ({escape(r.model_before)})" if r.memory_before != r.memory else "")
+    return (f"<p class='p'><strong>Half-yearly research of {day_text(r.day, year=True, weekday=False)}</strong>, "
+            f"the next one on {day_text(r.next, year=True, weekday=False)}. Memory for 1M tokens: "
+            f"{number(r.memory, 1)} GB ({escape(r.model)}){older}.</p>"
+            + table([("AI use", 40), ("Share of tokens", 28), ("Tokens per request", 32)],
+                    [f"<tr><td>{name}</td><td class='n'>{share}</td><td class='n'>{length}</td></tr>"
+                     for name, share, length in rows], "tg")
+            + (f"<p class='nt'>{note}</p>" if note else ""))
 
 
 # ---------------------------------------------------------------- small pieces
+
+def _grey(text: str) -> str:
+    return f"<span class='g'>{text}</span>"
+
 
 def _sentence(text: str) -> str:
     text = text.strip()

@@ -1,7 +1,9 @@
 """The page: every fact printed by code, short, each story once, and nothing only a daily report would say."""
 import re
 from collections import Counter
+from copy import deepcopy
 from dataclasses import replace
+from datetime import timedelta
 from html.parser import HTMLParser
 from itertools import combinations
 from pathlib import Path
@@ -11,14 +13,17 @@ from matplotlib.text import Text
 
 import weekly_world as world
 from src.weekly import charts, layout, store
-from src.weekly.catalog import BOOM, CAPTIVE, DRAM, INSIDERS, LABEL, PLATEAU, RIVALS
-from src.weekly.charts import cycle_chart, drawn, matrix_chart, phase_dates, spectrum_chart
+from src.weekly.catalog import BOOM, CAPTIVE, CATALOG, DEEP, DRAM, INSIDERS, LABEL, PLATEAU, RIVALS
+from src.weekly.charts import (
+    captive_chart, cycle_chart, drawn, matrix_chart, phase_dates, spectrum_chart, spot_chart,
+)
 from src.weekly.model import FIRED, NOT_FIRED, PARTIAL, Move, Source
 from src.weekly.words import Said
 from weekly_world import D
 
 SAMPLES = Path(__file__).parent / "weekly_samples"
-CHARTS = {"cycle": cycle_chart, "matrix": matrix_chart, "spectrum": spectrum_chart}
+CHARTS = {"cycle": cycle_chart, "matrix": matrix_chart, "spot": spot_chart, "captive": captive_chart,
+          "spectrum": spectrum_chart}
 IMAGES = {name: f"cid:{name}" for name in CHARTS}
 
 
@@ -54,9 +59,16 @@ class Balance(HTMLParser):
         assert self.open.pop() == tag
 
 
+@pytest.fixture(scope="module")
+def made_up(tmp_path_factory):
+    """The invented week, built once: a finished report needs nothing from its folder any more."""
+    with pytest.MonkeyPatch.context() as patch:
+        return world.finished(tmp_path_factory.mktemp("week"), patch)
+
+
 @pytest.fixture(params=["2026-12-25", "2026-07-31", "made up"])
-def finished(request, tmp_path, monkeypatch):
-    return world.finished(tmp_path, monkeypatch) if request.param == "made up" else load(request.param)
+def finished(request, made_up):
+    return deepcopy(made_up) if request.param == "made up" else load(request.param)
 
 
 def test_a_complete_page(finished):
@@ -73,9 +85,10 @@ def test_a_complete_page(finished):
 
 
 def test_the_page_stays_short(finished):
-    """The daily email has about 11,000 words, the first weekly draft had 6,700."""
+    """The daily email has about 11,000 words. Without the texts on every signal the page would have 1,500, but
+    the names of the signals do not explain themselves, and the owner missed that."""
     page = layout.page(*finished, IMAGES)
-    assert len(text(page).split()) < 1800 and len(page.encode()) < 40_000
+    assert len(text(page).split()) < 3000 and len(page.encode()) < 50_000
 
 
 def test_the_cases_and_the_us_listing_are_gone(finished):
@@ -208,13 +221,14 @@ def test_what_came_and_went_and_what_was_missed_is_shown():
 
 # --------------------------------------------------------------- price table
 
-def test_the_price_table_shows_the_last_day_and_two_indices():
+def test_the_price_table_shows_the_last_day_and_three_indices():
     report, words = load("2026-12-25")
     table = section(layout.page(report, words, IMAGES), "1")
     assert re.findall(r"<th[^>]*>([^<]+)</th>", table) == ["Ticker", "Last", "1D", "1W", "1M", "3M", "6M", "1Y"]
     stocks, indices = table.split("Indices</td>")
     name = r"<tr><td><strong>([^<]+)</strong>"
-    assert len(re.findall(name, stocks)) == 11 and re.findall(name, indices) == ["SOX", "Nasdaq 100"]
+    assert len(re.findall(name, stocks)) == 11 and re.findall(name, indices) == ["S&amp;P 500", "Nasdaq 100", "SOX"]
+    assert "S&P 500 ^GSPC 7,430.93 7,430.93 +0.71% +1.8%" in text(indices)
     assert "SOX ^SOX 9,743.25 9,743.25 −0.90% −4.4% +10.3% −23.1% −26.2% +35.6%" in text(indices)
     assert "Nasdaq 100 ^NDX 28,003.51 28,003.51 +0.50%" in text(indices)
     assert "1D: the last session (Thu 24 Dec) against the one before. 1W: since the last report, Fri 18 Dec." in text(table)
@@ -247,17 +261,49 @@ def test_the_decline_begins_at_the_high():
     assert "Phase 5 begins when 2 Tier 3 signals are fully fired (now 2)" in before and "began" not in before
 
 
-def test_a_signal_without_news_stands_in_one_line_with_its_status(finished):
+def signals(page):
+    """Section 3 as the reader sees it: by signal, what we look for, where it stands and what is new."""
+    out = {}
+    for row in re.findall(r"<tr><td><strong>.*?</tr>", section(page, "3"), re.S):
+        name, *cells = re.findall(r"<td.*?</td>", row, re.S)
+        said = [text(re.sub(r"<span class='lb'>.*?</span>", "", c)).strip() for c in cells]
+        out[re.search(r"<strong>(.*?)</strong>", name)[1].replace("&amp;", "&")] = said
+    return out
+
+
+def test_every_signal_says_what_we_look_for_where_we_stand_and_what_is_new(finished):
+    """The names alone do not explain themselves, so the owner wants all three for each of them, every week."""
     report, words = finished
-    third = section(layout.page(report, words, IMAGES), "3")
-    rows = re.findall(r"<tr><td><strong>([^<]+)</strong>", third)
-    calm = [name for line in re.findall(r"Nothing new:</span>(.*?)</td>", third)
-            for name in re.findall(r"<span class='nb'>(.+?) <span", line)]
-    assert sorted(rows + calm) == sorted(layout.escape(s.name) for s in report.signals if s.counted)
-    for s in report.signals:
-        if s.counted and (s.moved or s.reading or (words.lines.get(s.id) or Said("")).text):
-            assert layout.escape(s.name) in rows, s.id
-    assert len(calm) + len(rows) == 23 and third.count("status-badge") == 2 * len(rows) + len(calm)
+    shown = signals(layout.page(report, words, IMAGES))
+    assert list(shown) == [s.name for s in report.signals if s.counted] and len(shown) == 23
+    for s in (s for s in report.signals if s.counted):
+        look_for, stand, new = shown[s.name]
+        assert look_for == f"{CATALOG[s.id].fires}." and stand and new, s.id
+        assert stand.startswith(s.reading or words.stands[s.id].text or s.stand), s.id
+        assert (new == "No news that matters.") == bool(
+            report.news_on(s) and not (s.moved or s.fresh or s.id in DEEP or words.lines[s.id].text)), s.id
+        if s.moved or s.fresh:
+            assert new != "Nothing new.", s.id
+
+
+def test_the_change_of_a_figure_stands_before_the_story_of_the_week():
+    shown = signals(layout.page(*load("2026-12-25"), IMAGES))
+    assert shown["Fwd P/E to 3-5×"][1:] == ["P/E on next year's profit: SK Hynix 2.2, Samsung 2.4, Micron 3.7.",
+                                           "Last report: SK Hynix 2.3, Samsung 2.4, Micron 3.9."]
+    assert shown["Pure-plays vs S&P 500"][2].startswith("Last report: SK Hynix −0.2 and +7.5, Micron +7.2 and +1.7. Micron")
+    assert shown["DRAM Price Evolution"][2] == "Spot −4.2% to $49.17. Last report: −13.3% from the high. More in section 4."
+    assert shown["Insider sales"][1:] == ["Last sale above $1M at Micron: Scott DeBoer, $25.7M on 16 Oct.", "Nothing new."]
+    july = signals(layout.page(*load("2026-07-31"), IMAGES))
+    assert july["EPS revision flip"][2].startswith("Price targets: SK Hynix 8 cut, 2 raised; Samsung 2 cut.")
+
+
+def test_an_older_sentence_stands_in_until_there_is_a_new_one():
+    report, words = load("2026-12-25")
+    known = replace(report, signals=[replace(s, stand="Known for long") if s.id == "t4_layoffs" else s for s in report.signals])
+    none = replace(words, stands={i: s for i, s in words.stands.items() if i != "t4_layoffs"})
+    stand = lambda *made: signals(layout.page(*made, IMAGES))["Layoffs / fab idling"][1]
+    assert stand(known, none) == "Known for long." and stand(report, none) == "No assessment yet."
+    assert stand(known, words) == words.stands["t4_layoffs"].text
 
 
 def test_the_watched_indicators_stand_in_section_four_only(finished):
@@ -275,14 +321,14 @@ def test_a_changed_signal_never_reads_as_nothing_new():
     assert "since 29 Jul · was Partially fired" in row and "Changed this week, see the executive summary." in row
 
 
-def test_missing_filings_are_not_no_news():
+def test_share_sales_that_could_not_be_read_are_not_no_sales():
     report, words = load("2026-12-25")
     quiet = replace(words, lines={i: s for i, s in words.lines.items() if i != INSIDERS})
-    shown = lambda down: text(section(layout.page(replace(report, down=down), quiet, IMAGES), "3"))
-    assert "The US filings could not be read this week." in shown([layout.SEC]) and "US filings" not in shown([])
-    whole = lambda down: text(layout.page(replace(report, down=down), quiet, IMAGES))
-    assert "Not reachable" not in whole([layout.SEC])       # said once, where it matters
-    assert "Not reachable this week: Google." in whole([layout.SEC, "Google"])
+    page = lambda *down: layout.page(replace(report, down=list(down)), quiet, IMAGES)
+    assert signals(page(layout.SALES))["Insider sales"][2] == "Micron's share sales could not be read this week."
+    assert signals(page())["Insider sales"][2] == "Nothing new."
+    assert "Not reachable" not in text(page(layout.SALES))          # said once, where it matters
+    assert "Not reachable this week: Google." in text(page(layout.SALES, "Google"))
 
 
 def test_a_removed_sentence_leaves_the_title_of_its_story():
@@ -297,14 +343,56 @@ def test_the_cards_of_section_four():
     report, words = load("2026-12-25")
     fourth = lambda **new: text(section(layout.page(replace(report, **new), words, IMAGES), "4"))
     whole = fourth()
-    for part in ("DDR5 16Gb spot $49.17 , −4.2% since the last report", "from its 12-week high (last report −13.3%).",
-                 "Contract prices +58% a quarter, from a TrendForce forecast of 31 March, 269 days old.",
-                 "52 of 100 , unchanged: HBM-GDDR / hybrid, partial moat for SK Hynix.",
-                 "Rivals would cost SK Hynix about 32.5% of its profit (CXMT 22.0, Samsung 10.0, Micron 0.5); fires above 20%."):
+    for part in ("DDR5 16Gb costs $49.17 on the spot market. The weekly average, $49.92, is −17.7% from its 12-week high.",
+                 "Contract prices rise about 58% a quarter, from a TrendForce forecast of 31 March, 269 days old.",
+                 "New this week: Spot −4.2% to $49.17. Last report: −13.3% from the high.",
+                 f"What we look for: {CATALOG[RIVALS].fires}.",
+                 "Rivals would cost SK Hynix about 32.5% of its profit (CXMT 22.0, Samsung 10.0, Micron 0.5)."):
         assert part in whole, part
-    assert "last report 48:" in fourth(captive=replace(report.captive, before=48))
-    moved = fourth(dram=replace(report.dram, cell=(1, 5)))
-    assert "The field of the matrix moved from R1/C4 to R1/C5." in moved and "The field" not in whole
+    assert whole.count("What we look for:") == 2 and whole.count("Where we stand:") == whole.count("New this week:") == 3
+    contracts = lambda growth: fourth(dram=replace(report.dram, growth=growth)).split("Contract prices ")[1].split(",")[0]
+    assert contracts(-5.4) == "fall about 5% a quarter" and contracts(0.3) == "stay the same from quarter to quarter"
+
+
+def test_the_card_of_the_captive_ratio_explains_the_score():
+    """The owner's own measure: the score, what it is made of, what would move it, and the research behind it."""
+    report, words = load("2026-12-25")
+    fourth = lambda **new: text(section(layout.page(
+        replace(report, captive=replace(report.captive, **new)), words, IMAGES), "4")).split("HBM captive ratio")[1]
+    whole = fourth()
+    for part in (f"What we look for: {CATALOG[CAPTIVE].fires}.",
+                 "52 of 100 : HBM-GDDR / hybrid, partial moat for SK Hynix.",
+                 "DeepSeek V4 Flash, needs 4.6 GB of memory for 1M tokens, and an average request has 49K tokens: field R3/C2.",
+                 "The market buys one row above that need: R4/C2.",
+                 "run at $121B a year, +231% (figures of the first quarter of 2026).",
+                 "What would move it: Requests of 200K tokens on average would lift the score to 65; a model that needs less "
+                 "than 4 GB would take it to 40.",
+                 "1 of 2 signs backs the pull to HBM. Yes: chips that work without it have almost no share of AI computing",
+                 "No: DRAM prices of the last 90 days are falling."):
+        assert part in whole, part
+    assert "The market buys the same: R3/C2." in fourth(cell=(3, 2))
+    assert "AI sales of the large" not in fourth(sales=0.0) and "(figures of" not in fourth(quarter="")
+    assert "Cross-check" not in fourth(trend="")
+    assert "2 of 2 signs back the pull to HBM." in fourth(trend="rising")
+    assert "0 of 2 signs back the pull" in fourth(others=[("Chip A", "4%")])
+
+
+def test_the_research_behind_the_captive_ratio_is_shown_every_week():
+    report, words = load("2026-12-25")
+    show = lambda r: text(section(layout.page(replace(report, captive=replace(report.captive, research=r)), words, IMAGES), "4"))
+    research, whole = report.captive.research, show(report.captive.research)
+    for part in ("Half-yearly research of 1 Oct 2026 , the next one on 1 Apr 2027.",
+                 "Memory for 1M tokens: 4.6 GB (DeepSeek V4 Flash), was 6.6 GB (DeepSeek V4-Pro).",
+                 "Consumer chat 20% (was 32%) 8.5K (was 11K)", "Company agents 50% (was 51%) 65K Developers",
+                 "Average request 49K (was 48K)",
+                 "4 of the 5 lengths stand at a set minimum, because the research found shorter requests. With the lengths "
+                 "as found, the average would be about 19K tokens and the score 42."):
+        assert part in whole, part
+    free = replace(research, uses=[replace(u, found=None) for u in research.uses])
+    assert "set minimum" not in show(free) and "Half-yearly research" not in show(None)
+    assert "New this week: Nothing new. Half-yearly" in whole
+    new = show(replace(research, day=D("2026-12-22")))
+    assert "New this week: The half-yearly research is new. Half-yearly research of 22 Dec 2026" in new
 
 
 def test_the_estimates_table_follows_the_rule_of_its_signal(finished):
@@ -338,10 +426,23 @@ def test_sources_are_counted_and_only_failures_named():
     last = lambda **new: text(section(layout.page(replace(report, health=[], down=[], **new), words, IMAGES), "7"))
     shown = last(sources=found, cost_usd=0.47, cost_month=1.9)
     assert "OK 1 WARN 1 FAIL 1 QUIET 1 Failed: Finnhub." in shown and "SEDaily" not in shown and "HTTP 503" not in shown
+    assert "WARN: answered, but had nothing new. QUIET: the same, and normal for that source." in shown
     assert "AI cost: this report $0.47, weekly reports of the last 30 days $1.90." in shown
     many = [replace(found[-1], name=f"Source {n}") for n in range(1, 9)]
     assert "Source 5 and 3 more." in last(sources=many) and "Source 6" not in last(sources=many)
-    assert "All sources answered." in last(sources=[])
+    assert "All sources answered." in last(sources=[]) and "WARN:" not in last(sources=[])
+
+
+def test_a_source_that_is_silent_for_long_is_named():
+    """The daily email says each day only that a source failed. So nobody noticed one that failed since August."""
+    report, words = load("2026-12-25")
+    source = lambda name, health, weeks: Source(name, "rss", health, since=weeks and report.period.end - timedelta(weeks=weeks))
+    found = [source("Broken", "fail", 2), source("New trouble", "fail", None), source("Empty", "warn", 3),
+             source("Short gap", "warn", 2), source("Quiet by nature", "quiet", None)]
+    shown = text(section(layout.page(replace(report, health=[], sources=found), words, IMAGES), "7"))
+    assert "Failed: Broken (since 11 Dec); New trouble." in shown
+    assert "Nothing new for four weeks or more, please check: Empty." in shown
+    assert "Short gap" not in shown and "Quiet by nature" not in shown
 
 
 # -------------------------------------------------------------------- charts
@@ -352,14 +453,17 @@ def test_charts_are_pictures(finished, name):
     assert picture.startswith(b"\x89PNG") and 10_000 < len(picture) < 200_000
 
 
-def test_a_picture_of_section_four_comes_only_with_something_new():
-    report, words = load("2026-12-25")
-    assert list(drawn(report)) == ["cycle"]
-    assert list(drawn(replace(report, dram=replace(report.dram, cell_before=(1, 3))))) == ["cycle", "matrix"]
-    assert list(drawn(replace(report, captive=replace(report.captive, before=48)))) == ["cycle", "spectrum"]
-    assert list(drawn(replace(report, captive=None))) == ["cycle"]
-    page = layout.page(report, words, {"cycle": "cid:cycle"})
-    assert re.findall(r"<img src='([^']+)'", page) == ["cid:cycle"]
+def test_all_graphs_come_every_week(finished):
+    """The owner built them by hand and does not want to lose them, least of all in a week in which nothing moved."""
+    report, words = finished
+    assert list(drawn(report)) == list(CHARTS)
+    page = layout.page(report, words, IMAGES)
+    shown = lambda part: re.findall(r"<img src='cid:(\w+)'", part)
+    fourth = section(page, "4")
+    assert shown(section(page, "2")) == ["cycle"] and shown(fourth) == ["matrix", "spot", "captive", "spectrum"]
+    assert shown(fourth.split(f"<h3>{LABEL[CAPTIVE]}")[0]) == ["matrix", "spot"]
+    assert list(drawn(replace(report, captive=None))) == ["cycle", "matrix", "spot"]
+    assert list(drawn(replace(report, dram_days=[]))) == ["cycle", "matrix", "captive", "spectrum"]
 
 
 @pytest.fixture

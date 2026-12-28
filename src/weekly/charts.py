@@ -2,14 +2,14 @@
 
 Same colours and places as in src/analysis/chart_generator.py. Different are: the
 text is large enough for a phone, nothing covers a label, and in the cycle chart
-the highest close stands exactly where phase 4 ends and phase 5 begins.
+the highest close stands exactly where phase 4 ends and phase 5 begins. The owner
+built them over months: every report shows all of them, also in a quiet week.
 """
 from __future__ import annotations
 
 import io
 import textwrap
 from datetime import date, timedelta
-from typing import Optional
 
 import matplotlib
 matplotlib.use("Agg")
@@ -19,13 +19,14 @@ from matplotlib.text import Text
 from matplotlib.transforms import Bbox
 from PIL import Image
 
-from src.analysis.dhcr import lookup_zone
+from src.analysis.dhcr import CONTEXT_BANDS, KV_BANDS, compute_position_score, lookup_zone
 from src.config import CYCLE_PHASE_COLORS, CYCLE_PHASE_DURATIONS_MONTHS, CYCLE_TROUGH_DATE
 from src.data.cycle_matrix import MATRIX
+from src.weekly.catalog import CAPTIVE
 from src.weekly.layout import PHASES, SPECTRUM, day_text, money, signed
 from src.weekly.model import FIRED, NOT_FIRED, PARTIAL, Report
 
-PURPLE, RED, INK, GREY, TODAY = "#534AB7", "#A32D2D", "#2c2c2a", "#5F5E5A", "#A04030"
+PURPLE, RED, GREEN, INK, GREY, TODAY = "#534AB7", "#A32D2D", "#0F6E56", "#2c2c2a", "#5F5E5A", "#A04030"
 CELL = {NOT_FIRED: "#CFE5B4", PARTIAL: "#FBD292", FIRED: "#E07B59"}         # as in the daily matrix
 NOTE = {"boxstyle": "round,pad=0.35", "facecolor": "#FFEBA1", "edgecolor": "#C68A2A", "linewidth": 1.2}
 DPI = 190
@@ -107,16 +108,84 @@ def cycle_chart(report: Report) -> bytes:
 
 def matrix_chart(report: Report) -> bytes:
     """Contract growth by spot price below its high. The status is that of the field."""
-    d = report.dram
+    d, moved = report.dram, report.dram.cell != report.dram.cell_before
     fig, ax = _figure(5.6, 4.7, left=0.215, right=0.995, top=0.835, bottom=0.135)
     words = {NOT_FIRED: "Not\nfired", PARTIAL: "Partially\nfired", FIRED: "Fired"}
     fields = {(row, col): status.value for (row, col), status in MATRIX.items()}
-    _grid(ax, {k: CELL[v] for k, v in fields.items()}, {k: words[v] for k, v in fields.items()}, d.cell, d.cell_before)
+    _grid(ax, {k: CELL[v] for k, v in fields.items()}, {k: words[v] for k, v in fields.items()}, d.cell, d.cell_before,
+          up=False)
     ax.set_xticks([n + 0.5 for n in range(5)], ["At peak", "<5%", "5–10%", "10–20%", "≥20%"])
     ax.set_yticks([n + 0.5 for n in range(5)], ["≤ +5%", "+5–10%", "+10–20%", "+20–30%", "≥ +30%"])
     _names(ax, "Spot below its 12-week peak", "Contract growth per quarter")
+    contract, spot = f"contract {signed(d.growth)}", f"spot {signed(d.fall)}"
     _head(fig, "Cycle Matrix — contract growth × spot", f"NOW {fields[d.cell]} (R{d.cell[0]} / C{d.cell[1]})",
-          f"contract {signed(d.growth)}\nspot {signed(d.fall)}")
+          f"{contract}, {spot}\n○ last report (R{d.cell_before[0]} / C{d.cell_before[1]})" if moved else f"{contract}\n{spot}")
+    return _png(fig, ax)
+
+
+def spot_chart(report: Report) -> bytes:
+    """The two inputs of the cycle matrix: spot price on the left, contract growth on the right."""
+    fig, ax = _figure(6.2, 4.4, left=0.085, right=0.905, top=0.80, bottom=0.085)
+    days, prices = zip(*report.dram_days)
+    ax.plot(days, prices, color=PURPLE, lw=2.3, zorder=3)
+    ax.fill_between(days, prices, alpha=0.10, color=PURPLE, lw=0, zorder=2)
+    ax.set_ylim(0, max(prices) * 1.24)
+    ax.set_xlim(days[0], days[-1] + (days[-1] - days[0]) * 0.04)
+    other = ax.twinx()
+    known = [(d, v) for d, v in report.growths if d >= days[0]] or [(days[-1], report.dram.growth)]
+    other.plot(*zip(*known), color=GREEN, lw=2.0, marker="o", ms=6, mec="white", mew=1.2, zorder=4)
+    other.set_ylim(min(0, min(v for _, v in known) - 10), max(max(v for _, v in known) * 1.24, 20))
+
+    top = max(range(len(prices)), key=prices.__getitem__)
+    ax.plot([days[-1]], [prices[-1]], "o", ms=9, color=INK, mec="#FFEBA1", mew=2.4, zorder=7)
+    space = _Space(fig, ax)
+    space.block_line(ax, report.dram_days)
+    space.block_line(other, known)
+    around = [(x, y) for y in (-11, 11, -24, 24, -40, 40, -60, 60) for x in (-42, -60, -85)]
+    at_peak = prices[-1] >= prices[top]
+    if not at_peak:
+        ax.plot([days[top]], [prices[top]], "o", ms=8, color=RED, mec="white", mew=1.5, zorder=6)
+        space.label(ax, (days[top], prices[top]), f"Peak ${prices[top]:.2f}", [(0, 9), (-30, 9), (-38, 9), *around],
+                    fontsize=FONT - 0.8, fontweight="bold", color=RED)
+    space.label(ax, (days[-1], prices[-1]), f"Now ${prices[-1]:.2f}" + (" = peak" if at_peak else ""), around,
+                fontsize=FONT - 0.8, fontweight="bold", color=INK)
+    space.label(other, known[-1], f"{signed(known[-1][1])} a quarter", around, fontsize=FONT - 0.8,
+                fontweight="bold", color=GREEN)
+
+    fig.text(0.012, 0.965, "DDR5 16Gb spot price & contract growth estimate", fontsize=FONT + 0.3, fontweight="bold",
+             color=INK, va="center")
+    for y, color, text in ((0.905, PURPLE, "Spot price in USD per chip (left)"),
+                           (0.850, GREEN, "Contract growth per quarter in %, estimate (right)")):
+        fig.add_artist(plt.Line2D([0.02, 0.065], [y, y], color=color, lw=2.4))
+        fig.text(0.078, y, text, fontsize=FONT - 1.4, color=INK, va="center")
+    _date_axis(ax, days)
+    ax.tick_params(axis="x", pad=8)         # below the lowest figure of the right axis, not beside it
+    ax.grid(ls=":", color=GREY, alpha=0.30)
+    for axis, color, form in ((ax, PURPLE, lambda v, _: f"${v:.0f}"), (other, GREEN, lambda v, _: f"{v:.0f}%")):
+        axis.yaxis.set_major_locator(plt.MaxNLocator(5))
+        axis.yaxis.set_major_formatter(form)
+        axis.tick_params(axis="y", labelcolor=color, labelsize=FONT - 1.5, length=0)
+    other.spines[:].set_visible(False)
+    return _png(fig, ax)
+
+
+def captive_chart(report: Report) -> bytes:
+    """Memory need per token by length of context, green where AI needs HBM most.
+
+    The full dot is what the market buys, one row above what the AI models in use need: the ring.
+    """
+    c = report.captive
+    fig, ax = _figure(5.6, 5.0, left=0.215, right=0.995, top=0.845, bottom=0.165)
+    fields = [(row, col) for row in range(1, 6) for col in range(1, 6)]
+    scores = {(row, col): compute_position_score(row - 1, col - 1) for row, col in fields}
+    _grid(ax, {k: next(color for floor, color, *_ in SPECTRUM if v >= floor) for k, v in scores.items()},
+          {(row, col): f"{lookup_zone(row - 1, col - 1)}\n{scores[row, col]}" for row, col in fields}, c.cell, c.needed,
+          up=True)
+    ax.set_xticks([n + 0.5 for n in range(5)], [f"{b['name']}\n{b['label']}" for b in CONTEXT_BANDS])
+    ax.set_yticks([n + 0.5 for n in range(5)], [f"{b['name']}\n{b['label'].split(' GB')[0]} GB" for b in KV_BANDS])
+    _names(ax, "Context in use →  longer", "Memory per 1M tokens →  more HBM")
+    _head(fig, "DHCR Matrix — memory × context", f"NOW {report.signal(CAPTIVE).status} (R{c.cell[0]} / C{c.cell[1]})",
+          f"● what the market buys: {scores[c.cell]}\n○ what AI needs: {scores[c.needed]}")
     return _png(fig, ax)
 
 
@@ -157,15 +226,18 @@ def spectrum_chart(report: Report) -> bytes:
     return _png(fig, ax)
 
 
-def _grid(ax, colors: dict, texts: dict, now: tuple[int, int], before: Optional[tuple[int, int]]) -> None:
-    """Five by five fields, row 1 at the top. The dot sits above the words of its field, so it hides nothing."""
+def _grid(ax, colors: dict, texts: dict, dot: tuple[int, int], ring: tuple[int, int], up: bool) -> None:
+    """Five by five fields. Row 1 stands at the top, or at the bottom if `up`.
+
+    The marks sit above the words of their field, so they hide nothing. The title says what the ring means.
+    """
     ax.set_xlim(0, 5)
     ax.set_ylim(0, 5)
     for (row, col), color in colors.items():
-        x, y = col - 1, 5 - row
-        here = (row, col) == now
+        x, y = col - 1, row - 1 if up else 5 - row
+        here = (row, col) == dot
         ax.add_patch(plt.Rectangle((x, y), 1, 1, facecolor=color, edgecolor="white", lw=2.2, zorder=1))
-        marked = here or (row, col) == before
+        marked = here or (row, col) == ring
         ax.text(x + 0.5, y + (0.34 if marked else 0.5), texts[row, col], ha="center", va="center", fontsize=FONT - 2.6,
                 fontweight="bold", color=INK, linespacing=1.0, zorder=3)
         if here:
@@ -188,11 +260,13 @@ def _head(fig, title: str, now: str, figures: str) -> None:
 
 
 def drawn(report: Report) -> dict[str, bytes]:
-    """The cycle always. The two others only if they show something new."""
-    d, c = report.dram, report.captive
-    wanted = {"cycle": (cycle_chart, True), "matrix": (matrix_chart, d.cell != d.cell_before),
-              "spectrum": (spectrum_chart, c is not None and c.before not in (None, c.score))}
-    return {name: draw(report) for name, (draw, new) in wanted.items() if new}
+    """Every picture of the page, by name."""
+    pictures = {"cycle": cycle_chart, "matrix": matrix_chart}
+    if report.dram_days:
+        pictures["spot"] = spot_chart
+    if report.captive:
+        pictures |= {"captive": captive_chart, "spectrum": spectrum_chart}
+    return {name: draw(report) for name, draw in pictures.items()}
 
 
 # ---------------------------------------------------------------- small pieces
@@ -262,6 +336,12 @@ def _png(fig, ax) -> bytes:
     # 128 colours are plenty for flat areas and text, and make the email a third of the size.
     Image.open(drawn).convert("RGB").quantize(128).save(out, format="png", optimize=True)
     return out.getvalue()
+
+
+def _date_axis(ax, days) -> None:
+    months = (days[-1] - days[0]).days / 30
+    ax.xaxis.set_major_locator(mdates.MonthLocator(interval=1 if months < 6 else 2 if months < 12 else 3))
+    ax.xaxis.set_major_formatter(mdates.DateFormatter("%b %y" if months >= 9 else "%b"))
 
 
 def _without_gaps(points: list, limit: int) -> list[list]:

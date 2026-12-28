@@ -7,7 +7,8 @@ from types import SimpleNamespace as NS
 import pandas as pd
 import pytest
 
-from src.config import ALL_TICKERS, EDGAR_FEEDS, GOOGLE_NEWS_QUERIES
+from src import state
+from src.config import ALL_TICKERS, GOOGLE_NEWS_QUERIES
 from src.data.news import NewsItem
 from src.diagnostics import SourceFetchStatus
 from src.weekly import collect
@@ -105,12 +106,72 @@ def test_only_the_searches_for_the_us_listing_are_left_out():
     assert len(collect.LISTING) == 3 and collect.LISTING <= set(GOOGLE_NEWS_QUERIES)
     assert collect.SEARCHES == [q for q in GOOGLE_NEWS_QUERIES if q not in collect.LISTING]
     assert not any(re.search(r"hynix.*\b(adr|f-1|listing|nasdaq|nyse)\b", q, re.I) for q in collect.SEARCHES)
-    name, = collect.FILINGS                                 # what remains of the six SEC feeds
-    assert "Micron" in name and "Form 4" in name and collect.FILINGS[name] == EDGAR_FEEDS[name]
 
 
-def test_both_indices_are_fetched():
-    assert collect.PRICES["Nasdaq 100"] == "^NDX" and "^SOX" in collect.PRICES.values()
+# ------------------------------------------------- share sales of the managers
+
+@pytest.fixture
+def insiders(monkeypatch, tmp_path):
+    """What Finnhub answers. The list notes each question."""
+    asked, answer = [], {"data": []}
+
+    def get(endpoint, params):
+        asked.append((endpoint, params))
+        if isinstance(answer["data"], Exception):
+            raise answer["data"]
+        return answer
+    monkeypatch.setattr(collect.finnhub, "_get", get)
+    monkeypatch.setattr(state.time, "sleep", lambda s: None)
+    monkeypatch.setattr(state, "CACHE_DIR", tmp_path / "cache")
+    return asked, answer
+
+
+def lot(name="DEBOER SCOTT J", day="2026-10-16", shares=28_545, price=900.0, filed="2026-10-20", code="S"):
+    """One line of a Form 4, as Finnhub gives it. A sale in several parts has one line for each."""
+    return dict(name=name, transactionDate=day, filingDate=filed, change=-shares, transactionPrice=price,
+                transactionCode=code, share=100_000)
+
+
+def test_large_share_sales_have_a_name_a_day_and_an_amount(insiders):
+    asked, answer = insiders
+    answer["data"] = [
+        lot(), lot("Mehrotra Sanjay", "2026-07-24", 31_000, 935.0, "2026-07-28"),
+        lot("Mehrotra Sanjay", "2026-07-24", 9_000, 920.0, "2026-07-28"),          # the same sale in two parts
+        lot("Small Seller", "2026-12-01", 1_000, 900.0), lot("Gift Giver", "2026-12-02", 50_000, 900.0, code="G"),
+        lot("Tax Payer", "2026-12-03", 50_000, 900.0, code="F"), lot("New Director", "2026-12-04", -5_000, 0.0, code="A")]
+    log = Log()
+    first, second = collect.share_sales(NOW, log)
+    assert (first.name, first.day, first.filed, first.shares, first.price) == (
+        "Scott Deboer", date(2026, 10, 16), date(2026, 10, 20), 28_545, "$25.7M")
+    assert (second.name, second.shares, second.price) == ("Sanjay Mehrotra", 40_000, "$37.3M")
+    assert asked == [("stock/insider-transactions", {"symbol": "MU", "from": "2026-07-12", "to": "2027-01-08"})]
+    assert log.down == [] and [(s.health, s.items) for s in log.sources] == [("ok", 7)]
+
+
+def test_a_corrected_form_does_not_count_twice(insiders):
+    insiders[1]["data"] = [lot(shares=20_000), lot(filed="2026-10-22")]
+    sale, = collect.share_sales(NOW, Log())
+    assert sale.shares == 28_545 and sale.filed == date(2026, 10, 22)
+
+
+def test_no_large_sale_is_an_answer_and_no_failure(insiders):
+    log = Log()
+    assert collect.share_sales(NOW, log) == [] and log.down == [] and log.sources[0].health == "warn"
+
+
+def test_a_refused_question_is_named_without_the_key(insiders, caplog):
+    """The service puts the key into the address, and an error quotes the address."""
+    asked, answer = insiders
+    answer["data"] = RuntimeError("403 Client Error: Forbidden for url: https://finnhub.example/api?symbol=MU&token=secret")
+    log = Log()
+    assert collect.share_sales(NOW, log) == [] and len(asked) > 1            # asked again before it is given up
+    source, = log.sources
+    assert log.down == [collect.SALES] and source.health == "fail" and "403" in source.detail
+    assert "secret" not in caplog.text + source.detail
+
+
+def test_the_three_indices_are_fetched():
+    assert collect.PRICES["Nasdaq 100"] == "^NDX" and {"^SOX", "^GSPC"} <= set(collect.PRICES.values())
     assert collect.PRICES.items() >= ALL_TICKERS.items()
 
 
@@ -125,6 +186,19 @@ def test_a_made_up_holiday_price_is_removed_and_a_real_one_kept(monkeypatch):
     assert got["SK Hynix"].dropna().index[-1].date() == date(2026, 12, 24)
     assert got["Micron"].notna().tolist() == [True, True, False]        # an unchanged real close stays
     assert got["TSMC"].notna().all()                            # moved on a listed holiday: real
+
+
+def test_the_prices_that_came_are_counted(monkeypatch):
+    """The shared step notes 0 for every run, because it counts before the prices are there."""
+    days = pd.to_datetime(["2027-01-07", "2027-01-08"])
+
+    def fetch(tickers, period, collector, fmp_api_key):
+        collector.record(SourceFetchStatus("Yahoo Finance batch", "yfinance", True, 0, 900))
+        return pd.DataFrame({"SK Hynix": [1.0, 2.0], "S&P 500": [1.0, 2.0], "ASML": [None, None]}, index=days)
+    monkeypatch.setattr(collect.prices, "fetch_price_history", fetch)
+    log = Log()
+    collect.closing_prices(WEEK.end, log)
+    assert [(s.name, s.health, s.items) for s in log.sources] == [("Yahoo Finance batch", "ok", 2)]
 
 
 def test_no_prices_or_no_volume_data_stop_the_report(monkeypatch):
@@ -159,7 +233,7 @@ def sources(monkeypatch):
     closes = pd.DataFrame({"SK Hynix": [1.0, 2.0], "S&P 500": [1.0, 2.0]}, index=days)
     for name, value in dict(
             closing_prices=closes, tape=(closes, closes["S&P 500"]), direct_feeds=[], google=([], 50),
-            results_dates={}, missing_calls="", filings=[], analyst_actions=[], price_earnings={}, cash_flow={},
+            results_dates={}, missing_calls="", share_sales=[], analyst_actions=[], price_earnings={}, cash_flow={},
             read_documents=[]).items():
         monkeypatch.setattr(collect, name, lambda *a, value=value, **k: value)
     monkeypatch.setattr(collect, "fetch_documents", lambda period, log: calls.append(period))

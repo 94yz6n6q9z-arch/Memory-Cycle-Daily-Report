@@ -6,6 +6,7 @@ import pytest
 
 import weekly_world as world
 from src.weekly import stories
+from src.weekly.collect import Sale, keys
 from src.weekly.cost import Meter
 from src.weekly.model import NOT_FIRED
 from weekly_world import D, NOW, WEEK, item
@@ -91,11 +92,18 @@ def test_the_newest_call_of_each_cloud_company_is_always_there(folder):
 def test_share_sales_and_korean_filings_become_evidence():
     row = lambda name, material, day="20270105": {"report_nm": name, "flr_nm": "Kim", "is_material": material,
                                                   "rcept_dt": day, "url": "https://dart.example/1"}
-    found = stories.from_filings(world.harvest(
-        filings=[item("4 - Micron (Filer)", source="SEC EDGAR Form 4 (MU)"), item("8-K - Micron", source="SEC EDGAR 8-K")],
+    new, old, long_ago = (Sale(name, D(day), D(filed), 28_545, 25_690_500.0) for name, day, filed in (
+        ("Scott Deboer", "2027-01-05", "2027-01-07"), ("Ann Older", "2026-12-21", "2026-12-23"),
+        ("Bob Summer", "2026-08-18", "2026-08-20")))
+    found = stories.from_filings(world.harvest(sales=[new, old, long_ago],
         disclosures={"tickers": {"SK_Hynix": {"disclosures": [row("Minor", False), row("Officer shares", True), row("Bad", True, "")]}}}))
-    assert [s.title for s in found] == ["4 - Micron (Filer)", "SK Hynix: Officer shares (Kim)", "SK Hynix: Minor (Kim)"]
-    assert all(s.signals == ["t2_insider_sales"] and not s.printable for s in found)
+    title = "Scott Deboer sold Micron shares for $25.7M on 5 Jan"
+    assert [s.title for s in found] == [title, "Ann Older sold Micron shares for $25.7M on 21 Dec",
+                                        "SK Hynix: Officer shares (Kim)", "SK Hynix: Minor (Kim)"]
+    assert all(s.signals == ["t2_insider_sales"] for s in found) and [s.printable for s in found] == [True, False, False, False]
+    assert found[0].day == D("2027-01-07") and found[0].note == "28,545 shares at $900 on average"
+    again = stories.from_filings(world.harvest(sales=[new]), keys(title, ""))
+    assert not again[0].printable               # the reader knows it from the last report
 
 
 # ------------------------------------------------------------ for the writer

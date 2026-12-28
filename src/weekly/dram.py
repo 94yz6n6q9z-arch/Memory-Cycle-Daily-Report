@@ -173,6 +173,18 @@ def judge(day: date) -> MatrixVerdict:
         as_of=datetime.combine(day, time(23, 59)))
 
 
+def growths(day: date, now: float) -> list[tuple[date, float]]:
+    """Expected contract growth on the day of each quarterly forecast, and as of `day`. For the chart."""
+    rows = _rows(FORECASTS, "published_date", day)
+    if len(rows):
+        rows = rows[rows["segment"].isin(QUARTERS)]
+    out = {}
+    for published_on in sorted(set(rows["published_date"])) if len(rows) else []:
+        newest = in_force(rows[rows["published_date"] <= published_on], published_on)
+        out[published_on] = float(newest["central_pct"].fillna((newest["low_pct"] + newest["high_pct"]) / 2).mean())
+    return [*((d, v) for d, v in out.items() if d < day), (day, now)]
+
+
 def picture(day: date, after: date, last: Optional[Dram] = None) -> Dram:
     """Prices and matrix as of `day`, compared with the last report (`after`).
 

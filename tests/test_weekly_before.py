@@ -1,6 +1,7 @@
 """What the last report said: from its own file, or for the first weekly report from the daily one."""
 import json
 import subprocess
+from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -8,8 +9,8 @@ import pytest
 
 import weekly_world as world
 from src.weekly import before, report, store
-from src.weekly.catalog import CATALOG
-from src.weekly.model import FIRED, NOT_FIRED, PARTIAL
+from src.weekly.catalog import CATALOG, INSIDERS
+from src.weekly.model import FIRED, NOT_FIRED, PARTIAL, Source
 from weekly_world import D, WEEK
 
 SAMPLES = Path(__file__).parent / "weekly_samples"
@@ -43,6 +44,28 @@ def test_the_next_report_starts_where_the_last_one_ended(tmp_path, monkeypatch):
     assert got.analysts == page.analysts and got.dram == page.dram and got.known
     assert got.brief == ("Memory prices fell a little further. Demand: buyers of memory chips are waiting. "
                          "Cycle: the decline goes on.")
+
+
+def test_the_next_report_can_say_where_each_signal_stood():
+    """An old figure is printed with its date, or it would read like a new one."""
+    page, words, carry = store.load(SAMPLES / "2026-12-25.json")
+    stands = before.from_weekly(page, words, carry).stands
+    assert stands["t2_pe_compressed"] == f"{page.signal('t2_pe_compressed').reading} (report of 25 Dec)"
+    assert stands[INSIDERS] == page.signal(INSIDERS).reading and " on 16 Oct" in stands[INSIDERS]       # has a date already
+    assert stands["t4_layoffs"] == words.stands["t4_layoffs"].text and len(stands) == 25
+    kept = replace(page, signals=[replace(s, stand="Known for long.") if s.id == "t4_layoffs" else s for s in page.signals])
+    silent = replace(words, stands={i: s for i, s in words.stands.items() if i != "t4_layoffs"})
+    assert before.from_weekly(kept, silent, carry).stands["t4_layoffs"] == "Known for long."
+
+
+def test_a_source_that_stays_empty_keeps_the_day_it_began():
+    """The SEC feed of the daily report failed for four and a half months, and every mail only said "FAIL"."""
+    source = lambda name, health, since=None: Source(name, "rss", health, since=since)
+    last = world.before(sources=[source("A", "fail", D("2026-12-04")), source("B", "warn"), source("C", "ok"), source("D", "quiet")])
+    now = last.dated([source("A", "warn"), source("B", "fail"), source("C", "fail"), source("D", "warn"), source("E", "fail")])
+    assert [(s.name, s.since) for s in now] == [
+        ("A", D("2026-12-04")), ("B", WEEK.after), ("C", None), ("D", None), ("E", None)]
+    assert last.dated([source("A", "ok")])[0].since is None             # it answers again: a later gap counts anew
 
 
 def test_an_assessment_without_news_keeps_its_date(tmp_path, monkeypatch):

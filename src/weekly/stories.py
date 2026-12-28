@@ -19,9 +19,10 @@ from src.analysis.capex_ledger import COMPANIES as CLOUD
 from src.data.news import NewsItem
 from src.state import DIGESTS_DIR
 from src.weekly.calendar import COMPANIES
-from src.weekly.catalog import CATALOG
-from src.weekly.collect import Harvest, headline
+from src.weekly.catalog import CATALOG, INSIDERS
+from src.weekly.collect import Harvest, headline, keys
 from src.weekly.cost import Meter, text_of
+from src.weekly.layout import day_text
 from src.weekly.model import News
 
 logger = logging.getLogger(__name__)
@@ -40,6 +41,8 @@ PRINTED = 80                    # of them for the writer
 SURE = 10                       # score of a story that needs none
 LOG_DAYS = 10                   # an event already logged in these days is not logged again
 CALLS = timedelta(days=100)     # one quarter of earnings calls
+SALES = timedelta(days=30)      # share sales reported in this time are evidence, those since the last report are news
+FORM_4 = "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0000723125&type=4&owner=only&count=40"
 ON_PRICES = ["t1_price_cuts_no_demand", "t2_spot_contract_spread", "t3_contract_decline", "t4_yoy_asp_negative"]
 STATE = Path("state")
 MAKERS = {"skhynix": "SK Hynix", "samsung": "Samsung"}
@@ -175,11 +178,18 @@ def cloud_calls(until: date, results: dict[str, list[date]]) -> list[Story]:
     return out
 
 
-def from_filings(harvest: Harvest) -> list[Story]:
-    """Share sales and other filings of the memory makers, for “Insider sales”."""
-    out = [Story(f.title, f.source, f.url, f.published.date(), signals=["t2_insider_sales"], printable=False)
-           for f in harvest.filings
-           if f.published and ("form 4" in f"{f.title} {f.source}".lower())]
+def from_filings(harvest: Harvest, known: Iterable[str] = ()) -> list[Story]:
+    """Share sales and other filings of the memory makers, for “Insider sales”.
+
+    `known` are the keys of the stories the last report printed.
+    """
+    out = []
+    for sale in harvest.sales:
+        title = f"{sale.name} sold Micron shares for {sale.price} on {day_text(sale.day, weekday=False)}"
+        if sale.filed >= harvest.now.date() - SALES:
+            fresh = sale.filed >= harvest.since.date() and not keys(title, "") & set(known)
+            out.append(Story(title, "SEC Form 4", FORM_4, sale.filed, signals=[INSIDERS], printable=fresh,
+                             note=f"{sale.shares:,} shares at ${sale.dollars / sale.shares:,.0f} on average"))
     for name, company in (harvest.disclosures.get("tickers") or {}).items():
         maker = next((v for k, v in MAKERS.items() if k in re.sub(r"\W|_", "", name.lower())), name)
         rows = sorted(company.get("disclosures") or [], key=lambda r: not r.get("is_material"))
@@ -188,7 +198,7 @@ def from_filings(harvest: Harvest) -> list[Story]:
             if re.fullmatch(r"\d{8}", filed):
                 out.append(Story(f"{maker}: {row.get('report_nm', '').strip()} ({row.get('flr_nm') or 'company'})",
                                  "Korean filing (DART)", row.get("url") or "", datetime.strptime(filed, "%Y%m%d").date(),
-                                 signals=["t2_insider_sales"], printable=False))
+                                 signals=[INSIDERS], printable=False))
     return out
 
 

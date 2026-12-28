@@ -25,11 +25,12 @@ NOTHING = re.compile(r"\bno (?:signal|status)\w*(?: status)? (?:has |have )?(?:c
                      r"\bnone of the signals? (?:chang|mov)", re.I)
 PHASE = re.compile(r"\bphase (\d)\b", re.I)
 MONTH = r"(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*"
+THIS_WEEK = re.compile(r"\b(?:this|last|the past) week\b", re.I)
 ALARM = re.compile(rf"\balarm\b[^.;]{{0,30}}?\b([0-3])\b(?![.,]?\d| ?%| {MONTH}| (?:sessions?|days?|weeks?)\b)", re.I)
 
 # Longest text per place, in words. A little more than the writer is told: a few words too many are not worth
 # a second try. "cards": the lines of the signals that have a card in section 4.
-LIMITS = {"headline": 25, "points": 35, "next": 38, "moves": 44, "lines": 21, "cards": 38, "news": 26}
+LIMITS = {"headline": 25, "points": 35, "next": 38, "moves": 44, "stands": 26, "lines": 21, "cards": 38, "news": 26}
 POINTS, NEWS = 4, 5                 # as many of them are shown
 UNITS = {"k": 1e3, "thousand": 1e3, "m": 1e6, "mn": 1e6, "million": 1e6, "b": 1e9, "bn": 1e9,
          "billion": 1e9, "t": 1e12, "tn": 1e12, "trillion": 1e12}
@@ -70,6 +71,8 @@ def problems(report: Report, words: Words, given: str) -> list[Problem]:
                 add(f"wrong tape alarm: {hit[0]}")
         for what in _statuses(report, place, text):
             add(what)
+        if place.startswith("stands/") and THIS_WEEK.search(text):
+            add("later reports print this sentence again, so it cannot say “this week”")
         for shown in _unknown(text, pool):
             add(f"figure that was not in the material: {shown}")
         longest = _limit(place)
@@ -78,10 +81,13 @@ def problems(report: Report, words: Words, given: str) -> list[Problem]:
     for move in report.last_moves:
         if move.id not in words.moves:
             out.append(Problem(f"moves/{move.id}", "", "no text for this change", drop=False))
-    missing = [s.name for s in report.signals if wanted(report, s) == "line" and s.id not in words.lines]
-    if missing:
-        out.append(Problem("lines", "", f"no entry for: {'; '.join(missing)}", drop=False))
-    for signal_id in [*words.moves, *words.lines]:
+    for part, texts in (("stand", words.stands), ("line", words.lines)):
+        # An empty line is an answer: nothing is new. An empty stand is none.
+        missing = [s.name for s in report.signals if part in wanted(report, s)
+                   and (s.id not in texts or part == "stand" and not texts[s.id].text)]
+        if missing:
+            out.append(Problem(f"{part}s", "", f"no entry for: {'; '.join(missing)}", drop=False))
+    for signal_id in [*words.moves, *words.stands, *words.lines]:
         if signal_id not in CATALOG:
             out.append(Problem("lines", "", f"unknown signal {signal_id}"))
     return out
@@ -105,6 +111,7 @@ def without(words: Words, found: list[Problem]) -> Words:
     return Words(
         headline=clean("headline", Said(words.headline)).text, points=keep("points"), next=clean("next", words.next),
         moves={i: s for i, s in words.moves.items() if i in CATALOG and (f"moves/{i}", s.text) not in bad},
+        stands={i: s for i, s in words.stands.items() if i in CATALOG and s.text and (f"stands/{i}", s.text) not in bad},
         lines={i: Said("", s.news) if (f"lines/{i}", s.text) in bad else s for i, s in words.lines.items()
                if i in CATALOG}, news=keep("news"))
 
@@ -117,7 +124,7 @@ def _statuses(report: Report, place: str, text: str) -> list[str]:
     if not said:
         return []
     kind, _, own = place.partition("/")
-    if kind in ("moves", "lines"):
+    if kind in ("moves", "stands", "lines"):
         about = [own]
     else:
         about = [i for i, name in LABEL.items() if name.lower() in text.lower()]

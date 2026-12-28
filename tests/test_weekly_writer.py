@@ -7,8 +7,9 @@ import pytest
 
 import weekly_world as world
 from src.weekly import check, store, writer
-from src.weekly.catalog import CATALOG, DEEP, RIVALS
+from src.weekly.catalog import BY_CODE, CATALOG, DEEP, RIVALS
 from src.weekly.model import FIRED, PARTIAL, Move
+from src.weekly.words import Said
 from weekly_world import D
 
 SAMPLES = Path(__file__).parent / "weekly_samples"
@@ -28,14 +29,17 @@ def test_the_material_holds_everything_that_is_settled(july):
     given = writer.material(july, {"t2_eps_revisions": writer.Note("Cuts pile up.", "Four brokers.")}, "Calm.")
     for line in ("PERIOD: Fri 24 Jul (last report) to Fri 31 Jul 2026.", "Tape alarm: 3 · SELL, last report 0 · Clear",
                  "Why the alarm changed: ", "Phase 5 begins when 2 Tier 3 signals", "- t2_eps_revisions | EPS revision flip |",
-                 "Cuts pile up. | Four brokers. | Analyst cuts of one stock add up to more than 15 points in 30 days |",
+                 "Cuts pile up. | Four brokers. | Analysts turn: their cuts of one stock add up to more than 15 points in 30 days |",
                  "Days of 4% or more:", "ANALYST MOVES", "Price targets changed: SK Hynix 8 cut, 2 raised", "COMING EVENTS",
                  "THE LAST REPORT SAID (known to the reader, not news)\nCalm."):
         assert line in given, line
     rows = given.split("ALL SIGNALS (")[1].split("\n\n")[0].splitlines()[1:]
     assert [row.split(" | ")[0] for row in rows] == [f"- {s.id}" for s in july.signals] and len(rows) == 25
     assert all(CATALOG[s.id].fires in row and CATALOG[s.id].ends in row for s, row in zip(july.signals, rows))
-    assert [row.rpartition(" | ")[2] for row in rows] == [writer.wanted(july, s) or "nothing" for s in july.signals]
+    assert [row.rpartition(" | ")[2] for row in rows] == [
+        " + ".join(writer.wanted(july, s)) or "nothing" for s in july.signals]
+    pe = next(s for s in july.signals if s.id == "t2_pe_compressed")
+    assert f"| {pe.reading}. {pe.fresh} |" in next(row for row in rows if pe.id in row)     # what the reader sees beside it
 
 
 def test_the_cases_and_the_listing_are_not_mentioned(december):
@@ -44,22 +48,24 @@ def test_the_cases_and_the_listing_are_not_mentioned(december):
         assert word not in given, word
 
 
-def test_a_line_is_wanted_only_where_the_week_brought_something(december):
-    """A computed signal speaks for itself, a quiet one has nothing to say."""
-    wanted = {s.id: writer.wanted(december, s) for s in december.signals}
-    assert {i for i, w in wanted.items() if w == "card"} == set(DEEP)
-    for s in december.signals:
-        if wanted[s.id] == "line":
-            assert not s.reading and december.news_on(s), s.id
-        elif not wanted[s.id]:
-            assert s.reading or (s.status != PARTIAL and not s.moved
-                                 and not any(s.id in n.signals for n in december.news)), s.id
-    assert "" in wanted.values() and "line" in wanted.values()
+def test_the_writer_is_asked_only_for_what_no_figure_says(december):
+    """Where a signal stands: its figure, else the last sentence as long as nothing is new, else a new one."""
+    calm = replace(december, signals=[replace(s, stand="" if s.reading else "So it was.") for s in december.signals])
+    for s in calm.signals:
+        wanted, news = writer.wanted(calm, s), calm.news_on(s)
+        if s.id in DEEP:
+            assert wanted == ["card"]
+        else:
+            assert wanted == ["stand"] * (news and not s.reading and s.id not in BY_CODE) + ["line"] * news, s.id
+    kinds = {tuple(writer.wanted(calm, s)) for s in calm.signals}
+    assert kinds == {(), ("card",), ("line",), ("stand", "line")}
+    first = [s for s in december.signals if not s.reading and not s.stand and s.id not in {*BY_CODE, *DEEP}]
+    assert first and all("stand" in writer.wanted(december, s) for s in first)        # nothing known yet: always asked
 
 
 def test_the_writer_is_told_less_than_the_check_allows():
     """A few words too many are not worth a second question."""
-    told = {"headline": 20, "points": 28, "next": 30, "moves": 35, "lines": 16, "cards": 30, "news": 20}
+    told = {"headline": 20, "points": 28, "next": 30, "moves": 35, "stands": 20, "lines": 16, "cards": 30, "news": 20}
     parts = writer.RULES.split("The parts\n")[1]
     assert set(told) == set(check.LIMITS)
     for place, most in told.items():
@@ -82,6 +88,7 @@ def test_a_calm_week_has_no_changes(december):
 def answer(**changes):
     raw = {"headline": "H.", "points": [{"text": "Spot: A.", "news": [2, 2, 1]}], "next": {"text": "N.", "news": []},
            "moves": [{"signal": "t1_spot_decline", "text": "M.", "news": []}],
+           "stands": [{"signal": "t4_layoffs", "text": "No job cuts."}],
            "lines": [{"signal": "t1_spot_decline", "text": "S.", "news": [3]}, {"signal": "t4_layoffs", "text": "", "news": []}],
            "news": [{"text": "I.", "news": [1]}, {"text": " ", "news": []}]}
     return json.dumps({**raw, **changes})
@@ -91,6 +98,7 @@ def test_the_answer_becomes_words():
     got = writer.read(answer())
     assert got.points[0].news == [2, 1] and got.moves["t1_spot_decline"].text == "M." and got.next.text == "N."
     assert got.lines["t1_spot_decline"].news == [3] and got.lines["t4_layoffs"].text == "" and [s.text for s in got.news] == ["I."]
+    assert got.stands["t4_layoffs"] == Said("No job cuts.")
     cut = writer.read(answer()[:-60])                    # cut off at the end: the rest is still used
     assert cut.headline == "H." and cut.points
     for nonsense in ("Sorry, no.", "[]", '{"headline": ""}'):

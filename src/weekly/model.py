@@ -24,7 +24,9 @@ class Signal:
     status: str
     before: Optional[str] = None        # status in the last report, None for a new signal
     since: Optional[date] = None        # day the present status began
-    reading: str = ""                   # the computed figure behind it and its limit, if there is one
+    reading: str = ""                   # where it stands, if a figure says it
+    fresh: str = ""                     # what the week changed in that figure
+    stand: str = ""                     # where it stood in the last report, if the status is still the same
 
     @property
     def name(self) -> str:
@@ -132,11 +134,49 @@ class Event:
 
 
 @dataclass
+class Use:
+    """One kind of AI use in the half-yearly research."""
+    name: str
+    share: float                        # of all tokens, percent
+    share_before: float                 # before the last research
+    length: int                         # tokens of a typical request
+    length_before: int
+    found: Optional[int] = None         # what the research found, if a set minimum holds the length above it
+
+
+@dataclass
+class Research:
+    """The half-yearly research behind the captive ratio."""
+    day: date
+    next: date
+    uses: list[Use]
+    average: int                        # tokens of an average request
+    average_before: int
+    average_found: int                  # without the set minimum
+    score_found: int                    # the score that would follow from it
+    memory: float                       # GB for a million tokens, of the most efficient large model
+    memory_before: float
+    model: str
+    model_before: str
+
+
+@dataclass
 class Captive:
     """The HBM captive ratio: how much AI depends on HBM, from 0 to 100."""
     score: int
     before: Optional[int]               # score in the last report
-    cell: tuple[int, int]               # row and column of its matrix, from 1
+    cell: tuple[int, int]               # row and column of its matrix, from 1: what the market buys
+    needed: tuple[int, int]             # the same for what the AI models in use need
+    memory: float                       # GB for a million tokens
+    model: str                          # the AI model this is taken from
+    context: int                        # tokens of an average request
+    sales: float = 0.0                  # what the large cloud companies sell in AI, $ billion a year
+    growth: Optional[float] = None      # against a year ago, percent
+    quarter: str = ""                   # the newest one in these sales, "2026-Q1"
+    others: list[tuple[str, str]] = field(default_factory=list)     # chips without HBM, their share of AI computing
+    trend: str = ""                     # DRAM prices of 90 days: rising, flat or falling
+    ahead: str = ""                     # what would move the score
+    research: Optional[Research] = None
 
 
 @dataclass
@@ -148,6 +188,7 @@ class Source:
     items: int = 0
     milliseconds: int = 0
     detail: str = ""
+    since: Optional[date] = None        # end of the first report in a row in which it failed or brought nothing
 
 
 @dataclass
@@ -167,6 +208,8 @@ class Report:
     high: float                         # highest close of SK Hynix in the cycle
     high_day: date
     dram: Dram
+    dram_days: list[tuple[date, float]] = field(default_factory=list)       # every saved spot price
+    growths: list[tuple[date, float]] = field(default_factory=list)         # contract growth by day of forecast
     news: list[News] = field(default_factory=list)
     analysts: list[Analyst] = field(default_factory=list)
     # Points of analyst cuts and of raises in 30 days, per stock. Cuts are negative.
@@ -213,8 +256,8 @@ class Report:
         return "; ".join(out)
 
     def news_on(self, signal: Signal) -> bool:
-        """A change, a story of the week, or a status half way to the next one. Else there is nothing to say."""
-        return signal.moved or signal.status == PARTIAL or any(signal.id in n.signals for n in self.news)
+        """A change or a story of the week. Else there is nothing new to say."""
+        return signal.moved or any(signal.id in n.signals for n in self.news)
 
     def tier_count(self, tier: int, before: bool = False) -> tuple[int, int, int]:
         """(fired or partially fired, of these partially, all) among counted signals."""
@@ -248,6 +291,7 @@ class Carry:
     notes: dict[str, str] = field(default_factory=dict)         # the last assessment of each signal
     pe: dict[str, float] = field(default_factory=dict)          # the last live P/E values
     pe_day: Optional[date] = None
+    cash: Optional[float] = None        # share of cash flow the cloud companies spend, percent
     captive: Optional[int] = None       # score of the HBM captive ratio
 
 

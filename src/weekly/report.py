@@ -16,7 +16,7 @@ import pandas as pd
 from src.analysis.phase_detector import compute_trailing_high
 from src.analysis.tape_circuit_breaker import compute_tcb_components
 from src.config import CYCLE_TROUGH_DATE, HYPERSCALERS, PHASE_5_DETECTION, WIDER_BASKET
-from src.weekly import analysts, calendar, check, layout, readings, replay, stories, writer
+from src.weekly import analysts, calendar, check, dram, layout, readings, replay, stories, writer
 from src.weekly.ask import ASKED
 from src.weekly.before import Before
 from src.weekly.collect import PRICES, Harvest, Log
@@ -24,14 +24,14 @@ from src.weekly.cost import Meter, text_of
 from src.weekly.layout import day_text
 from src.weekly.model import FIRED, Analyst, Carry, Event, Move, News, Price, Report
 from src.weekly.period import Period
-from src.weekly.signals import Outcome
+from src.weekly.signals import Outcome, spent
 from src.weekly.stories import Story
 from src.weekly.words import Words
 
 logger = logging.getLogger(__name__)
 
 SOX = "MSCI ACWI Semiconductor"         # the settings call the Philadelphia index by the name of another one
-TABLE = [*WIDER_BASKET, SOX, "Nasdaq 100"]
+TABLE = [*WIDER_BASKET, replay.BENCHMARK, "Nasdaq 100", SOX]
 COMPANIES = [*WIDER_BASKET, *HYPERSCALERS]          # single days of 4% or more, for the writer
 SHOWN = {"Samsung Electronics": "Samsung", SOX: "SOX"}
 CHART = pd.DateOffset(years=1)
@@ -67,7 +67,8 @@ def build(period: Period, before: Before, harvest: Harvest, outcome: Outcome, fo
                   for d in replay.big_days(harvest.closes, COMPANIES, period.after, period.end)],
         main_closes=[(stamp.date(), float(v)) for stamp, v in main.items() if stamp.date() >= since],
         weeks=_weeks(main), high=high, high_day=high_day,
-        dram=outcome.dram, news=news, analysts=_analysts(harvest, before, period), scores=outcome.scores,
+        dram=outcome.dram, dram_days=_spot(period.end), growths=dram.growths(period.end, outcome.dram.growth),
+        news=news, analysts=_analysts(harvest, before, period), scores=outcome.scores,
         cut_status=analysts.by_stock(harvest.actions, period.end),
         largest=analysts.weightiest(harvest.actions, period.end, most=1),
         captive=outcome.captive, events=_events(harvest, period), phase_next=_phase_next(harvest, outcome, period.end))
@@ -85,7 +86,7 @@ def carry(period: Period, before: Before, harvest: Harvest, outcome: Outcome) ->
     pe = {**before.carry.pe, **harvest.pe}
     return Carry(collected_at=harvest.now, alarm=outcome.alarm, phase=outcome.phase, notes=notes, pe=pe,
                  pe_day=period.end if set(harvest.pe) == set(pe) else before.carry.pe_day,
-                 captive=outcome.captive.score)
+                 cash=spent(harvest) or before.carry.cash, captive=outcome.captive.score)
 
 
 # -------------------------------------------------------------------- pieces
@@ -134,6 +135,11 @@ def _old_prices(closes: pd.DataFrame, period: Period) -> str:
         if p.day is None or p.day < due:
             late.setdefault(f"end on {day_text(p.day)}" if p.day else "are missing", []).append(p.name)
     return " ".join(f"The prices of {', '.join(names)} {what}." for what, names in late.items())
+
+
+def _spot(end: date) -> list[tuple[date, float]]:
+    """All saved spot prices, as in the daily chart."""
+    return [(r.date, float(r.session_avg)) for r in dram.spot_rows(end).itertuples()]
 
 
 def _weeks(main: pd.Series) -> list[tuple[date, float]]:

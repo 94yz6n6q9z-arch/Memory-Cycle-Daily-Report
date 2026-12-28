@@ -8,7 +8,7 @@ what the report says.
 from __future__ import annotations
 
 import logging
-from dataclasses import asdict, dataclass, field
+from dataclasses import dataclass, field
 from datetime import date, timedelta
 from types import SimpleNamespace
 from typing import Optional
@@ -18,20 +18,14 @@ from src.analysis.capex_ledger import LEDGER_UPDATE_RE, _norm_period
 from src.analysis.competitor_aggregator import aggregate_competitor_extractions
 from src.analysis.competitor_scoring import compute_competitor_snapshot
 from src.analysis.computed_verdicts import evaluate_capex_ocf, evaluate_pe
-from src.analysis.dhcr import compute_dhcr_snapshot
-from src.analysis.dhcr_accelerator_aggregator import aggregate_accelerator_extractions
-from src.analysis.dhcr_arch_aggregator import aggregate_arch_extractions
-from src.analysis.dhcr_revenue_aggregator import aggregate_revenue_extractions
 from src.config import HYPERSCALERS
-from src.data.prices import compute_hbm_price_trend
 from src.fast_tier import _ingest_capex_guidance_evidence as note_spending_plans
 from src.state import (
-    EvidenceEntry, IndicatorEvidence, load_indicator_evidence_store, save_dhcr_state,
-    save_indicator_evidence_store,
+    EvidenceEntry, IndicatorEvidence, load_indicator_evidence_store, save_indicator_evidence_store,
 )
-from src.weekly import analysts, ask, changes, dram, readings, replay
+from src.weekly import analysts, ask, captive, changes, dram, readings, replay
 from src.weekly.before import Before
-from src.weekly.catalog import CAPTIVE, CATALOG, DRAM, PLATEAU, RIVALS, TIER
+from src.weekly.catalog import CAPTIVE, CATALOG, DRAM, ESTIMATES, INSIDERS, PLATEAU, RIVALS, TIER
 from src.weekly.changes import Step
 from src.weekly.collect import Harvest, Log
 from src.weekly.layout import day_text
@@ -44,13 +38,15 @@ logger = logging.getLogger(__name__)
 
 MAKERS = {"7A": "CXMT", "7B": "Samsung", "7C": "Micron", "7D": "HBF"}
 SAME_CALL = timedelta(days=14)      # sources date one and the same earnings call differently
+A_WEEK = timedelta(days=7)
 
 
 @dataclass
 class Found:
     """One signal over the period: its status by day and the figure behind it."""
     steps: list[Step] = field(default_factory=list)     # empty: no new value, the last status stays
-    line: str = ""
+    line: str = ""                                      # where it stands
+    fresh: str = ""                                     # what the week changed in the figure
     note: Note = field(default_factory=lambda: Note(""))
     decided_by: Optional[Story] = None
 
@@ -83,15 +79,17 @@ def judge(period: Period, before: Before, harvest: Harvest, stories: list[Story]
     found = {i: _read(v, period) for i, v in verdicts.items()}
     picture = dram.picture(period.end, period.after, before.dram)
     log.say(dram.gaps(period.end))
-    found[DRAM] = Found(dram.steps(period, before.dram), readings.dram_price(picture))
+    found[DRAM] = Found(dram.steps(period, before.dram), readings.dram_price(picture), readings.dram_change(picture))
     scores = analysts.balance(harvest.actions, period.end)
-    found["t2_eps_revisions"] = _estimates(harvest, scores, period)
+    found[ESTIMATES] = _estimates(harvest, scores, period)
     found["t2_pe_compressed"] = _price_earnings(harvest, before, period)
-    found["t2_hyperscaler_capex_revenue"] = _cash_flow(harvest, period, log)
+    found["t2_hyperscaler_capex_revenue"] = _cash_flow(harvest, before.carry.cash, period, log)
     found["t3_relative_strength"] = _strength(harvest, period)
     found[PLATEAU] = _levelling_off(verdicts[PLATEAU], calls, harvest, period, log)
+    if harvest.sales:
+        found[INSIDERS].line = readings.share_sale(harvest.sales[0])
     found[RIVALS] = _rivals(period)
-    found[CAPTIVE], captive = _captive_ratio(mobile, before.carry.captive, period)
+    found[CAPTIVE], ratio = _captive_ratio(mobile, before.carry.captive, period)
 
     def on(day: date) -> dict[str, str]:
         """The status of every signal on the evening of `day`."""
@@ -110,7 +108,9 @@ def judge(period: Period, before: Before, harvest: Harvest, stories: list[Story]
         was, f = before.statuses.get(signal_id), found[signal_id]
         steps = changes.moves(signal_id, was, f.steps) if was else []
         since = steps[-1].day if steps else before.since.get(signal_id)
-        signals.append(Signal(signal_id, now.get(signal_id, NOT_FIRED), was, since, f.line))
+        status = now.get(signal_id, NOT_FIRED)
+        stand = before.stands.get(signal_id, "") if status == was else ""
+        signals.append(Signal(signal_id, status, was, since, f.line, f.fresh, stand))
         moves += steps
     moves.sort(key=lambda m: (-TIER[m.id], m.day))
     remember(store, signals, moves, period)
@@ -120,7 +120,7 @@ def judge(period: Period, before: Before, harvest: Harvest, stories: list[Story]
                for i, f in found.items()},
         decided={m.id: found[m.id].decided_by for m in moves if found[m.id].decided_by},
         dram=picture, scores=scores, phase_days=phase_days, phase=phase,
-        alarm_days=alarm_days, alarm=alarm, captive=captive)
+        alarm_days=alarm_days, alarm=alarm, captive=ratio)
 
 
 def _assessments(statuses: dict[str, str]) -> list[SimpleNamespace]:
@@ -144,7 +144,7 @@ def _estimates(harvest: Harvest, scores: dict, period: Period) -> Found:
     if not harvest.actions:
         return Found()
     steps = analysts.steps(harvest.actions, period.after, period.end)
-    return Found(steps, readings.estimates(scores, steps[-1]), Note(steps[-1].reason + "."))
+    return Found(steps, readings.estimates(scores, steps[-1]), note=Note(steps[-1].reason + "."))
 
 
 def _price_earnings(harvest: Harvest, before: Before, period: Period) -> Found:
@@ -156,31 +156,42 @@ def _price_earnings(harvest: Harvest, before: Before, period: Period) -> Found:
     tickers = {name: ticker for ticker, name in analysts.STOCKS.items()}
     status = evaluate_pe({"forward_pe": {tickers[name]: v for name, v in values.items()}})["status"]
     line = readings.price_earnings(values, as_of)
-    return Found([Step(period.end, status, line)] if harvest.pe else [], line)
+    return Found([Step(period.end, status, line)] if harvest.pe else [], line,
+                 readings.last_time(readings.each(values), readings.each(before.carry.pe)))
 
 
-def _cash_flow(harvest: Harvest, period: Period, log: Log) -> Found:
-    """Judged only with all four companies: one that is missing would shift the mean."""
-    if set(harvest.cash) != set(HYPERSCALERS):
+def _cash_flow(harvest: Harvest, last: Optional[float], period: Period, log: Log) -> Found:
+    mean = spent(harvest)
+    if mean is None:
         log.missing("cash flow of the cloud companies")
         return Found()
-    mean = sum(harvest.cash.values()) / len(harvest.cash)
     status = evaluate_capex_ocf({"mean_capex_ocf_ratio_2q": mean / 100})["status"]
     line = readings.cash_flow(mean)
-    return Found([Step(period.end, status, line)], line, Note("By company: " + ", ".join(
-        f"{c} {v:.0f}%" for c, v in sorted(harvest.cash.items(), key=lambda c: -c[1])) + "."))
+    return Found([Step(period.end, status, line)], line,
+                 readings.last_time(f"{mean:.0f}%", f"{last:.0f}%" if last else ""),
+                 Note("By company: " + ", ".join(
+                     f"{c} {v:.0f}%" for c, v in sorted(harvest.cash.items(), key=lambda c: -c[1])) + "."))
+
+
+def spent(harvest: Harvest) -> Optional[float]:
+    """Mean of the four large cloud companies. Only with all four: one that is missing would shift it."""
+    return sum(harvest.cash.values()) / len(HYPERSCALERS) if set(harvest.cash) == set(HYPERSCALERS) else None
 
 
 def _strength(harvest: Harvest, period: Period) -> Found:
-    days = replay.relative_strength(harvest.closes, period.after, period.end)
+    """From one week earlier on, to show the figures of the last report as well."""
+    every = replay.relative_strength(harvest.closes, period.after - A_WEEK, period.end)
+    days = [d for d in every if d["day"] > period.after]
     if not days:
         return Found()
 
-    def line(d: dict) -> str:
-        gaps = {"SK Hynix": (d["skhx_5d_vs_spx_pp"], d["skhx_20d_vs_spx_pp"]),
+    def points(d: dict) -> dict[str, tuple[float, float]]:
+        both = {"SK Hynix": (d["skhx_5d_vs_spx_pp"], d["skhx_20d_vs_spx_pp"]),
                 "Micron": (d["mu_5d_vs_spx_pp"], d["mu_20d_vs_spx_pp"])}
-        return readings.strength({k: v for k, v in gaps.items() if None not in v}, d["status"], d["calm_days"])
-    return Found([Step(d["day"], d["status"], line(d)) for d in days], line(days[-1]))
+        return {stock: v for stock, v in both.items() if None not in v}
+    steps = [Step(d["day"], d["status"], readings.strength(points(d), d["status"], d["calm_days"])) for d in days]
+    old = [readings.gaps(points(d)) for d in every if d["day"] <= period.after]
+    return Found(steps, steps[-1].reason, readings.last_time(readings.gaps(points(days[-1])), *old[-1:]))
 
 
 def _levelling_off(verdict: ask.Verdict, calls: list[Story], harvest: Harvest, period: Period, log: Log) -> Found:
@@ -205,8 +216,9 @@ def _levelling_off(verdict: ask.Verdict, calls: list[Story], harvest: Harvest, p
     item = next((s for s in sorted(calls, key=lambda s: s.day, reverse=True) if s.title.startswith(tuple(new))),
                 None) if new else None
     day = item.day if item and period.contains(item.day) else period.end
-    return Found([Step(day, status, " ".join(plans[c] for c in new) or " ".join(plans.values()))],
-                 readings.levelling_off(holding), Note(" ".join(plans.values())), item)
+    fresh = " ".join(plans[c] for c in new)
+    return Found([Step(day, status, fresh or " ".join(plans.values()))],
+                 readings.levelling_off(holding), fresh, Note(" ".join(plans.values())), item)
 
 
 def agreed(texts: list[str], ledger: dict[str, dict]) -> tuple[list[str], list[str]]:
@@ -246,19 +258,14 @@ def _rivals(period: Period) -> Found:
     snapshot = compute_competitor_snapshot()
     line = readings.competitors({MAKERS[s.sub_id]: s.estimated_eps_impact_pct for s in snapshot.subs})
     note = "; ".join(f"{MAKERS[s.sub_id]}: {s.status}. {s.current_state_summary}" for s in snapshot.subs)
-    return Found([Step(period.end, snapshot.composite_status, line)], line, Note(note))
+    return Found([Step(period.end, snapshot.composite_status, line)], line, note=Note(note))
 
 
 def _captive_ratio(mobile: Optional[str], before: Optional[int], period: Period) -> tuple[Found, Captive]:
-    for aggregate in (aggregate_arch_extractions, aggregate_accelerator_extractions, aggregate_revenue_extractions):
-        aggregate()
-    snapshot = compute_dhcr_snapshot(extraction_log_signals=[], lpddr_contract_direction=mobile,
-                                     hbm_price_trend=compute_hbm_price_trend(lookback_days=90))
-    save_dhcr_state(asdict(snapshot))
-    line = readings.captive_ratio(snapshot.position_score, before)
-    row, column = snapshot.market_deployed_cell         # counted from 0 there
-    return (Found([Step(period.end, snapshot.status, line)], line, Note(snapshot.status_reasoning)),
-            Captive(snapshot.position_score, before, (row + 1, column + 1)))
+    now, ratio = captive.judge(mobile, before, period.end)
+    line, last = f"{ratio.score} of 100", "" if before is None else f"{before} of 100"
+    return Found([Step(period.end, now["status"], line)], line, readings.last_time(line, last),
+                 Note(now["status_reasoning"])), ratio
 
 
 # ------------------------------------------------------------ store of reasons

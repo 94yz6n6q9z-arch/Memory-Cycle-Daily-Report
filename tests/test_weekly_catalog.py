@@ -4,7 +4,7 @@ from datetime import date
 import pandas as pd
 import pytest
 
-from src.analysis import capex_ledger, competitor_aggregator, tape_circuit_breaker
+from src.analysis import capex_ledger, competitor_aggregator, dhcr, tape_circuit_breaker
 from src.analysis.competitor_scoring import compute_competitor_snapshot, load_competitor_state
 from src.analysis.computed_verdicts import evaluate_capex_ocf, evaluate_pe
 from src.config import INDICATORS
@@ -49,8 +49,9 @@ def test_analyst_points():
 def test_price_earnings():
     says("t2_pe_compressed", "under 5 (SK Hynix), 6 (Samsung) or 8 (Micron)")
     tickers = {name: ticker for ticker, name in analysts.STOCKS.items()}
-    assert set(readings.PE_LIMIT) == set(tickers)
-    for name, limit in readings.PE_LIMIT.items():
+    limits = {"SK Hynix": 5, "Samsung": 6, "Micron": 8}
+    assert set(limits) == set(tickers)
+    for name, limit in limits.items():
         status = lambda value: evaluate_pe({"forward_pe": {tickers[name]: value}})["status"]
         assert status(limit - 0.01) == FIRED and status(limit) == NOT_FIRED
 
@@ -58,11 +59,11 @@ def test_price_earnings():
 def test_cash_flow():
     says("t2_hyperscaler_capex_revenue", "more than 50%", "under 40%")
     status = lambda mean: evaluate_capex_ocf({"mean_capex_ocf_ratio_2q": mean / 100})["status"]
-    assert [status(v) for v in (readings.CASH_ON + 0.1, readings.CASH_ON, readings.CASH_OFF)] == [FIRED, PARTIAL, NOT_FIRED]
+    assert [status(v) for v in (50.1, 50, 40.1, 40)] == [FIRED, PARTIAL, PARTIAL, NOT_FIRED]
 
 
 def test_spending_plans():
-    says("t3_capex_plateau", "Three of the four", "None of the four")
+    says("t3_capex_plateau", "three of the four", "None of the four")
     held = {"mid": 100, "prior_mid": 100, "low": 100, "high": 100, "period": "CY2026", "event_date": "2026-10-28"}
     raised = {**held, "mid": 120}
     for n, status in enumerate((NOT_FIRED, PARTIAL, PARTIAL, FIRED, FIRED)):
@@ -71,8 +72,7 @@ def test_spending_plans():
 
 
 def test_competitors():
-    says("t1_competitor_dynamics", "20% of its profit", "one of the four parts fires", "less than 10%")
-    assert (readings.RIVALS_PARTLY, readings.RIVALS_ON) == (10, 20)
+    says("t1_competitor_dynamics", "20% of its profit", "one of the four fires", "less than 10%")
     state = load_competitor_state()
 
     def status(share, part=NOT_FIRED):
@@ -82,6 +82,15 @@ def test_competitors():
         return compute_competitor_snapshot(state=subs).composite_status
     assert [status(v) for v in (9.9, 10, 19.9, 20)] == [NOT_FIRED, PARTIAL, PARTIAL, FIRED]
     assert status(0, FIRED) == FIRED and status(0, PARTIAL) == PARTIAL
+
+
+def test_captive_ratio():
+    says(CAPTIVE, "a score under 30, or under 65 while AI sales of the cloud companies grow less than 10%",
+         "A score of 65 or more, or AI sales that grow more than 50% a year")
+    status = lambda score, growth: dhcr.map_status(score, dhcr.classify_volume_trajectory(growth))["status"]
+    assert [status(s, 0) for s in (29, 30, 64, 65)] == [FIRED, FIRED, FIRED, NOT_FIRED]
+    assert [status(s, 100) for s in (29, 30, 65)] == [FIRED, NOT_FIRED, NOT_FIRED]
+    assert [status(52, growth) for growth in (9.9, 10, 50, 50.1)] == [FIRED, PARTIAL, PARTIAL, NOT_FIRED]
 
 
 def test_the_parts_of_the_competitors():

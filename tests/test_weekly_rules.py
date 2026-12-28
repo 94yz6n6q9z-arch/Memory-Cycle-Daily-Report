@@ -6,6 +6,7 @@ import pytest
 from src.weekly import analysts, readings
 from src.weekly.catalog import CUTS_EARLY, CUTS_ON, ONE_CUT
 from src.weekly.changes import Step, moves
+from src.weekly.collect import Sale
 from src.weekly.model import FIRED, NOT_FIRED, PARTIAL, Dram
 from weekly_world import D, action
 
@@ -137,28 +138,44 @@ def test_dram_names_the_price_of_the_next_status():
         "Weekly spot average ±0.0% from its 12-week high, contracts about +58% a quarter")
 
 
-def test_each_computed_line_names_its_limit():
+def test_what_the_week_changed_in_the_dram_price():
+    assert readings.dram_change(dram()) == "Spot −4.2% to $49.17. Last report: −14.0% from the high"
+    assert readings.dram_change(dram(spot_before=49.17)).startswith("Spot unchanged at $49.17. Last report:")
+    assert readings.dram_change(dram(growth=12.5)).endswith("−14.0% from the high, contracts about +58%")
+
+
+def test_each_computed_line_says_where_the_signal_stands():
+    """The limit is not repeated: it stands beside the line, under “What we look for”."""
     scores = {"SK Hynix": (-13.0, 8.0), "Micron": (0.0, 20.0)}
-    points = "Analyst cuts in 30 days: SK Hynix 13.0, Micron 0.0 points; fires above 15"
+    points = "Analyst cuts in 30 days: SK Hynix 13.0, Micron 0.0 points"
     assert readings.estimates(scores, Step(DAY, NOT_FIRED, "Nothing")) == points
     half_way = Step(DAY, PARTIAL, "Mirae Asset cut its SK Hynix target by 12% on 20 Dec")
     assert readings.estimates(scores, half_way) == f"{half_way.reason}. {points}"      # what decides comes first
     assert readings.cash_flow(114.6) == (
-        "The four large cloud companies spend 115% of their operating cash flow; fires above 50%")
+        "The four spend 115% of their operating cash flow, average of the last two quarters")
     values = {"SK Hynix": 5.2, "Micron": 9.5}
-    assert readings.price_earnings(values, None) == (
-        "P/E on next year's profit: SK Hynix 5.2 (fires below 5), Micron 9.5 (fires below 8)")
+    assert readings.price_earnings(values, None) == "P/E on next year's profit: SK Hynix 5.2, Micron 9.5"
     assert readings.price_earnings(values, D("2026-12-25")).endswith("(figures of 25 Dec)")
 
 
+def test_the_figure_of_the_last_report_is_named_only_if_it_was_another():
+    assert readings.last_time("115%", "102%") == "Last report: 102%"
+    assert readings.last_time("115%", "115%") == "" == readings.last_time("115%")
+
+
+def test_the_last_share_sale_says_who_how_much_and_when():
+    sale = Sale("Scott Deboer", D("2026-10-16"), D("2026-10-20"), 28_545, 25_690_500.0)
+    assert readings.share_sale(sale) == "Last sale above $1M at Micron: Scott Deboer, $25.7M on 16 Oct"
+
+
 def test_strength_and_rivals():
-    gaps = {"SK Hynix": (-8.0, -14.0), "Micron": (3.0, 1.0)}
-    assert readings.strength(gaps, PARTIAL) == ("Against the S&P 500 over 5 and 20 days: SK Hynix −8.0 and −14.0, "
-                                                "Micron +3.0 and +1.0 points; fires below −10 in both")
-    assert readings.strength(gaps, FIRED, 2).endswith("points; ends after 5 calm sessions in a row, now 2")
+    points = {"SK Hynix": (-8.0, -14.0), "Micron": (3.0, 1.0)}
+    assert readings.gaps(points) == "SK Hynix −8.0 and −14.0, Micron +3.0 and +1.0"
+    assert readings.strength(points, PARTIAL) == f"Against the S&P 500 over 5 and 20 days: {readings.gaps(points)} points"
+    assert readings.strength(points, FIRED, 2).endswith("points; ends after 5 calm sessions in a row, now 2")
     assert readings.competitors({"CXMT": 8.0, "Samsung": 0.5, "Micron": 0.0}) == (
-        "Rivals would cost SK Hynix about 8.5% of its profit (CXMT 8.0, Samsung 0.5); fires above 20%")
-    assert readings.competitors({"CXMT": 0.0}) == "Rivals would cost SK Hynix about 0.0% of its profit; fires above 20%"
+        "Rivals would cost SK Hynix about 8.5% of its profit (CXMT 8.0, Samsung 0.5)")
+    assert readings.competitors({"CXMT": 0.0}) == "Rivals would cost SK Hynix about 0.0% of its profit"
 
 
 def test_spending_plans_in_words():
@@ -169,8 +186,8 @@ def test_spending_plans_in_words():
     assert said["Amazon"].startswith("Amazon held its plan: $220B for CY2026")
     assert said["Meta"] == "Meta gave no figure."
     assert readings.levelling_off(["Amazon", "Meta"]) == (
-        "2 of 4 cloud companies hold or cut their spending plans: Amazon and Meta; fires at 3")
-    assert readings.levelling_off([]) == "None of 4 cloud companies hold or cut their spending plans; fires at 3"
+        "2 of 4 cloud companies hold or cut their spending plans: Amazon and Meta")
+    assert readings.levelling_off([]) == "None of 4 cloud companies hold or cut their spending plans"
 
 
 def test_reasons_for_alarm_and_phase():
