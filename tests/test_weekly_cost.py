@@ -1,4 +1,5 @@
 """The cost meter: every answer booked once, half price first, never above the limit."""
+import json
 from types import SimpleNamespace as NS
 
 import anthropic
@@ -135,6 +136,24 @@ def test_a_refused_question_is_not_repeated():
     with pytest.raises(anthropic.BadRequestError):
         m.ask("news", asked("a"))
     assert len(ai.direct) == 1 and not clock.slept and not cost.is_outage(empty)
+
+
+def test_a_form_the_service_refuses_is_described_instead_of_enforced():
+    """As in the third preview, 28 December 2026. Without this every further try would have paid for the news again."""
+    too_large = anthropic.BadRequestError("The compiled grammar is too large, which would cause performance issues.",
+                                          response=httpx.Response(400, request=REQUEST), body=None)
+    form = {"format": {"type": "json_schema", "schema": {"type": "object", "properties": {"a": {"type": "string"}}}}}
+    question = asked("a")[0]
+    question["params"]["output_config"] = form
+    ai = AI(refuses_batches=True, errors=[too_large])
+    m, clock = meter(ai)
+    assert set(m.ask("writing", [question])) == {"a"} and not clock.slept
+    first, second = ai.direct
+    assert first["output_config"] == form and "output_config" not in second
+    before, after = (q["messages"][-1]["content"] for q in (first, second))
+    assert after.startswith(before) and json.dumps(form["format"]["schema"]) in after
+    with pytest.raises(anthropic.BadRequestError):                                  # twice refused: another reason
+        meter(AI(refuses_batches=True, errors=[too_large, too_large]))[0].ask("writing", [question])
 
 
 def test_the_limit_stops_a_question_before_it_is_asked():

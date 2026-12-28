@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import time
 from types import SimpleNamespace
 from typing import Any, Callable, Iterable
@@ -27,6 +28,7 @@ SEARCH, PAGES = 0.01, 30_000    # USD for a web search, and the tokens of what i
 STEP_WAIT = 60 * 60             # seconds to wait for the half-price answers of one step
 RUN_WAIT = 90 * 60              # and in the whole run
 PAUSES = (30, 90, 240)          # seconds before a direct question is repeated
+REFUSED_FORM = re.compile(r"schema|grammar", re.I)
 
 
 class LimitReached(RuntimeError):
@@ -67,6 +69,15 @@ def is_outage(error: BaseException) -> bool:
     return isinstance(error, anthropic.APIConnectionError) or (
         isinstance(error, anthropic.APIStatusError)
         and (error.status_code >= 500 or error.status_code in (408, 409, 429)))
+
+
+def in_words(question: dict) -> dict:
+    """The same question, with the form of the answer described instead of enforced."""
+    *before, last = question["messages"]
+    form = json.dumps(question["output_config"]["format"]["schema"])
+    text = f"{last['content']}\n\nAnswer with one JSON object and nothing else. It must fit this schema:\n{form}"
+    return {**{k: v for k, v in question.items() if k != "output_config"},
+            "messages": [*before, {**last, "content": text}]}
 
 
 def text_of(answer: Any) -> str:
@@ -118,6 +129,16 @@ class Meter:
         return answers
 
     def _directly(self, question: dict) -> Any:
+        try:
+            return self._until_answered(question)
+        except anthropic.BadRequestError as error:
+            # The service refuses forms it finds too large, by limits it does not publish. That must not cost a report.
+            if "output_config" not in question or not REFUSED_FORM.search(str(error)):
+                raise
+            logger.warning(f"{self.step}: the form of the answer was refused, asked again without it ({error})")
+            return self._until_answered(in_words(question))
+
+    def _until_answered(self, question: dict) -> Any:
         for pause in (*PAUSES, None):
             try:
                 return self.client.messages.create(**question)
