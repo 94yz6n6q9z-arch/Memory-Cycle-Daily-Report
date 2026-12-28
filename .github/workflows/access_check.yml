@@ -15,6 +15,10 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with:
+          ref: weekly-migration     # the program of the weekly report, as it is
+          path: weekly
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
