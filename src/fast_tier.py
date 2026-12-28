@@ -2159,7 +2159,7 @@ _T4_GATE_MEMORY_TERMS = (
 )
 
 
-def _ingest_capex_guidance_evidence(indicator_evidence_store: dict) -> None:
+def _ingest_capex_guidance_evidence(indicator_evidence_store: dict, today: str | None = None) -> None:
     """v3.41.17 — feed first-party capex guidance into t2_capex_parabolic.
 
     Reads today's extraction log for entries carrying `capex_signals` with
@@ -2176,7 +2176,7 @@ def _ingest_capex_guidance_evidence(indicator_evidence_store: dict) -> None:
     ev = (indicator_evidence_store or {}).get("t2_capex_parabolic")
     if ev is None:
         return
-    today = _dt.now(_tz.utc).strftime("%Y-%m-%d")
+    today = today or _dt.now(_tz.utc).strftime("%Y-%m-%d")
     log_path = _Path("state") / f"extraction_log_{today}.jsonl"
     if not log_path.exists():
         return

@@ -39,6 +39,33 @@ Fast tier has 3 cron triggers for redundancy. Idempotency via `state/brief_sent_
 
 Deep tier `permissions: contents: write` so it can commit `state/digests/` and `state/cache/` back to the repo. Fast tier same for `state/brief_sent_dates.json` + `state/prior_state.json` + `state/eps_revisions_running.json`.
 
+## Weekly report
+
+`weekly.yml` runs one report a week in place of the daily one. Two repository variables decide (Settings → Secrets and variables → Actions → Variables). Without them nothing changes.
+
+| Variable | Value | Effect |
+|---|---|---|
+| `REPORT_CADENCE` | `weekly` | The weekly report comes, the daily jobs stop. `daily`, or no variable, means daily. |
+| `WEEKLY_TRIAL` | `on` | The weekly report comes as well, with TRIAL in the subject, and only to the mailbox it is sent from. It writes only to `state/weekly/`, so the daily brief never notices it. |
+
+**When.** The first start after Friday 22:00 UTC builds the report. GitHub starts scheduled jobs hours late, so the workflow has 24 timers, one for each hour of the day. Most starts find nothing to do and stop within seconds. One timer for all hours would not do: GitHub keeps only one start of a timer waiting, so in a test it began twice in 13 hours. If something fails, the later ones try again until Monday night. If prices or news searches are not available yet, the report waits for them until Saturday noon UTC and then goes out with the gap named. If a week is missed, the next report covers two weeks and says so.
+
+**By hand.** Actions → Weekly report → Run workflow:
+- `preview` builds the last finished week and attaches the page to the run. Nothing is sent. It costs about as much as a real report.
+- `send` emails the report, also a second time. If the report is saved already, that costs nothing.
+
+**Back to daily.** Set `REPORT_CADENCE` to `daily`. Every weekly report leaves its statuses, tape alarm, cycle phase and relative-strength count in the files the daily brief starts from (`src/weekly/handover.py`), so the daily brief carries on from the last weekly report. The weekly report has no bear, base and bull case and no signal on the US listing; the first daily brief writes its cases anew, and the listing signal stays as the last daily brief left it. The best moment is right after a weekly report, because the daily brief looks back only 36 hours for news.
+
+**Cost limits.** $1 per run, $2 for all tries at one report. Every try leaves a line in `state/weekly/cost.jsonl`, and the end of each report shows its own cost and that of the last 30 days.
+
+**Issues.** The workflow opens at most one issue per report:
+- *not sent yet*: nothing went out by Sunday noon UTC, or the tries or the money are used up. The text names the last state.
+- *did it arrive?*: the run ended while the email was being sent. There is never an automatic second email. If it did not arrive, start the workflow with `send`.
+
+**Weekday saver.** On weekdays one short start keeps the DRAM prices of the day and the direct news feeds, which would be gone by Friday. No AI, no email.
+
+**Every December.** Add the market holidays of the coming year in `src/weekly/period.py` and the known dates in `src/weekly/calendar.py`. The report says so when a list runs out.
+
 ## Source criticality / retry policy (`src/state.py`)
 
 Three tiers:
@@ -114,7 +141,8 @@ For Indicator 3 broker tiers, edit `BROKER_AUTHORITY_TIERS` in `config.py` — s
 .
 ├── .github/workflows/
 │   ├── deep_tier.yml      # 08:00 UTC daily
-│   └── fast_tier.yml      # weekday 11:00/11:30/12:05 UTC
+│   ├── fast_tier.yml      # weekday 11:00/11:30/12:05 UTC
+│   └── weekly.yml         # 24 timers, one per hour; the report from Friday 22:00 UTC on
 ├── src/
 │   ├── config.py
 │   ├── state.py
@@ -124,7 +152,8 @@ For Indicator 3 broker tiers, edit `BROKER_AUTHORITY_TIERS` in `config.py` — s
 │   ├── diagnostics.py
 │   ├── data/
 │   ├── analysis/
-│   └── email_module/
+│   ├── email_module/
+│   └── weekly/            # the weekly report; start with run.py and start.py
 ├── state/                 # auto-managed; commits via workflows
 ├── requirements.txt
 ├── .env.example

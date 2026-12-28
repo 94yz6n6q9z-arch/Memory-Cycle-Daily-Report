@@ -1,3 +1,93 @@
+# v3.48.0 (2026-12-28) — weekly report, not switched on
+
+Steps 3 and 4 of the move to a weekly report (WEEKLY_MIGRATION_PLAN.md). New
+code in src/weekly/ and weekly.yml. Nothing runs until the repository variable
+REPORT_CADENCE or WEEKLY_TRIAL is set; how to use them: SETUP.md.
+(1) PERIOD — a report covers the time since the last one that was sent, up to
+the last finished US session. A missed week goes into the next report.
+(2) RULES — tape alarm, cycle phase, relative strength and DRAM price are
+judged on every trading day of the period with the rule functions of the daily
+brief. A phase change needs two different trading days in both directions. The
+DRAM matrix keeps its limits but goes by measured contract prices, see (19).
+(3) SIGNALS — asked once per report, with dated articles and the status of the
+last report. A change is read a second time and needs the item that decides
+it; a step back needs its REVERSAL. Statuses, phase and alarm are final before
+a sentence is written.
+(4) TEXT — the writer only writes, about 400 to 650 words. Code compares every
+figure, level and date with the material, has faults corrected once and leaves
+out what still does not fit.
+(5) COST — about 33 cents per report: half-price batches, one meter for all AI
+calls, at most $1 per run and $2 per report. Free sources come first, so waiting
+for prices costs nothing.
+(6) SENDING — state and report are pushed before the email goes out. An
+uncertain end is reported in an issue and never sent again by itself.
+(7) BACK TO DAILY — each weekly report fills the four files the daily brief
+continues from (src/weekly/handover.py). The daily brief writes its cases anew.
+(8) SHARED CODE — the daily brief behaves as before. New optional parameters
+with the old defaults in news.fetch_google_news, dart, korean_brokers,
+transcript_sources, lean_news, competitor_aggregator and
+_ingest_capex_guidance_evidence; broker notes carry listed_date_iso as well.
+The daily workflows skip scheduled starts while REPORT_CADENCE is weekly.
+(9) PAGE — the daily email cut down to what a week needs (src/weekly/look.py,
+layout.py): same order of sections, headings, colours, boxes, tables and signal
+names, but about 2,600 words instead of 11,000, or 14 phone screens instead of 81.
+Every signal has three short texts: what we look for, where we stand, what is new
+this week. A story stands in one place. The sentence on where a signal stands is
+kept from report to report until news on it comes in. On a phone wide tables
+become blocks. The subject says how many signals changed; Tier 3 is counted out
+of its six signals; the calendar covers five weeks.
+(10) LEFT OUT — the bear, base and bull cases with anchor and sanity check: they
+no longer help in phase 5. The US listing, which is done: its card and rules,
+three Google searches and five of the six SEC feeds. The sixth: see (15).
+(11) PRICES — the last day (1D) stands next to the week (1W). The indices are the
+S&P 500 (^GSPC), the Nasdaq 100 (^NDX) and the SOX (^SOX).
+(12) GRAPHS — all of them, every week, as pictures that travel with the email:
+cycle chart, DRAM cycle matrix, DDR5 spot and contract, DHCR matrix, captive-ratio
+spectrum. In the cycle chart the highest close lies on the border between phases
+4 and 5, and the day of the SELL alarm is marked.
+(13) TRIALS — an email marked TRIAL goes only to the mailbox it is sent from.
+(14) BROKERS — a Korean broker counts the same under its Korean and its English
+name. The daily brief gives the Korean spelling the lowest weight. The table of
+section 5b follows the rule of the EPS signal, stock by stock.
+(15) INSIDER SALES — the SEC has refused all six feeds since 8 August (v3.46.1):
+the change for another feed took the contact line out of the requests. Even a
+working feed gives titles only, without seller and amount. The weekly report reads
+the sales of Micron's managers from Finnhub. The daily brief is unchanged.
+(16) SILENT SOURCES — a source that fails is shown with the day since when, and
+one that brought nothing in four reports in a row is named.
+(17) CAPTIVE RATIO — the card shows the score, what it is made of, what would move
+it, and the half-yearly research behind it with the figures before (captive.py).
+AI sales count only quarters that have a yearly figure: $121B. The daily brief
+takes the newest entry even if that figure is missing, so companies drop out of
+its sum: $97B today, $49B from 31 December. It is unchanged.
+(18) TIMERS — weekly.yml has 24 of them, one per hour. The start-time test of
+v3.47.1 has one for all hours, and it began only twice in its first 13 hours:
+GitHub keeps one start of a timer waiting, and what falls due meanwhile is lost.
+The three separate timers of each daily job all started on 198 of 199 job days
+since September, up to 21 hours late.
+(19) CONTRACT PRICE — contract growth had two points in seven months. It rested on
+TrendForce's forecasts for a quarter, and the last one on file is of 31 March 2026
+(+58-63%): the step that reads new ones brings nothing. Now it is measured: the
+change of the DDR5 16Gb contract price over three months, a new figure every month
+(contracts.py, state/weekly/contract_prices.csv, complete since October 2025).
+South Korea's trade ministry prints TrendForce's price on the 1st of the next
+month. Its server does not answer GitHub's computers, so the report reads what
+the Korean press reprints and lets the AI search the web if that is not enough. A
+price counts only if the same answer also confirms a month on file. If a month is
+missing, the report says so. “Spot/contract inverted” now follows from the two
+prices by code, and a lower contract price fires “Contract first decline” and
+“YoY ASP negative” whatever the news are read to say.
+Replay of 2026: DRAM price partly fired from 12 March to 17 May and from 1
+November, fired from 1 December. The forecasts, had every one been read: fired
+from 14 December. The change over one month, with a third of the limits: also from
+1 December, but on in March and April too, while SK Hynix was still rising to
+three times its price. The daily brief is unchanged and still goes by the
+forecast of 31 March.
+- Checked: complete brief run offline with the old and the new code gives the
+  same email, saved state and AI questions. After a weekly report the daily
+  brief, run offline, starts from all 24 statuses the two reports share.
+- Tests: +585. Failing set identical (41 known ones).
+
 # v3.47.2 (2026-12-27) — silent test of leaner news steps
 
 Step 2 of the move to a weekly report, first half: measure before anything

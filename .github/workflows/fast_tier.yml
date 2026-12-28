@@ -120,6 +120,8 @@ concurrency:
 
 jobs:
   fast-tier:
+    # Off while the weekly report is on (repository variable REPORT_CADENCE). Starting by hand still works.
+    if: vars.REPORT_CADENCE != 'weekly' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     # v3.39.1: bumped 25 → 35. At 48K Sonnet max_tokens (the v3.39.1 lift),
     # the streaming Sonnet phase can take up to ~18 min at observed

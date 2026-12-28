@@ -85,7 +85,7 @@ def fetch_disclosures_for_corp(corp_code: str, days_back: int = 3) -> list[dict]
     return all_items
 
 
-def fetch_all_dart() -> dict:
+def fetch_all_dart(days_back: int = 3) -> dict:
     """Fetch recent DART disclosures across our tracked KRX issuers."""
     out = {
         "fetched_at_iso": datetime.utcnow().isoformat(),
@@ -93,7 +93,7 @@ def fetch_all_dart() -> dict:
     }
     for name, corp_code in DART_CORP_CODES.items():
         try:
-            items = fetch_disclosures_for_corp(corp_code, days_back=3)
+            items = fetch_disclosures_for_corp(corp_code, days_back=days_back)
             # Filter / categorize for the Haiku digester
             relevant = []
             for item in items:
@@ -131,12 +131,12 @@ def fetch_all_dart() -> dict:
     return out
 
 
-def fetch_dart_with_retry() -> tuple[Optional[dict], dict]:
+def fetch_dart_with_retry(days_back: int = 3) -> tuple[Optional[dict], dict]:
     if not DART_API_KEY:
         logger.info("DART_API_KEY not set; skipping")
         return None, {"status": "skipped", "reason": "no API key"}
     return fetch_with_retry(
         source_id="DART API",
-        fetch_fn=fetch_all_dart,
+        fetch_fn=lambda: fetch_all_dart(days_back),
         criticality=Criticality.IMPORTANT,
     )

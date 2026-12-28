@@ -1,0 +1,3239 @@
+{"report": {
+ "period": {
+  "after": "2026-12-18",
+  "end": "2026-12-25",
+  "cadence": "weekly"
+ },
+ "signals": [
+  {
+   "id": "t1_demand_destruction",
+   "status": "Partially fired",
+   "before": "Partially fired",
+   "since": "2026-08-12",
+   "reading": "",
+   "fresh": "",
+   "stand": ""
+  },
+  {
+   "id": "t1_efficiency_shock",
+   "status": "Fired",
+   "before": "Fired",
+   "since": null,
+   "reading": "",
+   "fresh": "",
+   "stand": ""
+  },
+  {
+   "id": "t1_lead_times",
+   "status": "Not fired",
+   "before": "Not fired",
+   "since": null,
+   "reading": "",
+   "fresh": "",
+   "stand": ""
+  },
+  {
+   "id": "t1_oem_inventory",
+   "status": "Fired",
+   "before": "Fired",
+   "since": null,
+   "reading": "",
+   "fresh": "",
+   "stand": ""
+  },
+  {
+   "id": "t1_price_cuts_no_demand",
+   "status": "Fired",
+   "before": "Fired",
+   "since": null,
+   "reading": "",
+   "fresh": "",
+   "stand": ""
+  },
+  {
+   "id": "t1_spot_decline",
+   "status": "Fired",
+   "before": "Fired",
+   "since": "2026-12-01",
+   "reading": "Weekly spot average −17.7% from its 12-week high, contract price +9.7% in three months (November)",
+   "fresh": "Spot −4.2% to $49.17. Last report: −13.3% from the high",
+   "stand": ""
+  },
+  {
+   "id": "t2_capex_parabolic",
+   "status": "Fired",
+   "before": "Fired",
+   "since": "2026-08-08",
+   "reading": "",
+   "fresh": "",
+   "stand": ""
+  },
+  {
+   "id": "t2_eps_revisions",
+   "status": "Partially fired",
+   "before": "Partially fired",
+   "since": "2026-11-21",
+   "reading": "Samsung Securities cut its SK Hynix target by 27% on 9 Dec. Analyst cuts in 30 days: SK Hynix 4.0, Micron 1.0, Samsung 4.0 points",
+   "fresh": "",
+   "stand": ""
+  },
+  {
+   "id": "t2_hyperscaler_capex_revenue",
+   "status": "Fired",
+   "before": "Fired",
+   "since": null,
+   "reading": "The four spend 115% of their operating cash flow, average of the last two quarters",
+   "fresh": "",
+   "stand": ""
+  },
+  {
+   "id": "t2_insider_sales",
+   "status": "Fired",
+   "before": "Fired",
+   "since": null,
+   "reading": "Last sale above $1M at Micron: Scott DeBoer, $25.7M on 16 Oct",
+   "fresh": "",
+   "stand": ""
+  },
+  {
+   "id": "t2_ltas_signed",
+   "status": "Fired",
+   "before": "Fired",
+   "since": null,
+   "reading": "",
+   "fresh": "",
+   "stand": ""
+  },
+  {
+   "id": "t2_pe_compressed",
+   "status": "Fired",
+   "before": "Fired",
+   "since": "2026-07-29",
+   "reading": "P/E on next year's profit: SK Hynix 2.2, Samsung 2.4, Micron 3.7",
+   "fresh": "Last report: SK Hynix 2.3, Samsung 2.4, Micron 3.9",
+   "stand": ""
+  },
+  {
+   "id": "t2_spot_contract_spread",
+   "status": "Fired",
+   "before": "Partially fired",
+   "since": "2026-12-21",
+   "reading": "DDR5 spot price $49.17, contract price $51.00 (November): spot is 3.6% lower, since 21 Dec",
+   "fresh": "Last report: 0.7% higher",
+   "stand": ""
+  },
+  {
+   "id": "t3_capex_plateau",
+   "status": "Partially fired",
+   "before": "Partially fired",
+   "since": "2026-08-10",
+   "reading": "2 of 4 cloud companies hold or cut their spending plans: Microsoft and Meta",
+   "fresh": "",
+   "stand": ""
+  },
+  {
+   "id": "t3_contract_decline",
+   "status": "Not fired",
+   "before": "Not fired",
+   "since": null,
+   "reading": "DDR5 contract price of November: $51.00, +2.0% in a month, +9.7% in three",
+   "fresh": "",
+   "stand": ""
+  },
+  {
+   "id": "t3_eps_miss_guidance",
+   "status": "Fired",
+   "before": "Fired",
+   "since": "2026-08-27",
+   "reading": "",
+   "fresh": "",
+   "stand": ""
+  },
+  {
+   "id": "t3_relative_strength",
+   "status": "Not fired",
+   "before": "Not fired",
+   "since": "2026-12-07",
+   "reading": "Against the S&P 500 over 5 and 20 days: SK Hynix −3.7 and +10.1, Micron −4.9 and +5.2 points",
+   "fresh": "Last report: SK Hynix −0.2 and +7.5, Micron +7.2 and +1.7",
+   "stand": ""
+  },
+  {
+   "id": "t3_supplier_inventory_rebuild",
+   "status": "Not fired",
+   "before": "Not fired",
+   "since": null,
+   "reading": "",
+   "fresh": "",
+   "stand": ""
+  },
+  {
+   "id": "t3_wfe_orders_crack",
+   "status": "Not fired",
+   "before": "Not fired",
+   "since": null,
+   "reading": "",
+   "fresh": "",
+   "stand": ""
+  },
+  {
+   "id": "t4_capex_slashed",
+   "status": "Partially fired",
+   "before": "Partially fired",
+   "since": "2026-11-16",
+   "reading": "",
+   "fresh": "",
+   "stand": ""
+  },
+  {
+   "id": "t4_guidance_cuts",
+   "status": "Not fired",
+   "before": "Not fired",
+   "since": null,
+   "reading": "",
+   "fresh": "",
+   "stand": ""
+  },
+  {
+   "id": "t4_layoffs",
+   "status": "Not fired",
+   "before": "Not fired",
+   "since": "2026-07-24",
+   "reading": "",
+   "fresh": "",
+   "stand": ""
+  },
+  {
+   "id": "t4_yoy_asp_negative",
+   "status": "Not fired",
+   "before": "Not fired",
+   "since": null,
+   "reading": "DDR5 contract price of November: +162% against a year ago",
+   "fresh": "",
+   "stand": ""
+  },
+  {
+   "id": "t1_decode_hbm_captive_ratio",
+   "status": "Not fired",
+   "before": "Not fired",
+   "since": null,
+   "reading": "52 of 100",
+   "fresh": "",
+   "stand": ""
+  },
+  {
+   "id": "t1_competitor_dynamics",
+   "status": "Fired",
+   "before": "Fired",
+   "since": "2026-07-14",
+   "reading": "Rivals would cost SK Hynix about 32.5% of its profit (CXMT 22.0, Samsung 10.0, Micron 0.5)",
+   "fresh": "",
+   "stand": ""
+  }
+ ],
+ "moves": [
+  {
+   "id": "t2_spot_contract_spread",
+   "before": "Partially fired",
+   "after": "Fired",
+   "day": "2026-12-21",
+   "reason": "DDR5 16Gb costs $50.83 on the spot market, less than $51.00, the contract price of November",
+   "reversal": "",
+   "undone": false,
+   "news": []
+  }
+ ],
+ "phase": 5,
+ "phase_since": "2026-08-08",
+ "phase_before": 5,
+ "alarm_level": 3,
+ "alarm_since": "2026-07-31",
+ "alarm_before": 3,
+ "prices": [
+  {
+   "name": "SK Hynix",
+   "close": 1178000.0,
+   "currency": "₩",
+   "day": "2026-12-24",
+   "session": 0.08,
+   "week": -3.8367346938775526,
+   "month": 16.58,
+   "quarter": -34.74,
+   "half": -52.99,
+   "year": 110.77,
+   "note": "",
+   "ticker": "000660.KS"
+  },
+  {
+   "name": "Micron",
+   "close": 760.19,
+   "currency": "$",
+   "day": "2026-12-24",
+   "session": -1.41,
+   "week": -5.726899562235688,
+   "month": 20.71,
+   "quarter": -29.75,
+   "half": -32.84,
+   "year": 175.47,
+   "note": "",
+   "ticker": "MU"
+  },
+  {
+   "name": "Samsung",
+   "close": 183700.0,
+   "currency": "₩",
+   "day": "2026-12-24",
+   "session": 1.6,
+   "week": 3.1443009545199407,
+   "month": 7.62,
+   "quarter": -32.41,
+   "half": -39.65,
+   "year": 72.99,
+   "note": "",
+   "ticker": "005930.KS"
+  },
+  {
+   "name": "ASML",
+   "close": 1344.54,
+   "currency": "$",
+   "day": "2026-12-24",
+   "session": -1.5,
+   "week": -6.2666006706496695,
+   "month": 0.63,
+   "quarter": -22.8,
+   "half": -24.88,
+   "year": 27.4,
+   "note": "",
+   "ticker": "ASML"
+  },
+  {
+   "name": "Applied Materials",
+   "close": 297.52,
+   "currency": "$",
+   "day": "2026-12-24",
+   "session": -1.52,
+   "week": -9.364528117955285,
+   "month": -8.1,
+   "quarter": -38.56,
+   "half": -52.41,
+   "year": 14.91,
+   "note": "",
+   "ticker": "AMAT"
+  },
+  {
+   "name": "NVIDIA",
+   "close": 141.83,
+   "currency": "$",
+   "day": "2026-12-24",
+   "session": 0.72,
+   "week": 0.43195014870416326,
+   "month": -8.57,
+   "quarter": -36.88,
+   "half": -26.13,
+   "year": -24.75,
+   "note": "",
+   "ticker": "NVDA"
+  },
+  {
+   "name": "Broadcom",
+   "close": 398.38,
+   "currency": "$",
+   "day": "2026-12-24",
+   "session": -0.32,
+   "week": 1.8744406086178111,
+   "month": 32.56,
+   "quarter": 13.12,
+   "half": 9.54,
+   "year": 14.88,
+   "note": "",
+   "ticker": "AVGO"
+  },
+  {
+   "name": "TSMC",
+   "close": 348.11,
+   "currency": "$",
+   "day": "2026-12-24",
+   "session": -0.5,
+   "week": -1.9574156480594795,
+   "month": -0.0,
+   "quarter": -22.51,
+   "half": -19.02,
+   "year": 18.52,
+   "note": "",
+   "ticker": "TSM"
+  },
+  {
+   "name": "AMD",
+   "close": 481.1,
+   "currency": "$",
+   "day": "2026-12-24",
+   "session": -1.34,
+   "week": -6.189064815537016,
+   "month": 16.41,
+   "quarter": -23.71,
+   "half": -7.76,
+   "year": 123.87,
+   "note": "",
+   "ticker": "AMD"
+  },
+  {
+   "name": "Intel",
+   "close": 57.07,
+   "currency": "$",
+   "day": "2026-12-24",
+   "session": -1.6,
+   "week": -2.942176870748292,
+   "month": 4.14,
+   "quarter": -53.6,
+   "half": -55.53,
+   "year": 57.0,
+   "note": "",
+   "ticker": "INTC"
+  },
+  {
+   "name": "Cerebras",
+   "close": 131.31,
+   "currency": "$",
+   "day": "2026-12-24",
+   "session": 0.78,
+   "week": -7.865562728038178,
+   "month": 47.9,
+   "quarter": -36.49,
+   "half": -27.69,
+   "year": -57.79,
+   "note": "",
+   "ticker": "CBRS"
+  },
+  {
+   "name": "S&P 500",
+   "close": 7430.93,
+   "currency": "",
+   "day": "2026-12-24",
+   "session": 0.71,
+   "week": 1.78,
+   "month": 3.19,
+   "quarter": -4.04,
+   "half": 1.05,
+   "year": 7.54,
+   "note": "",
+   "ticker": "^GSPC"
+  },
+  {
+   "name": "Nasdaq 100",
+   "close": 28003.51,
+   "currency": "",
+   "day": "2026-12-24",
+   "session": 0.5,
+   "week": 0.64,
+   "month": 6.83,
+   "quarter": -8.51,
+   "half": -3.83,
+   "year": 9.44,
+   "note": "",
+   "ticker": "^NDX"
+  },
+  {
+   "name": "SOX",
+   "close": 9743.25,
+   "currency": "",
+   "day": "2026-12-24",
+   "session": -0.9,
+   "week": -4.43,
+   "month": 10.31,
+   "quarter": -23.09,
+   "half": -26.21,
+   "year": 35.61,
+   "note": "",
+   "ticker": "^SOX"
+  }
+ ],
+ "big_days": [
+  {
+   "name": "Samsung",
+   "day": "2026-12-21",
+   "pct": 4.2
+  },
+  {
+   "name": "SK Hynix",
+   "day": "2026-12-22",
+   "pct": -5.212510024057737
+  },
+  {
+   "name": "AMD",
+   "day": "2026-12-22",
+   "pct": -5.8
+  },
+  {
+   "name": "Applied Materials",
+   "day": "2026-12-22",
+   "pct": -5.6
+  },
+  {
+   "name": "NVIDIA",
+   "day": "2026-12-22",
+   "pct": -4.6
+  },
+  {
+   "name": "NVIDIA",
+   "day": "2026-12-23",
+   "pct": 4.4
+  }
+ ],
+ "main_closes": [
+  [
+   "2025-12-26",
+   595000.0
+  ],
+  [
+   "2026-01-02",
+   672000.0
+  ],
+  [
+   "2026-01-09",
+   737000.0
+  ],
+  [
+   "2026-01-16",
+   737000.0
+  ],
+  [
+   "2026-01-23",
+   741000.0
+  ],
+  [
+   "2026-01-30",
+   853000.0
+  ],
+  [
+   "2026-02-06",
+   853000.0
+  ],
+  [
+   "2026-02-13",
+   866000.0
+  ],
+  [
+   "2026-02-20",
+   905000.0
+  ],
+  [
+   "2026-02-27",
+   1030000.0
+  ],
+  [
+   "2026-03-06",
+   875000.0
+  ],
+  [
+   "2026-03-13",
+   918000.0
+  ],
+  [
+   "2026-03-20",
+   991000.0
+  ],
+  [
+   "2026-03-27",
+   897000.0
+  ],
+  [
+   "2026-04-03",
+   845000.0
+  ],
+  [
+   "2026-04-10",
+   996000.0
+  ],
+  [
+   "2026-04-17",
+   1125000.0
+  ],
+  [
+   "2026-04-24",
+   1220000.0
+  ],
+  [
+   "2026-05-01",
+   1315000.0
+  ],
+  [
+   "2026-05-08",
+   1728000.0
+  ],
+  [
+   "2026-05-15",
+   1858000.0
+  ],
+  [
+   "2026-05-22",
+   1828000.0
+  ],
+  [
+   "2026-05-29",
+   2276000.0
+  ],
+  [
+   "2026-06-05",
+   2082000.0
+  ],
+  [
+   "2026-06-12",
+   2172000.0
+  ],
+  [
+   "2026-06-19",
+   2690000.0
+  ],
+  [
+   "2026-06-22",
+   2862937.5
+  ],
+  [
+   "2026-07-03",
+   2267000.0
+  ],
+  [
+   "2026-07-10",
+   1978000.0
+  ],
+  [
+   "2026-07-17",
+   1892000.0
+  ],
+  [
+   "2026-07-24",
+   1784000.0
+  ],
+  [
+   "2026-07-29",
+   1374092.3047276465
+  ],
+  [
+   "2026-07-31",
+   1685003.982528263
+  ],
+  [
+   "2026-08-03",
+   1536904.0981500514
+  ],
+  [
+   "2026-08-04",
+   1546712.0375128468
+  ],
+  [
+   "2026-08-05",
+   1635964.2857142857
+  ],
+  [
+   "2026-08-06",
+   1466286.934737924
+  ],
+  [
+   "2026-08-07",
+   1394688.977389517
+  ],
+  [
+   "2026-08-10",
+   1392727.3895169578
+  ],
+  [
+   "2026-08-11",
+   1397631.3591983556
+  ],
+  [
+   "2026-08-12",
+   1475114.08016444
+  ],
+  [
+   "2026-08-13",
+   1562404.7404933197
+  ],
+  [
+   "2026-08-14",
+   1613406.0251798562
+  ],
+  [
+   "2026-08-18",
+   1630079.5220966085
+  ],
+  [
+   "2026-08-19",
+   1471190.9044193218
+  ],
+  [
+   "2026-08-20",
+   1658522.5462487154
+  ],
+  [
+   "2026-08-21",
+   1696773.5097636178
+  ],
+  [
+   "2026-08-24",
+   1638906.6675231243
+  ],
+  [
+   "2026-08-25",
+   1645772.2250770812
+  ],
+  [
+   "2026-08-26",
+   1655580.1644398766
+  ],
+  [
+   "2026-08-27",
+   1696773.520686096
+  ],
+  [
+   "2026-08-28",
+   1621603.8908399893
+  ],
+  [
+   "2026-08-31",
+   1642205.029199118
+  ],
+  [
+   "2026-09-01",
+   1660844.154381187
+  ],
+  [
+   "2026-09-02",
+   1582363.627298792
+  ],
+  [
+   "2026-09-03",
+   1565686.5152937828
+  ],
+  [
+   "2026-09-04",
+   1615717.8513088098
+  ],
+  [
+   "2026-09-07",
+   1749134.7473488816
+  ],
+  [
+   "2026-09-08",
+   1758944.813234181
+  ],
+  [
+   "2026-09-09",
+   1820748.228311567
+  ],
+  [
+   "2026-09-10",
+   1817805.2085459772
+  ],
+  [
+   "2026-09-11",
+   1777583.9384162498
+  ],
+  [
+   "2026-09-14",
+   1664768.1807353068
+  ],
+  [
+   "2026-09-15",
+   1657901.134615597
+  ],
+  [
+   "2026-09-16",
+   1725590.589224163
+  ],
+  [
+   "2026-09-17",
+   1711856.4969847437
+  ],
+  [
+   "2026-09-18",
+   1821729.234900097
+  ],
+  [
+   "2026-09-21",
+   1832520.3073739263
+  ],
+  [
+   "2026-09-22",
+   1805052.122895088
+  ],
+  [
+   "2026-09-23",
+   1826634.2678427466
+  ],
+  [
+   "2026-09-28",
+   1734419.6485209323
+  ],
+  [
+   "2026-09-29",
+   1731476.6287553424
+  ],
+  [
+   "2026-09-30",
+   1742267.7012291718
+  ],
+  [
+   "2026-10-01",
+   1798185.0767753783
+  ],
+  [
+   "2026-10-02",
+   1806033.1294836178
+  ],
+  [
+   "2026-10-06",
+   1739324.681463582
+  ],
+  [
+   "2026-10-07",
+   1690274.3520370852
+  ],
+  [
+   "2026-10-16",
+   1397000.0
+  ],
+  [
+   "2026-10-23",
+   1444000.0
+  ],
+  [
+   "2026-10-30",
+   1444000.0
+  ],
+  [
+   "2026-11-06",
+   1418000.0
+  ],
+  [
+   "2026-11-13",
+   1192904.011652406
+  ],
+  [
+   "2026-11-16",
+   1098727.3791535317
+  ],
+  [
+   "2026-11-17",
+   1077145.2342058732
+  ],
+  [
+   "2026-11-18",
+   1122271.5372782503
+  ],
+  [
+   "2026-11-19",
+   1160530.794230918
+  ],
+  [
+   "2026-11-20",
+   1091860.3330338222
+  ],
+  [
+   "2026-11-23",
+   1064392.148554984
+  ],
+  [
+   "2026-11-24",
+   1136005.6295176696
+  ],
+  [
+   "2026-11-25",
+   1010436.7861858374
+  ],
+  [
+   "2026-11-26",
+   1033000.0
+  ],
+  [
+   "2026-11-27",
+   1110000.0
+  ],
+  [
+   "2026-12-02",
+   1286000.0
+  ],
+  [
+   "2026-12-03",
+   1337000.0
+  ],
+  [
+   "2026-12-04",
+   1253000.0
+  ],
+  [
+   "2026-12-07",
+   1234000.0
+  ],
+  [
+   "2026-12-08",
+   1270000.0
+  ],
+  [
+   "2026-12-10",
+   1268000.0
+  ],
+  [
+   "2026-12-11",
+   1165000.0
+  ],
+  [
+   "2026-12-15",
+   1137000.0
+  ],
+  [
+   "2026-12-16",
+   1154000.0
+  ],
+  [
+   "2026-12-17",
+   1224000.0
+  ],
+  [
+   "2026-12-18",
+   1225000.0
+  ],
+  [
+   "2026-12-21",
+   1247000.0
+  ],
+  [
+   "2026-12-22",
+   1182000.0
+  ],
+  [
+   "2026-12-23",
+   1177000.0
+  ],
+  [
+   "2026-12-24",
+   1178000.0
+  ]
+ ],
+ "high": 2862937.5,
+ "high_day": "2026-06-22",
+ "dram": {
+  "spot": 49.167,
+  "spot_day": "2026-12-24",
+  "spot_before": 51.333,
+  "average": 49.91675,
+  "high": 60.67999999999999,
+  "high_week": "2026-11-29",
+  "fall": -17.737722478576128,
+  "fall_before": -13.260959129861552,
+  "contract": {
+   "usd": 51.0,
+   "month": "2026-11-30",
+   "known": "2026-12-01",
+   "growth": 9.7,
+   "in_a_month": 2.0,
+   "in_a_year": 161.5,
+   "above_spot_since": "2026-12-21"
+  },
+  "contract_before": {
+   "usd": 51.0,
+   "month": "2026-11-30",
+   "known": "2026-12-01",
+   "growth": 9.7,
+   "in_a_month": 2.0,
+   "in_a_year": 161.5,
+   "above_spot_since": null
+  },
+  "cell": [
+   4,
+   4
+  ],
+  "cell_before": [
+   4,
+   4
+  ],
+  "note": ""
+ },
+ "dram_days": [
+  [
+   "2025-07-07",
+   8.0
+  ],
+  [
+   "2025-07-14",
+   8.0
+  ],
+  [
+   "2025-07-21",
+   8.19
+  ],
+  [
+   "2025-07-28",
+   8.42
+  ],
+  [
+   "2025-08-04",
+   8.65
+  ],
+  [
+   "2025-08-11",
+   8.87
+  ],
+  [
+   "2025-08-18",
+   9.24
+  ],
+  [
+   "2025-08-25",
+   9.81
+  ],
+  [
+   "2025-09-01",
+   10.37
+  ],
+  [
+   "2025-09-08",
+   10.94
+  ],
+  [
+   "2025-09-15",
+   11.5
+  ],
+  [
+   "2025-09-22",
+   12.55
+  ],
+  [
+   "2025-09-29",
+   13.6
+  ],
+  [
+   "2025-10-06",
+   14.65
+  ],
+  [
+   "2025-10-13",
+   15.7
+  ],
+  [
+   "2025-10-20",
+   17.45
+  ],
+  [
+   "2025-10-27",
+   19.48
+  ],
+  [
+   "2025-11-03",
+   21.52
+  ],
+  [
+   "2025-11-10",
+   23.55
+  ],
+  [
+   "2025-11-17",
+   25.6
+  ],
+  [
+   "2025-11-24",
+   27.7
+  ],
+  [
+   "2025-12-01",
+   29.8
+  ],
+  [
+   "2025-12-08",
+   31.9
+  ],
+  [
+   "2025-12-15",
+   34.0
+  ],
+  [
+   "2025-12-22",
+   35.58
+  ],
+  [
+   "2025-12-29",
+   37.16
+  ],
+  [
+   "2026-01-05",
+   38.74
+  ],
+  [
+   "2026-01-12",
+   40.32
+  ],
+  [
+   "2026-01-19",
+   41.76
+  ],
+  [
+   "2026-01-26",
+   43.1
+  ],
+  [
+   "2026-02-02",
+   44.43
+  ],
+  [
+   "2026-02-09",
+   44.57
+  ],
+  [
+   "2026-02-16",
+   43.8
+  ],
+  [
+   "2026-02-23",
+   43.04
+  ],
+  [
+   "2026-03-02",
+   41.98
+  ],
+  [
+   "2026-03-09",
+   40.17
+  ],
+  [
+   "2026-03-12",
+   39.4
+  ],
+  [
+   "2026-03-16",
+   39.0
+  ],
+  [
+   "2026-03-23",
+   38.3
+  ],
+  [
+   "2026-03-30",
+   37.6
+  ],
+  [
+   "2026-04-02",
+   36.83
+  ],
+  [
+   "2026-04-06",
+   36.92
+  ],
+  [
+   "2026-04-08",
+   37.0
+  ],
+  [
+   "2026-04-09",
+   36.99
+  ],
+  [
+   "2026-04-10",
+   37.03
+  ],
+  [
+   "2026-04-13",
+   37.08
+  ],
+  [
+   "2026-04-14",
+   37.1
+  ],
+  [
+   "2026-04-20",
+   38.5
+  ],
+  [
+   "2026-04-24",
+   38.67
+  ],
+  [
+   "2026-04-27",
+   38.5
+  ],
+  [
+   "2026-04-28",
+   38.67
+  ],
+  [
+   "2026-04-30",
+   38.87
+  ],
+  [
+   "2026-05-04",
+   38.81
+  ],
+  [
+   "2026-05-05",
+   38.83
+  ],
+  [
+   "2026-05-06",
+   38.83
+  ],
+  [
+   "2026-05-08",
+   39.0
+  ],
+  [
+   "2026-05-11",
+   39.83
+  ],
+  [
+   "2026-05-12",
+   40.27
+  ],
+  [
+   "2026-05-13",
+   40.37
+  ],
+  [
+   "2026-05-14",
+   40.37
+  ],
+  [
+   "2026-05-15",
+   41.17
+  ],
+  [
+   "2026-05-18",
+   41.12
+  ],
+  [
+   "2026-05-19",
+   41.1
+  ],
+  [
+   "2026-05-25",
+   41.667
+  ],
+  [
+   "2026-05-26",
+   41.667
+  ],
+  [
+   "2026-05-27",
+   41.667
+  ],
+  [
+   "2026-05-28",
+   41.833
+  ],
+  [
+   "2026-05-29",
+   41.9
+  ],
+  [
+   "2026-06-01",
+   42.267
+  ],
+  [
+   "2026-06-02",
+   42.567
+  ],
+  [
+   "2026-06-03",
+   42.833
+  ],
+  [
+   "2026-06-04",
+   43.233
+  ],
+  [
+   "2026-06-05",
+   43.4
+  ],
+  [
+   "2026-06-08",
+   43.567
+  ],
+  [
+   "2026-06-09",
+   44.0
+  ],
+  [
+   "2026-06-10",
+   44.5
+  ],
+  [
+   "2026-06-11",
+   44.667
+  ],
+  [
+   "2026-06-12",
+   44.833
+  ],
+  [
+   "2026-06-16",
+   45.233
+  ],
+  [
+   "2026-06-17",
+   45.4
+  ],
+  [
+   "2026-06-18",
+   46.0
+  ],
+  [
+   "2026-06-22",
+   46.167
+  ],
+  [
+   "2026-06-23",
+   46.5
+  ],
+  [
+   "2026-06-24",
+   46.667
+  ],
+  [
+   "2026-06-25",
+   46.733
+  ],
+  [
+   "2026-06-26",
+   46.733
+  ],
+  [
+   "2026-06-29",
+   46.733
+  ],
+  [
+   "2026-06-30",
+   46.833
+  ],
+  [
+   "2026-07-01",
+   46.833
+  ],
+  [
+   "2026-07-02",
+   46.667
+  ],
+  [
+   "2026-07-03",
+   46.667
+  ],
+  [
+   "2026-07-06",
+   47.0
+  ],
+  [
+   "2026-07-07",
+   47.067
+  ],
+  [
+   "2026-07-08",
+   47.067
+  ],
+  [
+   "2026-07-09",
+   47.767
+  ],
+  [
+   "2026-07-10",
+   47.8
+  ],
+  [
+   "2026-07-13",
+   48.333
+  ],
+  [
+   "2026-07-14",
+   48.5
+  ],
+  [
+   "2026-07-15",
+   48.567
+  ],
+  [
+   "2026-07-16",
+   49.333
+  ],
+  [
+   "2026-07-17",
+   49.667
+  ],
+  [
+   "2026-07-20",
+   49.767
+  ],
+  [
+   "2026-07-21",
+   50.0
+  ],
+  [
+   "2026-07-22",
+   50.333
+  ],
+  [
+   "2026-07-23",
+   50.5
+  ],
+  [
+   "2026-07-24",
+   50.833
+  ],
+  [
+   "2026-07-27",
+   50.833
+  ],
+  [
+   "2026-07-28",
+   50.933
+  ],
+  [
+   "2026-07-29",
+   50.933
+  ],
+  [
+   "2026-07-30",
+   50.967
+  ],
+  [
+   "2026-07-31",
+   50.967
+  ],
+  [
+   "2026-08-03",
+   51.333
+  ],
+  [
+   "2026-08-04",
+   51.333
+  ],
+  [
+   "2026-08-05",
+   51.333
+  ],
+  [
+   "2026-08-06",
+   51.5
+  ],
+  [
+   "2026-08-07",
+   51.6
+  ],
+  [
+   "2026-08-10",
+   51.767
+  ],
+  [
+   "2026-08-11",
+   51.933
+  ],
+  [
+   "2026-08-12",
+   52.467
+  ],
+  [
+   "2026-08-13",
+   52.7
+  ],
+  [
+   "2026-08-14",
+   52.733
+  ],
+  [
+   "2026-08-17",
+   52.733
+  ],
+  [
+   "2026-08-18",
+   52.733
+  ],
+  [
+   "2026-08-19",
+   53.267
+  ],
+  [
+   "2026-08-20",
+   53.6
+  ],
+  [
+   "2026-08-21",
+   54.1
+  ],
+  [
+   "2026-08-24",
+   54.167
+  ],
+  [
+   "2026-08-25",
+   54.167
+  ],
+  [
+   "2026-08-26",
+   54.167
+  ],
+  [
+   "2026-08-27",
+   53.933
+  ],
+  [
+   "2026-08-28",
+   53.933
+  ],
+  [
+   "2026-08-31",
+   53.917
+  ],
+  [
+   "2026-09-01",
+   54.083
+  ],
+  [
+   "2026-09-02",
+   54.25
+  ],
+  [
+   "2026-09-03",
+   54.0
+  ],
+  [
+   "2026-09-04",
+   54.067
+  ],
+  [
+   "2026-09-07",
+   54.3
+  ],
+  [
+   "2026-09-08",
+   54.333
+  ],
+  [
+   "2026-09-09",
+   54.5
+  ],
+  [
+   "2026-09-10",
+   54.333
+  ],
+  [
+   "2026-09-11",
+   54.333
+  ],
+  [
+   "2026-09-14",
+   54.333
+  ],
+  [
+   "2026-09-15",
+   54.4
+  ],
+  [
+   "2026-09-16",
+   54.833
+  ],
+  [
+   "2026-09-17",
+   55.233
+  ],
+  [
+   "2026-09-18",
+   56.0
+  ],
+  [
+   "2026-09-21",
+   56.933
+  ],
+  [
+   "2026-09-22",
+   57.167
+  ],
+  [
+   "2026-09-23",
+   57.5
+  ],
+  [
+   "2026-09-24",
+   57.667
+  ],
+  [
+   "2026-09-28",
+   57.833
+  ],
+  [
+   "2026-09-29",
+   57.833
+  ],
+  [
+   "2026-09-30",
+   57.9
+  ],
+  [
+   "2026-10-01",
+   57.933
+  ],
+  [
+   "2026-10-02",
+   58.0
+  ],
+  [
+   "2026-10-05",
+   58.067
+  ],
+  [
+   "2026-10-06",
+   58.167
+  ],
+  [
+   "2026-10-07",
+   58.4
+  ],
+  [
+   "2026-11-13",
+   60.267
+  ],
+  [
+   "2026-11-16",
+   60.333
+  ],
+  [
+   "2026-11-17",
+   60.333
+  ],
+  [
+   "2026-11-19",
+   60.667
+  ],
+  [
+   "2026-11-20",
+   60.667
+  ],
+  [
+   "2026-11-23",
+   60.7
+  ],
+  [
+   "2026-11-24",
+   60.833
+  ],
+  [
+   "2026-11-25",
+   60.767
+  ],
+  [
+   "2026-11-26",
+   60.767
+  ],
+  [
+   "2026-11-27",
+   60.333
+  ],
+  [
+   "2026-11-30",
+   60.0
+  ],
+  [
+   "2026-12-02",
+   59.333
+  ],
+  [
+   "2026-12-03",
+   58.3
+  ],
+  [
+   "2026-12-04",
+   57.833
+  ],
+  [
+   "2026-12-07",
+   57.1
+  ],
+  [
+   "2026-12-08",
+   56.5
+  ],
+  [
+   "2026-12-09",
+   56.167
+  ],
+  [
+   "2026-12-10",
+   55.833
+  ],
+  [
+   "2026-12-11",
+   54.833
+  ],
+  [
+   "2026-12-14",
+   54.0
+  ],
+  [
+   "2026-12-15",
+   53.2
+  ],
+  [
+   "2026-12-17",
+   52.0
+  ],
+  [
+   "2026-12-18",
+   51.333
+  ],
+  [
+   "2026-12-21",
+   50.833
+  ],
+  [
+   "2026-12-22",
+   50.167
+  ],
+  [
+   "2026-12-23",
+   49.5
+  ],
+  [
+   "2026-12-24",
+   49.167
+  ]
+ ],
+ "contracts": [
+  [
+   "2025-10-31",
+   8.7
+  ],
+  [
+   "2025-11-30",
+   19.5
+  ],
+  [
+   "2025-12-31",
+   20.8
+  ],
+  [
+   "2026-01-31",
+   28.5
+  ],
+  [
+   "2026-02-28",
+   30.0
+  ],
+  [
+   "2026-03-31",
+   31.0
+  ],
+  [
+   "2026-04-30",
+   35.0
+  ],
+  [
+   "2026-05-31",
+   37.5
+  ],
+  [
+   "2026-06-30",
+   40.0
+  ],
+  [
+   "2026-07-31",
+   45.0
+  ],
+  [
+   "2026-08-31",
+   46.5
+  ],
+  [
+   "2026-09-30",
+   48.0
+  ],
+  [
+   "2026-10-31",
+   50.0
+  ],
+  [
+   "2026-11-30",
+   51.0
+  ]
+ ],
+ "growths": [
+  [
+   "2026-01-31",
+   227.6
+  ],
+  [
+   "2026-02-28",
+   53.8
+  ],
+  [
+   "2026-03-31",
+   49.0
+  ],
+  [
+   "2026-04-30",
+   22.8
+  ],
+  [
+   "2026-05-31",
+   25.0
+  ],
+  [
+   "2026-06-30",
+   29.0
+  ],
+  [
+   "2026-07-31",
+   28.6
+  ],
+  [
+   "2026-08-31",
+   24.0
+  ],
+  [
+   "2026-09-30",
+   20.0
+  ],
+  [
+   "2026-10-31",
+   11.1
+  ],
+  [
+   "2026-11-30",
+   9.7
+  ]
+ ],
+ "news": [
+  {
+   "number": 1,
+   "title": "Trump says he will sign chip-focused Export Controls Modernization Act",
+   "source": "SiliconANGLE",
+   "url": "https://siliconangle.com/2026/12/24/trump-says-he-will-sign-chip-focused-export-controls-modernization-act/",
+   "day": "2026-12-24",
+   "signals": [
+    "t3_wfe_orders_crack",
+    "t1_competitor_dynamics"
+   ],
+   "why": "Limits sales of chipmaking tools and AI chips to China. Senate passed it without a vote against on 20 December, the House 331 to 0 on 21 December. President Trump said on 24 December he will sign it; it becomes law on 2 January even without his signature"
+  },
+  {
+   "number": 2,
+   "title": "Why Micron stock dropped on Tuesday",
+   "source": "The Motley Fool",
+   "url": "https://www.fool.com/investing/2026/12/22/why-micron-stock-dropped-on-tuesday/",
+   "day": "2026-12-22",
+   "signals": [
+    "t3_relative_strength"
+   ],
+   "why": "Micron and other chip stocks fell after Congress passed the export package"
+  },
+  {
+   "number": 3,
+   "title": "South Korea stocks fall over 2%, US chip export restrictions hit tech stocks",
+   "source": "SMM",
+   "url": "https://news.metal.com/newscontent/CPDIK4D3ZTW564QRW6MGUOXPW5BIUCGIMWAAVRA-south-korea-stocks-fall-over-2-us-chip-export-restrictions-hit-tech-stocks",
+   "day": "2026-12-22",
+   "signals": [
+    "t3_relative_strength"
+   ],
+   "why": "KOSPI −2.2%, Samsung −3.6%, SK Hynix −5.2% on 22 December"
+  },
+  {
+   "number": 4,
+   "title": "China summons chipmakers over threat from new US export controls, FT reports",
+   "source": "Business Recorder",
+   "url": "https://www.brecorder.com/news/40454787",
+   "day": "2026-12-22",
+   "signals": [
+    "t1_competitor_dynamics"
+   ],
+   "why": "China's state planner met the memory makers CXMT and YMTC to discuss countermeasures"
+  },
+  {
+   "number": 5,
+   "title": "US and China extend trade truce until July 2027 despite tensions over chip restrictions",
+   "source": "Euronews",
+   "url": "https://euronews.com/2026/12/24/us-and-china-extend-trade-truce-until-july-2027-despite-tensions-over-chip-restrictions",
+   "day": "2026-12-24",
+   "signals": [],
+   "why": "Six more months, until 10 July 2027. Export controls are not part of it"
+  },
+  {
+   "number": 6,
+   "title": "2027 AI server shipment growth forecast cut to 28–29% amid tighter US export controls",
+   "source": "TrendForce",
+   "url": "https://www.trendforce.com/presscenter/news/20261223-13370.html",
+   "day": "2026-12-23",
+   "signals": [
+    "t1_demand_destruction"
+   ],
+   "why": "Growth in 2027 cut from about 36% (forecast of October) and about 30% (early December); about 8% for 2028"
+  },
+  {
+   "number": 7,
+   "title": "Memory spot price update: DDR5 2Gx8 prices slide 16% since early December",
+   "source": "TrendForce",
+   "url": "https://www.trendforce.com/news/2026/12/23/insights-memory-spot-price-update-dram-selling-pressure-mounts-as-ddr5-2gx8-prices-slide-16-since-early-december/",
+   "day": "2026-12-23",
+   "signals": [
+    "t1_spot_decline",
+    "t1_price_cuts_no_demand",
+    "t2_spot_contract_spread"
+   ],
+   "why": "Sellers clear stock before the end of the year, buyers wait. DDR5 2Gx8 fell 16% between early December and 22 December. NAND shows first signs of a floor"
+  },
+  {
+   "number": 8,
+   "title": "Memory Outlook 2027: BIS curbs strain LTAs",
+   "source": "TrendForce",
+   "url": "https://www.trendforce.com/research/download/RP261223JX",
+   "day": "2026-12-24",
+   "signals": [
+    "t2_ltas_signed"
+   ],
+   "why": "Tighter US rules make some Chinese cloud companies buy less memory in 2027 and renegotiate long contracts. NAND suppliers have not agreed"
+  },
+  {
+   "number": 9,
+   "title": "Memory chip contracts under strain: Alibaba, ByteDance, Tencent reportedly seek cuts",
+   "source": "Tech Times",
+   "url": "https://www.techtimes.com/articles/332816/20261221/memory-chip-contracts-under-strain-alibaba-bytedance-tencent-reportedly-seek-cuts.htm",
+   "day": "2026-12-21",
+   "signals": [
+    "t2_ltas_signed",
+    "t1_demand_destruction"
+   ],
+   "why": "Unconfirmed report of The Information: Alibaba and Tencent want lower volumes in their contracts with SK Hynix, ByteDance in its contract with Samsung"
+  },
+  {
+   "number": 10,
+   "title": "Samsung and SK Hynix extend maximum memory contract terms to 7 years",
+   "source": "TechPowerUp",
+   "url": "https://www.techpowerup.com/356069/samsung-and-sk-hynix-extend-maximum-memory-contract-terms-to-7-years",
+   "day": "2026-12-23",
+   "signals": [
+    "t2_ltas_signed"
+   ],
+   "why": "Longest contract now seven years instead of five"
+  },
+  {
+   "number": 11,
+   "title": "NAND oversupply builds and DRAM prices ease in 2027",
+   "source": "TechPowerUp",
+   "url": "https://www.techpowerup.com/356076/report-nand-oversupply-builds-and-dram-prices-ease-in-2027",
+   "day": "2026-12-23",
+   "signals": [
+    "t3_contract_decline"
+   ],
+   "why": "NAND contract prices 0 to −5% in the first quarter of 2027"
+  },
+  {
+   "number": 12,
+   "title": "Omdia lifts 2027 DRAM price growth forecast to 40.9%",
+   "source": "EconoTimes",
+   "url": "https://econotimes.com/Omdia-Lifts-2027-DRAM-Price-Growth-Forecast-to-40-9-1788310",
+   "day": "2026-12-21",
+   "signals": [
+    "t3_contract_decline",
+    "t4_yoy_asp_negative"
+   ],
+   "why": "Up from 31.5%. Average $2.36 per gigabit in 2027 after $1.67 in 2026, then $2.21 in 2028"
+  },
+  {
+   "number": 13,
+   "title": "HBM profit share at Samsung and SK Hynix to fall below 10% in 2026",
+   "source": "TrendForce",
+   "url": "https://www.trendforce.com/news/2026/12/22/news-hbm-profit-share-at-samsung-and-sk-hynix-reportedly-to-fall-below-10-in-2026-will-2027-mark-a-turning-point/",
+   "day": "2026-12-22",
+   "signals": [
+    "t1_competitor_dynamics",
+    "t2_pe_compressed"
+   ],
+   "why": "HBM brings less than 10% of operating profit at both makers in 2026"
+  },
+  {
+   "number": 14,
+   "title": "Samsung forecast to lead HBM shipments with 40% share in 2027",
+   "source": "The Elec",
+   "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE40ZG5JYk5yNi1oYU51MnRYdTlnRm1TMEdWb09GTGtJdkpicjJqTkh0cHZsMmRrdnYtQXlqOTB1UHZhYTFpUS1MNF9IZlVieTMyMGZmMldJZEk4NGNfczRHM2tyR0lZY28",
+   "day": "2026-12-22",
+   "signals": [
+    "t1_competitor_dynamics"
+   ],
+   "why": "KB Securities expects 40% for Samsung in 2027, now about 28 to 30%"
+  },
+  {
+   "number": 15,
+   "title": "Samsung targets 160,000 wafers per month for HBM4E production by 2027",
+   "source": "TechPowerUp",
+   "url": "https://www.techpowerup.com/356000/samsung-targets-160-000-wafers-per-month-for-hbm4e-production-by-2027",
+   "day": "2026-12-21",
+   "signals": [
+    "t1_competitor_dynamics"
+   ],
+   "why": "HBM4E capacity of up to 160,000 wafers a month by the end of 2027, according to industry sources. Samsung has not confirmed it"
+  },
+  {
+   "number": 16,
+   "title": "Samsung, SK Hynix plan USD 90 billion chip investment surge, 60% jump in spending",
+   "source": "New Kerala",
+   "url": "https://www.newkerala.com/news/a/samsung-sk-hynix-plan-usd-90-billion-chip-782.htm",
+   "day": "2026-12-21",
+   "signals": [
+    "t2_capex_parabolic",
+    "t4_capex_slashed"
+   ],
+   "why": "Together about $90 billion in 2026, about 60% more than in 2025. Spending is expected to rise again in 2027"
+  },
+  {
+   "number": 17,
+   "title": "SK Hynix sets up $10 billion AI and semiconductor fund",
+   "source": "The Korea Herald",
+   "url": "https://www.koreaherald.com/article/10979275",
+   "day": "2026-12-24",
+   "signals": [
+    "t2_capex_parabolic"
+   ],
+   "why": "Board approved about $10 billion for AI and chips in 2027"
+  },
+  {
+   "number": 18,
+   "title": "SK Hynix reportedly builds US testbed to validate memory with NVIDIA and AMD AI chips",
+   "source": "TrendForce",
+   "url": "https://www.trendforce.com/news/2026/12/24/news-sk-hynix-reportedly-builds-u-s-testbed-to-validate-memory-with-nvidia-amd-ai-chips-amid-custom-hbm-push/",
+   "day": "2026-12-24",
+   "signals": [
+    "t1_lead_times"
+   ],
+   "why": "Reported test site in the US for custom HBM with NVIDIA and AMD chips"
+  },
+  {
+   "number": 19,
+   "title": "OpenAI faces a $90B compute bill in 2027, The Information reports",
+   "source": "The Next Web",
+   "url": "https://thenextweb.com/news/openai-compute-bill-90-billion-2027-ipo",
+   "day": "2026-12-23",
+   "signals": [
+    "t2_capex_parabolic"
+   ],
+   "why": "OpenAI could owe at least $90 billion for computing in 2027. That may push it to go public sooner"
+  },
+  {
+   "number": 20,
+   "title": "5-star analyst's Micron stock cut hides a major 2027 signal",
+   "source": "TheStreet",
+   "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxNbkh1cUhNcU5Jc29Kckh3VmNuOGhWZjAwTklUSVRLeURrV3liMTBOdW4wdDdtREZObEM3WEJfVi1XU0dzRHF6UWQ5UjZKZlpEWEF4WlEzS2JZM0R3YkllckRHUi1WaWZZZHRCdXpfQ09ZSHlpbXZPdEJhWnFWclhOWFlhTFEyQkVBMkhuSkRhWVMwZlc2dENj",
+   "day": "2026-12-22",
+   "signals": [
+    "t2_eps_revisions"
+   ],
+   "why": "An analyst cut the stock and pointed to a possible peak of the cycle in 2027"
+  },
+  {
+   "number": 21,
+   "title": "Smartphone production down 19.9% in the third quarter of 2026",
+   "source": "TrendForce",
+   "url": "https://www.trendforce.com/presscenter/news/20261217-13359.html",
+   "day": "2026-12-17",
+   "signals": [
+    "t1_demand_destruction"
+   ],
+   "why": "263 million phones, 19.9% fewer than a year ago. Published on 17 December, one day before this week"
+  }
+ ],
+ "analysts": [
+  {
+   "day": "2026-12-21",
+   "broker": "Yuanta",
+   "stock": "SK Hynix",
+   "before": 3700000,
+   "after": 3700000,
+   "currency": "₩",
+   "label": "Target kept",
+   "points": 0.0,
+   "grade": "C",
+   "estimate": null,
+   "source": "Naver Finance"
+  },
+  {
+   "day": "2026-12-21",
+   "broker": "Yuanta",
+   "stock": "Samsung",
+   "before": 690000,
+   "after": 690000,
+   "currency": "₩",
+   "label": "Target kept",
+   "points": 0.0,
+   "grade": "C",
+   "estimate": null,
+   "source": "Naver Finance"
+  },
+  {
+   "day": "2026-12-22",
+   "broker": "Daol",
+   "stock": "Samsung",
+   "before": 300000,
+   "after": 300000,
+   "currency": "₩",
+   "label": "Target kept",
+   "points": 0.0,
+   "grade": "C",
+   "estimate": null,
+   "source": "Naver Finance"
+  },
+  {
+   "day": "2026-12-23",
+   "broker": "Korea Investment",
+   "stock": "SK Hynix",
+   "before": 3200000,
+   "after": 3200000,
+   "currency": "₩",
+   "label": "Target kept",
+   "points": 0.0,
+   "grade": "B",
+   "estimate": null,
+   "source": "Naver Finance"
+  },
+  {
+   "day": "2026-12-23",
+   "broker": "IBK",
+   "stock": "Samsung",
+   "before": 350000,
+   "after": 350000,
+   "currency": "₩",
+   "label": "Target kept",
+   "points": 0.0,
+   "grade": "C",
+   "estimate": null,
+   "source": "Naver Finance"
+  },
+  {
+   "day": "2026-12-23",
+   "broker": "Korea Investment",
+   "stock": "Samsung",
+   "before": 440000,
+   "after": 440000,
+   "currency": "₩",
+   "label": "Target kept",
+   "points": 0.0,
+   "grade": "B",
+   "estimate": null,
+   "source": "Naver Finance"
+  }
+ ],
+ "scores": {
+  "SK Hynix": [
+   -4.0,
+   0
+  ],
+  "Micron": [
+   -1.0,
+   0
+  ],
+  "Samsung": [
+   -4.0,
+   0
+  ]
+ },
+ "cut_status": {
+  "SK Hynix": "Partially fired",
+  "Micron": "Not fired",
+  "Samsung": "Not fired"
+ },
+ "largest": [
+  {
+   "day": "2026-12-09",
+   "broker": "Samsung Securities",
+   "stock": "SK Hynix",
+   "before": 3000000,
+   "after": 2200000,
+   "currency": "₩",
+   "label": "Target cut",
+   "points": -4.0,
+   "grade": "B",
+   "estimate": null,
+   "source": "Naver Finance"
+  },
+  {
+   "day": "2026-12-02",
+   "broker": "Consensus",
+   "stock": "Micron",
+   "before": null,
+   "after": null,
+   "currency": "$",
+   "label": "more cuts than raises",
+   "points": -1.0,
+   "grade": "C",
+   "estimate": null,
+   "source": "Finnhub"
+  },
+  {
+   "day": "2026-12-09",
+   "broker": "Samsung Securities",
+   "stock": "Samsung",
+   "before": 400000,
+   "after": 360000,
+   "currency": "₩",
+   "label": "Target cut",
+   "points": -3.0,
+   "grade": "B",
+   "estimate": null,
+   "source": "Naver Finance"
+  }
+ ],
+ "events": [
+  {
+   "day": "2026-12-31",
+   "title": "US approvals for the Korean fabs in China end",
+   "why": "Samsung in Xi'an, SK Hynix in Wuxi and Dalian need new ones to bring in US equipment",
+   "exact": true,
+   "kind": "Macro",
+   "signals": []
+  },
+  {
+   "day": "2027-01-01",
+   "title": "Korean exports and the DDR5 contract price of December",
+   "why": "The first hard figures on volume and price; the DRAM matrix follows this price",
+   "exact": true,
+   "kind": "Industry data",
+   "signals": [
+    "t1_spot_decline",
+    "t2_spot_contract_spread",
+    "t3_contract_decline",
+    "t4_yoy_asp_negative"
+   ]
+  },
+  {
+   "day": "2027-01-02",
+   "title": "US chip export act becomes law at the latest",
+   "why": "China has warned it will respond; Samsung and SK Hynix run large fabs there",
+   "exact": true,
+   "kind": "Macro",
+   "signals": [
+    "t3_wfe_orders_crack"
+   ]
+  },
+  {
+   "day": "2027-01-06",
+   "title": "CES in Las Vegas, until 9 January",
+   "why": "Samsung and SK Hynix show new memory chips",
+   "exact": true,
+   "kind": "Conference",
+   "signals": [
+    "t1_competitor_dynamics"
+   ]
+  },
+  {
+   "day": "2027-01-08",
+   "title": "Samsung: first figures for the fourth quarter",
+   "why": "The first hint at profit and prices",
+   "exact": false,
+   "kind": "Earnings",
+   "signals": [
+    "t4_guidance_cuts",
+    "t3_eps_miss_guidance"
+   ]
+  },
+  {
+   "day": "2027-01-14",
+   "title": "TSMC: fourth-quarter results",
+   "why": "Its spending plan is a first hint at the demand for AI chips",
+   "exact": true,
+   "kind": "Earnings",
+   "signals": [
+    "t2_capex_parabolic"
+   ]
+  },
+  {
+   "day": "2027-01-27",
+   "title": "ASML: fourth-quarter results",
+   "why": "Orders for chip machines",
+   "exact": false,
+   "kind": "Earnings",
+   "signals": [
+    "t3_wfe_orders_crack"
+   ]
+  },
+  {
+   "day": "2027-01-28",
+   "title": "Microsoft and Meta: results",
+   "why": "Spending plans for the coming quarters",
+   "exact": false,
+   "kind": "Earnings",
+   "signals": [
+    "t3_capex_plateau",
+    "t2_hyperscaler_capex_revenue"
+   ]
+  },
+  {
+   "day": "2027-01-28",
+   "title": "SK Hynix: fourth-quarter results",
+   "why": "Outlook, prices and stocks of a memory maker",
+   "exact": false,
+   "kind": "Earnings",
+   "signals": [
+    "t4_guidance_cuts",
+    "t3_eps_miss_guidance"
+   ]
+  },
+  {
+   "day": "2027-01-29",
+   "title": "Samsung: full fourth-quarter results",
+   "why": "Outlook, prices and stocks of a memory maker",
+   "exact": false,
+   "kind": "Earnings",
+   "signals": [
+    "t4_guidance_cuts",
+    "t3_eps_miss_guidance"
+   ]
+  }
+ ],
+ "phase_next": "Phase 5 ends when SK Hynix closes at a new 90-day high on two days while fewer than 2 Tier 3 signals are fully fired (now 1).",
+ "down": [],
+ "health": [
+  "Only in this sample: the statuses are those the daily report saved, except DRAM Price Evolution and Spot/contract inverted, which follow the monthly contract price. By its own rule PC/smartphone cuts would be Fired too. CapEx plateau and EPS miss still rest on last summer's results. Micron's last share sale was looked up by hand; the report will read it from Finnhub."
+ ],
+ "cost_usd": null,
+ "cost_month": null,
+ "alarm_reason": "",
+ "phase_reason": "",
+ "sample": "Sample, built on 28 December from past data. Nothing was emailed.",
+ "alarm_until": "Steps down after 10 closes in a row above the 50-day average (₩1,221,000) and a price above ₩2,433,000.",
+ "weeks": [
+  [
+   "2023-12-29",
+   138000.0
+  ],
+  [
+   "2024-01-05",
+   138000.0
+  ],
+  [
+   "2024-01-12",
+   134000.0
+  ],
+  [
+   "2024-01-19",
+   138000.0
+  ],
+  [
+   "2024-01-26",
+   138000.0
+  ],
+  [
+   "2024-02-02",
+   129000.0
+  ],
+  [
+   "2024-02-09",
+   142000.0
+  ],
+  [
+   "2024-02-16",
+   147000.0
+  ],
+  [
+   "2024-02-23",
+   155000.0
+  ],
+  [
+   "2024-03-01",
+   155000.0
+  ],
+  [
+   "2024-03-08",
+   164000.0
+  ],
+  [
+   "2024-03-15",
+   159000.0
+  ],
+  [
+   "2024-03-22",
+   164000.0
+  ],
+  [
+   "2024-03-29",
+   181000.0
+  ],
+  [
+   "2024-04-05",
+   181000.0
+  ],
+  [
+   "2024-04-12",
+   181000.0
+  ],
+  [
+   "2024-04-19",
+   172000.0
+  ],
+  [
+   "2024-04-26",
+   172000.0
+  ],
+  [
+   "2024-05-03",
+   172000.0
+  ],
+  [
+   "2024-05-10",
+   172000.0
+  ],
+  [
+   "2024-05-17",
+   190000.0
+  ],
+  [
+   "2024-05-24",
+   198000.0
+  ],
+  [
+   "2024-05-31",
+   190000.0
+  ],
+  [
+   "2024-06-07",
+   198000.0
+  ],
+  [
+   "2024-06-14",
+   216000.0
+  ],
+  [
+   "2024-06-21",
+   228000.0
+  ],
+  [
+   "2024-06-28",
+   233000.0
+  ],
+  [
+   "2024-07-05",
+   228000.0
+  ],
+  [
+   "2024-07-12",
+   233000.0
+  ],
+  [
+   "2024-07-19",
+   207000.0
+  ],
+  [
+   "2024-07-26",
+   194000.0
+  ],
+  [
+   "2024-08-02",
+   181000.0
+  ],
+  [
+   "2024-08-09",
+   168000.0
+  ],
+  [
+   "2024-08-16",
+   190000.0
+  ],
+  [
+   "2024-08-23",
+   185000.0
+  ],
+  [
+   "2024-08-30",
+   172000.0
+  ],
+  [
+   "2024-09-06",
+   155000.0
+  ],
+  [
+   "2024-09-13",
+   155000.0
+  ],
+  [
+   "2024-09-20",
+   155000.0
+  ],
+  [
+   "2024-09-27",
+   177000.0
+  ],
+  [
+   "2024-10-04",
+   172000.0
+  ],
+  [
+   "2024-10-11",
+   181000.0
+  ],
+  [
+   "2024-10-18",
+   190000.0
+  ],
+  [
+   "2024-10-25",
+   198000.0
+  ],
+  [
+   "2024-11-01",
+   185000.0
+  ],
+  [
+   "2024-11-08",
+   194000.0
+  ],
+  [
+   "2024-11-15",
+   172000.0
+  ],
+  [
+   "2024-11-22",
+   172000.0
+  ],
+  [
+   "2024-11-29",
+   159000.0
+  ],
+  [
+   "2024-12-06",
+   164000.0
+  ],
+  [
+   "2024-12-13",
+   172000.0
+  ],
+  [
+   "2024-12-20",
+   172000.0
+  ],
+  [
+   "2024-12-27",
+   172000.0
+  ],
+  [
+   "2025-01-03",
+   181000.0
+  ],
+  [
+   "2025-01-10",
+   198000.0
+  ],
+  [
+   "2025-01-17",
+   207000.0
+  ],
+  [
+   "2025-01-24",
+   216000.0
+  ],
+  [
+   "2025-01-31",
+   198000.0
+  ],
+  [
+   "2025-02-07",
+   198000.0
+  ],
+  [
+   "2025-02-14",
+   207000.0
+  ],
+  [
+   "2025-02-21",
+   207000.0
+  ],
+  [
+   "2025-02-28",
+   190000.0
+  ],
+  [
+   "2025-03-07",
+   190000.0
+  ],
+  [
+   "2025-03-14",
+   198000.0
+  ],
+  [
+   "2025-03-21",
+   207000.0
+  ],
+  [
+   "2025-03-28",
+   198000.0
+  ],
+  [
+   "2025-04-04",
+   185000.0
+  ],
+  [
+   "2025-04-11",
+   177000.0
+  ],
+  [
+   "2025-04-18",
+   172000.0
+  ],
+  [
+   "2025-04-25",
+   181000.0
+  ],
+  [
+   "2025-05-02",
+   181000.0
+  ],
+  [
+   "2025-05-09",
+   190000.0
+  ],
+  [
+   "2025-05-16",
+   203000.0
+  ],
+  [
+   "2025-05-23",
+   198000.0
+  ],
+  [
+   "2025-05-30",
+   207000.0
+  ],
+  [
+   "2025-06-06",
+   224000.0
+  ],
+  [
+   "2025-06-13",
+   237000.0
+  ],
+  [
+   "2025-06-20",
+   250000.0
+  ],
+  [
+   "2025-06-27",
+   280000.0
+  ],
+  [
+   "2025-07-04",
+   267000.0
+  ],
+  [
+   "2025-07-11",
+   289000.0
+  ],
+  [
+   "2025-07-18",
+   267000.0
+  ],
+  [
+   "2025-07-25",
+   259000.0
+  ],
+  [
+   "2025-08-01",
+   263000.0
+  ],
+  [
+   "2025-08-08",
+   259000.0
+  ],
+  [
+   "2025-08-15",
+   267000.0
+  ],
+  [
+   "2025-08-22",
+   250000.0
+  ],
+  [
+   "2025-08-29",
+   259000.0
+  ],
+  [
+   "2025-09-05",
+   267000.0
+  ],
+  [
+   "2025-09-12",
+   315000.0
+  ],
+  [
+   "2025-09-19",
+   345000.0
+  ],
+  [
+   "2025-09-26",
+   341000.0
+  ],
+  [
+   "2025-10-03",
+   379000.0
+  ],
+  [
+   "2025-10-10",
+   414000.0
+  ],
+  [
+   "2025-10-17",
+   453000.0
+  ],
+  [
+   "2025-10-24",
+   491000.0
+  ],
+  [
+   "2025-10-31",
+   578000.0
+  ],
+  [
+   "2025-11-07",
+   578000.0
+  ],
+  [
+   "2025-11-14",
+   578000.0
+  ],
+  [
+   "2025-11-21",
+   530000.0
+  ],
+  [
+   "2025-11-28",
+   526000.0
+  ],
+  [
+   "2025-12-05",
+   543000.0
+  ],
+  [
+   "2025-12-12",
+   556000.0
+  ],
+  [
+   "2025-12-19",
+   547000.0
+  ],
+  [
+   "2025-12-26",
+   595000.0
+  ],
+  [
+   "2026-01-02",
+   672000.0
+  ],
+  [
+   "2026-01-09",
+   737000.0
+  ],
+  [
+   "2026-01-16",
+   737000.0
+  ],
+  [
+   "2026-01-23",
+   741000.0
+  ],
+  [
+   "2026-01-30",
+   853000.0
+  ],
+  [
+   "2026-02-06",
+   853000.0
+  ],
+  [
+   "2026-02-13",
+   866000.0
+  ],
+  [
+   "2026-02-20",
+   905000.0
+  ],
+  [
+   "2026-02-27",
+   1030000.0
+  ],
+  [
+   "2026-03-06",
+   875000.0
+  ],
+  [
+   "2026-03-13",
+   918000.0
+  ],
+  [
+   "2026-03-20",
+   991000.0
+  ],
+  [
+   "2026-03-27",
+   897000.0
+  ],
+  [
+   "2026-04-03",
+   845000.0
+  ],
+  [
+   "2026-04-10",
+   996000.0
+  ],
+  [
+   "2026-04-17",
+   1125000.0
+  ],
+  [
+   "2026-04-24",
+   1220000.0
+  ],
+  [
+   "2026-05-01",
+   1315000.0
+  ],
+  [
+   "2026-05-08",
+   1728000.0
+  ],
+  [
+   "2026-05-15",
+   1858000.0
+  ],
+  [
+   "2026-05-22",
+   1828000.0
+  ],
+  [
+   "2026-05-29",
+   2276000.0
+  ],
+  [
+   "2026-06-05",
+   2082000.0
+  ],
+  [
+   "2026-06-12",
+   2172000.0
+  ],
+  [
+   "2026-06-19",
+   2690000.0
+  ],
+  [
+   "2026-06-22",
+   2862937.5
+  ],
+  [
+   "2026-07-03",
+   2267000.0
+  ],
+  [
+   "2026-07-10",
+   1978000.0
+  ],
+  [
+   "2026-07-17",
+   1892000.0
+  ],
+  [
+   "2026-07-24",
+   1784000.0
+  ],
+  [
+   "2026-07-31",
+   1685003.982528263
+  ],
+  [
+   "2026-08-07",
+   1394688.977389517
+  ],
+  [
+   "2026-08-14",
+   1613406.0251798562
+  ],
+  [
+   "2026-08-21",
+   1696773.5097636178
+  ],
+  [
+   "2026-08-28",
+   1621603.8908399893
+  ],
+  [
+   "2026-09-04",
+   1615717.8513088098
+  ],
+  [
+   "2026-09-11",
+   1777583.9384162498
+  ],
+  [
+   "2026-09-18",
+   1821729.234900097
+  ],
+  [
+   "2026-09-23",
+   1826634.2678427466
+  ],
+  [
+   "2026-10-02",
+   1806033.1294836178
+  ],
+  [
+   "2026-10-07",
+   1690274.3520370852
+  ],
+  [
+   "2026-10-16",
+   1397000.0
+  ],
+  [
+   "2026-10-23",
+   1444000.0
+  ],
+  [
+   "2026-10-30",
+   1444000.0
+  ],
+  [
+   "2026-11-06",
+   1418000.0
+  ],
+  [
+   "2026-11-13",
+   1192904.011652406
+  ],
+  [
+   "2026-11-20",
+   1091860.3330338222
+  ],
+  [
+   "2026-11-27",
+   1110000.0
+  ],
+  [
+   "2026-12-04",
+   1253000.0
+  ],
+  [
+   "2026-12-11",
+   1165000.0
+  ],
+  [
+   "2026-12-18",
+   1225000.0
+  ],
+  [
+   "2026-12-24",
+   1178000.0
+  ]
+ ],
+ "captive": {
+  "score": 52,
+  "before": 52,
+  "cell": [
+   4,
+   2
+  ],
+  "needed": [
+   3,
+   2
+  ],
+  "memory": 4.62,
+  "model": "DeepSeek V4 Flash",
+  "context": 48820,
+  "sales": 121.0,
+  "growth": 231.19,
+  "quarter": "2026-Q1",
+  "others": [
+   [
+    "Cerebras WSE-3",
+    "<1%"
+   ],
+   [
+    "Groq LPU v2",
+    "<1%"
+   ],
+   [
+    "Etched Sohu",
+    "<0.5%"
+   ]
+  ],
+  "trend": "falling",
+  "ahead": "Requests of 200K tokens on average would lift the score to 65; a model that needs less than 4 GB would take it to 40",
+  "research": {
+   "day": "2026-10-01",
+   "next": "2027-04-01",
+   "uses": [
+    {
+     "name": "Consumer chat",
+     "share": 20,
+     "share_before": 32,
+     "length": 8500,
+     "length_before": 11000,
+     "found": 3517
+    },
+    {
+     "name": "Coding agents",
+     "share": 4,
+     "share_before": 8,
+     "length": 200000,
+     "length_before": 100000,
+     "found": null
+    },
+    {
+     "name": "Company agents",
+     "share": 50,
+     "share_before": 51,
+     "length": 65000,
+     "length_before": 65000,
+     "found": 15667
+    },
+    {
+     "name": "Developers (API)",
+     "share": 14,
+     "share_before": 7,
+     "length": 40000,
+     "length_before": 40000,
+     "found": 10000
+    },
+    {
+     "name": "Other",
+     "share": 12,
+     "share_before": 2,
+     "length": 8500,
+     "length_before": 11000,
+     "found": 5833
+    }
+   ],
+   "average": 48820,
+   "average_before": 47690,
+   "average_found": 18636,
+   "score_found": 42,
+   "memory": 4.62,
+   "memory_before": 6.6,
+   "model": "DeepSeek V4 Flash",
+   "model_before": "DeepSeek V4-Pro"
+  }
+ },
+ "sources": []
+},
+"words": {
+ "headline": "DDR5 now costs less on the spot market than under contract, and a new US export law hit chip stocks.",
+ "points": [
+  {
+   "text": "Export law: Congress limits sales of chip tools and AI chips to China. It slows CXMT, but puts SK Hynix's Chinese fabs and orders at risk.",
+   "news": [
+    1,
+    3
+   ]
+  },
+  {
+   "text": "DRAM prices: DDR5 spot fell 4.2% to $49.17, below the contract price of $51.00. Contracts still rise, but only by 2.0% in November.",
+   "news": [
+    7
+   ]
+  },
+  {
+   "text": "AI servers: TrendForce cut its growth forecast for 2027 to 28–29%, from about 36% in October.",
+   "news": [
+    6
+   ]
+  }
+ ],
+ "next": {
+  "text": "December's contract price on 1 January: a first fall turns on “Contract first decline”. Samsung's first figures around 8 January can move “Guidance cuts”.",
+  "news": []
+ },
+ "moves": {
+  "t2_spot_contract_spread": {
+   "text": "Sellers clear stock before the end of the year, and buyers wait. The spot price usually leads contracts by 6 to 10 weeks.",
+   "news": [
+    7
+   ]
+  }
+ },
+ "stands": {
+  "t1_lead_times": {
+   "text": "LPDDR5X still takes 26 to 39 weeks, and Micron has sold all its HBM for 2027.",
+   "news": []
+  },
+  "t1_price_cuts_no_demand": {
+   "text": "TrendForce reported on 28 April that cheaper DDR5 brought no buyers back. We have seen no report of their return.",
+   "news": []
+  },
+  "t1_oem_inventory": {
+   "text": "Device makers held about 10 weeks of memory, suppliers 2 to 3 (TrendForce, September 2025).",
+   "news": []
+  },
+  "t1_efficiency_shock": {
+   "text": "Google's method TurboQuant of 24 March cuts the working memory of an AI request to one sixth.",
+   "news": []
+  },
+  "t1_demand_destruction": {
+   "text": "IDC expects 2.4 to 11.3% fewer PCs in 2026. Only partially fired, because strong demand from AI makes up for it.",
+   "news": []
+  },
+  "t2_capex_parabolic": {
+   "text": "Amazon and Alphabet will spend more in 2027 than in 2026; Applied Materials expects over $1 trillion from all cloud companies.",
+   "news": []
+  },
+  "t2_ltas_signed": {
+   "text": "Micron has contracts for 80% of its volume in fiscal 2027 and for 50% in 2028.",
+   "news": []
+  },
+  "t3_supplier_inventory_rebuild": {
+   "text": "Suppliers held only 2 to 3 weeks of stock (TrendForce, September 2025).",
+   "news": []
+  },
+  "t3_wfe_orders_crack": {
+   "text": "ASML sees demand above supply until at least 2028; Applied Materials expects 30% growth in 2027.",
+   "news": []
+  },
+  "t3_eps_miss_guidance": {
+   "text": "SK Hynix missed estimates on 29 July and did not raise its outlook. Its October results are not in this status yet.",
+   "news": []
+  },
+  "t4_guidance_cuts": {
+   "text": "No maker has lowered its outlook. Analysts expect Samsung's fourth-quarter profit at six times last year's.",
+   "news": []
+  },
+  "t4_capex_slashed": {
+   "text": "Micron paused a $4.5 billion HBM plant in Taiwan on 16 November. Still missing: a cut of more than 20%.",
+   "news": []
+  },
+  "t4_layoffs": {
+   "text": "No maker has announced job cuts or idle lines in memory.",
+   "news": []
+  }
+ },
+ "lines": {
+  "t1_lead_times": {
+   "text": "SK Hynix reportedly builds a US test site for custom HBM with NVIDIA and AMD chips.",
+   "news": [
+    18
+   ]
+  },
+  "t1_price_cuts_no_demand": {
+   "text": "Sellers cut prices to clear stock before the end of the year, but buyers wait.",
+   "news": [
+    7
+   ]
+  },
+  "t1_demand_destruction": {
+   "text": "Phone makers built 19.9% fewer phones in the third quarter than a year ago.",
+   "news": [
+    21
+   ]
+  },
+  "t2_eps_revisions": {
+   "text": "One analyst cut Micron and pointed to a possible peak of the cycle in 2027.",
+   "news": [
+    20
+   ]
+  },
+  "t2_pe_compressed": {
+   "text": "",
+   "news": []
+  },
+  "t2_capex_parabolic": {
+   "text": "SK Hynix set aside $10 billion for AI and chips in 2027.",
+   "news": [
+    17
+   ]
+  },
+  "t2_ltas_signed": {
+   "text": "Contracts now run up to seven years; Alibaba and Tencent reportedly want lower volumes.",
+   "news": [
+    10,
+    9
+   ]
+  },
+  "t2_spot_contract_spread": {
+   "text": "",
+   "news": []
+  },
+  "t3_relative_strength": {
+   "text": "Micron and SK Hynix fell on Tuesday, after Congress passed the export law.",
+   "news": [
+    2,
+    3
+   ]
+  },
+  "t3_contract_decline": {
+   "text": "Omdia now expects DRAM 40.9% dearer in 2027; NAND contracts may fall by up to 5%.",
+   "news": [
+    12,
+    11
+   ]
+  },
+  "t3_wfe_orders_crack": {
+   "text": "Applied Materials fell 5.6% on Tuesday: the export law limits sales of chip tools to China.",
+   "news": [
+    1
+   ]
+  },
+  "t4_yoy_asp_negative": {
+   "text": "",
+   "news": []
+  },
+  "t4_capex_slashed": {
+   "text": "Samsung and SK Hynix go the other way: about 60% more spending in 2026.",
+   "news": [
+    16
+   ]
+  },
+  "t1_spot_decline": {
+   "text": "The DDR5 2Gx8 chip has lost 16% on the spot market since early December.",
+   "news": [
+    7
+   ]
+  },
+  "t1_decode_hbm_captive_ratio": {
+   "text": "",
+   "news": []
+  },
+  "t1_competitor_dynamics": {
+   "text": "KB Securities expects Samsung to lead HBM shipments in 2027 with 40%, after 28 to 30% now; it reportedly targets 160,000 HBM4E wafers a month.",
+   "news": [
+    14,
+    15
+   ]
+  }
+ },
+ "news": [
+  {
+   "text": "Trade truce: the US and China extended it to 10 July 2027; export controls are not part of it.",
+   "news": [
+    5
+   ]
+  },
+  {
+   "text": "China's answer: the state planner met CXMT and YMTC to discuss countermeasures to the law.",
+   "news": [
+    4
+   ]
+  },
+  {
+   "text": "HBM profit: HBM brings less than 10% of operating profit at Samsung and SK Hynix in 2026.",
+   "news": [
+    13
+   ]
+  },
+  {
+   "text": "OpenAI: it could owe at least $90 billion for computing in 2027, The Information reports.",
+   "news": [
+    19
+   ]
+  }
+ ]
+},
+"carry": {
+ "collected_at": "2026-12-25T00:00:00+00:00",
+ "alarm": {
+  "level": 3,
+  "level_since": "2026-07-31",
+  "through": "2026-12-24"
+ },
+ "phase": {
+  "current_phase": 5,
+  "through": "2026-12-24"
+ },
+ "notes": {},
+ "pe": {},
+ "pe_day": null,
+ "cash": null,
+ "captive": null
+}}

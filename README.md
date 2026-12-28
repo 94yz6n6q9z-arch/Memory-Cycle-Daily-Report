@@ -4,6 +4,10 @@ Daily email brief on the memory semiconductor cycle, focused on SK Hynix as the 
 
 The brief is delivered ~13:00 CEST weekdays — at least 1 hour before US market open even in summer DST. Run cost is ~€5-12/month for Anthropic API; everything else (data sources, hosting, scheduling) is free.
 
+## Daily or weekly
+
+The brief can come once a week instead of every day. The weekly report covers everything since the last one that was sent, judges the price rules on every trading day in between, and costs about 33 cents per report. One repository variable switches between the two, in both directions. Until it is set, only the daily brief runs. How to switch, try it out and go back: `SETUP.md`, section "Weekly report".
+
 ## What's new in v3
 
 - **Crisp trigger framework** — every indicator has explicit `trigger_patterns` (specific phrases to detect), `trigger_numeric` (numeric thresholds), `cadence` (how many occurrences over what window), and `stitching` logic (when one source isn't sufficient). 19/22 indicators have phrase patterns, 18/22 have numeric thresholds, 22/22 have stitching logic.
@@ -120,6 +124,7 @@ All persisted state in `state/`:
 - `inventory_weeks_running.json` — quarterly trajectory for Indicator 4
 - `cache/<source_id>.json` — per-source cached payloads for stale-fallback
 - `digests/YYYY-MM-DD/*.json` — Layer 1 outputs from deep tier
+- `weekly/` — the last nine weekly reports, what was sent, what each run cost, and the weekday saver
 
 State directory commits back to repo automatically so each run diffs against previous.
 

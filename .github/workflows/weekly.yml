@@ -1,0 +1,150 @@
+# The weekly report. Does nothing until one of two repository variables is set
+# (Settings → Secrets and variables → Actions → Variables):
+#
+#   REPORT_CADENCE = weekly   the weekly report replaces the daily one
+#   WEEKLY_TRIAL   = on       the weekly report comes too, marked TRIAL, and only to the sender's own mailbox
+#
+# Back to the daily report: set REPORT_CADENCE to daily, or delete it.
+#
+# By hand (Actions → Weekly report → Run workflow):
+#   preview   builds last week's report (about 33 cents) and attaches the page to
+#             the run. Nothing is sent.
+#   send      emails it, also a second time. Free if the report is saved already.
+#
+# Steps and reasons: src/weekly/start.py, src/weekly/run.py, WEEKLY_MIGRATION_PLAN.md
+
+name: Weekly report
+
+on:
+  schedule:
+    # A timer for each hour of the day. GitHub starts them late, by up to 21 hours at the
+    # end of 2026, so the first one that begins after Friday 22:00 UTC was often planned
+    # for Friday noon. It does the work. The others stop after a few seconds.
+    # On weekdays one of them saves prices and headlines that would be gone by Friday.
+    #
+    # Do not replace them by one timer for all hours ("17 * * * *"): GitHub keeps only one
+    # start of a timer waiting, and what falls due meanwhile is lost. In the test of
+    # 28 December 2026 such a timer began twice in 13 hours.
+    - cron: "17 0 * * *"
+    - cron: "17 1 * * *"
+    - cron: "17 2 * * *"
+    - cron: "17 3 * * *"
+    - cron: "17 4 * * *"
+    - cron: "17 5 * * *"
+    - cron: "17 6 * * *"
+    - cron: "17 7 * * *"
+    - cron: "17 8 * * *"
+    - cron: "17 9 * * *"
+    - cron: "17 10 * * *"
+    - cron: "17 11 * * *"
+    - cron: "17 12 * * *"
+    - cron: "17 13 * * *"
+    - cron: "17 14 * * *"
+    - cron: "17 15 * * *"
+    - cron: "17 16 * * *"
+    - cron: "17 17 * * *"
+    - cron: "17 18 * * *"
+    - cron: "17 19 * * *"
+    - cron: "17 20 * * *"
+    - cron: "17 21 * * *"
+    - cron: "17 22 * * *"
+    - cron: "17 23 * * *"
+  workflow_dispatch:
+    inputs:
+      what:
+        description: "preview: build and show it. send: email it, again if need be."
+        type: choice
+        options: [preview, send]
+        default: preview
+
+permissions:
+  contents: write   # saves the report and its state
+  issues: write     # one issue if a report could not be sent
+
+concurrency:
+  group: weekly-report
+  cancel-in-progress: false
+
+jobs:
+  weekly:
+    if: github.event_name == 'workflow_dispatch' || vars.REPORT_CADENCE == 'weekly' || vars.WEEKLY_TRIAL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 150      # up to 90 of them waiting for half-price answers; see BUSY in start.py
+    env:
+      REPORT_CADENCE: ${{ vars.REPORT_CADENCE }}
+      WEEKLY_TRIAL: ${{ vars.WEEKLY_TRIAL }}
+      WISH: ${{ inputs.what }}
+    steps:
+      - name: Checkout, newest state
+        uses: actions/checkout@v5
+        with:
+          # The branch, not the commit of the start: a run that had to wait for another
+          # one must see that the report is already sent.
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0      # the first report compares itself with the daily one, from the history
+
+      - name: What is there to do?
+        id: plan
+        run: python3 -m src.weekly.start
+
+      - name: Open an issue
+        if: steps.plan.outputs.alarm != ''
+        uses: actions/github-script@v8
+        env:
+          TITLE: ${{ steps.plan.outputs.alarm }}
+          TEXT: ${{ steps.plan.outputs.advice }}
+        with:
+          script: |
+            const where = { owner: context.repo.owner, repo: context.repo.repo, labels: 'pipeline-failure' };
+            const known = await github.rest.issues.listForRepo({ ...where, state: 'all', per_page: 100 });
+            if (!known.data.some(issue => issue.title === process.env.TITLE)) {
+              await github.rest.issues.create({
+                ...where, labels: ['pipeline-failure'], title: process.env.TITLE, body: process.env.TEXT });
+            }
+
+      - name: Set up Python
+        if: steps.plan.outputs.job != 'nothing'
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        if: steps.plan.outputs.job != 'nothing'
+        run: pip install -r requirements.txt
+
+      # Token in the address, as in the daily workflows: the setting of the checkout
+      # step was ignored by "git pull --rebase" now and then (23 May 2026).
+      - name: Prepare saving
+        if: steps.plan.outputs.job != 'nothing'
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: git remote set-url origin "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+
+      - name: Save the day
+        if: steps.plan.outputs.job == 'saver'
+        run: python -m src.weekly.run saver
+
+      - name: Build, save and send the report
+        if: steps.plan.outputs.job == 'report'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GMAIL_ADDRESS: ${{ secrets.GMAIL_ADDRESS }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          EMAIL_RECIPIENT: ${{ secrets.EMAIL_RECIPIENT }}
+          FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}
+          ALPHA_VANTAGE_KEY: ${{ secrets.ALPHA_VANTAGE_KEY }}
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}
+          FMP_API_KEY: ${{ secrets.FMP_API_KEY }}
+          RESIDENTIAL_PROXY_URL: ${{ secrets.RESIDENTIAL_PROXY_URL }}
+          HAIKU_MODEL_OVERRIDE: ${{ secrets.HAIKU_MODEL_OVERRIDE }}
+          SONNET_MODEL_OVERRIDE: ${{ secrets.SONNET_MODEL_OVERRIDE }}
+        run: python -m src.weekly.run
+
+      - name: Attach the preview
+        if: steps.plan.outputs.job == 'report' && inputs.what == 'preview'
+        uses: actions/upload-artifact@v7
+        with:
+          path: out/weekly_report.html
+          archive: false      # opens in the browser without unpacking
+          retention-days: 14

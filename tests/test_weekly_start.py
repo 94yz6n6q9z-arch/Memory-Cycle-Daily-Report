@@ -1,0 +1,154 @@
+"""The start check: once per week, never twice, and an alarm only when somebody has to act."""
+import json
+import subprocess
+import sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from types import SimpleNamespace as NS
+
+import pytest
+
+from src.weekly import records, start
+from src.weekly.start import decide
+
+KEY = "2027-01-08"
+
+
+def at(text):
+    return datetime.fromisoformat(text).replace(tzinfo=timezone.utc)
+
+
+FRIDAY = at("2027-01-08T22:17")
+
+
+@pytest.fixture(autouse=True)
+def folder(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+
+
+def meter(usd):
+    return NS(total=usd, bill={"news": usd}, late=0.0)
+
+
+def saver_done(now):
+    start.SAVER.mkdir(parents=True, exist_ok=True)
+    (start.SAVER / f"{now:%Y-%m-%d}.json").write_text("{}")
+
+
+def weekly(now, **more):
+    return decide(now, cadence="weekly", **more)
+
+
+def test_nothing_happens_while_the_daily_report_is_on():
+    now = at("2027-01-04T00:17")
+    while now < at("2027-01-11T00:17"):
+        assert decide(now).job == "nothing"
+        now += timedelta(hours=1)
+
+
+def test_the_first_start_after_friday_evening_builds_the_report():
+    assert weekly(at("2027-01-08T21:59")).job == "saver"
+    saver_done(FRIDAY)
+    assert weekly(at("2027-01-08T21:59")).job == "nothing"
+    assert weekly(FRIDAY).job == "report"
+    assert decide(FRIDAY, trial=True).job == "report"
+    records.mark(KEY, "building", FRIDAY)
+    assert weekly(FRIDAY + timedelta(hours=1)).job == "nothing"         # a second start stays away
+    records.mark(KEY, "sending", FRIDAY)
+    assert weekly(FRIDAY + timedelta(minutes=30)) == start.Plan(why=f"the report of {KEY} is sending")
+    records.mark(KEY, "sent", FRIDAY)
+    assert weekly(at("2027-01-09T09:17")).job == "nothing"
+    assert weekly(at("2027-01-15T22:17")).job == "report"               # and the next week
+
+
+def test_a_run_that_was_cut_off_or_had_to_wait_is_tried_again():
+    records.mark(KEY, "building", FRIDAY)
+    assert weekly(FRIDAY + start.BUSY).job == "report"
+    for state in ("waiting", "error", "failed"):
+        records.mark(KEY, state, FRIDAY)
+        assert weekly(FRIDAY + timedelta(hours=1)).job == "report"
+
+
+def test_tries_end_when_the_money_for_the_report_is_used_up():
+    for n in range(3):
+        records.mark(KEY, "building", FRIDAY)
+        records.note_cost(meter(0.60), KEY, "weekly", "error", FRIDAY)
+        records.mark(KEY, "error", FRIDAY)
+    assert weekly(FRIDAY + timedelta(hours=3)).job == "report"          # $1.80 so far
+    records.mark(KEY, "building", FRIDAY)                               # this one was cut off: counts $1
+    late = weekly(FRIDAY + timedelta(hours=9))
+    assert late.job == "nothing" and late.alarm == f"Weekly report {KEY}: not sent yet"
+    assert "has stopped trying" in late.advice
+
+
+def test_many_free_tries_are_allowed_but_not_endless():
+    for n in range(records.TRIES):
+        assert records.may_try(KEY)
+        records.mark(KEY, "building", FRIDAY)
+        records.note_cost(meter(0.0), KEY, "weekly", "waiting", FRIDAY)
+        records.mark(KEY, "waiting", FRIDAY)
+    assert not records.may_try(KEY)
+
+
+def test_a_preview_does_not_count_as_a_try():
+    for _ in range(5):
+        records.note_cost(meter(0.45), KEY, "preview", "built", FRIDAY)
+    assert records.may_try(KEY) and records.spent_on(KEY) == []
+    assert records.spent(FRIDAY) == pytest.approx(2.25)
+
+
+def test_no_word_about_a_delay_before_sunday_noon():
+    records.mark(KEY, "building", FRIDAY)
+    records.mark(KEY, "waiting", FRIDAY, why="no Google search was answered")
+    assert weekly(at("2027-01-10T11:59")).alarm == ""
+    noon = weekly(at("2027-01-10T12:00"))
+    assert noon.job == "report" and noon.alarm == f"Weekly report {KEY}: not sent yet"
+    assert "waiting, no Google search was answered" in noon.advice
+    assert weekly(at("2027-01-12T00:17")).alarm == ""                   # Tuesday: the next report covers both
+
+
+def test_an_unclear_end_is_reported_and_never_repaired_by_itself():
+    records.mark(KEY, "sending", FRIDAY)
+    for hours in (1, 30, 90):
+        plan = weekly(FRIDAY + timedelta(hours=hours))
+        assert plan.job == "nothing" and plan.alarm == f"Weekly report {KEY}: did it arrive?"
+
+
+def test_a_start_by_hand_always_runs():
+    records.mark(KEY, "sent", FRIDAY)
+    for wish in ("preview", "send"):
+        assert decide(FRIDAY, wish=wish).job == "report"
+
+
+def test_the_saver_runs_once_on_weekdays():
+    jobs = {}
+    records.mark("2027-01-01", "sent", at("2027-01-01T22:40"))
+    now = at("2027-01-04T00:17")
+    while now < at("2027-01-08T22:00"):
+        if weekly(now).job == "saver":
+            jobs.setdefault(now.date(), []).append(now.hour)
+            saver_done(now)
+        now += timedelta(hours=1)
+    assert len(jobs) == 5 and all(hours == [11] for hours in jobs.values())
+
+
+def test_costs_are_kept_for_a_year():
+    records.note_cost(meter(0.40), "2025-12-26", "weekly", "built", FRIDAY - timedelta(days=400))
+    records.note_cost(meter(0.10), KEY, "weekly", "waiting", FRIDAY - timedelta(hours=1))
+    records.note_cost(NS(total=0.44444, bill={"news": 0.2, "writing": 0.24444}, late=0.05), KEY, "weekly", "built", FRIDAY)
+    assert [r["outcome"] for r in records.costs()] == ["waiting", "built"]
+    assert records.costs()[1]["steps"] == {"news": 0.2, "writing": 0.2444} and records.costs()[1]["perhaps_more"] == 0.05
+    assert records.spent_on(KEY) == [0.10, 0.4444] and records.spent(FRIDAY) == pytest.approx(0.5444)
+
+
+def test_the_workflow_gets_its_answer_without_any_installed_package(tmp_path, monkeypatch):
+    repo, out = Path(start.__file__).resolve().parents[2], tmp_path / "out.txt"
+    monkeypatch.setenv("GITHUB_OUTPUT", str(out))
+    monkeypatch.setenv("REPORT_CADENCE", "")
+    monkeypatch.setenv("WISH", "preview")
+    done = subprocess.run([sys.executable, "-I", "-S", "-B", "-c",
+                           f"import sys; sys.path.insert(0, {str(repo)!r}); import src.weekly.start as s; s.main()"],
+                          capture_output=True, text=True)
+    assert done.stdout == "report: started by hand: preview\n", done.stderr
+    assert out.read_text() == "job=report\nalarm=\nadvice=\n"
+    assert json.dumps(records.sent()) == "{}"

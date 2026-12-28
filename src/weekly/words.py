@@ -1,0 +1,42 @@
+"""The sentences of a report, and nothing else.
+
+They come from the writer (src/weekly/writer.py). A sentence may point to news
+items by number; the page turns the numbers into dated links.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field, replace
+
+
+@dataclass
+class Said:
+    text: str
+    news: list[int] = field(default_factory=list)
+
+
+@dataclass
+class Words:
+    headline: str
+    points: list[Said]                                      # what the reader must know, the most important first
+    next: Said = field(default_factory=lambda: Said(""))    # which coming event could move what
+    moves: dict[str, Said] = field(default_factory=dict)    # by signal id: why a status changed
+    stands: dict[str, Said] = field(default_factory=dict)   # by signal id: where it stands
+    lines: dict[str, Said] = field(default_factory=dict)    # by signal id: what the week brought
+    news: list[Said] = field(default_factory=list)          # other stories of the week
+
+    def sentences(self) -> list[tuple[str, Said]]:
+        """Every text with the place it stands in, for the check."""
+        out = [("headline", Said(self.headline)), ("next", self.next)]
+        out += [(place, s) for place in ("points", "news") for s in getattr(self, place)]
+        out += [(f"{place}/{i}", s) for place in ("moves", "stands", "lines") for i, s in getattr(self, place).items()]
+        return [(place, s) for place, s in out if s.text]
+
+    def told_once(self, points: int, news: int) -> Words:
+        """At most so many entries, and no story among the news that stands further up already."""
+        told = {n for place, s in self.sentences() if place != "news" for n in s.news}
+        others = []
+        for s in self.news:
+            if not told & set(s.news):
+                others.append(s)
+                told |= set(s.news)
+        return replace(self, points=self.points[:points], news=others[:news])

@@ -1,0 +1,127 @@
+"""From everything collected to numbered, dated pieces of evidence."""
+import json
+from pathlib import Path
+
+import pytest
+
+import weekly_world as world
+from src.weekly import stories
+from src.weekly.collect import Sale, keys
+from src.weekly.cost import Meter
+from src.weekly.model import NOT_FIRED
+from weekly_world import D, NOW, WEEK, item
+
+
+@pytest.fixture(autouse=True)
+def folder(tmp_path, monkeypatch):
+    world.enter(tmp_path, monkeypatch)
+    return tmp_path
+
+
+def read(news, **ai):
+    return stories.read_news(world.harvest(news=news), Meter(world.AI(**ai), sleep=lambda s: None))
+
+
+def test_a_memory_story_that_names_no_company_is_read():
+    """F23: the daily report throws such headlines away unread."""
+    law = item("Congress passes chip export controls", source="Axios")
+    found = read([law, item("Local bakery wins award")], topics={"export": ["t1_competitor_dynamics", "made_up"]})
+    assert [(s.title, s.source, s.day) for s in found] == [("Congress passes chip export controls", "Axios", D("2027-01-05"))]
+    assert found[0].signals == ["t1_competitor_dynamics"] and found[0].note.startswith("Says:") and found[0].printable
+
+
+def test_low_scores_are_dropped_and_the_best_stay(monkeypatch):
+    monkeypatch.setattr(stories, "BEST", 2)
+    found = read([item("DRAM one"), item("DRAM two"), item("DRAM three"), item("DRAM four")],
+                 scores={"one": 2, "two": 9, "three": 5, "four": 7})
+    assert [(s.title, s.score) for s in found] == [("DRAM two", 9), ("DRAM four", 7)]
+
+
+def test_events_are_logged_once_with_the_day_of_the_article():
+    won = {"HBM output": {"competitor_signals": {"cxmt_oem_mainstream_win": "Dell"}}}
+    news = [item("SK Hynix raises HBM output", "2027-01-04")]
+    read(news, events=won)
+    log = Path("state/extraction_log_2027-01-08.jsonl")
+    entry, = map(json.loads, log.read_text().splitlines())
+    assert entry["published_date_iso"].startswith("2027-01-04")
+    log.rename("state/extraction_log_2027-01-02.jsonl")
+    read(news, events=won)
+    assert not log.exists()                                 # known from the week before
+
+
+# ---------------------------------------------------- documents and filings
+
+def document(company="Micron", day="2026-12-22", **more):
+    return {"source_id": f"Motley Fool / {company} / {day}", "source_type": "earnings_transcript",
+            "published_date_iso": day, "title": "FQ1 2027", "raw_url": "https://fool.example/mu",
+            "key_quotes": ["We are sold out.", "Prices hold.", "Third."], "key_metrics": {"capex": 24},
+            "signal_relevance": ["t2_ltas_signed", "unknown"], **more}
+
+
+def test_a_call_is_dated_by_the_results_not_by_the_day_it_went_online():
+    story = stories.from_document(document(), {"MU": [D("2026-12-17"), D("2027-03-18")]})
+    assert (story.title, story.source, story.day) == ("Micron: earnings call", "Motley Fool", D("2026-12-17"))
+    assert story.note == "“We are sold out.” / “Prices hold.”" and story.signals == ["t2_ltas_signed"]
+    assert json.loads(story.facts)["key_metrics"] == {"capex": 24} and story.printable
+    assert stories.from_document(document(), {}).day == D("2026-12-22")
+    assert stories.from_document(document(), {"MU": [D("2026-09-24")]}).day == D("2026-12-22")
+
+
+def test_a_broker_note_keeps_its_own_day_and_title():
+    note = document("Mirae", "2027-01-05", source_type="korean_broker_pdf", source_id="Mirae Asset / 2027-01-05",
+                    title="[Semiconductors] Outlook", raw_url="")
+    story = stories.from_document(note, {})
+    assert (story.title, story.source, story.day, story.printable) == (
+        "[Semiconductors] Outlook", "Mirae Asset", D("2027-01-05"), False)
+
+
+def test_the_newest_call_of_each_cloud_company_is_always_there(folder):
+    def put(company, day, name=""):
+        target = folder / "state" / "digests" / day
+        target.mkdir(parents=True, exist_ok=True)
+        (target / f"transcript_{company}_{day}{name}.json").write_text(json.dumps(document(company, day)))
+    put("Amazon", "2026-07-30")
+    put("Amazon", "2026-10-29")
+    put("Amazon", "2026-10-30")                             # the same call from a second source
+    put("Amazon", "2027-01-04", "_GAP")
+    put("Meta", "2026-07-22")                               # older than a quarter
+    assert [(s.title, s.day) for s in stories.cloud_calls(WEEK.end, {})] == [
+        ("Amazon: earnings call", D("2026-10-29")), ("Amazon: earnings call", D("2026-10-30"))]
+
+
+def test_share_sales_and_korean_filings_become_evidence():
+    row = lambda name, material, day="20270105": {"report_nm": name, "flr_nm": "Kim", "is_material": material,
+                                                  "rcept_dt": day, "url": "https://dart.example/1"}
+    new, old, long_ago = (Sale(name, D(day), D(filed), 28_545, 25_690_500.0) for name, day, filed in (
+        ("Scott Deboer", "2027-01-05", "2027-01-07"), ("Ann Older", "2026-12-21", "2026-12-23"),
+        ("Bob Summer", "2026-08-18", "2026-08-20")))
+    found = stories.from_filings(world.harvest(sales=[new, old, long_ago],
+        disclosures={"tickers": {"SK_Hynix": {"disclosures": [row("Minor", False), row("Officer shares", True), row("Bad", True, "")]}}}))
+    title = "Scott Deboer sold Micron shares for $25.7M on 5 Jan"
+    assert [s.title for s in found] == [title, "Ann Older sold Micron shares for $25.7M on 21 Dec",
+                                        "SK Hynix: Officer shares (Kim)", "SK Hynix: Minor (Kim)"]
+    assert all(s.signals == ["t2_insider_sales"] for s in found) and [s.printable for s in found] == [True, False, False, False]
+    assert found[0].day == D("2027-01-07") and found[0].note == "28,545 shares at $900 on average"
+    again = stories.from_filings(world.harvest(sales=[new]), keys(title, ""))
+    assert not again[0].printable               # the reader knows it from the last report
+
+
+# ------------------------------------------------------------ for the writer
+
+def test_what_decided_a_change_is_always_printed():
+    old = stories.Story("Old call", "Fool", "https://a/0", D("2026-10-29"), printable=False)
+    many = [stories.Story(f"n{n}", "S", f"https://a/{n}", D("2027-01-05"), score=n % 10) for n in range(100)]
+    hidden = stories.Story("table", "S", "https://a/t", D("2027-01-05"), printable=False)
+    late = stories.Story("next week", "S", "https://a/l", D("2027-01-12"))
+    news = stories.printed([hidden, late, *many], NOW.date(), must=[old, old])
+    assert len(news) == stories.PRINTED and news[-1].title == "Old call"
+    assert [n.number for n in news] == list(range(1, 81))
+    assert not {"table", "next week", "n0"} & {n.title for n in news}
+
+
+def test_the_price_table_is_evidence_for_the_price_signals():
+    from src.weekly import dram
+    story = stories.price_table(dram.story(WEEK))
+    assert "t3_contract_decline" in story.signals and "50 to 50 USD" in story.facts and not story.printable
+    assert "Contract price of a DDR5 16Gb chip by month: December 20 USD, August 40 USD, September 40 USD" in story.facts
+    assert world.before().statuses["t3_contract_decline"] == NOT_FIRED

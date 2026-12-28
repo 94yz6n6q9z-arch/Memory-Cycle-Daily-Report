@@ -442,6 +442,8 @@ def fetch_google_news(
     hours_back: int = RECENT_HOURS_DEFAULT,
     collector: Optional[DiagnosticsCollector] = None,
     watch_queries: Optional[set[str]] = None,
+    per_query: int = 15,
+    window: str = "2d",
 ) -> list[NewsItem]:
     """Query Google News RSS for each query string and return recent items.
 
@@ -454,13 +456,16 @@ def fetch_google_news(
     `expected_empty=True` so it renders as 'quiet' (informational) in the
     data-source assessment table rather than 'warn' (might be broken).
     Queries NOT in this set keep the default 'warn' on 0 items.
+
+    `per_query` and `window` are for the weekly report: results per search and
+    Google's own time limit ("when:2d").
     """
     items: list[NewsItem] = []
     cutoff = datetime.now(timezone.utc) - timedelta(hours=hours_back)
     watch_set = watch_queries or set()
 
     for query in queries:
-        url = f"https://news.google.com/rss/search?q={quote_plus(query)}+when:2d&hl=en&gl=US&ceid=US:en"
+        url = f"https://news.google.com/rss/search?q={quote_plus(query)}+when:{window}&hl=en&gl=US&ceid=US:en"
         per_query_items: list[NewsItem] = []
 
         # v3.38.2: same UA fix as _safe_parse_rss_feed — fetch with requests +
@@ -493,7 +498,7 @@ def fetch_google_news(
                 raise RuntimeError(f"HTTP fetch failed: {last_err}")
             parsed = feedparser.parse(resp.content)
             local: list[NewsItem] = []
-            for entry in parsed.entries[:15]:
+            for entry in parsed.entries[:per_query]:
                 published = _entry_published(entry)
                 if published and published < cutoff:
                     continue

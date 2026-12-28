@@ -501,6 +501,9 @@ def _fetch_mirae_detail(row: MiraeListingRow) -> Optional[dict]:
         # Fields the digester reads:
         "title": detail.get("title") or row.title,
         "published_date_iso": detail.get("published_date_iso") or row.published_date_iso,
+        # The date from the listing. The detail page often has no readable date,
+        # and then the field above is the day of reading, not of publication.
+        "listed_date_iso": row.published_date_iso,
         "extracted_text": body_text,
         "url": url,
         # Decorative / debugging fields (digester ignores these):
@@ -524,7 +527,7 @@ def _fetch_mirae_detail(row: MiraeListingRow) -> Optional[dict]:
 # Public API
 # ---------------------------------------------------------------------------
 
-def fetch_mirae_notes(days_back: int = 3) -> dict:
+def fetch_mirae_notes(days_back: int = 3, limit: int = MAX_DETAIL_FETCHES_PER_RUN) -> dict:
     """Discover recent Mirae English notes and fetch their HTML detail pages.
 
     Output shape is preserved from the pre-v3.39.4 PDF-based scraper so
@@ -533,6 +536,7 @@ def fetch_mirae_notes(days_back: int = 3) -> dict:
     Args:
         days_back: keep listing rows whose published_date_iso is within this
             many days of today. Default 3 matches pre-v3.39.4 behavior.
+        limit: at most this many notes per run.
     """
     out = {
         "broker": "Mirae Asset Securities",
@@ -564,7 +568,7 @@ def fetch_mirae_notes(days_back: int = 3) -> dict:
     )
 
     # ---- Step 4: detail fetches ----
-    for row in relevant[:MAX_DETAIL_FETCHES_PER_RUN]:
+    for row in relevant[:limit]:
         note = _fetch_mirae_detail(row)
         if note is None:
             continue
@@ -581,11 +585,13 @@ def fetch_mirae_notes(days_back: int = 3) -> dict:
     return out
 
 
-def fetch_mirae_with_retry() -> tuple[Optional[dict], dict]:
+def fetch_mirae_with_retry(
+    days_back: int = 3, limit: int = MAX_DETAIL_FETCHES_PER_RUN,
+) -> tuple[Optional[dict], dict]:
     """Top-level entry used by deep_tier.py. Wraps fetch_mirae_notes with the
     shared retry/cache policy."""
     return fetch_with_retry(
         source_id="Mirae Asset (EN)",
-        fetch_fn=lambda: fetch_mirae_notes(days_back=3),
+        fetch_fn=lambda: fetch_mirae_notes(days_back, limit),
         criticality=Criticality.IMPORTANT,
     )
