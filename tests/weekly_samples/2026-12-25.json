@@ -52,10 +52,10 @@
   },
   {
    "id": "t1_spot_decline",
-   "status": "Partially fired",
-   "before": "Partially fired",
-   "since": "2026-12-15",
-   "reading": "Fires fully when the weekly spot average falls below $48.54, now $49.92 (−17.7% from its 12-week high)",
+   "status": "Fired",
+   "before": "Fired",
+   "since": "2026-12-01",
+   "reading": "Weekly spot average −17.7% from its 12-week high, contract price +9.7% in three months (November)",
    "fresh": "Spot −4.2% to $49.17. Last report: −13.3% from the high",
    "stand": ""
   },
@@ -116,10 +116,10 @@
   {
    "id": "t2_spot_contract_spread",
    "status": "Fired",
-   "before": "Fired",
-   "since": null,
-   "reading": "",
-   "fresh": "",
+   "before": "Partially fired",
+   "since": "2026-12-21",
+   "reading": "DDR5 spot price $49.17, contract price $51.00 (November): spot is 3.6% lower, since 21 Dec",
+   "fresh": "Last report: 0.7% higher",
    "stand": ""
   },
   {
@@ -136,7 +136,7 @@
    "status": "Not fired",
    "before": "Not fired",
    "since": null,
-   "reading": "",
+   "reading": "DDR5 contract price of November: $51.00, +2.0% in a month, +9.7% in three",
    "fresh": "",
    "stand": ""
   },
@@ -208,7 +208,7 @@
    "status": "Not fired",
    "before": "Not fired",
    "since": null,
-   "reading": "",
+   "reading": "DDR5 contract price of November: +162% against a year ago",
    "fresh": "",
    "stand": ""
   },
@@ -231,7 +231,18 @@
    "stand": ""
   }
  ],
- "moves": [],
+ "moves": [
+  {
+   "id": "t2_spot_contract_spread",
+   "before": "Partially fired",
+   "after": "Fired",
+   "day": "2026-12-21",
+   "reason": "DDR5 16Gb costs $50.83 on the spot market, less than $51.00, the contract price of November",
+   "reversal": "",
+   "undone": false,
+   "news": []
+  }
+ ],
  "phase": 5,
  "phase_since": "2026-08-08",
  "phase_before": 5,
@@ -904,21 +915,35 @@
   "spot": 49.167,
   "spot_day": "2026-12-24",
   "spot_before": 51.333,
-  "average": 49.92,
-  "high": 60.68,
+  "average": 49.91675,
+  "high": 60.67999999999999,
   "high_week": "2026-11-29",
-  "fall": -17.74,
-  "fall_before": -13.26,
-  "growth": 57.5,
-  "growth_before": 57.5,
-  "contract_source": "a TrendForce forecast of 31 March",
-  "contract_age_days": 269,
+  "fall": -17.737722478576128,
+  "fall_before": -13.260959129861552,
+  "contract": {
+   "usd": 51.0,
+   "month": "2026-11-30",
+   "known": "2026-12-01",
+   "growth": 9.7,
+   "in_a_month": 2.0,
+   "in_a_year": 161.5,
+   "above_spot_since": "2026-12-21"
+  },
+  "contract_before": {
+   "usd": 51.0,
+   "month": "2026-11-30",
+   "known": "2026-12-01",
+   "growth": 9.7,
+   "in_a_month": 2.0,
+   "in_a_year": 161.5,
+   "above_spot_since": null
+  },
   "cell": [
-   1,
+   4,
    4
   ],
   "cell_before": [
-   1,
+   4,
    4
   ],
   "note": ""
@@ -1665,22 +1690,108 @@
    49.167
   ]
  ],
- "growths": [
+ "contracts": [
   [
-   "2026-01-05",
-   57.5
+   "2025-10-31",
+   8.7
   ],
   [
-   "2026-02-02",
-   92.5
+   "2025-11-30",
+   19.5
+  ],
+  [
+   "2025-12-31",
+   20.8
+  ],
+  [
+   "2026-01-31",
+   28.5
+  ],
+  [
+   "2026-02-28",
+   30.0
   ],
   [
    "2026-03-31",
-   60.5
+   31.0
   ],
   [
-   "2026-12-25",
-   57.5
+   "2026-04-30",
+   35.0
+  ],
+  [
+   "2026-05-31",
+   37.5
+  ],
+  [
+   "2026-06-30",
+   40.0
+  ],
+  [
+   "2026-07-31",
+   45.0
+  ],
+  [
+   "2026-08-31",
+   46.5
+  ],
+  [
+   "2026-09-30",
+   48.0
+  ],
+  [
+   "2026-10-31",
+   50.0
+  ],
+  [
+   "2026-11-30",
+   51.0
+  ]
+ ],
+ "growths": [
+  [
+   "2026-01-31",
+   227.6
+  ],
+  [
+   "2026-02-28",
+   53.8
+  ],
+  [
+   "2026-03-31",
+   49.0
+  ],
+  [
+   "2026-04-30",
+   22.8
+  ],
+  [
+   "2026-05-31",
+   25.0
+  ],
+  [
+   "2026-06-30",
+   29.0
+  ],
+  [
+   "2026-07-31",
+   28.6
+  ],
+  [
+   "2026-08-31",
+   24.0
+  ],
+  [
+   "2026-09-30",
+   20.0
+  ],
+  [
+   "2026-10-31",
+   11.1
+  ],
+  [
+   "2026-11-30",
+   9.7
   ]
  ],
  "news": [
@@ -2064,17 +2175,6 @@
  "events": [
   {
    "day": "2026-12-31",
-   "title": "TrendForce contract prices of the month",
-   "why": "Shows whether contract prices still rise; also feeds the DRAM matrix",
-   "exact": false,
-   "kind": "Industry data",
-   "signals": [
-    "t3_contract_decline",
-    "t1_spot_decline"
-   ]
-  },
-  {
-   "day": "2026-12-31",
    "title": "US approvals for the Korean fabs in China end",
    "why": "Samsung in Xi'an, SK Hynix in Wuxi and Dalian need new ones to bring in US equipment",
    "exact": true,
@@ -2083,11 +2183,14 @@
   },
   {
    "day": "2027-01-01",
-   "title": "Korean exports of the past month",
-   "why": "Chip exports are the first hard figure on volume and price",
+   "title": "Korean exports and the DDR5 contract price of December",
+   "why": "The first hard figures on volume and price; the DRAM matrix follows this price",
    "exact": true,
    "kind": "Industry data",
    "signals": [
+    "t1_spot_decline",
+    "t2_spot_contract_spread",
+    "t3_contract_decline",
     "t4_yoy_asp_negative"
    ]
   },
@@ -2179,7 +2282,7 @@
  "phase_next": "Phase 5 ends when SK Hynix closes at a new 90-day high on two days while fewer than 2 Tier 3 signals are fully fired (now 1).",
  "down": [],
  "health": [
-  "Only in this sample: the statuses are those the daily report saved. It never read TrendForce's newer contract forecast (10 to 15%, 27 November). The weekly report does, and DRAM Price Evolution is then Fired. By its own rule PC/smartphone cuts would be Fired too. CapEx plateau and EPS miss still rest on last summer's results. Micron's last share sale was looked up by hand; the report will read it from Finnhub."
+  "Only in this sample: the statuses are those the daily report saved, except DRAM Price Evolution and Spot/contract inverted, which follow the monthly contract price. By its own rule PC/smartphone cuts would be Fired too. CapEx plateau and EPS miss still rest on last summer's results. Micron's last share sale was looked up by hand; the report will read it from Finnhub."
  ],
  "cost_usd": null,
  "cost_month": null,
@@ -2908,7 +3011,7 @@
  "sources": []
 },
 "words": {
- "headline": "Quiet week for the signals, but a new US export law cost SK Hynix 5.2% on Tuesday alone.",
+ "headline": "DDR5 now costs less on the spot market than under contract, and a new US export law hit chip stocks.",
  "points": [
   {
    "text": "Export law: Congress limits sales of chip tools and AI chips to China. It slows CXMT, but puts SK Hynix's Chinese fabs and orders at risk.",
@@ -2918,7 +3021,7 @@
    ]
   },
   {
-   "text": "DRAM spot: DDR5 fell 4.2% to $49.17 as sellers clear stock before year-end. Contract prices have not fallen yet; that would be the next step down.",
+   "text": "DRAM prices: DDR5 spot fell 4.2% to $49.17, below the contract price of $51.00. Contracts still rise, but only by 2.0% in November.",
    "news": [
     7
    ]
@@ -2931,10 +3034,17 @@
   }
  ],
  "next": {
-  "text": "TrendForce's contract prices around 31 December: a first fall turns on “Contract first decline”. Samsung's first figures around 8 January can move “Guidance cuts”.",
+  "text": "December's contract price on 1 January: a first fall turns on “Contract first decline”. Samsung's first figures around 8 January can move “Guidance cuts”.",
   "news": []
  },
- "moves": {},
+ "moves": {
+  "t2_spot_contract_spread": {
+   "text": "Sellers clear stock before the end of the year, and buyers wait. The spot price usually leads contracts by 6 to 10 weeks.",
+   "news": [
+    7
+   ]
+  }
+ },
  "stands": {
   "t1_lead_times": {
    "text": "LPDDR5X still takes 26 to 39 weeks, and Micron has sold all its HBM for 2027.",
@@ -2964,14 +3074,6 @@
    "text": "Micron has contracts for 80% of its volume in fiscal 2027 and for 50% in 2028.",
    "news": []
   },
-  "t2_spot_contract_spread": {
-   "text": "DDR4 has sold below its contract price since 1 April. DDR5 is still above it, but the gap is closing.",
-   "news": []
-  },
-  "t3_contract_decline": {
-   "text": "No monthly fall reported yet. But spot prices lead contracts by 6 to 10 weeks, and they are falling.",
-   "news": []
-  },
   "t3_supplier_inventory_rebuild": {
    "text": "Suppliers held only 2 to 3 weeks of stock (TrendForce, September 2025).",
    "news": []
@@ -2982,10 +3084,6 @@
   },
   "t3_eps_miss_guidance": {
    "text": "SK Hynix missed estimates on 29 July and did not raise its outlook. Its October results are not in this status yet.",
-   "news": []
-  },
-  "t4_yoy_asp_negative": {
-   "text": "Neither TrendForce nor a memory maker reports prices below last year's.",
    "news": []
   },
   "t4_guidance_cuts": {
@@ -3044,10 +3142,8 @@
    ]
   },
   "t2_spot_contract_spread": {
-   "text": "The DDR5 2Gx8 chip has lost 16% on the spot market since early December.",
-   "news": [
-    7
-   ]
+   "text": "",
+   "news": []
   },
   "t3_relative_strength": {
    "text": "Micron and SK Hynix fell on Tuesday, after Congress passed the export law.",
@@ -3080,8 +3176,10 @@
    ]
   },
   "t1_spot_decline": {
-   "text": "TrendForce's newer forecast of 27 November says only 10 to 15%, see section 7.",
-   "news": []
+   "text": "The DDR5 2Gx8 chip has lost 16% on the spot market since early December.",
+   "news": [
+    7
+   ]
   },
   "t1_decode_hbm_captive_ratio": {
    "text": "",

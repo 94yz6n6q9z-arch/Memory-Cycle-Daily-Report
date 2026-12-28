@@ -83,6 +83,16 @@ def test_prices_per_model_and_half_price():
     assert cost.cost_usd(answer(model="something-new"), half=False) == pytest.approx(4.5)
 
 
+def test_a_web_search_has_a_price_of_its_own_also_before_it_is_made():
+    reply = answer()
+    reply.usage.server_tool_use = NS(web_search_requests=2)
+    assert cost.cost_usd(reply, half=False) == pytest.approx(1.5 + 2 * cost.SEARCH)
+    plain = asked("a")[0]["params"]
+    searching = {**plain, "tools": [{"type": "web_search", "name": "web_search", "max_uses": 2}]}
+    more = cost.worst_case_usd([searching], half=False) - cost.worst_case_usd([plain], half=False)
+    assert more == pytest.approx(2 * (cost.SEARCH + cost.PAGES * 1.0 / 1e6), abs=1e-4)
+
+
 def test_answers_at_half_price_and_only_the_missing_one_directly():
     ai = AI(lost={"b"})
     m, _ = meter(ai)
@@ -165,15 +175,3 @@ def test_all_waiting_together_leaves_time_for_the_rest_of_the_run():
     for step in ("news", "signals", "text"):
         m.ask(step, asked(step))
     assert clock.now <= 95 * 60 and m.waited <= cost.RUN_WAIT + 60
-
-
-def test_shared_functions_get_the_half_price_unchanged():
-    def job(client, word):
-        reply = client.messages.create(model=HAIKU_MODEL, max_tokens=50,
-                                       messages=[{"role": "user", "content": word}])
-        return f"{word}:{reply.content[0].text}" if reply.content else None
-    ai = AI()
-    m, _ = meter(ai)
-    got = m.ask_through("prices", {w: lambda c, w=w: job(c, w) for w in ("x", "y")})
-    assert got == {"x": "x:batch", "y": "y:batch"} and not ai.direct
-    assert [r["params"]["messages"][0]["content"] for r in ai.sent["b1"]] == ["x", "y"]

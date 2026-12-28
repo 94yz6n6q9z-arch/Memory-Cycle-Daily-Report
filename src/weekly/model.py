@@ -79,6 +79,18 @@ class Price:
 
 
 @dataclass
+class Contract:
+    """The contract price of a DDR5 16Gb chip, set once a month."""
+    usd: float
+    month: date                         # its last day
+    known: date                         # when the price was published
+    growth: float                       # percent in three months: the contract growth of the matrix
+    in_a_month: float
+    in_a_year: Optional[float] = None
+    above_spot_since: Optional[date] = None     # first day of the present time with a lower spot price
+
+
+@dataclass
 class Dram:
     spot: float
     spot_day: date
@@ -88,10 +100,8 @@ class Dram:
     high_week: date
     fall: float                         # percent below that high
     fall_before: float
-    growth: float                       # estimated contract growth, percent per quarter
-    growth_before: float
-    contract_source: str
-    contract_age_days: int
+    contract: Contract
+    contract_before: Contract
     cell: tuple[int, int]
     cell_before: tuple[int, int]
     note: str = ""
@@ -209,7 +219,8 @@ class Report:
     high_day: date
     dram: Dram
     dram_days: list[tuple[date, float]] = field(default_factory=list)       # every saved spot price
-    growths: list[tuple[date, float]] = field(default_factory=list)         # contract growth by day of forecast
+    contracts: list[tuple[date, float]] = field(default_factory=list)       # contract price at the end of each month
+    growths: list[tuple[date, float]] = field(default_factory=list)         # and its percent over three months
     news: list[News] = field(default_factory=list)
     analysts: list[Analyst] = field(default_factory=list)
     # Points of analyst cuts and of raises in 30 days, per stock. Cuts are negative.

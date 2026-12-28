@@ -367,10 +367,11 @@ class Page:
         d = self.r.dram
         return {"Where we stand": " ".join(x for x in (
             f"DDR5 16Gb costs <strong>{money(d.spot, '$')}</strong> on the spot market. The weekly average, "
-            f"{money(d.average, '$')}, is {signed(d.fall)} from its 12-week high. Contract prices {_per_quarter(d.growth)}, "
-            f"from {escape(d.contract_source)}, {d.contract_age_days} days old.", escape(d.note)) if x)}, self._pictures(
+            f"{money(d.average, '$')}, is {signed(d.fall)} from its 12-week high. The contract price was "
+            f"<strong>{money(d.contract.usd, '$')}</strong> in {d.contract.month:%B}, <strong>{signed(d.contract.growth)}"
+            f"</strong> in three months and {signed(d.contract.in_a_month)} in the last one.", escape(d.note)) if x)}, self._pictures(
                 44, "matrix", "Cycle matrix with the position now and at the last report",
-                self._image("spot", "DDR5 spot price and the estimate of contract growth over time"))
+                self._image("spot", "DDR5 spot price, contract price and contract growth over time"))
 
     def _captive(self) -> tuple[dict[str, str], str]:
         c = self.r.captive
@@ -478,13 +479,6 @@ class Page:
 def _named(what: str, names: list[str]) -> list[str]:
     more = f" and {len(names) - FAILED} more" if len(names) > FAILED else ""
     return [f"{what}: {'; '.join(names[:FAILED])}{more}."] if names else []
-
-
-def _per_quarter(growth: float) -> str:
-    """Contract prices: the fall this card waits for needs a verb of its own."""
-    if not round(growth):
-        return "stay the same from quarter to quarter"
-    return f"{'rise' if growth > 0 else 'fall'} about <strong>{number(abs(growth))}%</strong> a quarter"
 
 
 # ------------------------------------------------------------- captive ratio

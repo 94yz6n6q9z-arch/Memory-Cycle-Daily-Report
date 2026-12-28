@@ -10,6 +10,7 @@ from __future__ import annotations
 import io
 import textwrap
 from datetime import date, timedelta
+from itertools import takewhile
 
 import matplotlib
 matplotlib.use("Agg")
@@ -32,6 +33,7 @@ NOTE = {"boxstyle": "round,pad=0.35", "facecolor": "#FFEBA1", "edgecolor": "#C68
 DPI = 190
 FONT = 11.0                         # the page shows a picture of 6 inches 366 px wide on a phone
 MONTH = timedelta(days=30.44)
+SCALE = 100.0                       # percent of contract growth that the spot chart shows at most
 
 
 # ----------------------------------------------------------------------- cycle
@@ -116,25 +118,33 @@ def matrix_chart(report: Report) -> bytes:
           up=False)
     ax.set_xticks([n + 0.5 for n in range(5)], ["At peak", "<5%", "5–10%", "10–20%", "≥20%"])
     ax.set_yticks([n + 0.5 for n in range(5)], ["≤ +5%", "+5–10%", "+10–20%", "+20–30%", "≥ +30%"])
-    _names(ax, "Spot below its 12-week peak", "Contract growth per quarter")
-    contract, spot = f"contract {signed(d.growth)}", f"spot {signed(d.fall)}"
+    _names(ax, "Spot below its 12-week peak", "Contract growth in 3 months")
+    contract, spot = f"contract {signed(d.contract.growth)}", f"spot {signed(d.fall)}"
     _head(fig, "Cycle Matrix — contract growth × spot", f"NOW {fields[d.cell]} (R{d.cell[0]} / C{d.cell[1]})",
           f"{contract}, {spot}\n○ last report (R{d.cell_before[0]} / C{d.cell_before[1]})" if moved else f"{contract}\n{spot}")
     return _png(fig, ax)
 
 
 def spot_chart(report: Report) -> bytes:
-    """The two inputs of the cycle matrix: spot price on the left, contract growth on the right."""
-    fig, ax = _figure(6.2, 4.4, left=0.085, right=0.905, top=0.80, bottom=0.085)
+    """The two inputs of the cycle matrix: spot price on the left, contract growth on the right, a point for each month.
+
+    The owner chose this form. The growth begins after the last month that is off the scale: January 2026 had +228%.
+    The newest month is always there.
+    """
+    fig, ax = _figure(6.2, 4.6, left=0.085, right=0.905, top=0.765, bottom=0.08)
     days, prices = zip(*report.dram_days)
     ax.plot(days, prices, color=PURPLE, lw=2.3, zorder=3)
     ax.fill_between(days, prices, alpha=0.10, color=PURPLE, lw=0, zorder=2)
-    ax.set_ylim(0, max(prices) * 1.24)
+    contracts = [(d, v) for d, v in report.contracts if d >= days[0]]
+    if contracts:
+        ax.plot(*zip(*contracts, (days[-1], contracts[-1][1])), color=GREY, lw=1.6, ls=(0, (2.2, 1.6)), zorder=3)
+    ax.set_ylim(0, max(*prices, *(v for _, v in contracts)) * 1.24)
     ax.set_xlim(days[0], days[-1] + (days[-1] - days[0]) * 0.04)
     other = ax.twinx()
-    known = [(d, v) for d, v in report.growths if d >= days[0]] or [(days[-1], report.dram.growth)]
+    known = [*takewhile(lambda point: point[0] >= days[0] and abs(point[1]) <= SCALE, reversed(report.growths))][::-1]
+    known = known or report.growths[-1:]
     other.plot(*zip(*known), color=GREEN, lw=2.0, marker="o", ms=6, mec="white", mew=1.2, zorder=4)
-    other.set_ylim(min(0, min(v for _, v in known) - 10), max(max(v for _, v in known) * 1.24, 20))
+    other.set_ylim(min(0, min(v for _, v in known) * 1.4), max(max(v for _, v in known) * 1.24, 20))
 
     top = max(range(len(prices)), key=prices.__getitem__)
     ax.plot([days[-1]], [prices[-1]], "o", ms=9, color=INK, mec="#FFEBA1", mew=2.4, zorder=7)
@@ -149,14 +159,16 @@ def spot_chart(report: Report) -> bytes:
                     fontsize=FONT - 0.8, fontweight="bold", color=RED)
     space.label(ax, (days[-1], prices[-1]), f"Now ${prices[-1]:.2f}" + (" = peak" if at_peak else ""), around,
                 fontsize=FONT - 0.8, fontweight="bold", color=INK)
-    space.label(other, known[-1], f"{signed(known[-1][1])} a quarter", around, fontsize=FONT - 0.8,
+    space.label(other, known[-1], f"{known[-1][0]:%b} {signed(known[-1][1])}", around, fontsize=FONT - 0.8,
                 fontweight="bold", color=GREEN)
 
-    fig.text(0.012, 0.965, "DDR5 16Gb spot price & contract growth estimate", fontsize=FONT + 0.3, fontweight="bold",
+    fig.text(0.012, 0.965, "DDR5 16Gb spot price & contract growth", fontsize=FONT + 0.3, fontweight="bold",
              color=INK, va="center")
-    for y, color, text in ((0.905, PURPLE, "Spot price in USD per chip (left)"),
-                           (0.850, GREEN, "Contract growth per quarter in %, estimate (right)")):
-        fig.add_artist(plt.Line2D([0.02, 0.065], [y, y], color=color, lw=2.4))
+    for y, color, style, text in (
+            (0.912, PURPLE, "-", "Spot price in USD per chip (left)"),
+            (0.864, GREY, (0, (2.2, 1.6)), "Contract price in USD, set once a month (left)"),
+            (0.816, GREEN, "-", "Contract growth in 3 months in %, measured every month (right)")):
+        fig.add_artist(plt.Line2D([0.02, 0.065], [y, y], color=color, lw=2.4 if style == "-" else 1.6, ls=style))
         fig.text(0.078, y, text, fontsize=FONT - 1.4, color=INK, va="center")
     _date_axis(ax, days)
     ax.tick_params(axis="x", pad=8)         # below the lowest figure of the right axis, not beside it

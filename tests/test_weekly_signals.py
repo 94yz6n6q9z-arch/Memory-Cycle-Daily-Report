@@ -101,6 +101,43 @@ def test_a_dram_day_that_came_and_went_is_kept_as_undone():
     assert status(out, "t1_spot_decline").status == dram[-1].after
 
 
+def test_the_contract_price_stands_in_two_more_signals():
+    out = judge()
+    assert status(out, "t3_contract_decline").reading == (
+        "DDR5 contract price of December: $52.00, +4.0% in a month, +30.0% in three")
+    assert status(out, "t4_yoy_asp_negative").reading == "DDR5 contract price of December: +160% against a year ago"
+
+
+def test_a_lower_contract_price_fires_whatever_the_reading_says():
+    """The clearest sign of the turn must not hang on how a headline is read."""
+    world.contract_prices({**world.PRICES_BY_MONTH, "2025-12": 60.0, "2026-12": 48.0})
+    calm = {"fired_status": NOT_FIRED, "deciding": 0}
+    ai = world.AI(topics={"spot": ["t3_contract_decline"]}, opinions={"t3_contract_decline": calm})
+    out = judge(ai)
+    moves = {m.id: m for m in out.moves}
+    for signal_id, line in (("t3_contract_decline", "DDR5 contract price of December: $48.00, −4.0% in a month, +20.0% in three"),
+                            ("t4_yoy_asp_negative", "DDR5 contract price of December: −20% against a year ago")):
+        assert (status(out, signal_id).status, status(out, signal_id).reading) == (FIRED, line)
+        assert (moves[signal_id].after, moves[signal_id].reason) == (FIRED, line)
+    assert status(out, "t2_spot_contract_spread").status == NOT_FIRED           # spot costs $50, more than $48
+
+
+def test_a_fall_that_is_on_file_cannot_be_read_away():
+    world.contract_prices({**world.PRICES_BY_MONTH, "2026-12": 48.0})
+    better = {"fired_status": NOT_FIRED, "deciding": 1, "evidence_for_change_vs_yesterday": "REVERSAL: Prices rise again."}
+    ai = world.AI(topics={"spot": ["t3_contract_decline"]}, opinions={"t3_contract_decline": better})
+    out = judge(ai, before=world.before(statuses={"t3_contract_decline": FIRED}))
+    assert status(out, "t3_contract_decline").status == FIRED and "t3_contract_decline" not in {m.id for m in out.moves}
+
+
+def test_a_contract_price_that_was_not_found_is_named_in_the_report():
+    world.contract_prices({m: usd for m, usd in world.PRICES_BY_MONTH.items() if m != "2026-12"})
+    log = Log()
+    out = judge(log=log)
+    assert "The DDR5 contract price of December was not found. The signals about prices rest on November." in log.health
+    assert "of November: $50.00" in status(out, "t3_contract_decline").reading
+
+
 def test_analyst_cuts_count_from_the_day_they_come_in():
     cuts = [action("2027-01-05", -33.0, -9.0), action("2027-01-06", -20.0, -8.0, broker="KB Securities", new=1_800_000)]
     out = judge(actions=cuts)

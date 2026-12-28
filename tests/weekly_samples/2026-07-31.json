@@ -55,8 +55,8 @@
    "status": "Not fired",
    "before": "Not fired",
    "since": null,
-   "reading": "Fires partly when the weekly spot average falls below $45.84, now $50.93 (±0.0% from its 12-week high)",
-   "fresh": "Spot +0.3% to $50.97. Last report: ±0.0% from the high, contracts about +51%",
+   "reading": "Weekly spot average ±0.0% from its 12-week high, contract price +29.0% in three months (June). Fires partly when the average falls below $48.38, now $50.93",
+   "fresh": "Spot +0.3% to $50.97. Last report: ±0.0% from the high",
    "stand": ""
   },
   {
@@ -115,11 +115,11 @@
   },
   {
    "id": "t2_spot_contract_spread",
-   "status": "Fired",
-   "before": "Fired",
+   "status": "Not fired",
+   "before": "Not fired",
    "since": null,
-   "reading": "",
-   "fresh": "",
+   "reading": "DDR5 spot price $50.97, contract price $40.00 (June): spot is 27.4% higher",
+   "fresh": "Last report: 27.1% higher",
    "stand": ""
   },
   {
@@ -136,7 +136,7 @@
    "status": "Not fired",
    "before": "Not fired",
    "since": null,
-   "reading": "",
+   "reading": "DDR5 contract price of June: $40.00, +6.7% in a month, +29.0% in three",
    "fresh": "",
    "stand": ""
   },
@@ -775,21 +775,35 @@
   "spot": 50.967,
   "spot_day": "2026-07-31",
   "spot_before": 50.833,
-  "average": 50.93,
-  "high": 50.93,
+  "average": 50.9266,
+  "high": 50.9266,
   "high_week": "2026-08-02",
   "fall": 0.0,
   "fall_before": 0.0,
-  "growth": 50.5,
-  "growth_before": 51.1,
-  "contract_source": "a TrendForce forecast of 31 March",
-  "contract_age_days": 122,
+  "contract": {
+   "usd": 40.0,
+   "month": "2026-06-30",
+   "known": "2026-07-01",
+   "growth": 29.0,
+   "in_a_month": 6.7,
+   "in_a_year": null,
+   "above_spot_since": null
+  },
+  "contract_before": {
+   "usd": 40.0,
+   "month": "2026-06-30",
+   "known": "2026-07-01",
+   "growth": 29.0,
+   "in_a_month": 6.7,
+   "in_a_year": null,
+   "above_spot_since": null
+  },
   "cell": [
-   1,
+   2,
    1
   ],
   "cell_before": [
-   1,
+   2,
    1
   ],
   "note": ""
@@ -1240,22 +1254,68 @@
    50.967
   ]
  ],
- "growths": [
+ "contracts": [
   [
-   "2026-01-05",
-   57.5
+   "2025-10-31",
+   8.7
   ],
   [
-   "2026-02-02",
-   92.5
+   "2025-11-30",
+   19.5
+  ],
+  [
+   "2025-12-31",
+   20.8
+  ],
+  [
+   "2026-01-31",
+   28.5
+  ],
+  [
+   "2026-02-28",
+   30.0
   ],
   [
    "2026-03-31",
-   60.5
+   31.0
   ],
   [
-   "2026-07-31",
-   50.5
+   "2026-04-30",
+   35.0
+  ],
+  [
+   "2026-05-31",
+   37.5
+  ],
+  [
+   "2026-06-30",
+   40.0
+  ]
+ ],
+ "growths": [
+  [
+   "2026-01-31",
+   227.6
+  ],
+  [
+   "2026-02-28",
+   53.8
+  ],
+  [
+   "2026-03-31",
+   49.0
+  ],
+  [
+   "2026-04-30",
+   22.8
+  ],
+  [
+   "2026-05-31",
+   25.0
+  ],
+  [
+   "2026-06-30",
+   29.0
   ]
  ],
  "news": [
@@ -1866,11 +1926,14 @@
  "events": [
   {
    "day": "2026-08-01",
-   "title": "Korean exports of the past month",
-   "why": "Chip exports are the first hard figure on volume and price",
+   "title": "Korean exports and the DDR5 contract price of July",
+   "why": "The first hard figures on volume and price; the DRAM matrix follows this price",
    "exact": true,
    "kind": "Industry data",
    "signals": [
+    "t1_spot_decline",
+    "t2_spot_contract_spread",
+    "t3_contract_decline",
     "t4_yoy_asp_negative"
    ]
   },
@@ -1905,23 +1968,15 @@
    ]
   },
   {
-   "day": "2026-08-31",
-   "title": "TrendForce contract prices of the month",
-   "why": "Shows whether contract prices still rise; also feeds the DRAM matrix",
-   "exact": false,
-   "kind": "Industry data",
-   "signals": [
-    "t3_contract_decline",
-    "t1_spot_decline"
-   ]
-  },
-  {
    "day": "2026-09-01",
-   "title": "Korean exports of the past month",
-   "why": "Chip exports are the first hard figure on volume and price",
+   "title": "Korean exports and the DDR5 contract price of August",
+   "why": "The first hard figures on volume and price; the DRAM matrix follows this price",
    "exact": true,
    "kind": "Industry data",
    "signals": [
+    "t1_spot_decline",
+    "t2_spot_contract_spread",
+    "t3_contract_decline",
     "t4_yoy_asp_negative"
    ]
   }
@@ -1929,8 +1984,7 @@
  "phase_next": "Phase 5 begins when 2 Tier 3 signals are fully fired (now 2) and SK Hynix is 10% below its 90-day high (now −41.1%), both for 5 days. Or when “EPS revision flip” is fully fired (now yes), with the price 20% below that high and the high 45 days old (now 39).",
  "down": [],
  "health": [
-  "Only in this sample: three signals follow the repaired rules, not the status the daily report saved in July (EPS miss, CapEx parabolic, EPS revision flip).",
-  "DRAM contract prices: the figure in use was four months old."
+  "Only in this sample: four signals follow the repaired rules, not the status the daily report saved in July (EPS miss, CapEx parabolic, EPS revision flip, Spot/contract inverted)."
  ],
  "cost_usd": null,
  "cost_month": null,
@@ -2687,14 +2741,6 @@
   },
   "t2_ltas_signed": {
    "text": "SK Hynix has long contracts with about ten customers, Samsung with the five largest data center operators.",
-   "news": []
-  },
-  "t2_spot_contract_spread": {
-   "text": "DDR4 has sold below its contract price since 1 April. DDR5 is still above it.",
-   "news": []
-  },
-  "t3_contract_decline": {
-   "text": "Contract prices still rise: SK Hynix sold its DRAM for 30% more than the quarter before.",
    "news": []
   },
   "t3_supplier_inventory_rebuild": {

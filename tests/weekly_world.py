@@ -23,7 +23,7 @@ from src.analysis import competitor_aggregator
 from src.analysis.signal_scoring import BrokerAction
 from src.config import HAIKU_MODEL
 from src.data.news import NewsItem
-from src.weekly import captive, dram, report, signals, stories, writer
+from src.weekly import captive, contracts, dram, report, signals, stories, writer
 from src.weekly.before import Before
 from src.weekly.catalog import CAPTIVE, CATALOG, TIER
 from src.weekly.collect import PRICES, Harvest, Log
@@ -187,10 +187,7 @@ def enter(folder, monkeypatch):
     (folder / "state" / "digests").mkdir(parents=True)
     monkeypatch.chdir(folder)
     spot([(d, 60.0 if d < "2026-12-05" else 50.0) for d in workdays("2026-10-05", "2027-01-08")])
-    table(dram.FORECASTS, [dict(
-        row_id=1, quarter="Q1_2027", segment="conventional_dram_aggregate", low_pct=30.0, high_pct=40.0,
-        central_pct=35.0, source="trendforce_press_release", source_url="https://trendforce.example/1",
-        published_date="2026-12-20", supersedes_id="", notes="")])
+    contract_prices(PRICES_BY_MONTH)
     monkeypatch.setattr(captive.dhcr, "compute_dhcr_snapshot", lambda **_: make_dataclass("Ratio", list(RATIO))(**RATIO))
     for path, content in ((captive.LENGTHS, LENGTHS), (captive.MODELS, MODELS)):
         path.write_text(json.dumps(content), encoding="utf-8")
@@ -204,6 +201,17 @@ def spot(prices):
     table(dram.SPOT, [dict(date=d, sku="DDR5_16Gb_4800_5600", session_avg=p, daily_high=p, daily_low=p,
                            session_change_pct=0.0, source="trendforce", scraped_at=f"{d}T12:00:00+00:00", provenance="")
                       for d, p in prices])
+
+
+PRICES_BY_MONTH = {"2025-12": 20.0, "2026-08": 40.0, "2026-09": 40.0, "2026-10": 45.0, "2026-11": 50.0, "2026-12": 52.0}
+
+
+def contract_prices(by_month):
+    """Each published on the first day of the next month."""
+    contracts.FILE.parent.mkdir(parents=True, exist_ok=True)
+    published = lambda month: contracts.month_end(D(f"{month}-01")) + timedelta(days=1)
+    rows = [(month, usd, published(month), "https://ministry.example/1") for month, usd in by_month.items()]
+    table(contracts.FILE, [dict(zip(contracts.COLUMNS, row)) for row in rows])
 
 
 def table(path, rows):
@@ -222,13 +230,15 @@ class AI:
     topics    piece of a headline → signal ids
     events    piece of a headline → event signals, as the extraction step returns them
     scores    piece of a headline → score; else 8 for memory makers and memory words, 1 for others
+    price     the answer to the question about a missing contract price; else none was found
     fails     words of a question that gets no answer
     """
     MEMORY = re.compile(r"hynix|micron|samsung|dram|hbm|nand|memory|chip", re.I)
 
-    def __init__(self, opinions=None, topics=None, events=None, scores=None, report=None, fails=()):
+    def __init__(self, opinions=None, topics=None, events=None, scores=None, report=None, price=None, fails=()):
         self.opinions, self.topics = opinions or {}, topics or {}
         self.events, self.scores, self.report = events or {}, scores or {}, report
+        self.price = price or {"prices": {}, "source": ""}
         self.fails, self.asked, self.batches, self.read = fails, [], {}, {}
         self.messages = NS(create=self._create, batches=NS(
             create=self._submit, results=self._results, cancel=lambda b: NS(id=b),
@@ -261,6 +271,8 @@ class AI:
             return "report", self.report(text) if callable(self.report) else self.report or written(text)
         if text.startswith("SIGNAL:"):
             return "signal", self._opinion(text)
+        if text.startswith("TrendForce (DRAMeXchange) sets the fixed contract price"):
+            return "price", self.price
         if "relevance filter" in text:
             return "score", "\n".join(f"{n} {self._score(t)}" for n, t in re.findall(r"(?m)^(\d+)\. \[[^\]]*\] (.+)$", text))
         rows = re.findall(r"(?m)^\[(\d+)\] \([^)]*\) (.+)$", text)

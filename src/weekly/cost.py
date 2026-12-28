@@ -23,6 +23,7 @@ from src.weekly.records import RUN_LIMIT
 logger = logging.getLogger(__name__)
 
 SMALL, LARGE = (1.0, 5.0), (3.0, 15.0)      # USD per million tokens, in and out
+SEARCH, PAGES = 0.01, 30_000    # USD for a web search, and the tokens of what it brings back at most
 STEP_WAIT = 60 * 60             # seconds to wait for the half-price answers of one step
 RUN_WAIT = 90 * 60              # and in the whole run
 PAUSES = (30, 90, 240)          # seconds before a direct question is repeated
@@ -45,17 +46,20 @@ def cost_usd(answer: Any, half: bool) -> float:
     usd = (price_in * (count["input_tokens"] + 1.25 * count["cache_creation_input_tokens"]
                        + 0.1 * count["cache_read_input_tokens"])
            + price_out * count["output_tokens"]) / 1e6
-    return usd / 2 if half else usd
+    searches = getattr(getattr(usage, "server_tool_use", None), "web_search_requests", None) or 0
+    return (usd / 2 if half else usd) + SEARCH * searches
 
 
 def worst_case_usd(questions: Iterable[dict], half: bool) -> float:
     """If every answer used its full length. Three bytes per token is on the safe side."""
-    usd = 0.0
+    usd = fees = 0.0
     for q in questions:
         price_in, price_out = _price(q["model"])
         size = len(json.dumps(q, ensure_ascii=False).encode())
-        usd += (size / 3 * price_in + q["max_tokens"] * price_out) / 1e6
-    return usd / 2 if half else usd
+        searches = sum(tool.get("max_uses", 0) for tool in q.get("tools", []))
+        usd += ((size / 3 + PAGES * searches) * price_in + q["max_tokens"] * price_out) / 1e6
+        fees += SEARCH * searches
+    return (usd / 2 if half else usd) + fees
 
 
 def is_outage(error: BaseException) -> bool:
@@ -122,26 +126,6 @@ class Meter:
                     raise
                 logger.warning(f"{self.step}: no answer ({error!r}), again in {pause} seconds")
                 self._sleep(pause)
-
-    def ask_through(self, step: str, jobs: dict[str, Callable[[Any], Any]]) -> dict[str, Any]:
-        """Results of shared functions that take a client and ask it one question.
-
-        Each runs twice: first with a stand-in that only notes the question, then
-        with one that hands over the answer. So they get the half price unchanged.
-        """
-        questions: dict[str, dict] = {}
-        for key, job in jobs.items():
-            def note(_key=key, **question):
-                questions[_key] = question
-                return SimpleNamespace(content=[], usage=None, stop_reason=None)
-            job(_stand_in(note))
-        answers = self.ask(step, [{"custom_id": k, "params": q} for k, q in questions.items()])
-        return {key: job(_stand_in(lambda _key=key, **_: answers[_key]))
-                for key, job in jobs.items() if key in answers}
-
-
-def _stand_in(create: Callable) -> Any:
-    return SimpleNamespace(messages=SimpleNamespace(create=create))
 
 
 class _Messages:

@@ -16,8 +16,8 @@ def titles(events):
 def test_events_of_the_next_weeks_in_order():
     found = titles(calendar.coming(DAY))
     assert found[0] == "14 Jan TSMC: fourth-quarter results"
-    assert "about 28 Jan SK Hynix: fourth-quarter results" in found and "01 Feb Korean exports of the past month" in found
-    assert "about 31 Jan TrendForce contract prices of the month" in found
+    assert "about 28 Jan SK Hynix: fourth-quarter results" in found
+    assert "01 Feb Korean exports and the DDR5 contract price of January" in found
     assert not any("CES" in t or "Samsung: first figures for the fourth" in t for t in found)       # not after the day itself
 
 

@@ -7,9 +7,9 @@ how far this one came:
   sending    the report is saved. Only now the email goes out.
   sent       the mail server has taken it.
 
-A try that ends early leaves only its state, its cost and, in weekly mode, the
-documents it paid for. A trial saves nothing but its own files in state/weekly,
-so the daily report that runs beside it never notices.
+A try that ends early leaves only its state, its cost, a contract price it found
+and, in weekly mode, the documents it paid for. A trial saves nothing but its own
+files in state/weekly, so the daily report that runs beside it never notices.
 """
 from __future__ import annotations
 
@@ -27,8 +27,8 @@ import anthropic
 from src import config
 from src.analysis import digester
 from src.weekly import before as last_report
-from src.weekly import (charts, collect, dram, handover, layout, mail, records, repo, report, saver, signals, stories,
-                        store)
+from src.weekly import (charts, collect, contracts, dram, handover, layout, mail, records, repo, report, saver, signals,
+                        stories, store)
 from src.weekly.collect import Log, NotYet
 from src.weekly.cost import LimitReached, Meter, is_outage
 from src.weekly.model import Carry, Report
@@ -40,7 +40,8 @@ logger = logging.getLogger(__name__)
 
 OWN = ("state/weekly",)
 ALL = repo.DATA
-PAID = ("state/digests", "state/cache")     # documents read, and the list of what was read
+FOUND = (contracts.FILE.as_posix(),)        # looked up once, kept in every mode
+PAID = (*FOUND, "state/digests", "state/cache")     # and documents read, with the list of what was read
 FOR_SIGNALS, FOR_TEXT = 0.45, 0.15          # USD kept back for the later steps
 DOCUMENT_WAIT = 20 * 60                     # seconds for each of the two batches of documents
 PREVIEW_PAGE = Path("out/weekly_report.html")
@@ -75,7 +76,7 @@ def build(period: Period, begun: datetime, meter: Meter, banner: str = "") -> tu
     with booked(meter):
         harvest = collect.collect(period, since, begun, log, before.known, saver.stories(since))
     mobile = dram.fetch_prices(log)
-    dram.read_articles(harvest.news, meter)
+    contracts.update(period.end, meter, log)
     found = stories.read_news(harvest, meter)
     found += [stories.from_document(d, harvest.results) for d in harvest.documents]
     found += stories.from_filings(harvest, before.known)
@@ -119,7 +120,7 @@ def make(period: Period, client: Any, trial: bool = False, wish: str = "") -> st
         page, words, carry = build(period, now(), meter, BANNER.get(mode, ""))
         mail.message(page, words, trial)            # a chart that cannot be drawn must show here, not while sending
     except BaseException as error:
-        repo.drop(() if mode != "weekly" else PAID)
+        repo.drop(PAID if mode == "weekly" else FOUND)
         waits = isinstance(error, NotYet) or is_outage(error)
         state = "waiting" if waits else "error"
         # Only own words are saved: an error of a source may contain an address with a key.
@@ -134,7 +135,7 @@ def make(period: Period, client: Any, trial: bool = False, wish: str = "") -> st
         return state
 
     if mode != "weekly":
-        repo.drop()
+        repo.drop(FOUND)
     records.note_cost(meter, key, mode, "built", now())
     if wish == PREVIEW:
         repo.push(OWN, f"Weekly report {key}: preview")

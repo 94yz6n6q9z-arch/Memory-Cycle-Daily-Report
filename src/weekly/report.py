@@ -16,7 +16,7 @@ import pandas as pd
 from src.analysis.phase_detector import compute_trailing_high
 from src.analysis.tape_circuit_breaker import compute_tcb_components
 from src.config import CYCLE_TROUGH_DATE, HYPERSCALERS, PHASE_5_DETECTION, WIDER_BASKET
-from src.weekly import analysts, calendar, check, dram, layout, readings, replay, stories, writer
+from src.weekly import analysts, calendar, check, contracts, dram, layout, readings, replay, stories, writer
 from src.weekly.ask import ASKED
 from src.weekly.before import Before
 from src.weekly.collect import PRICES, Harvest, Log
@@ -67,7 +67,8 @@ def build(period: Period, before: Before, harvest: Harvest, outcome: Outcome, fo
                   for d in replay.big_days(harvest.closes, COMPANIES, period.after, period.end)],
         main_closes=[(stamp.date(), float(v)) for stamp, v in main.items() if stamp.date() >= since],
         weeks=_weeks(main), high=high, high_day=high_day,
-        dram=outcome.dram, dram_days=_spot(period.end), growths=dram.growths(period.end, outcome.dram.growth),
+        dram=outcome.dram, dram_days=_spot(period.end), growths=contracts.growths(period.end),
+        contracts=[(m.end, m.usd) for m in contracts.on_file(period.end).values()],
         news=news, analysts=_analysts(harvest, before, period), scores=outcome.scores,
         cut_status=analysts.by_stock(harvest.actions, period.end),
         largest=analysts.weightiest(harvest.actions, period.end, most=1),

@@ -77,17 +77,13 @@ SAME_EVENT = 21         # days between the expected and the confirmed date
 
 
 def _monthly(day: date, until: date) -> list[Event]:
-    """Korean exports on the 1st, TrendForce contract prices at the end of a month."""
+    """On the 1st South Korea publishes its exports and TrendForce's contract price of the month before."""
     out, month = [], day.replace(day=1)
     while month <= until:
-        following = (month + timedelta(days=32)).replace(day=1)
-        out.append(Event(month, "Korean exports of the past month",
-                         "Chip exports are the first hard figure on volume and price", True, INDUSTRY,
-                         ["t4_yoy_asp_negative"]))
-        out.append(Event(following - timedelta(days=1), "TrendForce contract prices of the month",
-                         "Shows whether contract prices still rise; also feeds the DRAM matrix", False, INDUSTRY,
-                         ["t3_contract_decline", "t1_spot_decline"]))
-        month = following
+        out.append(Event(month, f"Korean exports and the DDR5 contract price of {month - timedelta(days=1):%B}",
+                         "The first hard figures on volume and price; the DRAM matrix follows this price", True, INDUSTRY,
+                         ["t1_spot_decline", "t2_spot_contract_spread", "t3_contract_decline", "t4_yoy_asp_negative"]))
+        month = (month + timedelta(days=32)).replace(day=1)
     return out
 
 

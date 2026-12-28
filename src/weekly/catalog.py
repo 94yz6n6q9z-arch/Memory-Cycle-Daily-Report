@@ -22,9 +22,11 @@ class Entry(NamedTuple):
 
 CAPTIVE, RIVALS = "t1_decode_hbm_captive_ratio", "t1_competitor_dynamics"
 DRAM, INSIDERS, ESTIMATES = "t1_spot_decline", "t2_insider_sales", "t2_eps_revisions"
+SPREAD, FIRST_FALL, BELOW_LAST_YEAR = "t2_spot_contract_spread", "t3_contract_decline", "t4_yoy_asp_negative"
 BOOM, PLATEAU = "t2_capex_parabolic", "t3_capex_plateau"        # the spending of the large cloud companies
 # The status of these follows from figures. About the others the week's evidence is read (ask.py).
-BY_CODE = (DRAM, ESTIMATES, "t2_pe_compressed", "t2_hyperscaler_capex_revenue", "t3_relative_strength", CAPTIVE, RIVALS)
+BY_CODE = (DRAM, SPREAD, ESTIMATES, "t2_pe_compressed", "t2_hyperscaler_capex_revenue", "t3_relative_strength", CAPTIVE,
+           RIVALS)
 # Limits of “EPS revision flip”: points of analyst cuts in 30 and in 7 days, percent of a single target cut.
 CUTS_ON = -EPS_SCORING_THRESHOLDS["rolling_30d_fire_threshold"]
 CUTS_EARLY = -EPS_SCORING_THRESHOLDS["rolling_7d_early_warning"]
@@ -33,8 +35,8 @@ ONE_CUT = -next(i for i in INDICATORS if i.id == ESTIMATES).trigger_numeric[
 
 CATALOG = {
     "t1_spot_decline": Entry(
-        "Memory prices roll over: spot 20% below its 12-week high, or contract growth under 10% a quarter",
-        "Spot back near its high while contract growth stays above 20%"),
+        "Memory prices roll over: DDR5 spot 20% below its 12-week high, or its contract price up under 10% in 3 months",
+        "Spot back near its high while the contract price rises 20% in 3 months or more"),
     "t1_lead_times": Entry(
         "Buyers wait less for memory: under 26 weeks for LPDDR5X, or free delivery slots for HBM",
         "Lead times longer again"),
@@ -69,10 +71,10 @@ CATALOG = {
         "Strain on the payers of the boom: Microsoft, Alphabet, Amazon and Meta spend more than 50% of operating cash flow",
         "Average of the last two quarters under 40%"),
     "t2_spot_contract_spread": Entry(
-        "The open market pays less than contracts do: spot under the contract price for a memory type",
+        "The open market pays less than contracts do: the DDR5 spot price is under the contract price",
         "Spot back above the contract price"),
     "t3_contract_decline": Entry(
-        "The clearest sign of the turn: a first monthly fall of the server DDR5 contract price, or a lower HBM contract",
+        "The clearest sign of the turn: a first monthly fall of the DDR5 contract price, or a lower HBM contract",
         "Contract prices rise again"),
     "t3_supplier_inventory_rebuild": Entry(
         "Unsold chips pile up: SK Hynix, Micron or Samsung hold more than 4 weeks of stock",

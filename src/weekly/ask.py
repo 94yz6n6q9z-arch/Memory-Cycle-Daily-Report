@@ -78,6 +78,8 @@ SCHEMA = {"type": "object", "properties": FIELDS, "required": list(FIELDS), "add
 # Notes on who decided a rule and when, for example "(v3.44.0, Name Jul-31: …)". No matter for the
 # question, and a name must not come back in an answer.
 ASIDE = re.compile(r"\s*\((?:v\d[\w.]*, )?(?:per )?[A-Z][a-z]+ (?:[A-Z][a-z]{2}-\d+|\d{4}-\d{2}-\d{2})[^()]*\)")
+# What the settings call "current" was so in spring 2026, for example "Currently Q2 2026 +58-63% QoQ projected."
+OLD = re.compile(r"\s*\(current(?:ly)?\b[^()]*\)|\s*\bCurrently\b[^.]*\.(?=\s|$)")
 
 
 @dataclass
@@ -117,7 +119,7 @@ def question(indicator: Indicator, prior: Optional[str], store: Any, items: list
     lines = [f"[{n}] {s.day} | {s.source} | {s.title}" + (f" | {s.note}" if s.note else "")
              + (f" | {s.facts[:FACTS]}" if s.facts else "") for n, s in enumerate(items, 1)]
     text = QUESTION.format(
-        name=indicator.name, id=indicator.id, tier=indicator.tier, what=indicator.what_to_look_for,
+        name=indicator.name, id=indicator.id, tier=indicator.tier, what=OLD.sub("", indicator.what_to_look_for),
         patterns=json.dumps(indicator.trigger_patterns[:15], ensure_ascii=False),
         numbers=json.dumps(indicator.trigger_numeric, ensure_ascii=False, default=str),
         cadence=indicator.cadence or "—", stitching=indicator.stitching or "—", prior=prior or "unknown",

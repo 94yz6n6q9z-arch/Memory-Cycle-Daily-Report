@@ -7,7 +7,7 @@ from src.weekly import analysts, readings
 from src.weekly.catalog import CUTS_EARLY, CUTS_ON, ONE_CUT
 from src.weekly.changes import Step, moves
 from src.weekly.collect import Sale
-from src.weekly.model import FIRED, NOT_FIRED, PARTIAL, Dram
+from src.weekly.model import FIRED, NOT_FIRED, PARTIAL, Contract, Dram
 from weekly_world import D, action
 
 DAY = D("2027-01-08")
@@ -126,22 +126,43 @@ def test_nothing_changed():
 
 def dram(**changes):
     return Dram(**{**dict(spot=49.17, spot_day=DAY, spot_before=51.33, average=49.5, high=60.0, high_week=DAY,
-                          fall=-17.5, fall_before=-14.0, growth=57.5, growth_before=57.5, contract_source="TrendForce",
-                          contract_age_days=20, cell=(1, 4), cell_before=(1, 4)), **changes})
+                          fall=-17.5, fall_before=-14.0, contract=NOVEMBER, contract_before=NOVEMBER, cell=(1, 4),
+                          cell_before=(1, 4)), **changes})
 
 
-def test_dram_names_the_price_of_the_next_status():
-    assert readings.dram_price(dram()) == (
-        "Fires fully when the weekly spot average falls below $48.00, now $49.50 (−17.5% from its 12-week high)")
-    assert readings.dram_price(dram(cell=(1, 1), fall=0.0, average=60.0)).startswith("Fires partly when the weekly")
-    assert readings.dram_price(dram(cell=(4, 1), fall=0.0)) == (            # already at the highest status
-        "Weekly spot average ±0.0% from its 12-week high, contracts about +58% a quarter")
+NOVEMBER = Contract(51.0, D("2026-11-30"), D("2026-12-01"), growth=9.7, in_a_month=2.0, in_a_year=161.5)
+DECEMBER = Contract(50.0, D("2026-12-31"), D("2027-01-01"), growth=4.2, in_a_month=-2.0, above_spot_since=D("2026-12-21"))
+
+
+def test_dram_shows_both_sides_and_the_price_of_the_next_status():
+    both = "Weekly spot average −17.5% from its 12-week high, contract price +9.7% in three months (November)"
+    assert readings.dram_price(dram()) == f"{both}. Fires fully when the average falls below $48.00, now $49.50"
+    assert ". Fires partly when the average falls below $54.00" in readings.dram_price(dram(cell=(1, 1)))
+    assert readings.dram_price(dram(cell=(4, 4))) == both                   # already at the highest status
 
 
 def test_what_the_week_changed_in_the_dram_price():
     assert readings.dram_change(dram()) == "Spot −4.2% to $49.17. Last report: −14.0% from the high"
     assert readings.dram_change(dram(spot_before=49.17)).startswith("Spot unchanged at $49.17. Last report:")
-    assert readings.dram_change(dram(growth=12.5)).endswith("−14.0% from the high, contracts about +58%")
+    assert readings.dram_change(dram(contract=DECEMBER)).endswith(
+        "−14.0% from the high, contract price +9.7% in three months (November)")
+
+
+def test_the_contract_price_always_comes_with_its_month():
+    assert readings.contract_price(NOVEMBER) == (
+        "DDR5 contract price of November: $51.00, +2.0% in a month, +9.7% in three")
+    assert readings.contract_change(NOVEMBER, NOVEMBER) == ""
+    assert readings.contract_change(DECEMBER, NOVEMBER) == "The price of December is new. Last report: $51.00 in November"
+    assert readings.against_last_year(NOVEMBER) == "DDR5 contract price of November: +162% against a year ago"
+    assert readings.against_last_year(DECEMBER) == ""                       # no price on file from a year before
+
+
+def test_spot_against_contract_price():
+    assert readings.spread(dram(contract=DECEMBER)) == (
+        "DDR5 spot price $49.17, contract price $50.00 (December): spot is 1.7% lower, since 21 Dec")
+    assert readings.spread(dram(spot=60.0)).endswith("spot is 17.6% higher")
+    assert readings.spread_change(dram(contract=DECEMBER)) == "Last report: 0.6% higher"
+    assert readings.spread_change(dram(spot_before=49.17)) == ""            # the same as in the last report
 
 
 def test_each_computed_line_says_where_the_signal_stands():

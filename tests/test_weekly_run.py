@@ -56,7 +56,6 @@ def home(tmp_path, monkeypatch):
     monkeypatch.setattr(run, "now", lambda: here.time)
     monkeypatch.setattr(run.collect, "collect", collected)
     monkeypatch.setattr(run.dram, "fetch_prices", lambda log: "flat")
-    monkeypatch.setattr(run.dram, "read_articles", lambda stories, meter: 0)
     monkeypatch.setattr(run.last_report, "last", lambda after: world.before())
     monkeypatch.setattr(run.mail, "send", lambda message: here.send(message))
     monkeypatch.setattr(repo, "PAUSES", ())
@@ -85,6 +84,29 @@ def test_a_trial_saves_only_its_own_files(home):
     assert {name.split("/")[1] for name in home.changed()} == {"weekly"}
     assert home.mails[0]["Subject"].startswith("TRIAL") and "Trial." in store.load(store.path_of(KEY))[0].sample
     assert git(home.folder, "status", "--porcelain") == ""
+
+
+def test_a_new_contract_price_is_looked_up_used_and_saved(home, monkeypatch):
+    """As on the first of a month. Also in a trial, although that saves nothing the daily report reads."""
+    world.contract_prices({m: usd for m, usd in world.PRICES_BY_MONTH.items() if m != "2026-12"})
+    monkeypatch.setattr(run.contracts, "press", lambda month: ["[https://press.example/1] DDR5(16Gb) 52달러, 11월 50달러"])
+    ai = world.AI(price={"prices": {"2026-12": 52.0, "2026-11": 50.0}, "source": "https://press.example/1"})
+    assert run.make(WEEK, ai, trial=True) == "sent" and ai.kinds().count("price") == 1
+    saved = git(home.server, "show", "main:state/weekly/contract_prices.csv")
+    assert saved.endswith("2026-12,52,2027-01-01,https://press.example/1\n")
+    page = store.load(store.path_of(KEY))[0]
+    assert (page.dram.contract.usd, page.dram.contract.growth) == (52.0, 30.0)
+    assert not any("contract price" in line for line in page.health)
+
+
+@pytest.mark.parametrize("trial, wish", [(True, ""), (True, run.PREVIEW), (False, "")])
+def test_a_found_contract_price_outlives_a_run_that_fails(home, monkeypatch, trial, wish):
+    world.contract_prices({m: usd for m, usd in world.PRICES_BY_MONTH.items() if m != "2026-12"})
+    monkeypatch.setattr(run.contracts, "press", lambda month: [])
+    monkeypatch.setattr(run.signals, "judge", lambda *_: 1 / 0)
+    with pytest.raises(ZeroDivisionError):
+        run.make(WEEK, world.AI(price={"prices": {"2026-12": 52.0, "2026-11": 50.0}, "source": ""}), trial, wish)
+    assert "\n2026-12,52," in git(home.server, "show", "main:state/weekly/contract_prices.csv") and not home.mails
 
 
 def test_without_a_saved_state_no_email_goes_out(home, monkeypatch):

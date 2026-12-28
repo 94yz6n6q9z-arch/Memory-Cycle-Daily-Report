@@ -79,8 +79,8 @@ def test_figures_are_read_with_their_unit():
 
 def test_status_words_must_fit(december, july):
     report = december[0]
-    assert found(report, lines={DRAM: Said("It stays partially fired.")}) == []
-    assert found(report, lines={DRAM: Said("It is fully fired.")}) == ["status “fired” does not fit"]
+    assert found(report, lines={DRAM: Said("It stays fully fired.")}) == []
+    assert found(report, lines={DRAM: Said("It is partially fired.")}) == ["status “partially fired” does not fit"]
     assert one(report, f"“{LABEL['t2_eps_revisions']}” is not fired.")          # named, and wrong
     assert one(report, "Contracts: this one is not fired.")                     # of whom? better left out
     move, = [m for m in july[0].last_moves if m.id == "t2_eps_revisions"]
@@ -89,8 +89,9 @@ def test_status_words_must_fit(december, july):
 
 
 def test_no_signal_changed_only_if_that_is_true(december, july):
-    assert one(december[0], "No signal changed.") == []
-    assert one(july[0], "No signal changed.") == ["says that no signal changed"]
+    assert one(replace(december[0], moves=[]), "No signal changed.") == []
+    for report in (december[0], july[0]):
+        assert one(report, "No signal changed.") == ["says that no signal changed"]
     undone = replace(december[0], moves=[Move("t1_spot_decline", PARTIAL, FIRED, december[0].period.end, undone=True)])
     assert one(undone, "No signal changed for good.") == []
     watched = replace(december[0], moves=[Move(RIVALS, FIRED, PARTIAL, december[0].period.end)])

@@ -12,7 +12,7 @@ from typing import Any, Optional
 import json_repair
 
 from src.config import LLM_TEMPERATURE, SONNET_MODEL
-from src.weekly import layout
+from src.weekly import layout, readings
 from src.weekly.catalog import BY_CODE, CATALOG, DEEP, LABEL, WATCH_ONLY
 from src.weekly.layout import day_text, money, number, signed
 from src.weekly.model import Report, Signal
@@ -170,8 +170,7 @@ def material(report: Report, notes: dict[str, Note], last_brief: str = "") -> st
     out += ["", f"DRAM: DDR5 16Gb spot {money(d.spot, '$')} on {day_text(d.spot_day)}, last report "
             f"{money(d.spot_before, '$')} ({signed((d.spot / d.spot_before - 1) * 100)}). Weekly average "
             f"{money(d.average, '$')}, {signed(d.fall)} from its 12-week high of {money(d.high, '$')} "
-            f"(last report {signed(d.fall_before)}). Contract growth about {signed(d.growth)} per "
-            f"quarter, from {d.contract_source}, {d.contract_age_days} days old."]
+            f"(last report {signed(d.fall_before)}). {readings.contract_price(d.contract)}."]
 
     out += ["", "NEWS (number | date | source | title | what it says | signals)"]
     out += [f"{n.number} | {day_text(n.day)} | {n.source} | {n.title} | {n.why} | "

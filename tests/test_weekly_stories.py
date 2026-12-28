@@ -123,4 +123,5 @@ def test_the_price_table_is_evidence_for_the_price_signals():
     from src.weekly import dram
     story = stories.price_table(dram.story(WEEK))
     assert "t3_contract_decline" in story.signals and "50 to 50 USD" in story.facts and not story.printable
+    assert "Contract price of a DDR5 16Gb chip by month: December 20 USD, August 40 USD, September 40 USD" in story.facts
     assert world.before().statuses["t3_contract_decline"] == NOT_FIRED

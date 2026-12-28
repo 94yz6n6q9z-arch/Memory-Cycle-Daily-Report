@@ -23,13 +23,15 @@ from src.fast_tier import _ingest_capex_guidance_evidence as note_spending_plans
 from src.state import (
     EvidenceEntry, IndicatorEvidence, load_indicator_evidence_store, save_indicator_evidence_store,
 )
-from src.weekly import analysts, ask, captive, changes, dram, readings, replay
+from src.weekly import analysts, ask, captive, changes, contracts, dram, readings, replay
 from src.weekly.before import Before
-from src.weekly.catalog import CAPTIVE, CATALOG, DRAM, ESTIMATES, INSIDERS, PLATEAU, RIVALS, TIER
+from src.weekly.catalog import (
+    BELOW_LAST_YEAR, CAPTIVE, CATALOG, DRAM, ESTIMATES, FIRST_FALL, INSIDERS, PLATEAU, RIVALS, SPREAD, TIER,
+)
 from src.weekly.changes import Step
 from src.weekly.collect import Harvest, Log
 from src.weekly.layout import day_text
-from src.weekly.model import FIRED, NOT_FIRED, Captive, Dram, Move, Signal, in_order
+from src.weekly.model import FIRED, NOT_FIRED, Captive, Contract, Dram, Move, Signal, in_order
 from src.weekly.period import Period
 from src.weekly.stories import Story, cloud_calls
 from src.weekly.writer import Note
@@ -78,8 +80,14 @@ def judge(period: Period, before: Before, harvest: Harvest, stories: list[Story]
 
     found = {i: _read(v, period) for i, v in verdicts.items()}
     picture = dram.picture(period.end, period.after, before.dram)
+    log.say(contracts.missing(period.end))
     log.say(dram.gaps(period.end))
-    found[DRAM] = Found(dram.steps(period, before.dram), readings.dram_price(picture), readings.dram_change(picture))
+    price = picture.contract
+    found[DRAM] = Found(dram.steps(period), readings.dram_price(picture), readings.dram_change(picture))
+    found[SPREAD] = Found(dram.spread(period), readings.spread(picture), readings.spread_change(picture))
+    _measured(found[FIRST_FALL], price.in_a_month, readings.contract_price(price), price, period)
+    _measured(found[BELOW_LAST_YEAR], price.in_a_year, readings.against_last_year(price), price, period)
+    found[FIRST_FALL].fresh = readings.contract_change(price, picture.contract_before)
     scores = analysts.balance(harvest.actions, period.end)
     found[ESTIMATES] = _estimates(harvest, scores, period)
     found["t2_pe_compressed"] = _price_earnings(harvest, before, period)
@@ -136,6 +144,15 @@ def _read(verdict: ask.Verdict, period: Period) -> Found:
     note = Note(" ".join([verdict.summary, *verdict.reasons]).strip(), verdict.change)
     reason = verdict.change or verdict.summary
     return Found([Step(day, verdict.status, reason, verdict.reversal)], note=note, decided_by=item)
+
+
+def _measured(found: Found, change: Optional[float], line: str, price: Contract, period: Period) -> None:
+    """A lower contract price fires the signal, whatever the reading makes of the news. The rest, such as lower HBM
+    contracts or the end of a fall, only the reading can say."""
+    found.line = line
+    if (change or 0) < 0 and (not found.steps or found.steps[-1].status != FIRED):
+        found.steps = [Step(price.known if period.contains(price.known) else period.end, FIRED, line)]
+        found.decided_by = None
 
 
 # --------------------------------------------------------------- from figures

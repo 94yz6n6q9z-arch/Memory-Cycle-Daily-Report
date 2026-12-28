@@ -48,6 +48,6 @@ def push(paths: tuple[str, ...], message: str) -> None:
 def drop(keep: tuple[str, ...] = ()) -> None:
     """Undoes every change to the saved data that is not committed, except in `keep`."""
     if keep:
-        commit(keep, "Weekly report: documents read")
+        commit(keep, "Weekly report: prices and documents read")
     git("checkout", "-q", "HEAD", "--", *DATA)
     git("clean", "-fdq", "--", *DATA)

@@ -82,7 +82,7 @@ def test_the_writer_sees_which_changes_are_only_watched(december):
 
 
 def test_a_calm_week_has_no_changes(december):
-    assert "SIGNALS THAT CHANGED\nNone.\n\n" in writer.material(december, {})
+    assert "SIGNALS THAT CHANGED\nNone.\n\n" in writer.material(replace(december, moves=[]), {})
 
 
 def answer(**changes):

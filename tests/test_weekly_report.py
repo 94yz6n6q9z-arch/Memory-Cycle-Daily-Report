@@ -100,7 +100,8 @@ def test_the_chart_of_spot_and_contract_has_its_days(made):
     page = made()
     days = [day for day, _ in page.dram_days]
     assert days == sorted(days) and len(days) > 30 and days[-1] == WEEK.end and page.dram_days[-1][1] == page.dram.spot
-    assert page.growths and all(day <= WEEK.end for day, _ in page.growths) and page.growths[-1][1] == page.dram.growth
+    assert page.growths == [(D("2026-11-30"), 25.0), (D("2026-12-31"), 30.0)] and page.dram.contract.growth == 30.0
+    assert page.contracts[-1] == (D("2026-12-31"), 52.0) and len(page.contracts) == 6
 
 
 def test_the_next_report_learns_what_the_cloud_companies_spent(tmp_path, monkeypatch):

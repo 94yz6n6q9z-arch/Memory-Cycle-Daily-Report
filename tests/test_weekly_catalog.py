@@ -33,7 +33,7 @@ def test_every_signal_has_an_entry_except_the_us_listing():
 
 
 def test_dram_matrix():
-    says("t1_spot_decline", "spot 20% below its 12-week high", "growth under 10%", "growth stays above 20%")
+    says("t1_spot_decline", "spot 20% below its 12-week high", "up under 10% in 3 months", "rises 20% in 3 months")
     field = lambda growth, fall: MATRIX[(classify_contract_row(growth)[0], classify_spot_column(fall)[0])].value
     assert field(57, -20.1) == FIRED and field(57, -19.9) == PARTIAL
     assert field(9.9, 0) == FIRED and field(10, 0) == PARTIAL and field(20, 0) == NOT_FIRED

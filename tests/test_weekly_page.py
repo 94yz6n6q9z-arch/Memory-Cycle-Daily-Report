@@ -116,7 +116,8 @@ def test_text_from_outside_cannot_break_the_page():
 
 def test_the_subject_says_what_changed():
     report, _ = load("2026-12-25")
-    assert layout.title(report) == "Memory Cycle Brief — week to Fri 25 Dec: no signal changed"
+    assert layout.title(report) == "Memory Cycle Brief — week to Fri 25 Dec: 1 signal changed"
+    assert layout.title(replace(report, moves=[])).endswith(": no signal changed")
     move = Move(DRAM, PARTIAL, FIRED, D("2026-12-23"))
     assert layout.title(replace(report, moves=[move], phase_before=4)).endswith("1 signal changed, phase 5 begins")
     assert layout.title(replace(report, moves=[replace(move, undone=True)])).endswith("no signal changed")
@@ -142,7 +143,7 @@ def test_a_watched_indicator_is_no_signal():
 def test_the_tiers_are_counted_as_in_the_daily_email():
     """Fired and partially fired count, and Tier 3 has six signals."""
     summary = text(section(layout.page(*load("2026-07-31"), IMAGES), "0"))
-    assert "T1: 4/6 fired | T2: 7/7 fired, was 6/7 | T3: 2/6 fired, was 1/6 (1 partial) | T4: 0/4 fired" in summary
+    assert "T1: 4/6 fired | T2: 6/7 fired, was 5/7 | T3: 2/6 fired, was 1/6 (1 partial) | T4: 0/4 fired" in summary
 
 
 def entry(report, words, move):
@@ -202,7 +203,7 @@ def test_the_alarm_has_a_box_as_long_as_it_is_on():
 
 def test_a_calm_week_names_the_last_change():
     report, words = load("2026-12-25")
-    assert not report.moves
+    report = replace(report, moves=[])
     newest = max((s for s in report.signals if s.since), key=lambda s: s.since)
     assert (f"No new trigger events this week. Last change: {layout.day_text(newest.since, weekday=False)}, "
             f"{newest.name} → {newest.status}.") in text(layout.page(report, words, IMAGES))
@@ -344,14 +345,12 @@ def test_the_cards_of_section_four():
     fourth = lambda **new: text(section(layout.page(replace(report, **new), words, IMAGES), "4"))
     whole = fourth()
     for part in ("DDR5 16Gb costs $49.17 on the spot market. The weekly average, $49.92, is −17.7% from its 12-week high.",
-                 "Contract prices rise about 58% a quarter, from a TrendForce forecast of 31 March, 269 days old.",
+                 "The contract price was $51.00 in November, +9.7% in three months and +2.0% in the last one.",
                  "New this week: Spot −4.2% to $49.17. Last report: −13.3% from the high.",
                  f"What we look for: {CATALOG[RIVALS].fires}.",
                  "Rivals would cost SK Hynix about 32.5% of its profit (CXMT 22.0, Samsung 10.0, Micron 0.5)."):
         assert part in whole, part
     assert whole.count("What we look for:") == 2 and whole.count("Where we stand:") == whole.count("New this week:") == 3
-    contracts = lambda growth: fourth(dram=replace(report.dram, growth=growth)).split("Contract prices ")[1].split(",")[0]
-    assert contracts(-5.4) == "fall about 5% a quarter" and contracts(0.3) == "stay the same from quarter to quarter"
 
 
 def test_the_card_of_the_captive_ratio_explains_the_score():
@@ -518,6 +517,37 @@ def test_the_peak_stands_exactly_where_phase_four_ends(places):
     assert max(value for _, value in report.main_closes) == report.high         # no point of the line is higher
     words = [t.get_text() for t in found]
     assert "Peak 22 Jun 2026\n₩2,862,938" in words and "31 Jul: SELL alarm" in words and "₩1,178,000\nnow, 24 Dec" in words
+
+
+def test_contract_growth_has_a_point_for_every_month(places):
+    """As the owner asked. January 2026, with +228%, would flatten the rest."""
+    report, _ = load("2026-12-25")
+    fig, found = places("spot", report)
+    price, growth = fig.axes
+    line, = growth.lines
+    assert [round(v, 1) for v in line.get_ydata()] == [53.8, 49.0, 22.8, 25.0, 29.0, 28.6, 24.0, 20.0, 11.1, 9.7]
+    assert [d.month for d in line.get_xdata()] == list(range(2, 12)) and line.get_marker() == "o"
+    assert "Nov +9.7%" in [t.get_text() for t in found]
+    dashed = price.lines[1]
+    assert list(dashed.get_ydata())[-2:] == [51.0, 51.0] and dashed.get_xdata()[-1] == D("2026-12-24")
+
+
+@pytest.mark.parametrize("growths, label", [
+    ([9.7, 4.0, -3.5, -12.0], "Mar −12.0%"), ([-12.0, -30.0, -48.5], "Feb −48.5%"), ([30.0, 80.0, 150.0], "Feb +150.0%"),
+    ([0.0], "Dec ±0.0%")])
+def test_the_growth_stays_readable_in_a_fall_and_in_a_boom(places, growths, label):
+    report, _ = load("2026-12-25")
+    ends = [D("2026-12-31"), D("2027-01-31"), D("2027-02-28"), D("2027-03-31")]
+    months, price = list(zip(ends, growths)), 51.0
+    contracts = [(end, price := price * (1 + v / 100)) for end, v in months]
+    later = [(day + timedelta(days=100), v) for day, v in report.dram_days]
+    fig, found = places("spot", replace(report, dram_days=later, growths=months, contracts=[*report.contracts, *contracts]))
+    assert label in [t.get_text() for t in found]
+    assert fig.axes[0].get_ylim()[1] > max(v for _, v in contracts)
+    low, high = fig.axes[1].get_ylim()
+    assert low <= growths[-1] <= high
+    for a, b in combinations(found, 2):
+        assert not found[a].overlaps(found[b]), (a.get_text(), b.get_text())
 
 
 def test_the_phases_lie_in_order_and_the_present_one_contains_the_day(finished):

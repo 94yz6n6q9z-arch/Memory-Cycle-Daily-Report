@@ -7,7 +7,8 @@ REPORT_CADENCE or WEEKLY_TRIAL is set; how to use them: SETUP.md.
 the last finished US session. A missed week goes into the next report.
 (2) RULES — tape alarm, cycle phase, relative strength and DRAM price are
 judged on every trading day of the period with the rule functions of the daily
-brief. A phase change needs two different trading days in both directions.
+brief. A phase change needs two different trading days in both directions. The
+DRAM matrix keeps its limits but goes by measured contract prices, see (19).
 (3) SIGNALS — asked once per report, with dated articles and the status of the
 last report. A change is read a second time and needs the item that decides
 it; a step back needs its REVERSAL. Statuses, phase and alarm are final before
@@ -64,11 +65,28 @@ v3.47.1 has one for all hours, and it began only twice in its first 13 hours:
 GitHub keeps one start of a timer waiting, and what falls due meanwhile is lost.
 The three separate timers of each daily job all started on 198 of 199 job days
 since September, up to 21 hours late.
+(19) CONTRACT PRICE — contract growth had two points in seven months. It rested on
+TrendForce's forecasts for a quarter, and the last one on file is of 31 March 2026
+(+58-63%): the step that reads new ones brings nothing. Now it is measured: the
+change of the DDR5 16Gb contract price over three months, a new figure every month
+(contracts.py, state/weekly/contract_prices.csv, complete since October 2025).
+South Korea's trade ministry prints TrendForce's price on the 1st of the next
+month. Its server does not answer GitHub's computers, so the report reads what
+the Korean press reprints and lets the AI search the web if that is not enough. A
+price counts only if the same answer also confirms a month on file. If a month is
+missing, the report says so. “Spot/contract inverted” now follows from the two
+prices by code, and a lower contract price fires “Contract first decline” and
+“YoY ASP negative” whatever the news are read to say.
+Replay of 2026: DRAM price partly fired from 12 March to 17 May and from 1
+November, fired from 1 December. The forecasts, had every one been read: fired
+from 14 December. The change over one month, with a third of the limits: also from
+1 December, but on in March and April too, while SK Hynix was still rising to
+three times its price. The daily brief is unchanged and still goes by the
+forecast of 31 March.
 - Checked: complete brief run offline with the old and the new code gives the
-  same email, saved state and AI questions. The weekly DRAM rule gives the same
-  status in all 173 saved runs with data. After a weekly report the daily brief,
-  run offline, starts from all 24 statuses the two reports share.
-- Tests: +549. Failing set identical (41 known ones).
+  same email, saved state and AI questions. After a weekly report the daily
+  brief, run offline, starts from all 24 statuses the two reports share.
+- Tests: +585. Failing set identical (41 known ones).
 
 # v3.47.2 (2026-12-27) — silent test of leaner news steps
 

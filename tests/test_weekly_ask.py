@@ -94,7 +94,7 @@ def test_only_new_evidence_is_asked_about_and_only_changes_twice():
     out = ask.ask(stories, world.before().statuses, {}, WEEK, meter)
     assert sorted(ai.kinds()) == ["signal"] * 3             # two signals, one of them read twice
     assert out["t4_guidance_cuts"].status == PARTIAL and out["t2_ltas_signed"].asked
-    assert len(out) == len(ASKED) == 18 and not out["t4_layoffs"].asked
+    assert len(out) == len(ASKED) == 17 and not out["t4_layoffs"].asked
     assert 0 < meter.total < 0.01
 
 

@@ -14,7 +14,7 @@ from src.data.cycle_matrix import MATRIX
 from src.weekly.catalog import ESTIMATES, LABEL
 from src.weekly.changes import Step
 from src.weekly.layout import day_text, money, number, signed
-from src.weekly.model import FIRED, PARTIAL, RANK, Dram
+from src.weekly.model import FIRED, PARTIAL, RANK, Contract, Dram
 
 if TYPE_CHECKING:
     from src.weekly.collect import Sale
@@ -34,25 +34,70 @@ def each(values: dict[str, float]) -> str:
 
 
 def dram_price(dram: Dram) -> str:
-    """The weekly average, and the price at which the field of the matrix brings the next status."""
-    fall = f"{signed(dram.fall)} from its 12-week high"
+    """Both sides of the matrix, and the spot price at which its field brings the next status."""
     row, col = dram.cell
+    text = f"Weekly spot average {signed(dram.fall)} from its 12-week high, contract price {growth(dram.contract)}"
     for step in range(col + 1, 6):
         status = MATRIX[(row, step)].value
         if RANK[status] > RANK[MATRIX[(row, col)].value]:
             level = dram.high * (1 + SPOT_STEPS[step] / 100)
-            return (f"{NEXT[status]} when the weekly spot average falls below {money(level, '$')}, "
-                    f"now {money(dram.average, '$')} ({fall})")
-    return f"Weekly spot average {fall}, contracts about {signed(dram.growth, 0)} a quarter"
+            return f"{text}. {NEXT[status]} when the average falls below {money(level, '$')}, now {money(dram.average, '$')}"
+    return text
+
+
+def growth(price: Contract) -> str:
+    return f"{signed(price.growth)} in three months ({price.month:%B})"
 
 
 def dram_change(dram: Dram) -> str:
     spot, before = money(dram.spot, "$"), f"Last report: {signed(dram.fall_before)} from the high"
     text = (f"Spot {signed((dram.spot / dram.spot_before - 1) * 100)} to {spot}" if dram.spot != dram.spot_before
             else f"Spot unchanged at {spot}")
-    if round(dram.growth) != round(dram.growth_before):
-        before += f", contracts about {signed(dram.growth_before, 0)}"
+    if dram.contract.month != dram.contract_before.month:
+        before += f", contract price {growth(dram.contract_before)}"
     return f"{text}. {before}"
+
+
+def contract_price(price: Contract) -> str:
+    return (f"DDR5 contract price of {price.month:%B}: {money(price.usd, '$')}, {signed(price.in_a_month)} in a month, "
+            f"{signed(price.growth)} in three")
+
+
+def contract_change(now: Contract, before: Contract) -> str:
+    """Only in the week in which a new price came out."""
+    return "" if now.month == before.month else (
+        f"The price of {now.month:%B} is new. Last report: {money(before.usd, '$')} in {before.month:%B}")
+
+
+def against_last_year(price: Contract) -> str:
+    return "" if price.in_a_year is None else (
+        f"DDR5 contract price of {price.month:%B}: {signed(price.in_a_year, 0)} against a year ago")
+
+
+def spread_reason(status: str, spot: float, price: Contract, fall: float) -> str:
+    """One day of “Spot/contract inverted”. `fall`: percent the spot price has lost in four weeks."""
+    contract = f"{money(price.usd, '$')}, the contract price of {price.month:%B}"
+    if status == FIRED:
+        return f"DDR5 16Gb costs {money(spot, '$')} on the spot market, less than {contract}"
+    if status == PARTIAL:
+        return f"DDR5 spot lost {number(abs(fall), 1)}% in four weeks, while contract prices still rose"
+    return f"DDR5 16Gb costs {money(spot, '$')} on the spot market, more than {contract}"
+
+
+def spread(dram: Dram) -> str:
+    price = dram.contract
+    since = f", since {day_text(price.above_spot_since, weekday=False)}" if price.above_spot_since else ""
+    return (f"DDR5 spot price {money(dram.spot, '$')}, contract price {money(price.usd, '$')} ({price.month:%B}): spot is "
+            f"{_apart(dram.spot, price)}{since}")
+
+
+def spread_change(dram: Dram) -> str:
+    return last_time(_apart(dram.spot, dram.contract), _apart(dram.spot_before, dram.contract_before))
+
+
+def _apart(spot: float, price: Contract) -> str:
+    gap = (spot / price.usd - 1) * 100
+    return f"{number(abs(gap), 1)}% {'lower' if gap < 0 else 'higher'}"
 
 
 def estimates(scores: dict[str, tuple[float, float]], last: Step) -> str:
