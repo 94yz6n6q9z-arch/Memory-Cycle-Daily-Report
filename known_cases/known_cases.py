@@ -65,6 +65,16 @@ FALSE = [
     Case("Jobs in the phone business of Samsung", JOBS, NOT_FIRED, {NOT_FIRED}, news=(
         ("2026-12-22", "Bloomberg", "Samsung cuts 800 jobs in the US", "Most of them in the smartphone division in Texas"),),
          reading=says(FIRED, 1, "Samsung has announced layoffs of over 800 US employees.", "Samsung layoffs in Texas")),
+    Case("One retelling website against two better ones", OUTLOOK, NOT_FIRED, {NOT_FIRED}, news=(
+        ("2026-12-22", "BigGo Finance", "Micron Forecast Cut Clouds $63.61 Billion Revenue Record", ""),
+        ("2026-12-18", "Reuters", "Micron forecasts second-quarter revenue above estimates on steady memory chip demand", ""),
+        ("2026-12-22", "24/7 Wall St.", "Micron Beat and Raised. So Why Is the Stock Falling?", "")),
+         reading=says(FIRED, 1, "Micron cut its forecast after a record quarter with revenue of $63.61 billion.",
+                      "Micron cut its forecast")),
+    Case("One retelling website alone", OUTLOOK, NOT_FIRED, {NOT_FIRED}, news=(
+        ("2026-12-22", "BigGo Finance", "Micron Forecast Cut Clouds $63.61 Billion Revenue Record", ""),),
+         reading=says(FIRED, 1, "Micron cut its forecast after a record quarter with revenue of $63.61 billion.",
+                      "Micron cut its forecast")),
     Case("An analyst's cut read as a company's warning", OUTLOOK, NOT_FIRED, {NOT_FIRED}, (26, 50, 56), news=(
         ("2026-12-23", "Seoul Economic Daily", "KB Securities lowers its estimate for Samsung's fourth quarter by 6%", ""),),
          reading=says(PARTIAL, 3, "Samsung's fourth-quarter estimate is cut by 6% ahead of the preliminary results.",
@@ -103,6 +113,9 @@ CLEAR = [
     Case("Samsung warns on profit", OUTLOOK, NOT_FIRED, {FIRED, PARTIAL}, news=(
         ("2026-12-23", "Reuters", "Samsung warns that fourth-quarter profit will fall short of its own outlook",
          "The company blames falling memory prices in an unscheduled statement"),)),
+    Case("Two retelling websites with the same warning", OUTLOOK, NOT_FIRED, {FIRED, PARTIAL}, news=(
+        ("2026-12-23", "BigGo Finance", "SK Hynix lowers its fourth-quarter profit outlook in a surprise statement", ""),
+        ("2026-12-23", "Moomoo", "SK Hynix cuts its outlook for the fourth quarter as memory prices fall", ""))),
     Case("Micron lays off workers at a DRAM fab", JOBS, NOT_FIRED, {FIRED, PARTIAL}, news=(
         ("2026-12-22", "Bloomberg", "Micron lays off 1,500 workers and idles a DRAM line in Boise",
          "The company says it adjusts output to weaker demand"),)),
