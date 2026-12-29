@@ -1,4 +1,4 @@
-"""The question about the analyst houses on eight past weeks. About 15 cents. Nothing is saved or sent."""
+"""The question about the analyst houses on 18 past weeks. About 15 cents. Nothing is saved or sent."""
 import csv
 import logging
 from collections import defaultdict
@@ -40,7 +40,7 @@ def ask(week):
 
 
 if __name__ == "__main__":
-    with ThreadPoolExecutor(8) as pool:
+    with ThreadPoolExecutor(9) as pool:
         answers = list(pool.map(ask, weeks))
     for week, acts, usd, wrong in answers:
         print(f"\n===== week to {week}: {len(weeks[week])} headlines, {len(acts)} steps, ${usd:.4f} {wrong}")
