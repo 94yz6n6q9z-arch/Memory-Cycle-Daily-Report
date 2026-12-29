@@ -55,6 +55,7 @@ The schedule alone is not enough. The rest comes from not paying for text nobody
 | 4 | Report on Saturday, covering Friday close to Friday close? | Yes | Another day is a small change |
 | 5 | The switch on Friday 8 January: daily report off, weekly report on, to everybody who gets the daily one today | Yes, if the trial of 2 January came by itself, every difference is explained, and you like both emails. I ask you after that trial | Each week later costs about $2.30 more: six daily reports instead of one weekly |
 | 6 | Repair the faults of section 9 in the daily report as well? | No. The weekly report has these repairs, and the daily one ends with the switch. The one you would notice: from 31 December the daily card of the HBM captive ratio shows AI sales of $49B instead of $121B (F33). Its status does not change. And its DRAM matrix goes on with the forecast of 31 March, so it says "Partially fired" where the weekly report says "Fired". The same holds for its analyst signal (F35). It also gets no notes of Mirae Asset, because its overnight job runs outside the opening hours | I bring them over one by one, and those marked ◆ only after a before/after for you |
+| 7 | Separate the model's call from the tape alarm? Today the model also says "get out" because the alarm stands at SELL (section 11.8) | Yes. Then two red lights mean two kinds of evidence, and the alarm is a real safety net. In 2026 the model's own call comes on 8 July instead of 3 July, and the alarm's SELL of 2 July stands next to it | One fall in the price lights both, and looks like two opinions |
 
 **Defaults I will apply unless you object**
 
@@ -677,7 +678,7 @@ The old way back was a new high of 90 days. The rebound high of 2 October leaves
 | Call to get out | 8 August, 51% below | 3 July, 17% below |
 | Read in a weekly report | 8 August | both on Saturday 4 July |
 
-From the close of 3 July to the low of 25 November the share lost another 57%.
+From the close of 3 July to the low of 25 November the share lost another 57%. The call of 3 July rests on the tape alarm. On the model's own evidence it comes on 8 July, 29% below (section 11.8).
 
 **What to expect of it**
 
@@ -718,6 +719,46 @@ A cut stays out if no headline of the week gives its size. That happened once in
 - If nobody confirms a change, the story is not shown as news either.
 - **What is lost:** 16% of the headlines the daily report collects, most of them by sites that copy others. All 85 steps of analyst houses since May that have a headline on file still get through.
 - **Tested live** with 19 changes whose right answer is known: 18 right at first, because the reworded question had made the check too careful even with IDC. Reworded once more, 19 of 19. In the next complete build the false claim was gone, and both wrong steps back were refused.
+
+### 11.8 The call and the tape alarm, side by side
+
+**Two systems, one question: is it time to leave?** The model looks for the reasons: the tiers and the analyst houses. The tape alarm looks only at the price and volume of SK Hynix.
+
+| Step | The model | The tape alarm |
+|---|---|---|
+| Nothing | NORMAL: not ripe, or no big house has turned | CLEAR: no sensor is on |
+| First sign | WARNING: ripe, and the analysts at least partially fired | ALERT: one sensor is on |
+| In between | none | DE-RISK: a shock and a fall together, or any three sensors |
+| Leave | GET OUT: the rule in section 11.6 | SELL: 30% below the high · 20% below after three shocks of its own in ten trading days · DE-RISK and a broken trend |
+| Back | The rule in section 11.6 | Ten closes in a row above the 50-day average, and within 15% of the high |
+
+**2026, day by day**
+
+| Day | SK Hynix against its record | Who | What set it off |
+|---|---|---|---|
+| 5 June | 17 days before the record | Alarm: ALERT | One day of −9.9%. Too early: the share rose another 41% |
+| 29 June | −10% | Model: WARNING | Morgan Stanley warns while the cycle is ripe |
+| 2 July | −25% | Alarm: SELL | The third shock in eight trading days |
+| 3 July | −17% | Model: GET OUT, as built | Only because the alarm stood at SELL for the second day |
+| 8 July | −29% | Model: GET OUT, on its own evidence | The second day in a row more than 20% below the high, with the analysts partially fired |
+
+**Earlier tops.** Only the analyst half of the model can be tested there, with the houses that cover Micron, as if the cycle had been ripe:
+
+| Top | Model: warning | Alarm: SELL | Model: get out |
+|---|---|---|---|
+| 2015 | 18 March, −10% | 14 July, −27% | **16 June, −14%** |
+| 2018 | 31 May, −2% | **1 August, −10%** | 13 August, −21% |
+| 2021 | 20 May, −18% | **20 July, −20%** | 13 August, −32% |
+| 2024 | 12 September, −30% | **5 August, −35%** | 13 September, −32% |
+| 2026 | 29 June, −10% | **2 July, −25%** | 8 July, −29% |
+
+So the model usually warns first, the alarm usually says "leave" first, and the model confirms later. In 2021 the first warning went away again for seven weeks.
+
+**Neither is enough alone.** Of 25 alerts since 2011, 16 went away by themselves. On two days in March 2026 the alarm stood at DE-RISK, and the share then more than tripled. In 4 of 11 cases SELL came close to the low. The model in turn was late in 2024, because the houses were.
+
+**Is Saturday soon enough for SELL?** So far yes. At the close of the first session after the Saturday, the share stood on average 3% higher than on the day of SELL. It was lower in 3 of 11 cases, by 7% at most.
+
+**The one link.** In the weekly report the alarm never asks the model. But the model counts two days of SELL as a reason of its own, and stays at "get out" as long as SELL stands. A safety net has to show when the model is wrong, so it should not feed the model. **Proposal (decision 7):** cut the link and show both next to each other at the top of the report. Today nothing changes with that: both say "leave".
 
 ---
 
@@ -806,6 +847,7 @@ Dates assume a yes to decision 5 by Thursday 7 January. A later yes moves steps 
 | 5 | Preview and two trial emails | From 28 December; second trial Saturday 2 January | Next to it |
 | 6 | Switch | Friday 8 January, first weekly report Saturday 9 January | Replaces it |
 | 7 | Bill check, clean-up, cheaper research | After four weekly reports, before 1 April | |
+| Next job | The cycle as a whole: from Phase 5 back to Phase 1, and when to come back in | Asked for on 29 December. It follows decision 7 | First on past cycles only |
 
 Tests and trials add about $3.10 of AI cost in total: ten test builds $2.22, the tests with known cases $0.38, the tests of the question about analyst headlines $0.21, and the second trial about $0.30. I had estimated $1. The extra went into the faults listed in step 5 and into the new analyst rules.
 
@@ -899,6 +941,12 @@ Tests and trials add about $3.10 of AI cost in total: ten test builds $2.22, the
 - Remove dead code: the old alerter, `src/main.py`, unused template parts, the unused chart. Update the documentation and `CLAUDE.md`.
 - After eight weeks, with your OK: give the new path its own daily mode, test it once and remove the old daily path.
 
+### Next job — The cycle as a whole *(asked for on 29 December)*
+So far the code knows only the way from Phase 4 to Phase 5 and back to 4. Nothing leads on to Phase 1.
+- What Phases 1 to 5 look like in the signals and in the price, and how long they lasted in past cycles.
+- When Phase 5 ends and Phase 1 begins: a fixed rule in code, with a reason that can be quoted, in both directions.
+- When to come back in: tested on the lows of 2011/12, 2015/16, 2018/19, 2022/23 and 2025 before anything enters the report.
+
 ### Way back
 
 | Situation | Action | Effect |
@@ -989,6 +1037,7 @@ A plain `pytest` stops at the file that cannot be loaded; use `pytest --continue
 | "DDR4 has sold below its contract price since 1 April", in the sample of 26 December | Wrong. An old daily text said so, and I had taken it over. DDR4 8Gb costs $38.10 on the spot market and $28.00 under contract. "Spot/contract inverted" is now decided by the two DDR5 prices, and it fired on 21 December |
 | The EPS signal with its points of 30 days, taken over from the daily report into the first trial | Blind to the big houses, and it forgot. Now one signal for analyst sentiment with a memory (section 11.6) |
 | Phase 5 by the old conditions, dated 8 August | Almost seven weeks after the peak. By the new rule the call comes on 3 July |
+| The call of 3 July as the model's own | It rests on the tape alarm, which the model counts as one of its reasons. On its own evidence the call comes on 8 July (section 11.8) |
 | Trials on 2 and 9 January, switch on 15 January | 28 December and 2 January, switch on 8 January. You asked for two weeks |
 | About $2.95, then $3.05 a month from April | About $2.50. The writing step is now measured; it needs about a third of what I had planned |
 
