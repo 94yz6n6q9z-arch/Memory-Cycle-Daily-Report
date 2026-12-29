@@ -64,6 +64,10 @@ STOCKS = {stock: re.compile(pattern, re.I) for stock, pattern in WORDS.items()}
 JOINED = re.compile(r"(?:'s|’s)?(?:, | and | & |, and |/| as well as )")
 PART = re.compile(r"[;.]\s")
 AGENCY = re.compile(r"moody|\bs&p\b|\bfitch\b", re.I)       # they rate debt, not shares
+# “Citi cut its target after Samsung warned”, “Citi says Micron raised its sales target”: not Citi's step
+OTHERS = re.compile(r"\b(?:hynix|samsung(?! securities)|micron|trendforce|gartner|idc|counterpoint|omdia|nvidia|apple|dell)"
+                    r"(?: \w+)? $", re.I)
+OWN = re.compile(rf"\b(?:{_AIM}|{_PROFIT})", re.I)
 
 
 def on_file(report: Report) -> list[tuple[str, str]]:
@@ -78,6 +82,8 @@ def unproven(text: str, steps: Iterable[tuple[str, str]], headlines: Iterable[st
     for part in PART.split(text):
         for kind, rule in KINDS.items():
             for hit in rule.finditer(part):
+                if kind in (WARNED, CUT, RAISED, LESS, MORE) and OTHERS.search(part[:hit.start()]) and not OWN.match(hit[0]):
+                    continue
                 about = _stocks(part[hit.start():hit.end() + 40]) or _stocks(part)
                 houses = _who(part, hit)
                 if not houses and kind in (DOWNGRADED, UPGRADED, SELL) and about - {ALL} and not AGENCY.search(part) \
