@@ -16,7 +16,9 @@ from datetime import date, datetime, timedelta, timezone
 from types import SimpleNamespace
 from typing import Any, Callable, Iterable, Optional
 
+import feedparser
 import pandas as pd
+import requests
 import yfinance
 
 from src.analysis import digester, signal_scoring, tape_circuit_breaker
@@ -30,7 +32,7 @@ from src.data import (
 from src.data.news import NewsItem
 from src.diagnostics import DiagnosticsCollector, status_from_retry_meta
 from src.state import DIGESTS_DIR, Criticality, fetch_with_retry, write_digest
-from src.weekly import analysts
+from src.weekly import analysts, publishers
 from src.weekly.calendar import AHEAD, COMPANIES
 from src.weekly.catalog import INSIDERS
 from src.weekly.layout import SALES, day_text
@@ -54,14 +56,18 @@ PRICES = {**ALL_TICKERS, "Nasdaq 100": "^NDX"}          # the daily report does 
 # Three searches of the daily report only follow the share listing in New York. It is over.
 LISTING = {"SK Hynix F-1 SEC filing", "SK Hynix ADR roadshow", "SK Hynix US listing pricing"}
 SEARCHES = [query for query in GOOGLE_NEWS_QUERIES if query not in LISTING]
+# Read for the analyst houses only (houses.py). The daily report searches for no price target of Micron, and it only reads
+# English, while the targets for SK Hynix and Samsung stand in Korean papers first. In seven weeks of 2026 with 39 known
+# steps its searches brought 10 of them, and together with these 37. The last two are there for the two leaders.
+CALLS = [("Micron price target", "en"), ("Micron price target cut", "en"), ("Samsung Electronics price target", "en"),
+         ("SK하이닉스 목표주가 하향", "ko"), ("SK하이닉스 목표주가", "ko"), ("마이크론 목표주가", "ko"),
+         ("모건스탠리 SK하이닉스 목표주가", "ko"), ("골드만삭스 SK하이닉스 목표주가", "ko")]
+EDITIONS = {"en": dict(hl="en", gl="US", ceid="US:en"), "ko": dict(hl="ko", gl="KR", ceid="KR:ko")}
 SALES_DAYS = 180                        # share sales are read for this time, so the page can name the last one
 REPORTING = {"MU": "Micron", "SKHY": "SK Hynix"}        # memory makers with a share in the US, which Finnhub follows
 QUARTER = 100                           # days in which each of them reports once
 LARGE_SALE = next(i for i in INDICATORS if i.id == INSIDERS).trigger_numeric["form4_value_usd"]["trigger_above"]
 PATIENCE = timedelta(hours=14)          # a report waits this long for prices and searches
-# These websites print 10% to 31% of their stories again under a new date, elsewhere it is mostly under 1% (18,104 headlines
-# of the daily report, May to December 2026). In a preview one of them had a lawsuit of June as news of 26 December.
-REPRINTS = {"stocktwits", "mashable", "tradingkey", "scanx.trade"}
 
 
 class NotYet(RuntimeError):
@@ -152,6 +158,7 @@ class Harvest:
     tape: pd.DataFrame                  # SK Hynix with high, low and volume
     benchmark: Optional[pd.Series]
     news: list[NewsItem] = field(default_factory=list)
+    calls: list[NewsItem] = field(default_factory=list)         # more headlines, for the analyst houses only
     searches: tuple[int, int] = (0, 0)  # answered, asked
     sales: list[Sale] = field(default_factory=list)             # large ones at Micron, the newest first
     disclosures: dict = field(default_factory=dict)             # Korean filings
@@ -193,31 +200,65 @@ def google(since: datetime, now: datetime, log: Log,
     chance at the end; the ones still missing then are counted in the report.
     """
     hours = hours_since(since, now)
-    window = f"{math.ceil(hours / 24)}d"
+
+    def ask(query: str, seen: DiagnosticsCollector) -> list[NewsItem]:
+        return news.fetch_google_news([query], hours, collector=seen, watch_queries=WATCH_GOOGLE_QUERIES,
+                                      per_query=RESULTS, window=_window(hours))
+    items, waiting = _rounds(SEARCHES, ask, log, sleep)
+    if waiting:
+        some = "; ".join(waiting[:3]) + (" and others" if len(waiting) > 3 else "")
+        log.say(f"News: {len(waiting)} of {len(SEARCHES)} Google searches were refused twice ({some}).")
+    return items, len(SEARCHES) - len(waiting)
+
+
+def analyst_calls(since: datetime, now: datetime, log: Log, sleep: Callable = time.sleep) -> list[NewsItem]:
+    """Headlines on price targets and ratings, in English and in Korean."""
+    def ask(search: tuple[str, str], seen: DiagnosticsCollector) -> list[NewsItem]:
+        words, language = search
+        try:
+            with seen.track(f"Google News: {words}", "google_news") as note:
+                answer = requests.get("https://news.google.com/rss/search", headers=news.HEADERS, timeout=20, params={
+                    "q": f"{words} when:{_window(hours_since(since, now))}", **EDITIONS[language]})
+                answer.raise_for_status()
+                entries = feedparser.parse(answer.content).entries
+                note.items_returned = len(entries)
+        except requests.RequestException as error:
+            logger.warning(f"search for {words!r}: {error!r}")
+            return []
+        return [NewsItem(e.get("title", "").strip(), e.get("link", ""), f"Google News ({words})",
+                         datetime(*e.published_parsed[:6], tzinfo=timezone.utc) if e.get("published_parsed") else None)
+                for e in entries]
+    items, waiting = _rounds(CALLS, ask, log, sleep)
+    if waiting:
+        log.say(f"Analyst houses: {len(waiting)} of {len(CALLS)} searches for their steps were refused twice.")
+    return items
+
+
+def _window(hours: int) -> str:
+    return f"{math.ceil(hours / 24)}d"
+
+
+def _rounds(searches: list, ask: Callable, log: Log, sleep: Callable) -> tuple[list[NewsItem], list]:
+    """All stories, and the searches that were refused twice."""
     items: list[NewsItem] = []
-    waiting = list(SEARCHES)
+    waiting = list(searches)
     for last_round in (False, True):
         refused = []
-        for n, query in enumerate(waiting):
+        for n, search in enumerate(waiting):
             if n:
                 sleep(PAUSE)
             seen = DiagnosticsCollector()
-            items += news.fetch_google_news([query], hours, collector=seen,
-                                            watch_queries=WATCH_GOOGLE_QUERIES,
-                                            per_query=RESULTS, window=window)
+            items += ask(search, seen)
             if not all(s.reached for s in seen.all()):
-                refused.append(query)
-            if last_round or query not in refused:
+                refused.append(search)
+            if last_round or search not in refused:
                 log.seen(seen.all())
         waiting = refused
         if not waiting:
             break
         if not last_round:
             sleep(LONG_PAUSE)
-    if waiting:
-        some = "; ".join(waiting[:3]) + (" and others" if len(waiting) > 3 else "")
-        log.say(f"News: {len(waiting)} of {len(SEARCHES)} Google searches were refused twice ({some}).")
-    return items, len(SEARCHES) - len(waiting)
+    return items, waiting
 
 
 DATE_IN_ADDRESS = re.compile(r"/(20\d\d)[/-]?([01]\d)[/-]?([0-3]\d)(?=[/_.-]|$)")
@@ -244,14 +285,23 @@ def headline(item: NewsItem) -> tuple[str, str]:
 
 
 KOREAN_PAPERS = {
-    "경향신문": "Kyunghyang Shinmun", "글로벌이코노믹": "Global Economic", "뉴스1": "News1", "뉴시스": "Newsis",
-    "더벨": "The Bell", "동아일보": "Dong-A Ilbo", "디일렉": "The Elec", "디지털데일리": "Digital Daily",
-    "디지털타임스": "Digital Times", "딜사이트": "Dealsite", "매일경제": "Maeil Business", "머니투데이": "Money Today",
-    "블로터": "Bloter", "비즈워치": "BizWatch", "서울경제": "Seoul Economic Daily", "서울신문": "Seoul Shinmun",
-    "아시아경제": "Asia Business Daily", "아주경제": "Aju Business Daily", "연합뉴스": "Yonhap", "이데일리": "Edaily",
-    "전자신문": "ETNews", "조선비즈": "Chosun Biz", "조선일보": "Chosun Ilbo", "중앙일보": "JoongAng Ilbo",
+    "경향신문": "Kyunghyang Shinmun", "국민일보": "Kookmin Ilbo", "글로벌이코노믹": "Global Economic", "뉴스1": "News1",
+    "뉴스웍스": "Newsworks", "뉴스핌": "Newspim", "뉴시스": "Newsis", "더구루": "The Guru", "더벨": "The Bell",
+    "동아일보": "Dong-A Ilbo", "디일렉": "The Elec", "디지털데일리": "Digital Daily", "디지털타임스": "Digital Times",
+    "디지털투데이": "Digital Today", "딜사이트": "Dealsite", "마켓인": "Edaily Market In", "매일경제": "Maeil Business",
+    "매일경제 마켓": "Maeil Business", "머니S": "Money S", "머니투데이": "Money Today", "문화일보": "Munhwa Ilbo",
+    "블로터": "Bloter", "블루밍비트": "bloomingbit", "비즈니스포스트": "Business Post", "비즈워치": "BizWatch",
+    "서울경제": "Seoul Economic Daily", "서울경제TV": "Seoul Economic TV", "서울신문": "Seoul Shinmun", "세계일보": "Segye Ilbo",
+    "아시아경제": "Asia Business Daily", "아이뉴스24": "iNews24", "아주경제": "Aju Business Daily", "연합뉴스": "Yonhap",
+    "연합뉴스TV": "Yonhap News TV", "연합인포맥스": "Yonhap Infomax", "이데일리": "Edaily", "이데일리TV": "Edaily TV",
+    "이투데이": "Etoday", "전자신문": "ETNews", "조선비즈": "Chosun Biz", "조선일보": "Chosun Ilbo", "중앙일보": "JoongAng Ilbo",
     "지디넷코리아": "ZDNet Korea", "파이낸셜뉴스": "Financial News", "한겨레": "Hankyoreh", "한국경제": "Korea Economic Daily",
-    "한국일보": "Hankook Ilbo", "헤럴드경제": "Herald Business"}
+    "한국경제TV": "Korea Economic TV", "한국일보": "Hankook Ilbo", "헤럴드경제": "Herald Business", "富途牛牛": "Futu"}
+
+
+def listed(item: NewsItem) -> bool:
+    """From a feed that was chosen for the report, or by a publisher whose word counts."""
+    return not item.source.startswith("Google News") or publishers.known(headline(item)[1])
 
 
 def keys(title: str, url: str) -> set[str]:
@@ -622,8 +672,8 @@ def missing_calls(end: date, results: dict[str, list[date]]) -> str:
 
 def collect(period: Period, since: datetime, now: datetime, log: Log,
             known: Iterable[str] = (), saved: Iterable[NewsItem] = (), notes: Iterable[dict] = (),
-            sleep: Callable = time.sleep) -> Harvest:
-    """`since`: when the last report collected its news. `saved`, `notes`: from the weekday saver.
+            saved_calls: Iterable[NewsItem] = (), sleep: Callable = time.sleep) -> Harvest:
+    """`since`: when the last report collected its news. `saved`, `notes`, `saved_calls`: from the weekday saver.
 
     What is free comes first. If prices or searches are missing, the report waits
     for them up to PATIENCE, so nothing is paid for a report that has to wait.
@@ -637,14 +687,19 @@ def collect(period: Period, since: datetime, now: datetime, log: Log,
     begin, known = since - OVERLAP, set(known)
     found = direct_feeds(hours_since(begin, now), log)
     stories, answered = google(begin, now, log, sleep)
-    everything = [i for i in (*found, *saved, *stories) if headline(i)[1].lower() not in REPRINTS]
+    everything = [*found, *saved, *stories]
+    others = [i for i in everything if not listed(i)]
+    everything = [i for i in everything if listed(i)]
     kept = each_once(everything, begin, now, known)
     old = {headline(i)[0] for i in each_once(everything, begin, now) if known & keys(headline(i)[0], i.url)}
-    logger.info(f"news: {len(everything)} found, {len(kept)} different ones of the period, {len(old)} known from before"
-                + "".join(f"\n  known: {title}" for title in sorted(old)))
+    logger.info(f"news: {len(everything)} found, {len(kept)} different ones of the period, {len(old)} known from before, "
+                f"{len(others)} more by unknown websites" + "".join(f"\n  known: {title}" for title in sorted(old)))
     missing = not_ready(closes, answered, period)
     if missing and now < period.opens + PATIENCE:
         raise NotYet(missing)
+    calls = [*saved_calls, *log.attempt("searches for analyst houses", lambda: analyst_calls(begin, now, log, sleep), []),
+             *others]
+    met = {key for item in kept for key in keys(headline(item)[0], item.url)}
 
     fetch_documents(period, log, notes)
     documents = read_documents(since)
@@ -658,6 +713,7 @@ def collect(period: Period, since: datetime, now: datetime, log: Log,
     return Harvest(
         now=now, since=since, closes=closes, tape=frame, benchmark=benchmark,
         news=kept, searches=(answered, len(SEARCHES)),
+        calls=each_once(calls, begin, now, known | met),
         sales=log.attempt(SALES, lambda: share_sales(now, log), []),
         disclosures=korean or {}, documents=documents,
         acts=[*log.attempt("price targets of the Korean brokers", lambda: analyst_steps(documents, log), []),

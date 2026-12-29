@@ -56,6 +56,7 @@ def test_a_step_that_is_not_on_file(text, first):
 @pytest.mark.parametrize("text", [
     "Bernstein downgraded Micron to Market Perform and cut its target to $760.", "Micron was downgraded by Bernstein.",
     "Goldman Sachs upgraded Micron to Buy but lowered its SK Hynix target.", "Goldman Sachs: SK Hynix target cut by 10%.",
+    "After Goldman Sachs' SK Hynix target cut Micron falls.",
     "Mirae Asset cut its SK Hynix profit estimate by 12%.",
     # within a year, as the writer is told of the two leaders
     "Morgan Stanley warned investors to sell memory stocks.", "Morgan Stanley (warned investors, target −17%) has turned.",

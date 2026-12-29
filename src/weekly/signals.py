@@ -84,6 +84,8 @@ def judge(period: Period, before: Before, harvest: Harvest, stories: list[Story]
     note_spending_plans(store, f"{harvest.now:%Y-%m-%d}")
     calls = cloud_calls(period.end, harvest.results)
     verdicts = ask.ask(stories, before.statuses, store, period, meter, calls)
+    for story in (v.doubt for v in verdicts.values() if v.doubt):
+        story.printable = False         # what is too thin for a status is too thin for the news as well
 
     found = {i: _read(v, period) for i, v in verdicts.items()}
     picture = dram.picture(period.end, period.after, before.dram)
