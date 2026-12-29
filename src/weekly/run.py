@@ -83,7 +83,7 @@ def build(period: Period, begun: datetime, meter: Meter, banner: str = "") -> tu
     mobile = dram.fetch_prices(log)
     contracts.update(period.end, meter, log)
     found = stories.read_news(harvest, meter)
-    analysts.add([*harvest.acts, *houses.read(harvest.news, meter)], log)
+    analysts.add([*harvest.acts, *houses.read([*harvest.news, *harvest.calls], meter)], log)
     seen.add(((s.day, s.title) for s in found), begun.date())
     found += [stories.from_document(d, harvest.results) for d in harvest.documents]
     found += stories.from_filings(harvest, before.known)

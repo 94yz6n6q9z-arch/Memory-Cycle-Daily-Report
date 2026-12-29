@@ -52,6 +52,7 @@ def test_only_headlines_with_a_house_and_a_stock_are_shown():
     ("모간스탠리 \"46만전자 간다\" 삼성전자", "Samsung", "46만전자", "₩460,000"),
     ("Morgan Stanley: Samsung Electronics target 309,000 won", "Samsung", "309,000 won", "₩309,000"),
     ("Morgan Stanley lowers Micron price target to $1,000", "Micron", "$1,000", "$1,000"),
+    ("Micron Technology (NASDAQ:MU) Price Target Cut to $950.00 by Analysts at Morgan Stanley", "Micron", "$950.00", "$950"),
     ("Morgan Stanley lowers Micron price target to 1000 from 1200", "Micron", "1000", "$1,000"),
     ("모건스탠리 하이닉스 ADR 목표가 330달러→300달러", "SK Hynix", "300달러", "$300"),
     ("Morgan Stanley slashes SK Hynix target by 38%", "SK Hynix", "-38%", "62%"),

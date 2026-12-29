@@ -1,3 +1,23 @@
+# v3.49.2 (2026-12-29) — weekly report: searches of its own for the steps of analyst houses
+
+Only the weekly report changes. The daily brief is unchanged.
+(1) MEMORY — nine cuts of December 2026 were missing in state/weekly/analysts.tsv:
+JPMorgan ($1,540 → $1,075), Bank of America ($1,550 → $950), Needham, Freedom
+Broker, Cantor Fitzgerald and Wedbush on Micron, HSBC on all three stocks. Added,
+each with its source. 38 of 61 houses have turned now (before: 34 of 59). No status
+changes, on no day.
+(2) CAUSE — the weekly report used the news searches of the daily brief. They are
+all in English, and none asks for a price target of Micron or Samsung. In seven
+weeks of 2026 with 39 known steps they brought 10. With eight searches more
+(collect.CALLS, five of them in Korean) it is 37 of 39. These headlines are read
+for the analyst houses only, so they do not cost money as news.
+(3) CHECK — tried on seven months of the daily brief. It would have cut out no true
+rating change, and at least three false ones: “Goldman Sachs upgrade” of Micron (23
+June, it stayed at Neutral until 3 December), “Morgan Stanley downgraded MU” (25
+July, Overweight since October 2025) and “Bernstein downgraded to Sell” (12 December,
+it was Market Perform). In “BNK's SK Hynix target cut” the stock before the noun
+counts now.
+
 # v3.49.1 (2026-12-29) — weekly report: a call of an analyst only if it is on file
 
 The first build on GitHub's machines with the new rules sent nothing and showed

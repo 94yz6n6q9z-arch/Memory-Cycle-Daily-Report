@@ -2,8 +2,8 @@
 
 No free list names them for the two Korean stocks, and Yahoo's list for Micron ends in October 2026. The headlines do:
 when Morgan Stanley or Goldman Sachs moves, ten papers print it on the same day. So all headlines with the name of such
-a house and of a memory stock go to the large model in one question, for one to three cents a week. Korean houses come
-from the table of Naver (analysts.from_table).
+a house and of a memory stock go to the large model, for two to five cents a week. They come from the news of the report
+and from a few searches of their own (collect.CALLS). Korean houses come from the table of Naver (analysts.from_table).
 
 The model only copies. This code turns amounts into figures and accepts a step if house, stock and amount stand in the
 headline. A word of advice needs two publishers, because one alone may have made a headline of half a sentence. So does
@@ -32,8 +32,8 @@ from src.weekly.words import plain
 
 logger = logging.getLogger(__name__)
 
-MOST = 150                  # headlines per question
-QUESTIONS = 3               # a quiet week needs one; in December 2026 every third story named a house
+MOST = 100                  # headlines per question
+QUESTIONS = 5               # a quiet week needs one, the busiest of 2026 (4 to 11 December) three
 MAX_TOKENS = 8000
 QUOTED = 2                  # words the copied piece must have at least
 LISTED = {"$": ("Micron", "SK Hynix"), "₩": ("SK Hynix", "Samsung")}       # SK Hynix trades in New York as well
@@ -54,7 +54,7 @@ NAMES = {
     "Oppenheimer": r"oppenheimer|오펜하이머", "Baird": r"\bbaird\b", "Wolfe Research": r"wolfe research", "Melius Research": r"\bmelius\b",
     "Argus": r"\bargus\b", "Loop Capital": r"loop capital", "Truist": r"\btruist\b", "New Street Research": r"new street",
     "William Blair": r"william blair", "DA Davidson": r"d\.?a\.? davidson", "Redburn": r"redburn", "Summit Insights": r"summit insights",
-    "Lynx Global": r"\blynx\b", "China Renaissance": r"china renaissance", "Itau BBA": r"\bita[uú]\b", "Benchmark": r"\bbenchmark (?:co|analyst|research)"}
+    "Freedom Broker": r"freedom (?:broker|capital|finance)", "Lynx Global": r"\blynx\b", "China Renaissance": r"china renaissance", "Itau BBA": r"\bita[uú]\b", "Benchmark": r"\bbenchmark (?:co|analyst|research)"}
 WORDS = {
     "SK Hynix": r"hynix|하이닉스|닉스|\bskhy\b", "Samsung": r"samsung|삼성전자|삼전|만 ?전자", "Micron": r"micron|마이크론|\$?\bmu\b",
     ALL: r"memory|메모리|\bd-?ram\b|\bnand\b|d램|semi(?:conductor|s\b)|\bchips?\b|chipmaker|반도체"}
