@@ -1,17 +1,25 @@
-# v3.49.2 (2026-12-29) — weekly report: searches of its own for the steps of analyst houses
+# v3.49.2 (2026-12-29) — weekly report: a complete memory of analyst houses, and searches of its own
 
 Only the weekly report changes. The daily brief is unchanged.
-(1) MEMORY — nine cuts of December 2026 were missing in state/weekly/analysts.tsv:
-JPMorgan ($1,540 → $1,075), Bank of America ($1,550 → $950), Needham, Freedom
-Broker, Cantor Fitzgerald and Wedbush on Micron, HSBC on all three stocks. Added,
-each with its source. 38 of 61 houses have turned now (before: 34 of 59). No status
-changes, on no day.
+(1) MEMORY — 25 steps since May 2026 were missing in state/weekly/analysts.tsv. The
+largest: JPMorgan ($1,540 → $1,075), Bank of America ($1,550 → $950), Raymond James
+($1,500 → $990) and Needham ($1,650 → $1,100) on Micron, CLSA on SK Hynix (₩3.7M →
+₩2.2M), HSBC on all three. Added, each with its source, after a look through 10,367
+headlines of all weeks since May. 41 of 64 houses have turned now (before: 34 of
+59). No status changes, on no day.
 (2) CAUSE — the weekly report used the news searches of the daily brief. They are
 all in English, and none asks for a price target of Micron or Samsung. In seven
 weeks of 2026 with 39 known steps they brought 10. With eight searches more
 (collect.CALLS, five of them in Korean) it is 37 of 39. These headlines are read
 for the analyst houses only, so they do not cost money as news.
-(3) CHECK — tried on seven months of the daily brief. It would have cut out no true
+(3) EVERY WEEKDAY — Google News answers the same search differently from one minute
+to the next. Raymond James's cut was there at 01:23 and missing at 01:29. So the
+weekday saver asks as well and keeps the headlines with a house and a stock.
+(4) AMOUNTS — “cuts Micron target by $300” was read as a target of $300, and
+“$1,200.00” as two numbers. Now the size of a cut and the old target never count as
+the new one. In 187 amounts of real headlines the rule turns away 25, all rightly.
+A target of more than a year ago is no measure for a new one.
+(5) CHECK — tried on seven months of the daily brief. It would have cut out no true
 rating change, and at least three false ones: “Goldman Sachs upgrade” of Micron (23
 June, it stayed at Neutral until 3 December), “Morgan Stanley downgraded MU” (25
 July, Overweight since October 2025) and “Bernstein downgraded to Sell” (12 December,

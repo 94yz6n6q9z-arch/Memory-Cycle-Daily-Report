@@ -23,7 +23,7 @@ import json_repair
 
 from src.config import SONNET_MODEL
 from src.data.news import NewsItem
-from src.weekly import analysts
+from src.weekly import analysts, publishers
 from src.weekly.analysts import (ADVICE, ALL, DOWNGRADED, PROFIT, RATING, SELL, STOCKS, TARGET, UNSEEN, UPGRADED, Act,
                                  amount, grade, unit)
 from src.weekly.collect import headline
@@ -52,9 +52,10 @@ NAMES = {
     "Stifel": r"stifel|스티펠", "TD Cowen": r"cowen|코웬", "RBC Capital": r"\brbc\b", "Wedbush": r"wedbush|웨드부시", "Rosenblatt": r"rosenblatt|로젠블",
     "Raymond James": r"raymond james", "Needham": r"needham|니덤", "Piper Sandler": r"piper sandler|파이퍼", "Evercore": r"evercore|에버코어",
     "Oppenheimer": r"oppenheimer|오펜하이머", "Baird": r"\bbaird\b", "Wolfe Research": r"wolfe research", "Melius Research": r"\bmelius\b",
-    "Argus": r"\bargus\b", "Loop Capital": r"loop capital", "Truist": r"\btruist\b", "New Street Research": r"new street",
+    "Argus": r"\bargus\b", "Loop Capital": r"loop capital", "Truist": r"\btruist\b", "New Street Research": r"new ?street",
     "William Blair": r"william blair", "DA Davidson": r"d\.?a\.? davidson", "Redburn": r"redburn", "Summit Insights": r"summit insights",
-    "Freedom Broker": r"freedom (?:broker|capital|finance)", "Lynx Global": r"\blynx\b", "China Renaissance": r"china renaissance", "Itau BBA": r"\bita[uú]\b", "Benchmark": r"\bbenchmark (?:co|analyst|research)"}
+    "Freedom Broker": r"freedom (?:broker|capital|finance)", "Phillip Securities": r"phillip (?:securities|capital)",
+    "Aletheia Capital": r"aletheia", "Lynx Global": r"\blynx\b", "China Renaissance": r"china renaissance", "Itau BBA": r"\bita[uú]\b", "Benchmark": r"\bbenchmark (?:co|analyst|research)"}
 WORDS = {
     "SK Hynix": r"hynix|하이닉스|닉스|\bskhy\b", "Samsung": r"samsung|삼성전자|삼전|만 ?전자", "Micron": r"micron|마이크론|\$?\bmu\b",
     ALL: r"memory|메모리|\bd-?ram\b|\bnand\b|d램|semi(?:conductor|s\b)|\bchips?\b|chipmaker|반도체"}
@@ -66,6 +67,8 @@ STEP = re.compile(r"target|\bPT\b|rating|upgrad|downgrad|\bcuts?\b|slash|lower|r
 WARNS = re.compile(r"\bsell|reduc|trim|\bcut|take profits?|avoid|\bexit|get out|peak|winter|climax|bubble|final rally|downturn|"
                    r"inflection|top(?:ped|ping)|underweight|bearish|over\b|warn|매도|매각|축소|줄[이여]|차익|고점|정점|겨울|거품|버블|피크|"
                    r"하락|끝|경고", re.I)
+WAYS = [re.compile(r"\b(?:cut|slash|lower|trim|reduc|halv|downgrad)|하향|낮[추춘췄]|내[려렸린]|깎", re.I),
+        re.compile(r"\b(?:rais|hik|lift|boost|upgrad|doubl|tripl)|상향|높[이인였]|올[려렸린]", re.I)]
 RATED = r"\b(?:{0})\b[^.;,]{{0,40}}?(?:rating|to (?:{1})\b)"
 CHANGED = {         # a headline must say it before a rating counts as changed
     DOWNGRADED: re.compile(r"downgrad|" + RATED.format("cuts?|lowers?|lowered|slash(?:es)?|reduces?",
@@ -149,12 +152,18 @@ def _rows(answer: str) -> list:
     return rows if isinstance(rows, list) else []
 
 
+def names_both(story: NewsItem) -> bool:
+    """A house and a memory stock."""
+    title, _ = headline(story)
+    return bool(HOUSE.search(title) and STOCK.search(title))
+
+
 def chosen(news: Iterable[NewsItem]) -> list[Item]:
     """The headlines with a house and a stock, those with a word for a step first, then the newest."""
     items = []
     for story in news:
         title, publisher = headline(story)
-        if HOUSE.search(title) and STOCK.search(title):
+        if names_both(story):
             text = " ".join((story.summary or "").split())
             items.append(Item(_workday(story.published), title, publisher,
                               "" if plain(title) in plain(text) or plain(text) in plain(title) else text[:TEXT]))
@@ -193,8 +202,9 @@ def accepted(rows: list[dict], items: list[Item]) -> list[Act]:
             acts.append(_gap(act, str(row.get("direction")), known))
     said_by = defaultdict(set)
     for a in acts:
-        said_by[_claim(a)].add(a.source.lower())
-    alone = [a for a in acts if _claim(a) and len(said_by[_claim(a)]) < 2]
+        said_by[_claim(a)].add(publishers.one(a.source))
+    alone = [a for a in acts if _claim(a) and len(said_by[_claim(a)]) < 2
+             or not publishers.known(a.source) and not _seconded(a, items)]
     for a in alone:
         logger.info(f"analyst houses: left out, only {a.source} says so: {a.house}, {a.said}")
     return [a for a in acts if a not in alone]
@@ -210,6 +220,17 @@ def _claim(act: Act) -> Optional[tuple]:
     if act.what == RATING and act.after in (DOWNGRADED, UPGRADED):
         return act.house, act.stock, act.after
     return None
+
+
+def _seconded(act: Act, items: list[Item]) -> bool:
+    """What a website reports that nobody knows: does another one tell of a step of this house on this stock, the same way?
+
+    It need not give the amount. On 23 November 2026 a dozen papers had Goldman's cuts, only a small one said to how much.
+    """
+    ways = [way for way in WAYS if way.search(act.said)]
+    return any(re.search(NAMES[act.house], i.whole, re.I) and re.search(WORDS[act.stock], i.whole, re.I)
+               and any(way.search(i.title) for way in ways) and publishers.one(i.publisher) != publishers.one(act.source)
+               for i in items)
 
 
 def _act(row: dict, items: list[Item], known: list[Act]) -> tuple[Optional[Act], str]:
@@ -254,6 +275,8 @@ def _act(row: dict, items: list[Item], known: list[Act]) -> tuple[Optional[Act],
         return make("", new) if -90 < amount(new) < 0 else (None, "no cut in percent")
     if stock not in LISTED[unit(new)] or (unit(new) == "$") != (amount(new) < WON_FROM):
         return None, "the currency does not fit the stock or the amount"
+    if not _new_target(amount(new), item.whole):
+        return None, "the old target, or by how much it was cut"
     if stock == "SK Hynix" and unit(new) == "$" and not _new_york(new, known):
         return None, "a target in won, converted to dollars"
     fits = old and unit(old) == unit(new) and amount(old) in stand_there and old != new
@@ -285,7 +308,9 @@ def _gap(act: Act, direction: str, known: list[Act]) -> Act:
 # ------------------------------------------------------------------- amounts
 
 SIZE = {"백만": 1e6, "만": 1e4, "천": 1e3, "million": 1e6, "mln": 1e6, "mn": 1e6, "m": 1e6, "thousand": 1e3, "k": 1e3, "": 1}
-NUMBER = re.compile(r"(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s?(?:(백만|만|천)|(million|mln|mn|m|thousand|k)\b)?", re.I)
+DIGITS = r"\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?"
+NUMBER = re.compile(rf"({DIGITS})\s?(?:(백만|만|천)|(million|mln|mn|m|thousand|k)\b)?", re.I)
+OLD_OR_SIZE = re.compile(r"\b(?:by|from)\s+(?:(?:almost|about|around|nearly|over|more than|up to)\s+)?(?:us)?[$₩]?\s?$", re.I)
 
 
 def _numbers(text: str) -> list[float]:
@@ -304,7 +329,13 @@ def _numbers(text: str) -> list[float]:
 
 def amounts(text: str) -> set[float]:
     """What may be meant by the numbers of a headline: 160만 is 1,600,000, and “30% 43만” holds the bare 43 as well."""
-    return {*_numbers(text), *(float(n.replace(",", "")) for n in re.findall(r"\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?", text))}
+    return {*_numbers(text), *(float(n.replace(",", "")) for n in re.findall(DIGITS, text))}
+
+
+def _new_target(value: float, text: str) -> bool:
+    """“Price target cut by almost $1,000” (Micron, 24 November 2026) gives the size of the cut. The new target was $775."""
+    places = [found for found in NUMBER.finditer(text) if value in amounts(found[0])]
+    return not places or any(not OLD_OR_SIZE.search(text[:found.start()]) for found in places)
 
 
 def _value(text: str, stock: str, direction: Any = None) -> str:

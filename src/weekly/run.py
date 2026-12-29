@@ -79,7 +79,7 @@ def build(period: Period, begun: datetime, meter: Meter, banner: str = "") -> tu
         if notes_due(begun):
             saver.save_notes(begun)
         harvest = collect.collect(period, since, begun, log, before.known | seen.before((since - collect.OVERLAP).date()),
-                                  saver.stories(since), saver.notes(since))
+                                  saver.stories(since), saver.notes(since), saver.calls(since))
     mobile = dram.fetch_prices(log)
     contracts.update(period.end, meter, log)
     found = stories.read_news(harvest, meter)

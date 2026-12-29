@@ -2,8 +2,10 @@
 
 TrendForce shows only the DRAM prices of the day, some news feeds hold only their
 last stories, and the page of Mirae Asset is closed to visitors from abroad at the
-weekend. One file per day in state/weekly/saver, kept for eight weeks; the broker
-notes in its folder notes, kept for three.
+weekend. Google News answers the same search differently from one minute to the next,
+so the steps of analyst houses are searched for every day as well: a headline that is
+missing once is there the next time. One file per day in state/weekly/saver, kept for
+eight weeks; the broker notes in its folder notes, kept for three.
 
 The AI reads a new broker note at once, for about a cent, and only what it took from
 the note is saved. The text belongs to the broker, and the repository is public.
@@ -18,7 +20,7 @@ from pathlib import Path
 from src.analysis import digester
 from src.data import korean_brokers
 from src.data.news import NewsItem
-from src.weekly import collect, dram
+from src.weekly import collect, dram, houses
 from src.weekly.collect import OVERLAP, Log
 from src.weekly.start import KOREA, NOTES, SAVER, day_due, notes_due
 
@@ -45,15 +47,19 @@ def save_day(now: datetime) -> None:
     last = datetime.fromisoformat(json.loads(files[-1].read_text(encoding="utf-8"))["at"]) if files else now - LONGEST
     since = max(last - OVERLAP, now - LONGEST)
     stories = collect.each_once(collect.direct_feeds(collect.hours_since(since, now), log), since, now)
+    calls = log.attempt("searches for analyst houses", lambda: collect.analyst_calls(since, now, log), [])
+    calls = [call for call in collect.each_once(calls, since, now) if houses.names_both(call)]
     SAVER.mkdir(parents=True, exist_ok=True)
     (SAVER / f"{now:%Y-%m-%d}.json").write_text(json.dumps({
         "at": now.isoformat(timespec="seconds"), "down": log.down,
-        "stories": [{"title": s.title, "url": s.url, "source": s.source, "published": s.published.isoformat(),
-                     "summary": s.summary} for s in stories]}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        **{kind: [{"title": s.title, "url": s.url, "source": s.source, "published": s.published.isoformat(),
+                   "summary": s.summary} for s in items] for kind, items in (("stories", stories), ("calls", calls))}},
+        ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     for old in files:
         if old.stem < f"{now - KEEP:%Y-%m-%d}":
             old.unlink()
-    logger.info(f"saver: {len(stories)} stories since {since:%d %b %H:%M}, not reached: {log.down or 'none'}")
+    logger.info(f"saver: {len(stories)} stories and {len(calls)} headlines on analyst houses since {since:%d %b %H:%M}, "
+                f"not reached: {log.down or 'none'}")
 
 
 def save_notes(now: datetime) -> None:
@@ -92,11 +98,16 @@ def notes(since: datetime) -> list[dict]:
     return [reading for reading in readings if datetime.fromisoformat(reading["at"]) >= since]
 
 
-def stories(since: datetime) -> list[NewsItem]:
+def stories(since: datetime, kind: str = "stories") -> list[NewsItem]:
     """Everything saved from the day of the last report on. Repeats are sorted out later."""
     out = []
     for path in sorted(SAVER.glob("*.json")):
         if path.stem >= f"{since:%Y-%m-%d}":
             out += [NewsItem(s["title"], s["url"], s["source"], datetime.fromisoformat(s["published"]), s["summary"])
-                    for s in json.loads(path.read_text(encoding="utf-8"))["stories"]]
+                    for s in json.loads(path.read_text(encoding="utf-8")).get(kind, [])]
     return out
+
+
+def calls(since: datetime) -> list[NewsItem]:
+    """The headlines on analyst houses."""
+    return stories(since, "calls")

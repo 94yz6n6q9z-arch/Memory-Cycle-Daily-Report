@@ -152,15 +152,18 @@ def test_a_refused_search_for_analyst_houses_never_stops_the_report(google_news)
 
 
 def test_headlines_for_the_analyst_houses_are_kept_apart(sources, monkeypatch):
-    """They would cost money if they were sorted as news, and a story found twice is read once."""
+    """They would cost money if they were sorted as news, and a story found twice is read once. What an unknown website
+    says is no news, but can be the second word on a step."""
     story = lambda title, site: item(f"{title} - {site}", f"https://news.google.com/{title}", "Google News (Micron price target)")
-    monkeypatch.setattr(collect, "google", lambda *a: ([story("UBS cuts Micron target", "Reuters")], len(collect.SEARCHES)))
+    monkeypatch.setattr(collect, "google", lambda *a: ([
+        story("UBS cuts Micron target", "Reuters"), story("Micron Forecast Cut Clouds Record", "JournalArta")], len(collect.SEARCHES)))
     monkeypatch.setattr(collect, "analyst_calls", lambda *a: [
-        story("UBS cuts Micron target", "Reuters"), story("Citi cuts Micron target", "AOL"), story("Old cut", "Stocktwits"),
-        story("Known cut", "Reuters")])
-    got = collect.collect(WEEK, SINCE, NOW, Log(), known={"t:known cut"})
+        story("UBS cuts Micron target", "Reuters"), story("Citi cuts Micron target", "AOL"), story("Known cut", "Reuters")])
+    got = collect.collect(WEEK, SINCE, NOW, Log(), known={"t:known cut"}, saved_calls=[
+        story("Mizuho cuts Micron target", "Moomoo"), story("Citi cuts Micron target", "AOL")])
     assert [collect.headline(i)[0] for i in got.news] == ["UBS cuts Micron target"]
-    assert [collect.headline(i)[0] for i in got.calls] == ["Citi cuts Micron target"]
+    assert sorted(collect.headline(i)[0] for i in got.calls) == [
+        "Citi cuts Micron target", "Micron Forecast Cut Clouds Record", "Mizuho cuts Micron target"]
 
 
 def test_only_the_searches_for_the_us_listing_are_left_out():
