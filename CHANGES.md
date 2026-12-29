@@ -1,3 +1,22 @@
+# v3.49.1 (2026-12-29) — weekly report: a call of an analyst only if it is on file
+
+The first build on GitHub's machines with the new rules sent nothing and showed
+two false statements. The daily brief is unchanged.
+(1) HEADLINE — “… as Morgan Stanley downgrades Micron to Sell”. A private author on
+Seeking Alpha had said Sell. The rule to name the firm asked for a name, Morgan
+Stanley stood in the material with its warning of June, and the second reading let
+it pass. New fixed check (src/weekly/calls.py): a rating of the three stocks and an
+advice to sell them need the step of that house in the memory. A target, an
+estimate or another warning needs it too, or a headline that tells it of the same
+house. What fails is cut out of the text. The same check finds the “two Micron
+downgrades to Sell” of an earlier build, which were the same private author twice.
+(2) MEMORY — “Citi's Micron Downgrade Was the Key” (a translated headline) was a
+lower target, Citi had kept its Buy. A downgrade that does not say to which rating
+now needs two publishers, like a warning. The real ones of 2026 stood in four
+papers and more. The false line is out of the file; no status had rested on it.
+(3) TEXT — a sentence can now be cut before “as”, “while” or “after” with a name
+behind it, so that a true first half stays.
+
 # v3.49.0 (2026-12-29) — weekly report: analyst sentiment with a memory, and an earlier call at the peak
 
 Only the weekly report changes. The daily brief keeps its rules until the switch.

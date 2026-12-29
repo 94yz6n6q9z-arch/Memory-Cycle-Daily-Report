@@ -53,7 +53,7 @@ def shorter(text: str) -> list[str]:
         halves = sentence.split("; ")
         fewer = [halves[:h] + halves[h + 1:] for h in range(len(halves)) if len(halves) > 1]
         for h, half in enumerate(halves):
-            for joint in re.finditer(r", | — | – ", half):
+            for joint in re.finditer(r", | — | – | (?=(?:as|while|after) [A-Z])", half):
                 if joint[0] != ", " or TAIL.match(half[joint.end():]):
                     fewer.append([*halves[:h], half[:joint.start()], *halves[h + 1:]])
         for kept in fewer:
