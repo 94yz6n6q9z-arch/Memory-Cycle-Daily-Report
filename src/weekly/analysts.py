@@ -8,7 +8,7 @@ A house has turned on a stock if, within twelve months,
   its rating is below the best it had, for example Hold after Buy,
   its price target is 10% or more below its own highest one,
   it cut its profit estimate by 10% or more, or
-  it told clients to sell.
+  it warned investors: to sell, or that the rise of these stocks is over or near its end.
 Words do not take a warning back, only a deed does: a better rating or a higher target. In July 2026 Morgan Stanley
 warned, saw an entry point two weeks later and warned again after three more days, while the shares halved.
 
@@ -341,8 +341,8 @@ def history(acts: list[Act], until: date) -> tuple[list[tuple[date, int, int]], 
 # -------------------------------------------------------------------- words
 
 def in_words(why: dict[str, Any]) -> str:
-    """“told clients to sell, target −38%”."""
-    say = {ADVICE: lambda _: "told clients to sell",
+    """“warned investors, target −38%”."""
+    say = {ADVICE: lambda _: "warned investors",
            RATING: lambda v: "rating cut" if v == DOWNGRADED else f"rating cut to {v}",
            TARGET: lambda v: f"target {signed(v, 0)}", PROFIT: lambda v: f"profit estimate {signed(v, 0)}",
            BUYS: lambda v: f"share of Buy ratings {signed(v, 0, ' points')}"}
@@ -362,7 +362,7 @@ def told(act: Act) -> str:
     """One step in words: “cut its Samsung target from ₩500K to ₩350K (−30%)”."""
     of = "memory stocks" if act.stock == ALL else act.stock
     if act.what == ADVICE:
-        return f"told clients to sell {of}"
+        return f"warned investors against {of}"
     if act.what == RATING:
         up = grade(act.after) > grade(act.before) if act.before else act.after != DOWNGRADED
         known = act.after not in (DOWNGRADED, UPGRADED)

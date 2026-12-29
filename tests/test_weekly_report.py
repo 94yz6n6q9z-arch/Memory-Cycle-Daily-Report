@@ -125,7 +125,7 @@ def test_the_analyst_houses_stand_there_with_a_year_for_the_picture(made):
     assert [(c.stock, c.status, len(c.turned), c.known) for c in page.crowds] == [
         ("", PARTIAL, 1, 12), ("SK Hynix", PARTIAL, 1, 12), ("Micron", PARTIAL, 1, 1), ("Samsung", PARTIAL, 1, 1)]
     signal = page.signal(ESTIMATES)
-    assert (signal.status, signal.reading) == (PARTIAL, "1 of 12 analyst houses has turned: Morgan Stanley (told clients to sell)")
+    assert (signal.status, signal.reading) == (PARTIAL, "1 of 12 analyst houses has turned: Morgan Stanley (warned investors)")
     assert page.leader_days == {"Morgan Stanley": D("2026-06-29")}
     assert page.crowd_days == [(D("2026-01-08"), 0, 0), (D("2026-06-29"), 1, 1), (D("2026-09-01"), 1, 12), (WEEK.end, 1, 12)]
     assert page.steps == [("Daol", D("2027-01-05"), "cut its SK Hynix target from ₩2M to ₩1.9M (−5%)")]

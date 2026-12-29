@@ -206,9 +206,9 @@ def test_a_turn_of_an_analyst_house_counts_from_its_own_day():
     out = judge(acts=[act("2027-01-05", "Daol", "₩1,000,000"), act("2027-01-06", "Goldman Sachs", "₩1,700,000")])
     move, = out.moves
     assert (move.id, move.before, move.after, move.day) == (ESTIMATES, PARTIAL, FIRED, D("2027-01-05"))
-    assert move.reason == "2 of 12 analyst houses have turned, among them Morgan Stanley (told clients to sell)"
+    assert move.reason == "2 of 12 analyst houses have turned, among them Morgan Stanley (warned investors)"
     assert status(out, ESTIMATES).reading == (
-        "3 of 12 analyst houses have turned, among them Morgan Stanley (told clients to sell) and Goldman Sachs (target −15%)")
+        "3 of 12 analyst houses have turned, among them Morgan Stanley (warned investors) and Goldman Sachs (target −15%)")
     assert out.crowds[0].status == FIRED and [c.stock for c in out.crowds] == ["", "SK Hynix", "Micron", "Samsung"]
 
 

@@ -192,7 +192,7 @@ def test_a_house_counts_once_for_all_stocks_and_for_each_alone():
 
 def test_a_leader_who_warns_of_memory_warns_of_all_three():
     word = act("2026-06-29", MORGAN, SELL, stock="Memory", what="advice")
-    assert all(crowd(0, word, stock=stock).leaders[MORGAN] == "told clients to sell" for stock in analysts.STOCKS.values())
+    assert all(crowd(0, word, stock=stock).leaders[MORGAN] == "warned investors" for stock in analysts.STOCKS.values())
     other = act("2026-06-29", "UBS", SELL, stock="Memory", what="advice")           # who follows no stock is no house on file
     assert crowd(0, other).known == 30
 
@@ -251,7 +251,7 @@ def test_2026_played_back(record):
         ("2026-06-29", PARTIAL)]
     assert {s.status for s in steps if s.day >= D("2026-07-30")} == {FIRED}
     now = analysts.judge(analysts.stand(record, end))
-    assert now.leaders == {MORGAN: "told clients to sell, target −38%", GOLDMAN: "target −43%"}
+    assert now.leaders == {MORGAN: "warned investors, target −38%", GOLDMAN: "target −43%"}
     assert len(now.turned) == 34 and now.known == 59
     rows, since = analysts.history(record, end)
     assert since == {MORGAN: D("2026-06-29"), GOLDMAN: D("2026-11-23")}
@@ -271,7 +271,7 @@ def test_steps_in_words():
     assert said("Hold", "Buy", what=RATING) == "downgraded SK Hynix from Buy to Hold"
     assert said(DOWNGRADED, "Buy", what=RATING) == "downgraded SK Hynix" and said(UPGRADED, what=RATING) == "upgraded SK Hynix"
     assert said("-12%", what=PROFIT) == "cut its SK Hynix profit estimate by 12%"
-    assert said(SELL, what="advice", stock="Memory") == "told clients to sell memory stocks"
+    assert said(SELL, what="advice", stock="Memory") == "warned investors against memory stocks"
 
 
 def test_the_steps_of_a_week_begin_with_the_leaders():

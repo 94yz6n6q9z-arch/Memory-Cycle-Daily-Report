@@ -36,7 +36,7 @@ def test_the_material_holds_everything_that_is_settled(july):
                  "(downgrade, 10% cut, sell call), or one",
                  "\n\nLAST RESULTS (each in the currency of the company)\n- Micron: earned 39.93 per share.\n\nNEWS (",
                  "Days of 4% or more:", "ANALYST HOUSES\nAll three stocks together: 10 of 59 analyst houses have turned, among them "
-                 "Morgan Stanley (told clients to sell).\nSK Hynix: Fired. 9 of 34 ",
+                 "Morgan Stanley (warned investors).\nSK Hynix: Fired. 9 of 34 ",
                  "- Wed 29 Jul | Mirae Asset | Mirae Asset cut its SK Hynix target from ₩4.2M to ₩2.8M (−33%)",
                  "As a count: SK Hynix: 9 targets cut, 4 raised; Samsung: 4 targets cut, 1 raised", "COMING EVENTS",
                  "THE LAST REPORT SAID (known to the reader, not news)\nCalm."):

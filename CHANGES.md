@@ -1,3 +1,59 @@
+# v3.49.0 (2026-12-29) — weekly report: analyst sentiment with a memory, and an earlier call at the peak
+
+Only the weekly report changes. The daily brief keeps its rules until the switch.
+(1) WHAT WAS WRONG — “EPS revision flip” stood at Partially fired while Morgan
+Stanley and Goldman Sachs had cut their targets by up to 43%. Three reasons: its
+list held no global house, it forgot what a broker had said before after two
+months (eleven cuts of 14% to 52% were saved without the old target and never
+counted), and it did not look at ratings at all (BNK took Samsung from Buy to
+Hold on 14 September).
+(2) MEMORY — state/weekly/analysts.tsv keeps every step of every house: rating,
+price target, profit estimate, warning. 521 lines from 63 houses, Micron back to
+January 2025, the Korean stocks to April 2026. It is added to, never
+overwritten. Sources: the broker table of Naver, the broker notes, the headlines
+of the week.
+(3) SIGNAL — it is called “Analyst sentiment” now (same id, src/weekly/
+analysts.py). A house has turned on a stock if within twelve months its rating
+is below its best, its target 10% or more below its highest, its profit estimate
+was cut by 10%, or it warned investors: to sell, or that the rise is near its
+end. Words alone never take that back, only a better rating or a higher target.
+Partially fired: Morgan Stanley or Goldman Sachs, or 10% of all houses. Fired:
+both, or one of them and 10% of the others, or a third of all. If within three
+months the average profit estimate falls 10% or the share of Buy ratings 10
+points, that counts like 10% of the houses. A step back needs a house that came
+back; new houses on file are none.
+(4) GLOBAL HOUSES — no free list names them, the headlines do. One question a
+week (src/weekly/houses.py), about a cent. The model copies, the code converts
+the amounts and looks everything up in the headline. A warning needs two
+publishers. Tested on 18 past weeks: Morgan Stanley's warnings of 29 June to 2
+July are found in the week to 3 July, no leader turns before the peak, and all
+steps of November and December fit the memory. A cut stays out if no headline
+gives its size.
+(5) THE PEAK — at the record close of 22 June, 4 of 6 signals of Tier 1 and 5 of
+7 of Tier 2 were fired, and none of Tier 3 or 4. Tier 3 was called concurrent and
+is not: it confirms the decline. Every way to phase 5 needed it or the analyst
+signal, so the call came on 8 August, 51% below the record.
+(6) NEW RULE — src/weekly/cycle.py. The cycle is ripe if within 90 days 3 signals
+of Tier 1 and 4 of Tier 2 were fully fired. Then analysts who begin to turn are a
+warning, and phase 5 begins when on two trading days the tape alarm stands at
+SELL, or the analysts are fully fired, or the price is 20% below its high of 90
+days while they have begun. Back to phase 4 only within 10% of the record, with
+the alarm off SELL. The old way back, a new high of 90 days, would have been
+open to any bounce from January on.
+(7) PLAYED BACK — 2026: warning on 29 June (10% below the record), call on 3 July
+(17% below). A weekly report would have shown both on 4 July. That is a fit to one
+crash, not a proof: over all cycles since 2013 the crowd of analysts was late
+every time (17% to 43% below the high), and one leader alone was early twice (2018,
+2026) and wrong four times. Hence “Partially” for one, and the price as a second
+witness.
+(8) RECORD — state/weekly/statuses.tsv holds every change of every signal since
+17 May 2026, so the next change of a rule can be played back. The first report
+with new rules judges the last one anew and says so under Data sources; what only
+the rules changed is no news of the week.
+(9) PAGE — section 5b has the status, a graph of the share of houses that turned,
+each stock and both leaders, the steps of the week. Boxes on top: PEAK WARNING and
+GET OUT.
+
 # v3.48.1 (2026-12-28) — weekly report: trial on
 
 The weekly report runs next to the daily one, with TRIAL in the subject and

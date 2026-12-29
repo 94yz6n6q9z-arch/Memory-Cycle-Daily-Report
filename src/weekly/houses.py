@@ -31,11 +31,15 @@ from src.weekly.words import plain
 
 logger = logging.getLogger(__name__)
 
-MOST = 150                  # headlines per question; the busiest week of 2026 had 94
+MOST = 150                  # headlines per question
+QUESTIONS = 3               # a quiet week needs one; in December 2026 every third story named a house
 MAX_TOKENS = 8000
 QUOTED = 2                  # words the copied piece must have at least
 LISTED = {"$": ("Micron", "SK Hynix"), "₩": ("SK Hynix", "Samsung")}       # SK Hynix trades in New York as well
 WON_FROM = 20_000           # no target in dollars is as high, none in won as low
+KOREAN = {"매수": "Buy", "적극매수": "Strong Buy", "강력매수": "Strong Buy", "비중확대": "Overweight", "시장수익률상회": "Outperform",
+          "중립": "Neutral", "보유": "Hold", "시장수익률": "Market Perform", "비중유지": "Equal Weight", "동일비중": "Equal Weight",
+          "매도": "Sell", "비중축소": "Underweight", "시장수익률하회": "Underperform"}
 TEXT = 300                  # characters of a summary shown below its title
 NAMES = {
     "Morgan Stanley": r"morgan stanley|모[건간] ?스탠리", "Goldman Sachs": r"goldman|골드만", "JPMorgan": r"j\.?p\.? ?morgan|jp ?모[건간]|제이피모건",
@@ -125,15 +129,22 @@ def read(news: Iterable[NewsItem], meter: Meter) -> list[Act]:
     items = chosen(news)
     if not items:
         return []
-    answer = text_of(meter.ask("analysts", [{"custom_id": "houses", "params": request(items)}])["houses"])
+    asked = [{"custom_id": f"houses-{first}", "params": request(items[first:first + MOST], first + 1)}
+             for first in range(0, len(items), MOST)]
+    answers = meter.ask("analysts", asked)
+    rows = [row for question in asked for row in _rows(text_of(answers[question["custom_id"]]))]
+    acts = accepted(rows, items)
+    logger.info(f"analyst houses: {len(items)} headlines, {len(rows)} steps found, {len(acts)} accepted")
+    return acts
+
+
+def _rows(answer: str) -> list:
     try:
         rows = json.loads(answer)["steps"]
     except (ValueError, KeyError, TypeError):   # only possible when the answer was cut off
         found = json_repair.loads(answer)
-        rows = found.get("steps", []) if isinstance(found, dict) else []
-    acts = accepted(rows, items)
-    logger.info(f"analyst houses: {len(items)} headlines, {len(rows)} steps found, {len(acts)} accepted")
-    return acts
+        rows = found.get("steps") if isinstance(found, dict) else None
+    return rows if isinstance(rows, list) else []
 
 
 def chosen(news: Iterable[NewsItem]) -> list[Item]:
@@ -146,9 +157,9 @@ def chosen(news: Iterable[NewsItem]) -> list[Item]:
             items.append(Item(_workday(story.published), title, publisher,
                               "" if plain(title) in plain(text) or plain(text) in plain(title) else text[:TEXT]))
     items.sort(key=lambda i: (bool(STEP.search(i.title)), i.day), reverse=True)
-    if len(items) > MOST:
-        logger.warning(f"analyst houses: {len(items)} headlines, the first {MOST} are read")
-    return items[:MOST]
+    if len(items) > MOST * QUESTIONS:
+        logger.warning(f"analyst houses: {len(items)} headlines, the first {MOST * QUESTIONS} are read")
+    return items[:MOST * QUESTIONS]
 
 
 def _workday(at: datetime) -> date:
@@ -159,9 +170,10 @@ def _workday(at: datetime) -> date:
     return day - timedelta(days=max(0, day.weekday() - 4))
 
 
-def request(items: list[Item]) -> dict[str, Any]:
+def request(items: list[Item], first: int = 1) -> dict[str, Any]:
+    """`first`: the number of the first headline, so that every one has its own in all questions of a week."""
     lines = "\n".join(f"{n} | {i.day} | {i.publisher} | {i.title}{f' | {i.text}' if i.text else ''}"
-                      for n, i in enumerate(items, 1))
+                      for n, i in enumerate(items, first))
     return {"model": SONNET_MODEL, "max_tokens": MAX_TOKENS, "temperature": 0, "system": RULES, "output_config": FORM,
             "messages": [{"role": "user", "content": f"HEADLINES (number | date | publisher | title | first words)\n{lines}"}]}
 
@@ -172,7 +184,7 @@ def accepted(rows: list[dict], items: list[Item]) -> list[Act]:
     known = analysts.read()
     acts: list[Act] = []
     for row in rows:
-        act, why = _act(row, items)
+        act, why = _act(row, items, known)
         if act is None:
             logger.info(f"analyst houses: left out, {why}: {row}")
         else:
@@ -187,7 +199,7 @@ def accepted(rows: list[dict], items: list[Item]) -> list[Act]:
     return [a for a in acts if a not in alone]
 
 
-def _act(row: dict, items: list[Item]) -> tuple[Optional[Act], str]:
+def _act(row: dict, items: list[Item], known: list[Act]) -> tuple[Optional[Act], str]:
     """The step, or why it does not count."""
     try:
         n, house, stock, what = int(row["item"]), str(row["house"]), str(row["stock"]), str(row["what"])
@@ -205,16 +217,17 @@ def _act(row: dict, items: list[Item]) -> tuple[Optional[Act], str]:
         return None, "only advice is about all of them"
     if what == ADVICE:
         if after.lower() != SELL or not WARNS.search(item.whole):
-            return None, "no advice to sell"
+            return None, "no warning"
         return make("", SELL) if quoted else (None, "the quote is not in the headline")
     if what == RATING:
-        if not grade(after):
+        new, old = _rating(after), _rating(before)
+        if not grade(new):
             return None, "no known rating"
-        old = before if grade(before) and plain(before) in plain(item.whole) else ""
-        if after.lower() not in CHANGED and plain(after) in plain(item.whole):
-            return make(old, after)
+        old = old if grade(old) and plain(before) in plain(item.whole) else ""
+        if new.lower() not in CHANGED and plain(after) in plain(item.whole):
+            return make(old, new)
         # the words are not in the headline, or it only says that the rating was changed
-        word = after.lower() if after.lower() in CHANGED else {"down": DOWNGRADED, "up": UPGRADED}.get(row.get("direction"))
+        word = new.lower() if new.lower() in CHANGED else {"down": DOWNGRADED, "up": UPGRADED}.get(row.get("direction"))
         if word is None or not CHANGED[word].search(item.whole):
             return None, "the rating is not in the headline"
         return make(old, word)
@@ -228,8 +241,22 @@ def _act(row: dict, items: list[Item]) -> tuple[Optional[Act], str]:
         return make("", new) if -90 < amount(new) < 0 else (None, "no cut in percent")
     if stock not in LISTED[unit(new)] or (unit(new) == "$") != (amount(new) < WON_FROM):
         return None, "the currency does not fit the stock or the amount"
-    known = old and unit(old) == unit(new) and amount(old) in stand_there and old != new
-    return make(old if known else "", new)
+    if stock == "SK Hynix" and unit(new) == "$" and not _new_york(new, known):
+        return None, "a target in won, converted to dollars"
+    fits = old and unit(old) == unit(new) and amount(old) in stand_there and old != new
+    return make(old if fits else "", new)
+
+
+def _rating(words: str) -> str:
+    """The English word for a rating a Korean paper gives in Korean."""
+    return KOREAN.get(re.sub(r"[\s'\"‘’“”]", "", words), words)
+
+
+def _new_york(value: str, known: list[Act]) -> bool:
+    """In New York SK Hynix trades at a small part of its price in Seoul. A paper that converts a won target to dollars
+    gives several times as much as all targets for that share."""
+    others = [amount(a.after) for a in known if (a.stock, a.what) == ("SK Hynix", TARGET) and unit(a.after) == "$"]
+    return not others or amount(value) <= 2 * max(others[-20:])
 
 
 def _gap(act: Act, direction: str, known: list[Act]) -> Act:

@@ -443,10 +443,11 @@ class Page:
             out.append("<p class='p'>No house changed its view this week, as far as our sources show.</p>")
         return "".join(out) + (
             f"<p class='nt'>A house has turned if within a year its rating fell below its best, its price target or profit "
-            f"estimate fell {CUT}% or more, or it told clients to sell. Only a better rating or a higher target takes that "
-            f"back. Partially fired: {' or '.join(LEADERS)}, or {MANY:.0%} of all houses. Fired: both of them, one of them "
-            f"and {MANY:.0%} of the others, or a third of all. If within three months the average profit estimate falls "
-            f"{CUT}% or the share of Buy ratings {CUT} points, that counts like {MANY:.0%} of the houses.</p>")
+            f"estimate fell {CUT}% or more, or it warned investors to sell or that the peak is near. Only a better rating or "
+            f"a higher target takes that back. Partially fired: {' or '.join(LEADERS)}, or {MANY:.0%} of all houses. Fired: "
+            f"both of them, one of them and {MANY:.0%} of the others, or a third of all. If within three months the average "
+            f"profit estimate falls {CUT}% or the share of Buy ratings {CUT} points, that counts like {MANY:.0%} of the "
+            f"houses.</p>")
 
     def _crowd(self, c: Crowd) -> str:
         leaders = "".join(f"<td class='tx'>{escape(c.leaders.get(house, '')) or _grey('not turned')}</td>" for house in LEADERS)

@@ -91,6 +91,26 @@ def test_ratings_need_their_words():
     assert said("Fairly nice") == []
 
 
+@pytest.mark.parametrize("title, after, before, wanted", [
+    ("번스타인, 마이크론 투자의견 '시장수익률'로 하향", "시장수익률", "", ("", "Market Perform")),      # December 2026
+    ("번스타인, 마이크론 투자의견 매수→중립 하향", "중립", "매수", ("Buy", "Neutral")),
+    ("번스타인, 마이크론 투자의견 '비중 확대'로 상향", "비중 확대", "", ("", "Overweight")),
+    ("번스타인, 마이크론 투자의견 매수 유지", "매수", "", ("", "Buy")),
+    ("번스타인, 마이크론 투자의견 중립", "매도", "", None)])
+def test_korean_ratings_are_kept_in_english(title, after, before, wanted):
+    got = read(title, row(1, "Bernstein", "Micron", RATING, after, "", before=before))
+    assert [(a.before, a.after) for a in got] == ([wanted] if wanted else [])
+
+
+def test_a_won_target_in_dollars_is_none_for_the_new_york_share():
+    """May 2026: “Nomura Lifts Samsung, SK Hynix Targets to $2,684 and $395”, which were ₩4,000,000 and ₩590,000."""
+    said = lambda amount: read(f"Nomura cuts SK Hynix target to {amount}", row(1, "Nomura", "SK Hynix", TARGET, amount, ""))
+    assert [a.after for a in said("$2,684")] == ["$2,684"]              # nothing to compare it with
+    analysts.add([act("2026-08-04", house, f"${n}") for house, n in (("Stifel", 240), ("Cantor Fitzgerald", 300))], Log())
+    assert said("$2,684") == [] and said("$601") == []
+    assert [a.after for a in said("$220")] == ["$220"] and [a.after for a in said("$600")] == ["$600"]
+
+
 @pytest.mark.parametrize("title, after, direction, wanted", [
     ("번스타인, 마이크론 목표가 42%↓·투자의견 하향", "Market Perform", "down", DOWNGRADED),       # a Korean paper, English words
     ("Bernstein cuts Micron rating as memory stocks slide", DOWNGRADED, "down", DOWNGRADED),
@@ -103,7 +123,7 @@ def test_a_changed_rating_must_be_said(title, after, direction, wanted):
     assert [a.after for a in got] == ([wanted] if wanted else [])
 
 
-def test_an_advice_to_sell_needs_two_publishers():
+def test_a_warning_needs_two_publishers():
     """One paper alone may have made it from half a sentence."""
     first = "Morgan Stanley tells clients to sell chip stocks"
     says = lambda n: row(n, MORGAN, "Memory", "advice", SELL, "Morgan Stanley")
@@ -148,8 +168,23 @@ def test_a_broken_answer_stops_nothing():
         assert len(houses.read([item("UBS cuts Micron target to $900")], Meter(ai, sleep=lambda s: None))) == found, ai.text
 
 
+def test_a_busy_week_is_asked_in_parts():
+    """Every headline keeps its own number, and the two publishers of a warning may stand in different parts."""
+    news = [item(f"UBS cuts Micron target, story {n}", "2027-01-06") for n in range(houses.MOST)]
+    news += [item("Morgan Stanley tells clients to sell chip stocks", "2027-01-07"),
+             item("'Sell chips', says Morgan Stanley", "2027-01-05", source="Bloomberg")]
+    says = lambda n: row(n, MORGAN, "Memory", "advice", SELL, "Morgan Stanley")
+    ai = world.AI(houses=[says(1), says(houses.MOST + 2)])          # the newest comes first
+    got = houses.read(news, Meter(ai, sleep=lambda s: None))
+    assert ai.kinds() == ["houses", "houses"] and {a.source for a in got} == {"Reuters", "Bloomberg"}
+    lines = [text.splitlines() for _, text in ai.asked]
+    assert sorted(len(x) - 1 for x in lines) == [2, houses.MOST]
+    numbers = [int(line.split(" | ")[0]) for x in lines for line in x[1:]]
+    assert sorted(numbers) == list(range(1, houses.MOST + 3))
+
+
 def test_the_question_stays_small():
-    news = [item(f"UBS cuts Micron target, story {n}") for n in range(400)]
-    assert len(houses.chosen(news)) == houses.MOST
-    asked = houses.request(houses.chosen(news))
+    news = [item(f"UBS cuts Micron target, story {n}") for n in range(700)]
+    assert len(houses.chosen(news)) == houses.MOST * houses.QUESTIONS
+    asked = houses.request(houses.chosen(news)[:houses.MOST])
     assert asked["temperature"] == 0 and len(asked["system"]) < 5000 and set(houses.NAMES) >= {MORGAN, GOLDMAN}
