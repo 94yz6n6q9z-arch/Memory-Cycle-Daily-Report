@@ -9,12 +9,12 @@ from src.analysis import capex_ledger, dhcr
 from src.state import (
     EvidenceEntry, IndicatorEvidence, load_indicator_evidence_store, save_indicator_evidence_store,
 )
-from src.weekly import signals, stories
-from src.weekly.catalog import INSIDERS
+from src.weekly import analysts, cycle, history, signals, stories
+from src.weekly.catalog import ESTIMATES, INSIDERS
 from src.weekly.collect import Log, Sale
 from src.weekly.cost import Meter
 from src.weekly.model import FIRED, NOT_FIRED, PARTIAL
-from weekly_world import D, NEWS, WEEK, action, closes, path
+from weekly_world import D, NEWS, WEEK, act, closes, path
 
 REAL_RATIO = dhcr.compute_dhcr_snapshot         # before the invented week replaces it
 
@@ -26,6 +26,7 @@ def folder(tmp_path, monkeypatch):
 
 def judge(ai=None, before=None, news=None, log=None, **changes):
     meter, harvest = Meter(ai or world.AI(), sleep=lambda s: None), world.harvest(**changes)
+    analysts.add(harvest.acts, Log())
     found = stories.read_news(harvest, meter) if news is None else news
     return signals.judge(WEEK, before or world.before(), harvest, found, "flat", meter, log or Log())
 
@@ -200,18 +201,70 @@ def test_a_contract_price_that_was_not_found_is_named_in_the_report():
     assert "of November: $50.00" in status(out, "t3_contract_decline").reading
 
 
-def test_analyst_cuts_count_from_the_day_they_come_in():
-    cuts = [action("2027-01-05", -33.0, -9.0), action("2027-01-06", -20.0, -8.0, broker="KB Securities", new=1_800_000)]
-    out = judge(actions=cuts)
+def test_a_turn_of_an_analyst_house_counts_from_its_own_day():
+    """Morgan Stanley has warned already. When Goldman Sachs follows, the signal is fully on."""
+    out = judge(acts=[act("2027-01-05", "Daol", "₩1,000,000"), act("2027-01-06", "Goldman Sachs", "₩1,700,000")])
     move, = out.moves
-    assert (move.id, move.after, move.day) == ("t2_eps_revisions", FIRED, D("2027-01-06"))
-    assert move.reason == "SK Hynix has 17.0 points of analyst cuts in 30 days, the limit is 15"
+    assert (move.id, move.before, move.after, move.day) == (ESTIMATES, PARTIAL, FIRED, D("2027-01-05"))
+    assert move.reason == "2 of 12 analyst houses have turned, among them Morgan Stanley (warned investors)"
+    assert status(out, ESTIMATES).reading == (
+        "3 of 12 analyst houses have turned, among them Morgan Stanley (warned investors) and Goldman Sachs (target −15%)")
+    assert out.crowds[0].status == FIRED and [c.stock for c in out.crowds] == ["", "SK Hynix", "Micron", "Samsung"]
+
+
+def test_without_the_memory_the_last_status_stays(folder):
+    (folder / analysts.FILE).write_text("\t".join(analysts.HEAD) + "\n")
+    log = Log()
+    out = judge(log=log, before=world.before(statuses={ESTIMATES: FIRED}))
+    assert status(out, ESTIMATES).status == FIRED and out.crowds == [] and out.moves == []
+    assert "the memory of the analyst houses" in log.down
+
+
+# ------------------------------------------------- the first report with new rules
+
+RECORD = [("2026-05-17", i, FIRED if i in world.ON else NOT_FIRED) for i in world.before().statuses]
+
+
+@pytest.fixture
+def record(folder):
+    """What the daily reports said, and a prices table in which the shares fall from 22 June on."""
+    history.FILE.write_text("".join(f"{day}\t{i}\t{s}\n" for day, i, s in RECORD))
+    return lambda **changes: world.before(**{**dict(rules=1, turned=set(), statuses={ESTIMATES: NOT_FIRED}), **changes})
+
+
+def test_new_rules_are_played_back_and_are_no_news(record):
+    """28 December 2026: what only the new rules change must not stand in the report as an event of the week."""
+    log, before = Log(), record(stands={ESTIMATES: "Analyst cuts in 30 days: SK Hynix 4.0 points."})
+    out = judge(before=before, log=log)
+    assert status(out, ESTIMATES).stand == ""
+    assert out.moves == [] and status(out, ESTIMATES).status == PARTIAL and status(out, ESTIMATES).before == PARTIAL
+    assert status(out, ESTIMATES).since == D("2026-06-29")
+    assert before.turned == {"Morgan Stanley"} and before.phase == 5 and out.phase["current_phase"] == 5
+    assert D("2026-06-29") <= before.phase_since < D("2026-08-08") and out.phase["warned_iso"] == "2026-06-29"
+    line, = [text for text in log.health if text.startswith("New rules since this report")]
+    assert "Analyst sentiment: Partially fired since 29 Jun (Not fired by the old points)." in line
+    assert f"Phase 5: called on {before.phase_since.day} Jul, by the old rule on 8 Aug." in line
+    assert out.phase["through"] == WEEK.kr_day.isoformat() and len(out.phase_days) == 5         # the week itself follows
+
+
+def test_the_same_rules_are_not_played_back_again(record):
+    log = Log()
+    before = record(rules=signals.RULES, statuses={ESTIMATES: PARTIAL}, turned={"Morgan Stanley"})
+    out = judge(before=before, log=log)
+    assert before.phase_since == D("2026-08-08") and not any("New rules" in text for text in log.health)
+    assert out.phase["phase_5_detected_date_iso"] == "2026-08-08"
+
+
+def test_without_a_record_the_old_state_goes_on(folder):
+    before = world.before(rules=1)
+    out = judge(before=before)
+    assert before.phase_since == D("2026-08-08") and out.phase["current_phase"] == 5
 
 
 def test_missing_values_never_switch_a_signal(folder):
     log, before = Log(), world.before()
     before.carry.pe, before.carry.pe_day = {"SK Hynix": 2.2, "Micron": 3.7, "Samsung": 2.4}, WEEK.after
-    out = judge(before=before, log=log, pe={"Micron": 9.5}, cash={"Microsoft": 10.0}, actions=[])
+    out = judge(before=before, log=log, pe={"Micron": 9.5}, cash={"Microsoft": 10.0}, acts=[])
     assert out.moves == []
     assert status(out, "t2_pe_compressed").reading == (
         "P/E on next year's profit: SK Hynix 2.2, Micron 9.5, Samsung 2.4 (figures of 1 Jan)")

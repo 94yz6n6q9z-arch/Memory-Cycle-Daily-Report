@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 import weekly_world as world
-from src.weekly import before, report, store
+from src.weekly import before, report, signals, store
 from src.weekly.catalog import CATALOG, INSIDERS
 from src.weekly.model import FIRED, NOT_FIRED, PARTIAL, Source
 from weekly_world import D, WEEK
@@ -41,7 +41,8 @@ def test_the_next_report_starts_where_the_last_one_ended(tmp_path, monkeypatch):
     assert got.end == WEEK.end and got.statuses == {s.id: s.status for s in page.signals}
     assert got.statuses["t4_capex_slashed"] == FIRED and got.since["t4_capex_slashed"] == D("2027-01-07")
     assert (got.phase, got.alarm, got.alarm_since) == (5, 3, D("2026-07-31")) and got.carry == outcome_carry
-    assert got.analysts == page.analysts and got.dram == page.dram and got.known
+    assert got.turned == set(page.crowds[0].turned) == {"Morgan Stanley"} and got.rules == page.rules == signals.RULES
+    assert got.dram == page.dram and got.known
     assert got.brief == ("Memory prices fell a little further. Demand: buyers of memory chips are waiting. "
                          "Cycle: the decline goes on.")
 

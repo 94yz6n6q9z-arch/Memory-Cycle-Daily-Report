@@ -13,7 +13,7 @@ from src.analysis import signal_scoring
 from src.config import ALL_TICKERS, GOOGLE_NEWS_QUERIES
 from src.data.news import NewsItem
 from src.diagnostics import SourceFetchStatus
-from src.weekly import collect
+from src.weekly import analysts, collect
 from src.weekly.collect import Log
 from src.weekly.period import Period
 
@@ -293,7 +293,7 @@ def sources(monkeypatch):
     closes = pd.DataFrame({"SK Hynix": [1.0, 2.0], "S&P 500": [1.0, 2.0]}, index=days)
     for name, value in dict(
             closing_prices=closes, tape=(closes, closes["S&P 500"]), direct_feeds=[], google=([], 50),
-            results_dates={}, missing_calls="", share_sales=[], analyst_actions=[], price_earnings={}, cash_flow={},
+            results_dates={}, missing_calls="", share_sales=[], analyst_steps=[], averages={}, price_earnings={}, cash_flow={},
             read_documents=[], beats=[]).items():
         monkeypatch.setattr(collect, name, lambda *a, value=value, **k: value)
     monkeypatch.setattr(collect, "fetch_documents", lambda period, log, notes: calls.append(period))
@@ -341,15 +341,20 @@ def no_older_targets(monkeypatch):
     monkeypatch.setattr(signal_scoring, "ingest_and_evaluate", lambda *a, **k: {})
 
 
-def test_two_cuts_by_one_broker_are_each_measured_against_the_one_before(monkeypatch, no_older_targets):
+def test_two_cuts_by_one_broker_are_each_measured_against_the_one_before(monkeypatch, no_older_targets, tmp_path):
+    monkeypatch.setattr(analysts, "FILE", tmp_path / "analysts.tsv")
     rows = [{"broker_korean": "미래에셋증권", "target_price_krw": t, "published_date_iso": d, "rating_english": "Buy"}
             for d, t in (("2027-01-07", 700_000), ("2026-12-20", 1_000_000), ("2027-01-05", 800_000))]
     payload = {"tickers": {"SK Hynix": {"code": "000660", "actions": rows}}}
     monkeypatch.setattr(collect.naver_finance, "fetch_naver_with_retry", lambda: (payload, {"status": "ok"}))
     monkeypatch.setattr(collect.finnhub, "fetch_finnhub_with_retry", lambda: (None, {"status": "failed"}))
     log = Log()
-    got = collect.analyst_actions([], log)
-    assert [(a.action_date_iso, a.target_price_prior, a.target_price_new) for a in got] == [
+    got = analysts.add([a for a in collect.analyst_steps([], log) if a.what == "target"], log)
+    assert [(a.day.isoformat(), a.house, a.before, a.after) for a in got] == [
+        ("2026-12-20", "Mirae Asset", "", "₩1,000,000"), ("2027-01-05", "Mirae Asset", "₩1,000,000", "₩800,000"),
+        ("2027-01-07", "Mirae Asset", "₩800,000", "₩700,000")]
+    fed = signal_scoring.load_running_state().actions           # the list of the daily report, for a way back to it
+    assert [(a.action_date_iso, a.target_price_prior, a.target_price_new) for a in fed] == [
         ("2026-12-20", None, 1_000_000), ("2027-01-05", 1_000_000, 800_000), ("2027-01-07", 800_000, 700_000)]
     assert log.down == ["US analyst ratings (Finnhub)"]
 
@@ -361,9 +366,29 @@ def test_stocks_whose_targets_did_not_load_are_named(monkeypatch, no_older_targe
     monkeypatch.setattr(collect.naver_finance, "fetch_naver_with_retry", lambda: (payload, {"status": "ok"}))
     monkeypatch.setattr(collect.finnhub, "fetch_finnhub_with_retry", lambda: ({"tickers": {}}, {"status": "ok"}))
     log = Log()
-    collect.analyst_actions([], log)
+    collect.analyst_steps([], log)
     assert log.down == ["Korean analyst targets (Samsung, SK Square)"]
     assert (log.sources[0].health, log.sources[0].detail) == ("fail", "ReadTimeout; ReadTimeout")
+
+
+def test_averages_of_all_analysts(monkeypatch):
+    """The average profit estimate and the share of Buy ratings, each against three months ago."""
+    columns = ["period", "strongBuy", "buy", "hold", "sell", "strongSell"]
+
+    def yahoo(ticker):
+        if ticker == "MU":
+            raise ConnectionError("no answer")
+        now = {"000660.KS": 85.0, "005930.KS": float("nan")}[ticker]
+        trend = pd.DataFrame({"current": [1.0, now], "90daysAgo": [1.0, 100.0]}, index=["0y", "+1y"])
+        rows = [["0m", 10, 20, 8, 1, 1], ["-1m", 0, 0, 0, 0, 0], ["-3m", 12, 24, 4, 0, 0]]
+        return NS(eps_trend=trend, recommendations=pd.DataFrame(rows, columns=columns))
+    monkeypatch.setattr(collect.yfinance, "Ticker", yahoo)
+    log = Log()
+    found = collect.averages(log)
+    assert found == {("SK Hynix", "profit"): pytest.approx(-15), ("SK Hynix", "buys"): -15.0, ("Samsung", "buys"): -15.0}
+    assert (log.sources[0].health, log.sources[0].detail, log.down) == ("warn", "no answer for Micron", [])
+    monkeypatch.setattr(collect.yfinance, "Ticker", lambda ticker: yahoo("MU"))
+    assert collect.averages(log) == {} and log.down == ["averages of all analysts (Yahoo)"]
 
 
 def document(title, day, at, address=None, relevance=("t1_lead_times",), **more):

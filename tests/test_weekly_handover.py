@@ -3,6 +3,7 @@ import json
 from dataclasses import replace
 from datetime import timedelta
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pandas as pd
@@ -14,12 +15,13 @@ from src.analysis.phase_detector import evaluate_phase_for_run, result_to_state_
 from src.analysis.tape_circuit_breaker import run_tape_circuit_breaker
 from src.config import PHASE_5_DETECTION
 from src.data.prices import evaluate_relative_strength_signal
-from src.state import load_phase_state, save_phase_state
-from src.weekly import handover, replay, store
+from src.state import load_phase_state
+from src.weekly import cycle, handover, replay, store
 from src.weekly.before import CAPTIVE
+from src.weekly.catalog import TIER
 from src.weekly.model import FIRED, Carry
 from src.weekly.period import Period
-from test_weekly_replay import candles, falling, history, signals       # noqa: F401  made-up prices
+from test_weekly_replay import candles, history       # noqa: F401  made-up prices
 from weekly_world import D, NOW, WEEK
 
 END = D("2026-12-24")
@@ -89,24 +91,22 @@ def test_an_alarm_that_only_the_release_rule_holds_up_stays(folder, candles):
     assert saved["last_verdict"]["level"] == 3 and saved["last_verdict"]["last_date"] == END.isoformat()
 
 
-def test_a_phase_change_seen_once_before_the_switch_is_confirmed_after_it(folder):
-    closes, turned = falling(), []
-    everything, _ = replay.phase(closes, {"current_phase": 4, "through": "2026-11-30"}, END, lambda day: signals())
-    change = next(d["day"] for d in everything if d["changed"])
-    before_it = max(d["day"] for d in everything if d["day"] < change)
-    _, phase = replay.phase(closes, {"current_phase": 4, "through": "2026-11-30"}, before_it, lambda day: signals())
-    assert phase["anti_flicker_pending_condition"]
+def test_the_daily_report_takes_over_the_phase(folder, monkeypatch):
+    """Its rule for phases is another one. It carries on from the state of the weekly rule, in its own format."""
+    days = pd.bdate_range("2026-01-05", "2026-12-24")
+    closes = pd.Series(np.r_[np.linspace(100, 200, 120), np.linspace(198, 90, len(days) - 120)], index=days)
+    ripe = {i: FIRED for i, tier in TIER.items() if tier in (1, 2)}
+    _, phase = cycle.phase(closes, {"current_phase": 4, "through": "2026-06-05"}, END, lambda day: ripe, lambda day: 3)
+    assert phase["current_phase"] == 5 and phase["ripe_iso"]
     frame = pd.DataFrame({name: closes for name in ("SK Hynix", "Micron", "S&P 500")})
-    switch(before_it, frame, world.candles(closes), None, {"level": 3, "level_since": "2026-07-31",
-                                                          "through": before_it.isoformat()}, phase)
-    assert set(load_phase_state()) == set(result_to_state_dict(
-        evaluate_phase_for_run(signals(), closes, {}, PHASE_5_DETECTION, as_of=END), {}))       # the daily format
-    for day in sessions(closes, before_it):
-        result = evaluate_phase_for_run(signals(), closes.loc[:pd.Timestamp(day)], load_phase_state(),
-                                        PHASE_5_DETECTION, as_of=day)
-        save_phase_state(result_to_state_dict(result, load_phase_state()))
-        turned += [day] * result.flipped_this_run
-    assert turned == [change] and load_phase_state()["phase_5_detected_date_iso"] == change.isoformat()
+    switch(END, frame, world.candles(closes), None, {"level": 3, "level_since": "2026-07-02", "through": END.isoformat()}, phase)
+    calm = [SimpleNamespace(id="t3_relative_strength", tier=3, current_status="Not fired")]
+    judged = evaluate_phase_for_run(calm, closes, {}, PHASE_5_DETECTION, as_of=END)
+    saved = load_phase_state()
+    assert set(saved) == set(result_to_state_dict(judged, {}))          # nothing the daily report does not know
+    assert (saved["current_phase"], saved["phase_5_detected_date_iso"]) == (5, phase["phase_5_detected_date_iso"])
+    result = evaluate_phase_for_run(calm, closes, saved, PHASE_5_DETECTION, as_of=END)
+    assert result.current_phase == 5 and not result.flipped_this_run
 
 
 def test_statuses_are_those_of_the_weekly_report(tmp_path, monkeypatch):

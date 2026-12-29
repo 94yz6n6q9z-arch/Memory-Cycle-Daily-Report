@@ -17,29 +17,30 @@ from typing import Optional
 
 from src.analysis.tape_circuit_breaker import ACTION_LABELS
 from src.config import CYCLE_PHASE_DURATIONS_MONTHS
-from src.email_module.template import _CATEGORY_TINTS, TIER_COLORS, TIER_LABELS
+from src.email_module.template import _CATEGORY_TINTS, TIER_COLORS
 from src.weekly import look
 from src.weekly.catalog import (
-    BOOM, CAPTIVE, CATALOG, CUTS_EARLY, CUTS_ON, DEEP, DRAM, ESTIMATES, INSIDERS, LABEL, ONE_CUT, PLATEAU, RIVALS,
-    WATCH_ONLY,
+    BOOM, CAPTIVE, CATALOG, CUT, DEEP, DRAM, ESTIMATES, INSIDERS, LABEL, LEADERS, MANY, PLATEAU, RIVALS, TIERS, WATCH_ONLY,
 )
 from src.weekly.look import badge, banner, table, trigger
 from src.weekly.model import (
-    FIRED, NOT_FIRED, PARTIAL, Analyst, Captive, Event, Move, Price, Report, Research, Signal,
+    NOT_FIRED, Captive, Crowd, Event, Move, Price, Report, Research, Signal,
 )
 from src.weekly.words import Said, Words, apart, repeats
 
 PHASES = ("Trough", "Recovery", "Expansion", "Boom", "Decline")
 SPANS = (("1D", "session"), ("1W", "week"), ("1M", "month"), ("3M", "quarter"), ("6M", "half"), ("1Y", "year"))
 STOCKS = 11             # rows of the price table before the indices
-TARGETS = 3             # changed price targets with a line of their own, besides those in the table
+HOUSES = 6              # steps of analyst houses with a line of their own
 FAILED = 5              # sources that failed, by name
 LINKS = 3               # sources behind one sentence
 SILENT = timedelta(weeks=3)             # from the first to the fourth report in a row in which a source is empty
 LARGEST = 95_000        # bytes of the page; Gmail cuts off everything after 102 KB
-TINT = {FIRED: "#FCEBEB", PARTIAL: "#FAEEDA", NOT_FIRED: "#ffffff"}      # behind a status in table 5b
 HEALTH = ("ok", "warn", "fail", "quiet", "skipped")
 SALES = "share sales at Micron"         # as a source that could not be read
+AT_THE_PEAK = ("The tiers say how ripe the cycle is. On 22 Jun 2026, the day of SK Hynix's record, 4 of the 6 signals of Tier "
+               "1 and 5 of the 7 of Tier 2 were fired, and none of Tier 3 or 4. When to leave is said by the analyst "
+               "houses (5b) and the tape alarm.")
 # Score, colour, memory type, moat of SK Hynix. The zones of the daily spectrum.
 SPECTRUM = (
     (80, "#A6D89B", "HBM dominant", "(R4/C5, R5/C4-C5)", "Strongest moat",
@@ -210,10 +211,15 @@ class Page:
             out.append(banner(colors, f"{icon} TAPE CIRCUIT BREAKER — CLEARED",
                               f"Stepped down from {alarm_text(r.alarm_before)} on {day_text(r.alarm_since)}."))
         if r.phase != r.phase_before:
+            colors, call = (look.SELL, "🛑 GET OUT") if r.phase == 5 else (look.STAGE, "⏭ PHASE CHANGE")
             out.append(banner(
-                look.STAGE, f"⏭ PHASE CHANGE — PHASE {r.phase} ({PHASES[r.phase - 1].upper()}) BEGINS",
+                colors, f"{call} — PHASE {r.phase} ({PHASES[r.phase - 1].upper()}) BEGINS",
                 f"Phase {r.phase_before} ({PHASES[r.phase_before - 1]}) → Phase {r.phase} "
                 f"({PHASES[r.phase - 1]}) on {day_text(r.phase_since)}. {escape(r.phase_reason)}"))
+        elif r.warned and r.phase != 5:
+            out.append(banner(
+                look.ALERT, "⚠️ PEAK WARNING", f"The cycle is ripe, and since {day_text(r.warned, weekday=False)} analyst "
+                f"houses have begun to turn. {escape(r.signal(ESTIMATES).reading)}."))
         return "".join(out)
 
     # -- executive summary ---------------------------------------------------
@@ -227,7 +233,7 @@ class Page:
             points += f"<li><strong>Next:</strong> {self.said(self.w.next)}</li>"
         return ("<div class='exec-summary'><h2>Executive summary</h2><div class='exec-line'><strong>We are currently in "
                 f"Phase <span class='phase-tag'>{r.phase}</span> ({PHASES[r.phase - 1]}{since}).</strong> "
-                f"{' | '.join(self._tier(t) for t in TIER_LABELS)}</div>{self._triggers()}"
+                f"{' | '.join(map(self._tier, TIERS))}</div>{self._triggers()}"
                 f"<div class='exec-brief'><strong>{escape(self.w.headline)}</strong><ul class='li'>{points}</ul></div></div>")
 
     def _tier(self, tier: int) -> str:
@@ -309,19 +315,19 @@ class Page:
         gone = round((r.period.end - r.high_day).days / 30.44)
         begun = (f"Phase 5 began at the highest close, {money(r.high)} on {day_text(r.high_day, weekday=False, year=True)} "
                  f"(adjusted for dividends). It is {gone} month{'' if gone == 1 else 's'} old and typically lasts about "
-                 f"{typical}. " if r.phase == 5 else "")
+                 f"{typical}. {r.phase_called} " if r.phase == 5 else "")
         return ("<h2>2. Where we stand in the cycle</h2>"
                 + self._image("cycle", "SK Hynix price in the five phases of the cycle, with the peak at the end of phase 4")
-                + f"<p class='nt'>{begun}{escape(r.phase_next)}</p>")
+                + f"<p class='nt'>{escape(begun + r.phase_next)}</p>")
 
     # -- 3 tiers -------------------------------------------------------------
 
     def tiers(self) -> str:
-        out = ["<h2>3. Tier indicators — weekly status</h2>"]
-        for tier, name in TIER_LABELS.items():
+        out = ["<h2>3. Tier indicators — weekly status</h2>", f"<p class='nt'>{AT_THE_PEAK}</p>"]
+        for tier, name in TIERS.items():
             rows = [self._row(s) for s in self.r.signals if s.tier == tier and s.counted]
             out.append(f"<h3 style='background:{TIER_COLORS[tier]};padding:6px 10px;border-radius:3px'>"
-                       f"{escape(name.partition(' (')[0])}</h3>"
+                       f"{escape(name)}</h3>"
                        + table([("Indicator", 18), ("What we look for", 25), ("Where we stand", 29), ("New this week", 28)],
                                rows))
         return "".join(out)
@@ -342,8 +348,8 @@ class Page:
     def _new(self, s: Signal, card: bool = False) -> str:
         """What the week brought: the change of the figure, then the writer's line. `card`: for section 4."""
         r, code = self.r, s.fresh
-        if s.id == ESTIMATES and r.target_changes:
-            code = f"Price targets: {r.target_changes}"
+        if s.id == ESTIMATES and r.steps_count:
+            code = r.steps_count
         if s.id == CAPTIVE and r.captive and r.captive.research and r.captive.research.day > r.period.after:
             code = f"{_sentence(code)} The half-yearly research is new".strip()
         said, stand = self.w.lines.get(s.id) or Said(""), (self.w.stands.get(s.id) or Said("")).text
@@ -421,32 +427,32 @@ class Page:
     # -- 5b analysts ---------------------------------------------------------
 
     def revisions(self) -> str:
-        r = self.r
-        out = ["<h2>5b. EPS Revisions Watch</h2>"]
-        rows = [self._score(stock, cuts) for stock, (cuts, _) in r.scores.items()]
-        if rows:
-            out.append(table([("Ticker", 17), ("Status", 18), ("Cuts, 30d", 15), ("Weightiest action", 50)], rows, "tg"))
-        changed = sorted((a for a in r.analysts if a.before and a.after and a.before != a.after), key=lambda a: -abs(a.points))
-        others = [a for a in changed if not (a.stock in r.scores and a == self._weightiest(a.stock))]
-        out += [f"<p class='p'><strong>{escape(a.broker)}</strong>, {day_text(a.day)}: {escape(a.stock)} {_target(a)}</p>"
-                for a in others[:TARGETS]]
-        if len(others) > TARGETS:
-            out.append(f"<p class='p'>All targets changed this week: {escape(r.target_changes)}.</p>")
-        if not changed:
-            out.append("<p class='p'>The broker data show no changed price target this week.</p>")
+        """How many houses have turned, in a year's picture and per stock, and the steps of the week."""
+        r, signal = self.r, self.r.signal(ESTIMATES)
+        out = ["<h2>5b. Analyst sentiment</h2>",
+               f"<p class='p'>{self._status(signal)} {_sentence(signal.reading)}</p>",
+               self._image("analysts", "Share of the analyst houses that have turned on memory, over one year")]
+        if r.crowds[1:]:
+            out.append(table([("Stock", 28), ("Houses turned", 16), *((house, 28) for house in LEADERS)],
+                             list(map(self._crowd, r.crowds[1:])), "tg"))
+        out += [f"<p class='p'><strong>{escape(house)}</strong> {escape(did)}, {day_text(day)}.</p>"
+                for house, day, did in r.steps[:HOUSES]]
+        if len(r.steps) > HOUSES:
+            out.append(f"<p class='p'>All steps of the week: {_sentence(r.steps_count)}</p>")
+        if not r.steps:
+            out.append("<p class='p'>No house changed its view this week, as far as our sources show.</p>")
         return "".join(out) + (
-            f"<p class='nt'>Points: the size of a cut times the weight of the broker. A stock fires above {CUTS_ON:.0f} in "
-            f"30 days. {CUTS_EARLY:.0f} in 7 days, or one target cut by more than {ONE_CUT:.0f}%, is half way.</p>")
+            f"<p class='nt'>A house has turned if within a year its rating fell below its best, its price target or profit "
+            f"estimate fell {CUT}% or more, or it warned investors to sell or that the peak is near. Only a better rating or "
+            f"a higher target takes that back. Partially fired: {' or '.join(LEADERS)}, or {MANY:.0%} of all houses. Fired: "
+            f"both of them, one of them and {MANY:.0%} of the others, or a third of all. If within three months the average "
+            f"profit estimate falls {CUT}% or the share of Buy ratings {CUT} points, that counts like {MANY:.0%} of the "
+            f"houses.</p>")
 
-    def _weightiest(self, stock: str) -> Optional[Analyst]:
-        return next((a for a in self.r.largest if a.stock == stock), None)
-
-    def _score(self, stock: str, cuts: float) -> str:
-        status, top = self.r.cut_status.get(stock, NOT_FIRED), self._weightiest(stock)
-        action = (f"{escape(top.broker)}, {day_text(top.day, weekday=False)}: {_target(top) or escape(top.label)}"
-                  if top else "No move in 30 days")
-        return (f"<tr><td><strong>{escape(stock)}</strong></td><td style='background:{TINT[status]}'>{status}</td>"
-                f"<td class='n'>{number(abs(cuts), 1)}</td><td class='tx'>{action}</td></tr>")
+    def _crowd(self, c: Crowd) -> str:
+        leaders = "".join(f"<td class='tx'>{escape(c.leaders.get(house, '')) or _grey('not turned')}</td>" for house in LEADERS)
+        return (f"<tr><td><strong>{escape(c.stock)}</strong><br/>{badge(c.status)}</td>"
+                f"<td class='n'>{len(c.turned)} of {c.known}</td>{leaders}</tr>")
 
     # -- 6 calendar ----------------------------------------------------------
 
@@ -557,14 +563,6 @@ def _change(value: Optional[float], digits: int) -> str:
 
 def _last(p: Price) -> str:
     return number(p.close, 0 if p.currency == "₩" else 2) + {"₩": " KRW", "$": " USD"}.get(p.currency, "")
-
-
-def _target(a: Analyst) -> str:
-    """The price target before and after, if the broker changed it."""
-    if not (a.before and a.after and a.before != a.after):
-        return ""
-    return (f"{short_money(a.before, a.currency)} → {short_money(a.after, a.currency)} "
-            f"({signed((a.after / a.before - 1) * 100, 0)})")
 
 
 def page(report: Report, words: Words, images: dict[str, str]) -> str:

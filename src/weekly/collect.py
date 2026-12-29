@@ -17,6 +17,7 @@ from types import SimpleNamespace
 from typing import Any, Callable, Iterable, Optional
 
 import pandas as pd
+import yfinance
 
 from src.analysis import digester, signal_scoring, tape_circuit_breaker
 from src.config import (
@@ -29,6 +30,7 @@ from src.data import (
 from src.data.news import NewsItem
 from src.diagnostics import DiagnosticsCollector, status_from_retry_meta
 from src.state import DIGESTS_DIR, Criticality, fetch_with_retry, write_digest
+from src.weekly import analysts
 from src.weekly.calendar import AHEAD, COMPANIES
 from src.weekly.catalog import INSIDERS
 from src.weekly.layout import SALES, day_text
@@ -154,7 +156,7 @@ class Harvest:
     sales: list[Sale] = field(default_factory=list)             # large ones at Micron, the newest first
     disclosures: dict = field(default_factory=dict)             # Korean filings
     documents: list[dict] = field(default_factory=list)
-    actions: list[signal_scoring.BrokerAction] = field(default_factory=list)
+    acts: list[analysts.Act] = field(default_factory=list)      # steps of analyst houses, from tables and notes
     pe: dict[str, float] = field(default_factory=dict)
     cash: dict[str, float] = field(default_factory=dict)        # percent of cash flow
     results: dict[str, list[date]] = field(default_factory=dict)    # ticker → past and coming
@@ -430,11 +432,11 @@ def _person(name: str) -> str:
 
 # ----------------------------------------------------------------- analysts
 
-def analyst_actions(documents: list[dict], log: Log) -> list[signal_scoring.BrokerAction]:
-    """Adds the new analyst moves to the saved list, oldest first, and returns the list.
+def analyst_steps(documents: list[dict], log: Log) -> list[analysts.Act]:
+    """The table of the Korean brokers and the broker notes, as steps for the memory (analysts.py).
 
-    A change of a price target is measured against the target before it. So two
-    cuts by one broker in a week must go in one after the other.
+    The list of the daily report is fed as well, for a way back to it. It measures a new target against the one before,
+    so two cuts by one broker in a week must go in one after the other.
     """
     naver, meta = naver_finance.fetch_naver_with_retry()
     stocks = (naver or {}).get("tickers") or {}
@@ -450,16 +452,41 @@ def analyst_actions(documents: list[dict], log: Log) -> list[signal_scoring.Brok
     if meta.get("status") != "ok":
         log.missing("US analyst ratings (Finnhub)")
 
-    single = [(row.get("published_date_iso", ""), name, {**company, "actions": [row]})
-              for name, company in stocks.items()
-              for row in company.get("actions", [])]
-    for _, name, company in sorted(single, key=lambda x: x[0]):
-        found = signal_scoring.actions_from_naver({"tickers": {name: company}},
-                                                  signal_scoring.load_running_state())
-        signal_scoring.append_new_actions(found)
     notes = [d for d in documents if d.get("source_type") == "korean_broker_pdf"]
+    single = [(row.get("published_date_iso", ""), name, {**company, "actions": [row]})
+              for name, company in stocks.items() for row in company.get("actions", [])]
+    for _, name, company in sorted(single, key=lambda x: x[0]):
+        signal_scoring.append_new_actions(signal_scoring.actions_from_naver(
+            {"tickers": {name: company}}, signal_scoring.load_running_state()))
     signal_scoring.ingest_and_evaluate(None, ratings, notes)
-    return signal_scoring.load_running_state().actions
+    return [*analysts.from_table(stocks), *(act for note in notes for act in analysts.from_note(note))]
+
+
+def averages(log: Log) -> dict[tuple[str, str], float]:
+    """What moved within three months, by stock: the average estimate of next year's profit in percent, and the share of
+    Buy ratings in points."""
+    out, failed = {}, []
+    for ticker, stock in analysts.STOCKS.items():
+        try:
+            yahoo = yfinance.Ticker(ticker)
+            row = yahoo.eps_trend.loc["+1y"]
+            now, then = float(row["current"]), float(row["90daysAgo"])
+            if now == now and then > 0:         # not a number is not equal to itself
+                out[stock, analysts.PROFIT] = (now / then - 1) * 100
+            counts = yahoo.recommendations.set_index("period")
+            share = 100 * (counts["strongBuy"] + counts["buy"]) / counts[
+                ["strongBuy", "buy", "hold", "sell", "strongSell"]].sum(axis=1)
+            if share["0m"] == share["0m"] and share["-3m"] == share["-3m"]:
+                out[stock, analysts.BUYS] = float(share["0m"] - share["-3m"])
+        except Exception as error:              # an average nobody can read changes nothing
+            logger.warning(f"averages of {stock}: {error!r}")
+            failed.append(stock)
+    logger.info("averages against three months ago: " + ", ".join(f"{s} {what} {x:+.1f}" for (s, what), x in out.items()))
+    log.sources.append(Source("Yahoo Finance, averages of all analysts", "yfinance", "warn" if failed else "ok", len(out), 0,
+                              f"no answer for {', '.join(failed)}" if failed else ""))
+    if not out:
+        log.missing("averages of all analysts (Yahoo)")
+    return out
 
 
 # ---------------------------------------------------------------- documents
@@ -633,7 +660,8 @@ def collect(period: Period, since: datetime, now: datetime, log: Log,
         news=kept, searches=(answered, len(SEARCHES)),
         sales=log.attempt(SALES, lambda: share_sales(now, log), []),
         disclosures=korean or {}, documents=documents,
-        actions=log.attempt("analyst moves", lambda: analyst_actions(documents, log), []),
+        acts=[*log.attempt("price targets of the Korean brokers", lambda: analyst_steps(documents, log), []),
+              *analysts.from_averages(averages(log), period.end)],
         pe=log.attempt("P/E values", lambda: price_earnings(log), {}),
         cash=log.attempt("cash flow of the cloud companies", lambda: cash_flow(log), {}),
         results=results, beats=beats(period.end, log))

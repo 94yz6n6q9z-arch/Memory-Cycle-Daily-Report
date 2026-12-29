@@ -13,9 +13,9 @@ from matplotlib.text import Text
 
 import weekly_world as world
 from src.weekly import charts, layout, store
-from src.weekly.catalog import BOOM, CAPTIVE, CATALOG, DEEP, DRAM, INSIDERS, LABEL, PLATEAU, RIVALS
+from src.weekly.catalog import BOOM, CAPTIVE, CATALOG, DEEP, DRAM, ESTIMATES, INSIDERS, LABEL, PLATEAU, RIVALS
 from src.weekly.charts import (
-    captive_chart, cycle_chart, drawn, matrix_chart, phase_dates, spectrum_chart, spot_chart,
+    captive_chart, cycle_chart, drawn, houses_chart, matrix_chart, phase_dates, spectrum_chart, spot_chart,
 )
 from src.weekly.model import FIRED, NOT_FIRED, PARTIAL, Move, Source
 from src.weekly.words import Said
@@ -23,7 +23,7 @@ from weekly_world import D
 
 SAMPLES = Path(__file__).parent / "weekly_samples"
 CHARTS = {"cycle": cycle_chart, "matrix": matrix_chart, "spot": spot_chart, "captive": captive_chart,
-          "spectrum": spectrum_chart}
+          "spectrum": spectrum_chart, "analysts": houses_chart}
 IMAGES = {name: f"cid:{name}" for name in CHARTS}
 
 
@@ -152,7 +152,7 @@ def test_a_watched_indicator_is_no_signal():
 def test_the_tiers_are_counted_as_in_the_daily_email():
     """Fired and partially fired count, and Tier 3 has six signals."""
     summary = text(section(layout.page(*load("2026-07-31"), IMAGES), "0"))
-    assert "T1: 4/6 fired | T2: 6/7 fired, was 5/7 | T3: 2/6 fired, was 1/6 (1 partial) | T4: 0/4 fired" in summary
+    assert "T1: 4/6 fired | T2: 6/7 fired, was 6/7 (1 partial) | T3: 2/6 fired, was 1/6 (1 partial) | T4: 0/4 fired" in summary
 
 
 def entry(report, words, move):
@@ -200,12 +200,14 @@ def test_the_alarm_has_a_box_as_long_as_it_is_on():
     top = lambda **new: section(layout.page(replace(report, **new), words, IMAGES), "0")
     calm = top()
     assert calm.count("urgent-banner'") == 1 and "LEVEL 3: SELL" in calm
-    assert "SK Hynix is 58.9% below its peak of 22 Jun. Level held since 31 Jul. Steps down after" in text(calm)
+    assert "SK Hynix is 58.9% below its peak of 22 Jun. Level held since 2 Jul. Steps down after" in text(calm)
     assert "urgent-banner'" not in top(alarm_level=0, alarm_before=0)
     cleared = top(alarm_level=0, alarm_before=3)
     assert "TAPE CIRCUIT BREAKER — CLEARED" in cleared and "Stepped down from 3 · SELL" in cleared
-    begins = top(phase_before=4, phase_reason="Two signals held.")
-    assert "PHASE CHANGE — PHASE 5 (DECLINE) BEGINS" in begins and "Two signals held." in begins
+    begins = top(phase_before=4, phase_reason="The analysts have turned.")
+    assert "🛑 GET OUT — PHASE 5 (DECLINE) BEGINS" in begins and "The analysts have turned." in begins
+    ends = top(phase=4, phase_before=5, phase_reason="Back at its record.")
+    assert "PHASE CHANGE — PHASE 4 (BOOM) BEGINS" in ends and "GET OUT" not in ends and "PEAK WARNING" not in ends
     report, words = load("2026-07-31")
     assert "Moved from 0 · Clear on Fri 31 Jul. SK Hynix is 41.1% below its high" in text(layout.page(report, words, IMAGES))
 
@@ -266,9 +268,9 @@ def test_large_changes_have_fewer_digits(value, digits, shown):
 def test_the_decline_begins_at_the_high():
     page = text(section(layout.page(*load("2026-12-25"), IMAGES), "2"))
     assert "Phase 5 began at the highest close, ₩2,862,938 on 22 Jun 2026 (adjusted for dividends). It is 6 months old" in page
-    assert "Phase 5 ends when SK Hynix closes at a new 90-day high" in page
+    assert "Phase 5 ends when SK Hynix closes above ₩2,577,000 on two days, which is 10% below its record" in page
     before = text(section(layout.page(*load("2026-07-31"), IMAGES), "2"))
-    assert "Phase 5 begins when 2 Tier 3 signals are fully fired (now 2)" in before and "began" not in before
+    assert "The cycle is ripe. Phase 5 begins when one of these holds" in before and "began" not in before
 
 
 def signals(page):
@@ -291,7 +293,8 @@ def test_every_signal_says_what_we_look_for_where_we_stand_and_what_is_new(finis
         assert look_for == f"{CATALOG[s.id].fires}." and stand and new, s.id
         assert stand.startswith(s.reading or words.stands[s.id].text or s.stand), s.id
         assert (new == "No news that matters.") == bool(
-            report.news_on(s) and not (s.moved or s.fresh or s.id in DEEP or words.lines[s.id].text)), s.id
+            report.news_on(s) and not (s.moved or s.fresh or s.id in DEEP or words.lines[s.id].text
+                                       or s.id == ESTIMATES and report.steps_count)), s.id
         if s.moved or s.fresh:
             assert new != "Nothing new.", s.id
 
@@ -304,7 +307,7 @@ def test_the_change_of_a_figure_stands_before_the_story_of_the_week():
     assert shown["DRAM Price Evolution"][2] == "Spot −4.2% to $49.17. Last report: −13.3% from the high. More in section 4."
     assert shown["Insider sales"][1:] == ["Last sale above $1M at Micron: Scott DeBoer, $25.7M on 16 Oct.", "Nothing new."]
     july = signals(layout.page(*load("2026-07-31"), IMAGES))
-    assert july["EPS revision flip"][2].startswith("Price targets: SK Hynix 8 cut, 2 raised; Samsung 2 cut.")
+    assert july["Analyst sentiment"][2].startswith("SK Hynix: 9 targets cut, 4 raised; Samsung: 4 targets cut, 1 raised.")
 
 
 def test_an_older_sentence_stands_in_until_there_is_a_new_one():
@@ -416,28 +419,48 @@ def test_the_research_behind_the_captive_ratio_is_shown_every_week():
     assert "New this week: The half-yearly research is new. Half-yearly research of 22 Dec 2026" in new
 
 
-def test_the_estimates_table_follows_the_rule_of_its_signal(finished):
-    """One rule for both: the signal has the highest status of the three stocks."""
+def test_the_analyst_section_says_who_has_turned_on_what(finished):
+    """The status of the section is that of the signal, and each stock has its own by the same rule."""
     report, words = finished
-    table = section(layout.page(report, words, IMAGES), "5b")
-    shown = dict(re.findall(r"<tr><td><strong>([^<]+)</strong></td><td style='background:#\w+'>([^<]+)</td>", table))
-    assert shown == report.cut_status and list(shown) == ["SK Hynix", "Micron", "Samsung"]
+    part = section(layout.page(report, words, IMAGES), "5b")
+    signal = report.signal(ESTIMATES)
+    assert report.crowds[0].status == signal.status and text(part).startswith(f"5b. Analyst sentiment {signal.status} since ")
+    rows = re.findall(r"<tr><td><strong>([^<]+)</strong><br/><span class='status-badge \w+'>([^<]+)</span></td>"
+                      r"<td class='n'>([^<]+)</td><td class='tx'>(.*?)</td><td class='tx'>(.*?)</td></tr>", part)
+    assert [(stock, status, count) for stock, status, count, *_ in rows] == [
+        (c.stock, c.status, f"{len(c.turned)} of {c.known}") for c in report.crowds[1:]]
+    assert [stock for stock, *_ in rows] == ["SK Hynix", "Micron", "Samsung"]
+    for (*_, morgan, goldman), crowd in zip(rows, report.crowds[1:]):
+        assert [text(morgan).strip(), text(goldman).strip()] == [why or "not turned" for why in crowd.leaders.values()]
 
 
-def test_target_changes_stand_once_and_the_smaller_ones_are_only_counted():
-    whole = text(section(layout.page(*load("2026-07-31"), IMAGES), "5b"))
-    table, below = whole.split("Korea Investment , Thu 30 Jul: SK Hynix ₩3.8M → ₩4.7M (+24%)")
-    assert "Mirae Asset, 29 Jul: ₩4.2M → ₩2.8M (−33%)" in table and "Mirae Asset, 29 Jul: ₩550K → ₩370K (−33%)" in table
-    assert "Mirae" not in below and len(re.findall(r"\((?:−|\+)\d+%\)", below)) == layout.TARGETS - 1
-    assert "All targets changed this week: SK Hynix 8 cut, 2 raised; Samsung 2 cut." in below
-    assert "The broker data show no changed price target this week." in text(layout.page(*load("2026-12-25"), IMAGES))
-
-
-def test_a_week_with_one_target_change_shows_it_in_the_table_only():
+def test_the_steps_of_the_week_stand_there_with_the_day_and_the_rest_as_a_count():
     report, words = load("2026-07-31")
-    only = [a for a in report.analysts if a.broker == "Mirae Asset" and a.stock == "SK Hynix"]
-    whole = text(section(layout.page(replace(report, analysts=only), words, IMAGES), "5b"))
-    assert whole.count("₩4.2M → ₩2.8M") == 1 and "All targets" not in whole and "No broker" not in whole
+    whole = text(section(layout.page(report, words, IMAGES), "5b"))
+    assert "Mirae Asset cut its SK Hynix target from ₩4.2M to ₩2.8M (−33%), Wed 29 Jul." in whole
+    assert len(re.findall(r"\((?:−|\+)\d+%\), \w+ \d+ \w+\.", whole)) == layout.HOUSES < len(report.steps)
+    assert f"All steps of the week: {report.steps_count}." in whole
+    calm = text(section(layout.page(replace(report, steps=[], steps_count=""), words, IMAGES), "5b"))
+    assert "No house changed its view this week, as far as our sources show." in calm and "All steps" not in calm
+    one = text(section(layout.page(*load("2026-12-25"), IMAGES), "5b"))
+    assert "Argus cut its Micron target from $1,500 to $1,200 (−20%), Mon 21 Dec." in one and "All steps" not in one
+
+
+def test_the_warning_has_a_box_until_the_boom_ends():
+    report, words = load("2026-07-31")
+    top = lambda **new: text(section(layout.page(replace(report, **new), words, IMAGES), "0"))
+    assert "⚠️ PEAK WARNING The cycle is ripe, and since 29 Jun analyst houses have begun to turn. 10 of 59 analyst" in top()
+    assert "PEAK WARNING" not in top(warned=None) and "PEAK WARNING" not in top(phase=5, phase_before=5)
+    begins = top(phase=5, phase_since=D("2026-07-31"))
+    assert "GET OUT" in begins and "PEAK WARNING" not in begins
+
+
+def test_the_page_tells_when_the_rules_called_the_end_of_the_boom():
+    cycle = text(section(layout.page(*load("2026-12-25"), IMAGES), "2"))
+    assert "The warning came on 29 Jun (10% below it), the call to get out on 3 Jul (17% below it). Phase 5 ends when" in cycle
+    tiers = text(section(layout.page(*load("2026-12-25"), IMAGES), "3"))
+    assert "4 of the 6 signals of Tier 1 and 5 of the 7 of Tier 2 were fired, and none of Tier 3 or 4" in tiers
+    assert "Tier 3 — Confirms the decline" in tiers and "Concurrent" not in tiers
 
 
 def test_sources_are_counted_and_only_failures_named():
@@ -482,9 +505,10 @@ def test_all_graphs_come_every_week(finished):
     shown = lambda part: re.findall(r"<img src='cid:(\w+)'", part)
     fourth = section(page, "4")
     assert shown(section(page, "2")) == ["cycle"] and shown(fourth) == ["matrix", "spot", "captive", "spectrum"]
+    assert shown(section(page, "5b")) == ["analysts"]
     assert shown(fourth.split(f"<h3>{LABEL[CAPTIVE]}")[0]) == ["matrix", "spot"]
-    assert list(drawn(replace(report, captive=None))) == ["cycle", "matrix", "spot"]
-    assert list(drawn(replace(report, dram_days=[]))) == ["cycle", "matrix", "captive", "spectrum"]
+    assert list(drawn(replace(report, captive=None))) == ["cycle", "matrix", "spot", "analysts"]
+    assert list(drawn(replace(report, dram_days=[], crowd_days=[]))) == ["cycle", "matrix", "captive", "spectrum"]
 
 
 @pytest.fixture
@@ -538,7 +562,7 @@ def test_the_peak_stands_exactly_where_phase_four_ends(places):
     assert (to_number(report.high_day), report.high) in marks
     assert max(value for _, value in report.main_closes) == report.high         # no point of the line is higher
     words = [t.get_text() for t in found]
-    assert "Peak 22 Jun 2026\n₩2,862,938" in words and "31 Jul: SELL alarm" in words and "₩1,178,000\nnow, 24 Dec" in words
+    assert "Peak 22 Jun 2026\n₩2,862,938" in words and "2 Jul: SELL alarm" in words and "₩1,178,000\nnow, 24 Dec" in words
 
 
 def test_contract_growth_has_a_point_for_every_month(places):

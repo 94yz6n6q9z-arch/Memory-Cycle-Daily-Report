@@ -43,7 +43,7 @@ Take every text apart into its claims: who, what, how much, when, why. For each 
 What proves a claim
 - The news items the text names. They are listed below it.
 - What the program has printed: PERIOD, SIGNALS THAT CHANGED, the figures "printed beside it", PRICES, DRAM, LAST RESULTS, \
-ANALYST MOVES and COMING EVENTS.
+ANALYST HOUSES and COMING EVENTS.
 - An assessment and a note "on file before" prove nothing about this week. Only a text under "stands" may rest on them.
 - If another news item of the material says it, the claim stays and that item is named as well or instead.
 - The proof says the same as the claim. "Falls 4% despite the new product" is no proof for "fell 4% on the news".

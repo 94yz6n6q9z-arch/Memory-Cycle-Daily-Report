@@ -20,10 +20,9 @@ import numpy as np
 import pandas as pd
 
 from src.analysis import competitor_aggregator
-from src.analysis.signal_scoring import BrokerAction
 from src.config import HAIKU_MODEL
 from src.data.news import NewsItem
-from src.weekly import captive, contracts, dram, editor, report, signals, stories, writer
+from src.weekly import analysts, captive, contracts, dram, editor, houses, report, signals, stories, writer
 from src.weekly.before import Before
 from src.weekly.catalog import CAPTIVE, CATALOG, TIER
 from src.weekly.collect import PRICES, Harvest, Log
@@ -79,13 +78,16 @@ NEWS = [
 ]
 
 
-def action(day, change, score, ticker="000660.KS", broker="Mirae Asset", source="Naver Finance", new=2_000_000,
-           tier="A", estimate=None):
-    prior = None if change is None else round(new / (1 + change / 100))
-    return BrokerAction(ticker=ticker, broker_canonical=broker, broker_raw_name=broker, action_date_iso=day,
-                        source=source, target_price_new=new, target_price_prior=prior,
-                        target_price_pct_change=change, rating_change="none", rating_change_label="Buy", score=score,
-                        tier=tier, fy27_eps_pct_change=estimate, score_breakdown={})
+def act(day, house, after, before="", stock="SK Hynix", what="target", said="", source="Naver Finance"):
+    """One step of an analyst house."""
+    return analysts.Act(D(day), house, stock, what, before, after, said, source)
+
+
+# What the memory holds before the week: Morgan Stanley has warned, eleven houses have not moved.
+OTHERS = ("Goldman Sachs", "Citi", "Daol", "Hana", "JPMorgan", "KB Securities", "Kiwoom", "Meritz", "Nomura", "Shinhan",
+          "UBS")
+MEMORY = [act("2026-06-29", "Morgan Stanley", "sell", stock="Memory", what="advice", said="Time to sell chips"),
+          *(act("2026-09-01", house, "₩2,000,000") for house in OTHERS)]
 
 
 def harvest(**changes):
@@ -93,7 +95,7 @@ def harvest(**changes):
     until = prices.loc[:pd.Timestamp(WEEK.end)]
     return Harvest(**{**dict(
         now=NOW, since=SINCE, closes=until, tape=candles(until["SK Hynix"]), benchmark=until["S&P 500"],
-        news=list(NEWS), searches=(50, 50), actions=[action("2026-12-20", -12.0, -6.0)],
+        news=list(NEWS), searches=(50, 50), acts=[act("2027-01-05", "Daol", "₩1,900,000")],
         pe={"SK Hynix": 2.3, "Micron": 3.8, "Samsung": 2.4},
         cash={"Microsoft": 66.0, "Alphabet": 118.0, "Meta": 99.0, "Amazon": 176.0},
         results={"MSFT": [D("2027-01-28")]}), **changes})
@@ -113,10 +115,11 @@ def before(**changes):
     through = WEEK.after.isoformat()
     return Before(**{**dict(
         end=WEEK.after, statuses=statuses, since={i: D("2026-10-01") for i in CATALOG},
-        phase=5, phase_since=D("2026-08-08"), alarm=3, alarm_since=D("2026-07-31"),
+        phase=5, phase_since=D("2026-08-08"), alarm=3, alarm_since=D("2026-07-31"), turned={"Morgan Stanley"},
+        rules=signals.RULES,
         carry=Carry(SINCE, {"level": 3, "level_since": "2026-07-31", "through": through},
                     {"current_phase": 5, "phase_5_detected_date_iso": "2026-08-08", "through": through},
-                    notes={"t1_lead_times": "Lead times stay long."}, captive=52)), **changes})
+                    notes={"t1_lead_times": "Lead times stay long."}, captive=52, analysts=len(MEMORY))), **changes})
 
 
 LISTING = "t1_us_adr_event"          # a signal of the daily report that the weekly one no longer has
@@ -188,6 +191,7 @@ def enter(folder, monkeypatch):
     monkeypatch.chdir(folder)
     spot([(d, 60.0 if d < "2026-12-05" else 50.0) for d in workdays("2026-10-05", "2027-01-08")])
     contract_prices(PRICES_BY_MONTH)
+    analysts.add(MEMORY, Log())
     monkeypatch.setattr(captive.dhcr, "compute_dhcr_snapshot", lambda **_: make_dataclass("Ratio", list(RATIO))(**RATIO))
     for path, content in ((captive.LENGTHS, LENGTHS), (captive.MODELS, MODELS)):
         path.write_text(json.dumps(content), encoding="utf-8")
@@ -239,13 +243,14 @@ class AI:
     price     the answer to the question about a missing contract price; else none was found
     fails     words of a question that gets no answer
     second    the answer of the second reader, or a function of its question; else every text is right
+    houses    the steps of analyst houses in the headlines, as the answer has them; else none
     """
     MEMORY = re.compile(r"hynix|micron|samsung|dram|hbm|nand|memory|chip", re.I)
 
     def __init__(self, opinions=None, topics=None, events=None, scores=None, report=None, price=None, fails=(),
-                 checks=None, second=None):
+                 checks=None, second=None, houses=()):
         self.opinions, self.topics, self.checks = opinions or {}, topics or {}, checks or {}
-        self.second = second or {"texts": []}
+        self.second, self.houses = second or {"texts": []}, list(houses)
         self.events, self.scores, self.report = events or {}, scores or {}, report
         self.price = price or {"prices": {}, "source": ""}
         self.fails, self.asked, self.batches, self.read = fails, [], {}, {}
@@ -280,6 +285,8 @@ class AI:
             return "report", self.report(text) if callable(self.report) else self.report or written(text)
         if system == editor.RULES:
             return "second", self.second(text) if callable(self.second) else self.second
+        if system == houses.RULES:
+            return "houses", {"steps": self.houses}
         if text.startswith("SIGNAL:"):
             return "signal", self._opinion(text)
         if text.startswith("Document to digest:"):
@@ -339,6 +346,7 @@ def finished(folder, monkeypatch, ai=None, last=None, **collected):
     meter, log, last = Meter(ai, sleep=lambda s: None), Log(), last or before()
     got = harvest(**collected)
     found = stories.read_news(got, meter)
+    analysts.add([*got.acts, *houses.read(got.news, meter)], log)
     outcome = signals.judge(WEEK, last, got, found, "flat", meter, log)
     page = report.build(WEEK, last, got, outcome, found, log)
     words = report.write(page, outcome, last.brief, meter, log)
@@ -350,7 +358,7 @@ def written(material):
     """A plain report without any figure, which passes every check."""
     changed, signals = material.split("SIGNALS THAT CHANGED")[1].split("\nPRICES (")[0].split("ALL SIGNALS")
     parts = re.findall(r"(?m)^- (t\d_\w+) \|.*\| (.+)$", signals)
-    news = [int(n) for n in re.findall(r"(?m)^(\d+) \| ", material.split("\nNEWS (")[1].split("ANALYST MOVES")[0])]
+    news = [int(n) for n in re.findall(r"(?m)^(\d+) \| ", material.split("\nNEWS (")[1].split("ANALYST HOUSES")[0])]
     line = lambda text, *numbers: {"text": text, "news": list(numbers)}
     each = lambda ids, text, *numbers: [{"signal": i, **line(text, *numbers)} for i in ids]
     return {

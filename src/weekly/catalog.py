@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from typing import NamedTuple
 
-from src.config import EPS_SCORING_THRESHOLDS, INDICATORS, SECTION_4_ONLY_INDICATORS
+from src.config import INDICATORS, SECTION_4_ONLY_INDICATORS
 
 
 class Entry(NamedTuple):
@@ -28,11 +28,10 @@ BOOM, PLATEAU = "t2_capex_parabolic", "t3_capex_plateau"        # the spending o
 BEATS = "t3_eps_miss_guidance"
 # The status of these follows from figures. About the others the week's evidence is read (ask.py).
 BY_CODE = (DRAM, SPREAD, ESTIMATES, EARNINGS, "t2_hyperscaler_capex_revenue", "t3_relative_strength", CAPTIVE, RIVALS)
-# Limits of “EPS revision flip”: points of analyst cuts in 30 and in 7 days, percent of a single target cut.
-CUTS_ON = -EPS_SCORING_THRESHOLDS["rolling_30d_fire_threshold"]
-CUTS_EARLY = -EPS_SCORING_THRESHOLDS["rolling_7d_early_warning"]
-ONE_CUT = -next(i for i in INDICATORS if i.id == ESTIMATES).trigger_numeric[
-    "single_broker_target_cut_pct"]["trigger_below"]
+# “Analyst sentiment” (analysts.py). A house has turned if it stands CUT percent or more below its own best of a year.
+LEADERS = ("Morgan Stanley", "Goldman Sachs")           # the others tend to follow them
+CUT = 10
+MANY, MOST = 0.10, 1 / 3                # shares of all houses
 
 CATALOG = {
     "t1_spot_decline": Entry(
@@ -54,8 +53,9 @@ CATALOG = {
         "Fewer devices that need memory: IDC sees PCs at −5% or worse or fewer phones, or a server forecast is cut",
         "IDC, Counterpoint or Gartner raise their forecasts"),
     "t2_eps_revisions": Entry(
-        "Analysts turn: their cuts of one stock add up to more than 15 points in 30 days",
-        "Cuts under 15 points again, and no single cut of more than 10%"),
+        f"{' and '.join(LEADERS)} turn (downgrade, {CUT}% cut, sell call), or one of them and {MANY:.0%} of the rest, or a "
+        "third of all",
+        "So many houses raise their rating or target again that fewer than that are left"),
     "t2_capex_parabolic": Entry(
         "Memory makers and large cloud companies spend at record speed, which builds the next glut",
         "Stays on: the boom has happened. Its end shows in Tier 3 and Tier 4"),
@@ -113,7 +113,9 @@ CATALOG = {
 }
 
 TIER = {i.id: i.tier for i in INDICATORS if i.id in CATALOG}
-LABEL = {i.id: i.short_label for i in INDICATORS if i.id in CATALOG}
+LABEL = {i.id: i.short_label for i in INDICATORS if i.id in CATALOG} | {ESTIMATES: "Analyst sentiment"}
+# The daily report calls Tier 3 “concurrent, at stock peak”. In 2026 none of it was on at the peak (cycle.py).
+TIERS = {1: "Tier 1 — Early warning", 2: "Tier 2 — Peak zone", 3: "Tier 3 — Confirms the decline", 4: "Tier 4 — Late"}
 WATCH_ONLY = SECTION_4_ONLY_INDICATORS & CATALOG.keys()         # shown in section 4, never counted
 # Rows stand as in the daily email: by id, the two that are only watched last.
 ORDER = sorted(CATALOG.keys() - WATCH_ONLY) + [CAPTIVE, RIVALS]

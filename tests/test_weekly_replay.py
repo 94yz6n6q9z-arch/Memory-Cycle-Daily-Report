@@ -1,15 +1,12 @@
 """Weekly report: replaying every session gives what the daily rules give."""
 import json
 from datetime import date, timedelta
-from types import SimpleNamespace
 
 import numpy as np
 import pandas as pd
 import pytest
 
 from src.analysis import tape_circuit_breaker as tape
-from src.analysis.phase_detector import evaluate_phase_for_run, result_to_state_dict
-from src.config import PHASE_5_DETECTION
 from src.data.prices import evaluate_relative_strength_signal
 from src.weekly import replay
 
@@ -100,66 +97,6 @@ def test_an_alarm_that_came_and_went_midweek_is_seen(candles, history):
                                 {"level": 0, "level_since": None, "through": after.isoformat()},
                                 calm.index[-1].date())
     assert [d["level"] for d in days][0] == 0 and max(d["level"] for d in days) >= 1
-
-
-def signals(relative="Fired", plateau="Fired", eps="Not fired"):
-    return [SimpleNamespace(id=i, tier=t, current_status=s) for i, t, s in (
-        ("t3_relative_strength", 3, relative), ("t3_capex_plateau", 3, plateau),
-        ("t2_eps_revisions", 2, eps))]
-
-
-PHASE_4 = {"current_phase": 4, "through": "2026-11-30"}
-
-
-def falling():
-    days = pd.bdate_range("2026-08-03", "2026-12-24")
-    return pd.Series(np.r_[np.linspace(100, 200, 80), np.linspace(198, 120, len(days) - 80)], index=days)
-
-
-def test_phase_equals_one_daily_run_per_session():
-    closes, state, daily = falling(), dict(PHASE_4), []
-    for day in as_days(closes, date(2026, 11, 30), date(2026, 12, 24)):
-        r = evaluate_phase_for_run(signals(), closes.loc[:pd.Timestamp(day)], state,
-                                   PHASE_5_DETECTION, as_of=day)
-        state = result_to_state_dict(r, state)
-        daily.append((day, r.current_phase))
-    weekly, last = replay.phase(closes, PHASE_4, date(2026, 12, 24), lambda day: signals())
-    assert [(d["day"], d["phase"]) for d in weekly] == daily
-    assert daily[-1][1] == 5 and sum(d["changed"] for d in weekly) == 1
-    assert last["phase_5_detected_date_iso"] == next(d["day"] for d in weekly if d["changed"]).isoformat()
-
-
-def test_a_phase_change_inside_one_week_needs_two_trading_days():
-    closes = falling()
-    state = {"current_phase": 4, "through": "2026-12-17", "condition_a_first_seen_iso": "2026-12-01"}
-    days, _ = replay.phase(closes, state, date(2026, 12, 24), lambda day: signals())
-    assert [d["phase"] for d in days] == [4, 5, 5, 5, 5]
-
-
-def test_leaving_phase_5_needs_two_trading_days_as_well():
-    days = pd.bdate_range("2026-08-03", "2026-12-24")
-    rising = pd.Series(np.linspace(100, 200, len(days)), index=days)
-    calm = lambda day: signals("Not fired", "Not fired")
-    state = {"current_phase": 5, "through": "2026-12-21", "phase_5_detected_date_iso": "2026-08-08"}
-    seen, last = replay.phase(rising, state, date(2026, 12, 24), calm)
-    assert [d["phase"] for d in seen] == [5, 4, 4]
-    assert last["phase_5_detected_date_iso"] is None
-    spike = rising.copy()
-    spike.iloc[-2:] = 100                                # the new high lasted one day
-    seen, last = replay.phase(spike, state, date(2026, 12, 24), calm)
-    assert [d["phase"] for d in seen] == [5, 5, 5]
-    assert last["phase_5_detected_date_iso"] == "2026-08-08" and last["way_back_seen_iso"] is None
-
-
-def test_a_status_counts_from_its_own_day():
-    closes = falling()
-    state = {"current_phase": 4, "through": "2026-12-11", "condition_a_first_seen_iso": None}
-    turned = date(2026, 12, 16)
-    on = lambda day: signals(plateau="Fired" if day >= turned else "Not fired")
-    seen, last = replay.phase(closes, state, date(2026, 12, 24), on)
-    assert last["condition_a_first_seen_iso"] == turned.isoformat()
-    # Held for five days on the 21st, confirmed on a second trading day.
-    assert [d["day"].day for d in seen if d["changed"]] == [22]
 
 
 def test_big_days_and_changes_use_dates_not_rows(history):

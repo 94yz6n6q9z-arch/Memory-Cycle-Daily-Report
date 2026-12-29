@@ -12,9 +12,9 @@ from typing import Any
 import json_repair
 
 from src.config import LLM_TEMPERATURE, SONNET_MODEL
-from src.weekly import layout, readings
+from src.weekly import analysts, layout, readings
 from src.weekly.catalog import BY_CODE, CATALOG, DEEP, EARNINGS, LABEL, WATCH_ONLY
-from src.weekly.layout import day_text, money, number, signed
+from src.weekly.layout import day_text, money, signed
 from src.weekly.model import Report, Signal
 from src.weekly.stories import Story
 from src.weekly.words import Said, Words
@@ -164,7 +164,7 @@ def material(report: Report, notes: dict[str, Note], last_brief: str = "", news:
         + (f" The news go on until {day_text(until)}. All of them belong to this report." if until > p.end else ""),
         *layout.closed_days(p),
         f"Cycle phase: {layout.phase_text(r.phase)}, last report {layout.phase_text(r.phase_before)}, "
-        f"since {day_text(r.phase_since, year=True)}.",
+        f"since {day_text(r.phase_since, year=True)}. {r.phase_called}".strip(),
         f"Tape alarm: {layout.alarm_text(r.alarm_level)}, last report "
         f"{layout.alarm_text(r.alarm_before)}, since {day_text(r.alarm_since, year=True)}.",
         f"SK Hynix: {money(main.close)}, {signed(main.week)} since the last report, "
@@ -222,15 +222,14 @@ def material(report: Report, notes: dict[str, Note], last_brief: str = "", news:
         out += ["", "NEWS (number | date | source | title | what it says | signals)"]
         out += [f"{n.number} | {day_text(n.day)} | {n.source} | {n.title} | {n.why} | "
                 f"{', '.join(LABEL[i] for i in n.signals)}" for n in r.news]
-    out += ["", "ANALYST MOVES (date | broker | stock | target before → after | what | points)"]
-    out += [f"- {day_text(a.day)} | {a.broker} | {a.stock} | {money(a.before, a.currency)} → "
-            f"{money(a.after, a.currency)}"
-            + (f" ({signed((a.after / a.before - 1) * 100, 0)})" if a.before and a.after else "")
-            + f" | {a.label} | {signed(a.points, 1, '')}" for a in r.analysts]
-    if r.target_changes:
-        out.append(f"Price targets changed: {r.target_changes}")
-    out += ["Points in 30 days: " + ", ".join(
-        f"{stock} cuts {number(abs(cuts), 1)}, raises {number(raises, 1)}" for stock, (cuts, raises) in r.scores.items())]
+    out += ["", "ANALYST HOUSES"]
+    if r.crowds:
+        out.append(f"All three stocks together: {analysts.reason(r.crowds[0])}.")
+        out += [f"{c.stock}: {c.status}. {analysts.reason(c)}." for c in r.crowds[1:]]
+    out += ["What they did (date | house | step):"]
+    out += [f"- {day_text(day)} | {house} | {house} {did}" for house, day, did in r.steps] or ["None."]
+    if r.steps_count:
+        out.append(f"As a count: {r.steps_count}")
     out += ["", "COMING EVENTS (date: event | why | signals it can move)"]
     out += [f"- {'' if e.exact else 'about '}{day_text(e.day, year=True)}: {e.title} | {e.why} | "
             f"{', '.join(LABEL[i] for i in e.signals) or '—'}" for e in r.events]

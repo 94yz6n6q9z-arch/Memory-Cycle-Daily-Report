@@ -28,7 +28,7 @@ from src.weekly.model import Carry, Report
 
 LATCH = Path("state/rel_strength_state.json")
 PHASES = {4: PHASE_4_LABEL, 5: PHASE_5_LABEL}
-ONLY_WEEKLY = ("through", "way_back_seen_iso")          # the daily phase rule does not know these
+ONLY_WEEKLY = ("through", "ripe_iso", "warned_iso", "seen_iso", "way_back_seen_iso")     # unknown to the daily phase rule
 
 
 def save(report: Report, carry: Carry, harvest: Harvest) -> None:

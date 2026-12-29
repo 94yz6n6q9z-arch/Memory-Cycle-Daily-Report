@@ -23,11 +23,12 @@ from PIL import Image
 from src.analysis.dhcr import CONTEXT_BANDS, KV_BANDS, compute_position_score, lookup_zone
 from src.config import CYCLE_PHASE_COLORS, CYCLE_PHASE_DURATIONS_MONTHS, CYCLE_TROUGH_DATE
 from src.data.cycle_matrix import MATRIX
-from src.weekly.catalog import CAPTIVE
+from src.weekly.catalog import CAPTIVE, ESTIMATES, MANY, MOST
 from src.weekly.layout import PHASES, SPECTRUM, day_text, money, signed
 from src.weekly.model import FIRED, NOT_FIRED, PARTIAL, Report
 
 PURPLE, RED, GREEN, INK, GREY, TODAY = "#534AB7", "#A32D2D", "#0F6E56", "#2c2c2a", "#5F5E5A", "#A04030"
+AMBER = "#B07A1E"
 CELL = {NOT_FIRED: "#CFE5B4", PARTIAL: "#FBD292", FIRED: "#E07B59"}         # as in the daily matrix
 NOTE = {"boxstyle": "round,pad=0.35", "facecolor": "#FFEBA1", "edgecolor": "#C68A2A", "linewidth": 1.2}
 DPI = 190
@@ -271,6 +272,67 @@ def _head(fig, title: str, now: str, figures: str) -> None:
     fig.text(0.985, 0.893, figures, fontsize=FONT - 1.4, color=GREY, va="center", ha="right", linespacing=1.1)
 
 
+# ------------------------------------------------------------------- analysts
+
+def houses_chart(report: Report) -> bytes:
+    """The share of the analyst houses that have turned, over one year, with the limits of the rule (analysts.py).
+
+    The day of the record close stands in it, so that everybody sees who was early and who was late.
+    """
+    fig, ax = _figure(6.2, 3.9, left=0.075, right=0.985, top=0.885, bottom=0.09)
+    points, last = [], None
+    for day, turned, known in report.crowd_days:            # a house turns on one day, so the line goes in steps
+        share = 100 * turned / known if known else 0.0
+        points += [(day, share)] if last is None else [(day, last), (day, share)]
+        last = share
+    days, values = zip(*points)
+    top, room = max(max(values), 100 * MOST) * 1.42, timedelta(days=12)
+    ax.set_xlim(days[0], days[-1] + room)
+    ax.set_ylim(0, top)
+    space = _Space(fig, ax)
+    ax.plot(days, values, color=PURPLE, lw=2.3, zorder=4)
+    ax.fill_between(days, values, alpha=0.10, color=PURPLE, lw=0, zorder=2)
+    space.block_line(ax, points)
+    for share, color, words in ((MANY, AMBER, "10%: partially fired"), (MOST, RED, "a third: fired")):
+        ax.axhline(100 * share, color=color, lw=1.2, ls=(0, (4, 3)), zorder=3)
+        space.block_line(ax, [(days[0], 100 * share), (days[-1], 100 * share)], 1)
+        space.block(ax.text(days[0] + timedelta(days=4), 100 * share + top * 0.012, words, fontsize=FONT - 2, color=INK))
+    if days[0] <= report.high_day <= days[-1]:
+        ax.axvline(report.high_day, color=GREY, lw=1.1, ls=(0, (1, 2)), zorder=1)
+        space.block_line(ax, [(report.high_day, 0), (report.high_day, top)], 1)
+        space.block(ax.text(report.high_day - timedelta(days=4), top * 0.975, f"{day_text(report.high_day, weekday=False)}: "
+                            "record close\nof SK Hynix", ha="right", va="top", fontsize=FONT - 2, color=INK))
+
+    ax.plot([days[-1]], [values[-1]], "o", ms=9, color=INK, mec="#FFEBA1", mew=2.4, zorder=8)
+    signal, (_, turned, known) = report.signal(ESTIMATES), report.crowd_days[-1]
+    fired = signal.since if signal.status == FIRED else None
+    fresh = fired and days[-1] - fired < timedelta(days=21)         # its mark would cover the one for the present
+    space.label(ax, (days[-1], values[-1]), f"Now {turned} of {known}"
+                + (f"\nFired {day_text(fired, weekday=False)}" if fresh else ""),
+                [(-42, y) for y in (12, 20, 30, -14, -24)], fontsize=FONT - 0.8, color=INK, fontweight="bold", zorder=6,
+                bbox={"boxstyle": "square,pad=0.1", "facecolor": "white", "edgecolor": "none"})
+
+    def on(day: date) -> float:
+        return [value for when, value in points if when <= day][-1]
+    marks = [(day, f"{house}\n{day_text(day, weekday=False)}", INK) for house, day in report.leader_days.items()]
+    if fired and not fresh:
+        marks.append((fired, f"Fired\n{day_text(fired, weekday=False)}", RED))
+    for day, words, color in sorted(marks):
+        if days[0] < day <= days[-1]:
+            ax.plot([day], [on(day)], "o", ms=8, color=color, mec="white", mew=1.5, zorder=7)
+            space.label(ax, (day, on(day)), words, [(x, y) for y in (24, 34, 46, 58, 72, 88) for x in (0, 34, -44, 50, -62)],
+                        fontsize=FONT - 2, color=INK, fontweight="bold" if color == RED else "normal",
+                        arrowprops={"arrowstyle": "-", "color": GREY, "lw": 0.8, "shrinkA": 1, "shrinkB": 4})
+    ax.set_title("Analyst houses that have turned on memory, % of all", loc="left", fontsize=FONT + 0.3, fontweight="bold",
+                 color=INK, pad=9, x=-0.06)
+    ax.yaxis.set_major_locator(plt.MaxNLocator(5, steps=[1, 2, 5, 10]))
+    ax.yaxis.set_major_formatter(lambda v, _: f"{v:.0f}%")
+    ax.xaxis.set_major_locator(mdates.MonthLocator(interval=2))
+    ax.xaxis.set_major_formatter(mdates.DateFormatter("%b %y"))
+    ax.grid(axis="y", ls=":", color=GREY, alpha=0.30)
+    return _png(fig, ax)
+
+
 def drawn(report: Report) -> dict[str, bytes]:
     """Every picture of the page, by name."""
     pictures = {"cycle": cycle_chart, "matrix": matrix_chart}
@@ -278,6 +340,8 @@ def drawn(report: Report) -> dict[str, bytes]:
         pictures["spot"] = spot_chart
     if report.captive:
         pictures |= {"captive": captive_chart, "spectrum": spectrum_chart}
+    if len(report.crowd_days) > 1:
+        pictures["analysts"] = houses_chart
     return {name: draw(report) for name, draw in pictures.items()}
 
 

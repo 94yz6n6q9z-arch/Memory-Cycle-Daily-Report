@@ -31,11 +31,14 @@ def test_the_material_holds_everything_that_is_settled(july):
     note = writer.Note("Cuts pile up.", "Four brokers.", file="Daily report of Fri 24 Jul: Two cuts.")
     given = writer.material(replace(july, results=["Micron: earned 39.93 per share."]), {"t2_eps_revisions": note}, "Calm.")
     for line in ("PERIOD: Fri 24 Jul (last report) to Fri 31 Jul 2026.", "Tape alarm: 3 · SELL, last report 0 · Clear",
-                 "Why the alarm changed: ", "Phase 5 begins when 2 Tier 3 signals", "- t2_eps_revisions | EPS revision flip |",
-                 "Cuts pile up. | Four brokers. | Daily report of Fri 24 Jul: Two cuts. | Analysts turn: their cuts of one stock "
-                 "add up to more than 15 points in 30 days |",
+                 "Why the alarm changed: ", "The cycle is ripe. Phase 5 begins when", "- t2_eps_revisions | Analyst sentiment |",
+                 "Cuts pile up. | Four brokers. | Daily report of Fri 24 Jul: Two cuts. | Morgan Stanley and Goldman Sachs turn "
+                 "(downgrade, 10% cut, sell call), or one",
                  "\n\nLAST RESULTS (each in the currency of the company)\n- Micron: earned 39.93 per share.\n\nNEWS (",
-                 "Days of 4% or more:", "ANALYST MOVES", "Price targets changed: SK Hynix 8 cut, 2 raised", "COMING EVENTS",
+                 "Days of 4% or more:", "ANALYST HOUSES\nAll three stocks together: 10 of 59 analyst houses have turned, among them "
+                 "Morgan Stanley (warned investors).\nSK Hynix: Fired. 9 of 34 ",
+                 "- Wed 29 Jul | Mirae Asset | Mirae Asset cut its SK Hynix target from ₩4.2M to ₩2.8M (−33%)",
+                 "As a count: SK Hynix: 9 targets cut, 4 raised; Samsung: 4 targets cut, 1 raised", "COMING EVENTS",
                  "THE LAST REPORT SAID (known to the reader, not news)\nCalm."):
         assert line in given, line
     rows = given.split("ALL SIGNALS (")[1].split("\n\n")[0].splitlines()[1:]
@@ -66,7 +69,7 @@ def test_the_writer_sees_from_which_news_an_assessment_comes(july):
     given = writer.material(july, {"t4_layoffs": writer.Note(note, rests=[known[0], gone, known[1]])}, "Calm.")
     assert f"| {note} (from news {item.number}, {july.news[0].number}) | " in given
     proven = writer.material(july, {}, "Calm.", news=False)
-    assert note not in proven and item.title in given and "\nNEWS (" not in proven and "ANALYST MOVES (" in proven
+    assert note not in proven and item.title in given and "\nNEWS (" not in proven and "ANALYST HOUSES\n" in proven
 
 
 def test_the_cases_and_the_listing_are_not_mentioned(december):

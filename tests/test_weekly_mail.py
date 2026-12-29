@@ -36,7 +36,7 @@ def test_the_message_holds_page_charts_and_text(message):
     assert mail_["Subject"] == title(report) and mail_["To"] == "reader@example.com"
     text, related = mail_.get_payload()
     page, *images = related.get_payload()
-    assert [i["Content-ID"] for i in images] == ["<cycle>", "<matrix>", "<spot>", "<captive>", "<spectrum>"]
+    assert [i["Content-ID"] for i in images] == ["<cycle>", "<matrix>", "<spot>", "<captive>", "<spectrum>", "<analysts>"]
     assert all(i.get_content_type() == "image/png" and len(i.get_content()) > 5000 for i in images)
     html = page.get_content()
     assert all(html.count(f"src='cid:{i['Content-ID'][1:-1]}'") == 1 for i in images) and "data:image" not in html
@@ -70,7 +70,7 @@ def test_without_a_figure_for_the_captive_ratio_there_is_no_picture_of_it(messag
     report, words, _ = message
     without = mail.message(replace(report, captive=None), words)
     page, *images = without.get_payload()[1].get_payload()
-    assert [i["Content-ID"] for i in images] == ["<cycle>", "<matrix>", "<spot>"]
+    assert [i["Content-ID"] for i in images] == ["<cycle>", "<matrix>", "<spot>", "<analysts>"]
     assert not re.search("cid:(captive|spectrum)", page.get_content())
 
 

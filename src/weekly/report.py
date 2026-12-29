@@ -9,21 +9,21 @@ from __future__ import annotations
 import logging
 from dataclasses import dataclass, replace
 from datetime import date, timedelta
+from typing import Any
 
 import pandas as pd
 
-from src.analysis.phase_detector import compute_trailing_high
 from src.analysis.tape_circuit_breaker import compute_tcb_components
-from src.config import CYCLE_TROUGH_DATE, HYPERSCALERS, PHASE_5_DETECTION, WIDER_BASKET
-from src.weekly import analysts, calendar, check, contracts, dram, editor, layout, readings, replay, stories, writer
+from src.config import CYCLE_TROUGH_DATE, HYPERSCALERS, WIDER_BASKET
+from src.weekly import analysts, calendar, check, contracts, cycle, dram, editor, layout, readings, replay, stories, writer
 from src.weekly.ask import ASKED
 from src.weekly.before import Before
 from src.weekly.collect import PRICES, Harvest, Log
 from src.weekly.cost import Meter, text_of
 from src.weekly.layout import day_text
-from src.weekly.model import FIRED, Analyst, Carry, Event, Move, News, Price, Report
+from src.weekly.model import Carry, Event, Move, News, Price, Report
 from src.weekly.period import Period
-from src.weekly.signals import Outcome, spent
+from src.weekly.signals import RULES, Outcome, spent
 from src.weekly.stories import Story
 from src.weekly.words import Words
 
@@ -34,7 +34,6 @@ TABLE = [*WIDER_BASKET, replay.BENCHMARK, "Nasdaq 100", SOX]
 COMPANIES = [*WIDER_BASKET, *HYPERSCALERS]          # single days of 4% or more, for the writer
 SHOWN = {"Samsung Electronics": "Samsung", SOX: "SOX"}
 CHART = pd.DateOffset(years=1)
-LATE = 4                # days before the period in which a broker note may have come in late
 NOTE = 600              # characters of an assessment kept for the next report
 
 
@@ -56,7 +55,9 @@ def build(period: Period, before: Before, harvest: Harvest, outcome: Outcome, fo
         period=period, signals=outcome.signals, moves=moves,
         phase=phase, phase_before=before.phase,
         phase_since=turned[-1]["day"] if turned else before.phase_since,
-        phase_reason=readings.phase_reason(turned[-1]) if turned and phase != before.phase else "",
+        phase_reason=cycle.why(turned[-1]) if turned and phase != before.phase else "",
+        warned=date.fromisoformat(outcome.phase["warned_iso"]) if outcome.phase.get("warned_iso") else None,
+        phase_called=cycle.called(outcome.phase, main), phase_next=_phase_next(main, outcome, period.end),
         alarm_level=level, alarm_before=before.alarm,
         alarm_since=date.fromisoformat(outcome.alarm["level_since"]) if outcome.alarm["level_since"] else None,
         alarm_reason=readings.alarm_reason(rose["components"]) if rose and level > before.alarm else "",
@@ -68,10 +69,8 @@ def build(period: Period, before: Before, harvest: Harvest, outcome: Outcome, fo
         weeks=_weeks(main), high=high, high_day=high_day,
         dram=outcome.dram, dram_days=_spot(period.end), growths=contracts.growths(period.end),
         contracts=[(m.end, m.usd) for m in contracts.on_file(period.end).values()],
-        news=news, analysts=_analysts(harvest, before, period), scores=outcome.scores,
-        cut_status=analysts.by_stock(harvest.actions, period.end),
-        largest=analysts.weightiest(harvest.actions, period.end, most=1),
-        captive=outcome.captive, events=_events(harvest, period), phase_next=_phase_next(harvest, outcome, period.end),
+        news=news, crowds=outcome.crowds, **_houses(before, period), rules=RULES,
+        captive=outcome.captive, events=_events(harvest, period),
         results=readings.results(harvest.beats) + calendar.last_results(period.end, {b.company for b in harvest.beats}))
 
 
@@ -87,7 +86,7 @@ def carry(period: Period, before: Before, harvest: Harvest, outcome: Outcome) ->
     pe = {**before.carry.pe, **harvest.pe}
     return Carry(collected_at=harvest.now, alarm=outcome.alarm, phase=outcome.phase, notes=notes, pe=pe,
                  pe_day=period.end if set(harvest.pe) == set(pe) else before.carry.pe_day,
-                 cash=spent(harvest) or before.carry.cash, captive=outcome.captive.score)
+                 cash=spent(harvest) or before.carry.cash, captive=outcome.captive.score, analysts=len(analysts.on_file()))
 
 
 # -------------------------------------------------------------------- pieces
@@ -151,14 +150,15 @@ def _weeks(main: pd.Series) -> list[tuple[date, float]]:
     return list(rows.values())
 
 
-def _analysts(harvest: Harvest, before: Before, period: Period) -> list[Analyst]:
-    """Moves of the period, and those that came in too late for the last report."""
-    moves = analysts.in_period(harvest.actions, period.after, period.end)
-    if before.analysts is None:
-        return moves
-    seen = {(a.day, a.broker, a.stock, a.after) for a in before.analysts}
-    late = analysts.in_period(harvest.actions, period.after - timedelta(days=LATE), period.after)
-    return [a for a in late if (a.day, a.broker, a.stock, a.after) not in seen] + moves
+def _houses(before: Before, period: Period) -> dict[str, Any]:
+    """The steps of the period, with those from before it that only came to light since the last report, and a year of
+    the crowd for the picture."""
+    acts = analysts.read()
+    late = [a for a in analysts.on_file()[before.carry.analysts:] if a.day <= period.after] if before.carry.analysts else []
+    moved = analysts.changes(acts, period.after, period.end, late)
+    days, since = analysts.history(acts, period.end)
+    return dict(steps=[(a.house, a.day, analysts.told(a)) for a in moved], steps_count=analysts.counted(moved),
+                crowd_days=days, leader_days=since)
 
 
 def _events(harvest: Harvest, period: Period) -> list[Event]:
@@ -169,14 +169,12 @@ def _events(harvest: Harvest, period: Period) -> list[Event]:
     return calendar.coming(day, confirmed)
 
 
-def _phase_next(harvest: Harvest, outcome: Outcome, end: date) -> str:
-    main = harvest.closes[replay.MAIN].dropna()
-    close = float(main.iloc[-1])
-    top = compute_trailing_high(main, PHASE_5_DETECTION["trailing_high_window_days"], as_of=end)
-    on = [s for s in outcome.signals if s.status == FIRED]
-    return readings.phase_step(
-        int(outcome.phase["current_phase"]), sum(s.tier == 3 for s in on), close, top["high_price"],
-        top["days_since_high"], any(s.id == "t2_eps_revisions" for s in on))
+def _phase_next(main: pd.Series, outcome: Outcome, end: date) -> str:
+    level, day = int(outcome.alarm["level"]), main.index[-1].date()
+    view = cycle.look(main, day, {s.id: s.status for s in outcome.signals}, level)
+    ripe = outcome.phase.get("ripe_iso")
+    view.ripe = bool(ripe) and day - date.fromisoformat(ripe) <= cycle.RIPE_FOR
+    return cycle.ahead(view, int(outcome.phase["current_phase"]), layout.alarm_text(level).partition(" · ")[2])
 
 
 # ----------------------------------------------------------------- sentences
