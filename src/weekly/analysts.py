@@ -141,8 +141,8 @@ def add(fresh: Iterable[Act], log) -> list[Act]:
     """Writes down what is new and returns it. What a house said before comes from the memory if the source has
     forgotten it."""
     acts, new, odd = read(), [], []
-    # an amount says more than “cut by 43%”, so those go in first
-    for act in sorted(fresh, key=lambda a: (_only_percent(a), a.day)):
+    # an amount says more than “cut by 43%”, and Neutral more than “downgraded”, so those go in first
+    for act in sorted(fresh, key=lambda a: (_only_percent(a), a.day, a.after in (DOWNGRADED, UPGRADED))):
         step = _step(act, [a for a in acts if (a.house, a.stock, a.what) == (act.house, act.stock, act.what)])
         if step is None:
             continue
@@ -193,8 +193,9 @@ def _step(act: Act, own: list[Act]) -> Optional[Act]:
         after = amount(last.after) * (1 + amount(act.after) / 100)
         sign = unit(last.after)
         return replace(act, before=last.after, after=f"{after:.0f}%" if sign == "%" else target(after, sign))
-    if act.what == RATING and last.after == DOWNGRADED and grade(act.after) < 3 and ago < QUARTER:
-        return None                             # the same step, now with its words
+    if act.what == RATING and DOWNGRADED in (act.after, last.after) and max(grade(act.after), grade(last.after)) < 3 \
+            and ago < QUARTER:
+        return None                             # the same step, once with its words and once without
     if _same(act.after, last.after):
         return replace(act, before=last.after) if ago > CONFIRMED else None
     if act.said and not (act.before and _same(act.before, last.after)) and any(
