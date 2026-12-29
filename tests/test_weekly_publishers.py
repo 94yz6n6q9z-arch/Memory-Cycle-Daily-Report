@@ -37,3 +37,9 @@ def test_no_name_stands_there_twice_or_for_nothing():
 
 def test_every_korean_paper_is_on_the_list():
     assert not [name for name in KOREAN_PAPERS.values() if not publishers.known(name)]
+
+
+def test_what_the_report_reads_itself_needs_no_second_publisher():
+    """Figures and filings the code fetches at their origin, under the names stories.py and dram.py give them."""
+    for name in ("Finnhub", "SEC Form 4", "Korean filing (DART)", "TrendForce DRAM Spot (price table)", "TrendForce", "DRAMeXchange"):
+        assert publishers.sure(name), name
