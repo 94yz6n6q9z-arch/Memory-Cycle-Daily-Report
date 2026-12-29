@@ -89,10 +89,10 @@ Statuses
 - Not fired: nothing meets it, or what fired it has been reversed.
 
 Rules
-- Every item in <evidence> was collected from the source it names. An item proves a change if it reports a fact: an \
+- Every item in <evidence> was collected from the source it names. One item is enough if it reports a fact: an \
 event, a figure, the announcement of a company or the forecast of a research firm. A title counts like a text.
-- A website can be wrong. So look for a second item, from another publisher, that reports the same fact.
-- If items contradict each other, the later one counts.
+- If items contradict each other, the later one counts. On one and the same event, a company, a news agency or a \
+research firm counts more than a website that retells it.
 - The last status stays unless one item states the fact that changes it. What is only likely, implied or missing \
 changes nothing.
 - If the figure that counts is not given, for example by how much results beat the estimates, the status stays.
@@ -107,11 +107,12 @@ Answer
 - status: the right one.
 - item: the number of the item in <evidence> that proves a change, 0 if the last status stays.
 - quote: the words of that item that prove it, copied letter by letter, 3 to 25 words. Empty if the last status stays.
-- second: the number of an item from another publisher that reports the same fact, 0 if there is none.
-- second_quote: the words of that second item that prove it, copied the same way. Empty if there is none.
+- second: the number of an item from another publisher that reports the same fact, 0 if there is none. This is only \
+for the file. That there is none is no reason for another status.
+- second_quote: the words of that second item that report it, copied the same way. Empty if there is none.
 - reason: at most 25 words for the investor, in plain English and with dates: what happened, or which fact is still \
 missing. Write "On 23 December TrendForce reported that lower prices bring buyers back", not "The reversal condition \
-is met". No item numbers, no thresholds, not a word about statuses or the first reader."""
+is met". No item numbers, no thresholds, not a word about statuses, the first reader or how many sources there are."""
 
 PROPOSAL = """<signal>
 {name} (id {id}): {fires}
