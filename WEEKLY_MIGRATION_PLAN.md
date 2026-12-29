@@ -1,6 +1,6 @@
 # Weekly report plan
 
-*Status 29 December 2026: step 1 is live on `main` (v3.47.1), and so is the silent test of step 2 (v3.47.2). The weekly report (steps 3 and 4) runs next to the daily one as a trial (v3.48.1): marked TRIAL and only to the mailbox it is sent from. The first trial email went out on 28 December. After it, the analyst signal and the call at the peak were rebuilt (v3.49.0, section 11.6). Contract growth is measured every month (section 11.5). The daily report keeps running as before. All line numbers refer to `main` at `1a8d299` (v3.47.0). Your answers set the frame: cost comes first, one weekly run, no alerts, research twice a year, no compromise on the assessment, the familiar look, and nothing in the email that no longer helps.*
+*Status 29 December 2026: step 1 is live on `main` (v3.47.1), and so is the silent test of step 2 (v3.47.2). The weekly report (steps 3 and 4) runs next to the daily one as a trial (v3.48.1): marked TRIAL and only to the mailbox it is sent from. The first trial email went out on 28 December. After it, the analyst signal and the call at the peak were rebuilt (v3.49.0 to v3.49.2, sections 11.6 and 11.7). Contract growth is measured every month (section 11.5). The daily report keeps running as before. All line numbers refer to `main` at `1a8d299` (v3.47.0). Your answers set the frame: cost comes first, one weekly run, no alerts, research twice a year, no compromise on the assessment, the familiar look, and nothing in the email that no longer helps.*
 
 **Contents:** 1 Summary · 2 Decisions · 3 Where the money goes · 4 Core elements to change · 5 What you lose, what stays · 6 Weekly or daily: one setting · 7 Why the report comes late, and the fix · 8 What happened in October · 9 Faults to repair · 10 Audit of every daily assumption · 11 How the weekly run works · 12 The weekly report · 13 Steps, tests, switch, way back · 14 Risks · 15 Test baseline · 16 Corrections and open points
 
@@ -519,7 +519,7 @@ As built in `src/weekly/` and `weekly.yml`.
 5. **Signals.** Seventeen are judged once on the evidence of the whole period, every article with its date. The others follow from figures and are decided in code. A signal without news keeps its status (K4). A change the small model proposes goes to the large one. That one sees the rule, the file and the evidence, and has to copy the words that prove the change; code looks them up in the article. Without them the status stays, and the page says why. A step back also needs its reversal. A reason with a figure that does not stand in the evidence is left out.
 6. **Fixed rules**, all of them, once: replayed closes, up-only lock, reversal rule, tape alarm, phase. After this the statuses are final. In the daily report some rules run before the writing step and some after it (`src/fast_tier.py:1041–1051`, `:1312–1333`, `:1366–1376`).
 7. **Write.** The large model receives final statuses and writes text only, about 400 to 650 words. The sentence "where we stand" of a signal is kept from report to report and written anew only when the week brought something on it.
-8. **Check.** Code compares every figure, status, level, date, name and office in the text with the material. Then the large model reads every sentence a second time, lists its claims and copies the proof of each from the articles, word for word. Code looks the proofs up. What has none is cut, and only that part of the sentence. No story is told twice. The report says how many sentences were left out.
+8. **Check.** Code compares every figure, status, level, date, name and office in the text with the material. Then the large model reads every sentence a second time, lists its claims and copies the proof of each from the articles, word for word. Code looks the proofs up. What has none is cut, and only that part of the sentence. What an analyst house is said to have done must be on file (section 11.6). No story is told twice. The report says how many sentences were left out.
 9. **Save, send, save.** Report and saved data are pushed as "sending", then the email goes out, then "sent" is noted.
 
 In 169 past runs (4,151 signal verdicts), 18 of the 25 signals never changed after the per-signal step. All 157 differences come from fixed rules in code. So step 6 can safely come before the writing.
@@ -535,11 +535,11 @@ All of them are in `state/weekly/`, so a trial never touches the files of the da
 | `sent.json` | State, tries and time of every report | Always |
 | `report_<friday>.json` | The whole report: statuses, prices, texts, and what the next one has to know. There is no second record of "last time" that could disagree with it | 9 |
 | `cost.jsonl` | Cost per step, one line for every try | 1 year |
-| `saver/<date>.json` | Weekday DRAM prices and headlines of the direct feeds | 8 weeks |
+| `saver/<date>.json` | Weekday DRAM prices, headlines of the direct feeds and headlines about analyst houses | 8 weeks |
 | `saver/notes/<date>.json` | What the AI took from Mirae Asset's notes, read in the Korean office hours. Not their text | 3 weeks |
 | `seen.tsv` | The headlines read so far with their first day, so that an old story under a new date is noticed. It began with the 1,758 the daily report had used | 400 days |
 | `contract_prices.csv` | The DDR5 contract price of every month since October 2025, with the day it was known and its source | Always |
-| `analysts.tsv` | Every step of every analyst house on SK Hynix, Samsung and Micron: rating, price target, profit estimate, warning, each with its headline and source. 521 lines from 63 houses at the start | Always |
+| `analysts.tsv` | Every step of every analyst house on SK Hynix, Samsung and Micron: rating, price target, profit estimate, warning, each with its headline and source. 586 steps of 67 houses on 29 December | Always |
 | `statuses.tsv` | Every change of every signal since 17 May 2026, so that a new rule can be played back over the past | Always |
 
 **States of a report**
@@ -638,6 +638,8 @@ So the peak came in the middle of Tier 2. Tier 3 confirms the decline, and is na
 
 **The memory comes first.** `analysts.tsv` keeps every step of every house, back to January 2025 for Micron and to April 2026 for the Korean stocks. New steps come from the broker table of Naver, the broker notes and the headlines of the week. Nothing is ever overwritten.
 
+**It was not complete at first.** The daily report's searches are all in English, and none asks for a price target of Micron or Samsung. In seven weeks of 2026 with 39 known steps they brought 10. 25 steps since May were missing, among them the December cuts of JPMorgan and Bank of America on Micron. They are added now. The weekly report has eight searches of its own, five of them in Korean. Together with the others they bring 37 of the 39. They are read for the analyst houses only and cost less than one cent in a quiet week. Google News answers the same search differently from one minute to the next, so the weekday saver asks too and keeps what it finds.
+
 **When has a house turned on a stock?** One of these within twelve months is enough:
 
 - **Downgrade:** its rating is below its best, for example Hold after Buy.
@@ -694,6 +696,28 @@ From the close of 3 July to the low of 25 November the share lost another 57%.
 | 2, repaired | The warning is found in the week to 3 July. No leader turns in the six weeks before the peak. All cuts of November and December are right |
 
 A cut stays out if no headline of the week gives its size. That happened once in 2026 with a global house (UBS on Micron, in November).
+
+**The first build with the new rules on GitHub's machines** (29 December, no email) read both averages of all analysts and 17 headlines. It also showed two false statements, both repaired since:
+
+- **In the headline: "Morgan Stanley downgrades Micron to Sell".** The Sell call came from a private author. Morgan Stanley stood in the same material with its warning of June, and the writer joined the two. Now a fixed check in code asks for proof. A rating of the three stocks, or an advice to sell them, stands in the email only if the memory holds that step of that house. A price target needs the memory or a headline that names the house. What fails is cut out.
+- **In the memory: a downgrade of Micron by Citi.** One translated headline had called a lower target a downgrade, and Citi had kept its Buy. Now a downgrade that does not say to which rating needs two publishers, like a warning. The status had not rested on it.
+
+### 11.7 Whose word counts
+
+**What was wrong.** The build of 29 December fired "Guidance cuts" and opened with "Micron cuts its outlook". The only source was a headline of a little-known website. Micron had raised its outlook five days before.
+
+**What counts now.** `publishers.py` holds a list in two groups. The weekly report reads no other website.
+
+| Group | Who | One story is enough to change a status? |
+|---|---|---|
+| 1 | The companies and authorities, research firms, news agencies, large newspapers, trade papers | Yes |
+| 2 | Finance and technology sites that retell others | No. A second publisher has to say the same |
+| Not on the list | Everyone else | Not read. Exception: a step of an analyst house, if a second paper tells of it |
+
+- For every change the large model copies the words that prove it, from both publishers if two are needed. Code looks them up.
+- If nobody confirms a change, the story is not shown as news either.
+- **What is lost:** 16% of the headlines the daily report collects, most of them by sites that copy others. All 85 steps of analyst houses since May that have a headline on file still get through.
+- **Tested live** with 19 changes whose right answer is known: 18 right at first, because the reworded question had made the check too careful even with IDC. Reworded once more, 19 of 19. In the next complete build the false claim was gone, and both wrong steps back were refused.
 
 ---
 
@@ -783,7 +807,7 @@ Dates assume a yes to decision 5 by Thursday 7 January. A later yes moves steps 
 | 6 | Switch | Friday 8 January, first weekly report Saturday 9 January | Replaces it |
 | 7 | Bill check, clean-up, cheaper research | After four weekly reports, before 1 April | |
 
-Tests and trials add about $1.90 of AI cost in total: seven test builds $1.43, the test with known cases $0.09, a first try at it that broke off (at most as much again), and the second trial about $0.30. I had estimated $1. The extra builds went into the faults listed in step 5.
+Tests and trials add about $3.10 of AI cost in total: ten test builds $2.22, the tests with known cases $0.38, the tests of the question about analyst headlines $0.21, and the second trial about $0.30. I had estimated $1. The extra went into the faults listed in step 5 and into the new analyst rules.
 
 ### Step 1 — Small urgent changes *(live since 27 December)*
 - Research on 1 April and 1 October only; guard 150 days (K2, W8).
@@ -846,8 +870,11 @@ Tests and trials add about $1.90 of AI cost in total: seven test builds $1.43, t
 | 5 | $0.25 | The second reading corrected six texts. But three stories were months old and came under a new date, and a few lines told a thing twice or gave a cause nobody had named | A memory of headlines, the last results of Micron and SK Hynix for the writer, and a proof, copied word for word, for every claim |
 | 6, texts only | $0.12 | 16 texts corrected. Four claims without proof stayed in, and a lawsuit of June appeared as news of 26 December | Code cuts what has no proof. Websites that often publish old stories again (10 to 31% of what they had) are left out |
 | 7, texts only | $0.11 | A name and an office that no source gives, and a correction that told another story | Names and offices are checked like figures. A fault takes only its part of a sentence along. A correction stays with its story |
+| 8, after trial 1, with the new analyst rules | $0.27 | A downgrade in the headline that never happened, and one in the memory (section 11.6) | A call of an analyst house needs its step on file. A downgrade without the new rating needs two publishers |
+| 9, with searches of its own | $0.25 | "Guidance cuts" fired on one headline of a little-known website. Micron had raised its outlook | A list of publishers, and a second one for every doubtful change (section 11.7) |
+| 10, with that list | $0.27 | The false claim was gone, and 13 texts were corrected. But IDC's PC forecast of April was called "unrevised", four weeks after IDC had lowered it. And a big story was missing, in trial 1 as well: the US took the Chinese DRAM maker CXMT off its list of military companies | The questions also see what the last report said, and no answer may claim that an old figure still stands. News of CXMT and YMTC is always read |
 
-- **Check of status changes against known cases:** 16 changes whose right answer is known, 16 decided rightly.
+- **Check of status changes against known cases:** 19 changes whose right answer is known, 19 decided rightly (section 11.7).
 - **Trials.** One line in `weekly.yml` turns them on. The emails are marked "TRIAL" and go only to the mailbox they are sent from. A trial writes only its own files, and the trial ends by itself after the report of 1 January.
 
 | Trial | Week | How |
@@ -901,7 +928,7 @@ Tests and trials add about $1.90 of AI cost in total: seven test builds $1.43, t
 | The AI takes an opinion for a fact, or good news for bad | Medium | A wrong status, and the next report builds on it | The large model decides every change and has to copy the proof. 16 cases with a known answer, all decided rightly, are the test for every later change of these questions |
 | The rule for the call at the peak fits only the summer it was made from | Medium | A false alarm, or a call that comes late | It needs a ripe cycle first, and then the price or the analysts on two trading days in a row. Every change of a signal is stored, so the rule can be checked against the next cycle |
 | The headlines leave out a step of an analyst house | Medium | The signal turns later | A house counts from its next step at the latest, because the memory knows its best rating and highest target. The averages of all analysts are a second way in |
-| A sentence says more than its sources | Medium | You act on something nobody reported | The second reading and the rules in code (step 8 in section 11.1). They come from the faults of four test builds (step 5) |
+| A sentence says more than its sources | Medium | You act on something nobody reported | The second reading and the rules in code (step 8 in section 11.1). They come from the faults of six test builds (step 5) |
 | A week's evidence leads to other verdicts than six daily looks | Medium | Statuses differ from the daily report | Compared on two trials; fixed rules unchanged, except for the contract price |
 | The mail app shows the page differently from the browser | Medium | Layout suffers, facts do not | Built only with rules that Gmail and Apple Mail know; the trials go to a real mailbox first |
 | The short page leaves out something you would have wanted | Medium | You miss a detail | The saved report keeps all figures and statuses; two trials next to the daily report; each cut can be undone |
@@ -930,7 +957,7 @@ A plain `pytest` stops at the file that cannot be loaded; use `pytest --continue
 
 **After step 1:** 1,460 passed, 41 failed, 1 file cannot be loaded. The difference is 14 new tests and one outdated schedule test, now corrected.
 
-**With the weekly report and its new rules** (on `main` since 29 December): 2,308 passed, 818 of them for the weekly report. The same 41 failed.
+**With the weekly report and its new rules** (on `main` since 29 December): 2,434 passed, 944 of them for the weekly report. The same 41 failed.
 
 ---
 
@@ -983,7 +1010,7 @@ A plain `pytest` stops at the file that cannot be loaded; use `pytest --continue
 
 - Real invoices, for the AI and for the proxy.
 - One uninterrupted weekly run with the final rules, started by GitHub itself. Every part has run on GitHub's machines, sending included, but the final rules for the texts only on recorded answers. The trial of 2 January shows it.
-- That GitHub starts all 24 timers of one job. It does so with three. The timers have been on `main` since the afternoon of 28 December, and the first two starts came on 29 December at 00:13 and 00:37 UTC, about nine hours late. Three days later the list of runs shows how many of 24 come.
+- That GitHub starts all 24 timers of one job. It does so with three. The timers have been on `main` since the afternoon of 28 December, and the first five starts came on 29 December between 00:13 and 02:30 UTC, about nine hours late. Three days later the list of runs shows how many of 24 come.
 - That the notes of Mirae Asset are read on every Korean working day. Its page opened for GitHub's machines on 28 December at 22:39 UTC in a test and on 29 December at 00:13 UTC for the first start by timer. The job needs one start within ten hours each day.
 - The warnings of analyst houses before 2026, and the two averages of all analysts: no free source goes back that far.
 - How today's small model does with 50 headlines per question. The test in section 3.3 used the newer model; the silent test of step 2 checks today's.
