@@ -1,10 +1,11 @@
 """Temporary, only on this branch: which news searches bring the steps of analyst houses?
 
-Every search is sent for single weeks of 2026 in which the steps are known. No AI, no email, no secrets.
+The final searches, for every week since May 2026, to complete the memory. No AI, no email, no secrets.
 """
 import csv
 import time
 import urllib.parse
+from datetime import date, timedelta
 from pathlib import Path
 
 import feedparser
@@ -12,16 +13,13 @@ import requests
 
 OUT = Path("out")
 OUT.mkdir(exist_ok=True)
-WEEKS = [("2026-06-26", "2026-07-04"), ("2026-07-24", "2026-08-01"), ("2026-11-06", "2026-11-14"), ("2026-11-20", "2026-11-28"),
-         ("2026-12-04", "2026-12-12"), ("2026-12-11", "2026-12-19"), ("2026-12-18", "2026-12-26")]
+FIRST, LAST = date(2026, 5, 1), date(2026, 12, 30)
+WEEKS = [(str(FIRST + timedelta(days=7 * n)), str(FIRST + timedelta(days=7 * n + 7))) for n in range((LAST - FIRST).days // 7 + 1)]
 SEARCHES = [
-    ("Micron price target", "en"), ("Micron price target cut", "en"), ("Micron price target by analysts at", "en"),
-    ("Micron downgrade", "en"), ("Micron analyst", "en"), ("SK Hynix target price", "en"), ("SK Hynix price target cut", "en"),
-    ("Samsung Electronics price target", "en"), ("memory analyst upgrade downgrade", "en"),
-    ("Morgan Stanley memory semiconductor", "en"), ("Goldman Sachs SK Hynix Micron", "en"), ("JPMorgan memory DRAM analyst", "en"),
-    ("SK하이닉스 목표주가", "ko"), ("SK하이닉스 목표주가 하향", "ko"), ("삼성전자 목표주가 하향", "ko"),
-    ("모건스탠리 SK하이닉스 목표주가", "ko"), ("골드만삭스 SK하이닉스 목표주가", "ko"), ("외국계 IB 삼성전자 SK하이닉스 목표가", "ko"),
-    ("마이크론 목표주가", "ko"),
+    ("Micron price target", "en"), ("Micron price target cut", "en"), ("Samsung Electronics price target", "en"),
+    ("SK Hynix target price", "en"),
+    ("SK하이닉스 목표주가 하향", "ko"), ("SK하이닉스 목표주가", "ko"), ("마이크론 목표주가", "ko"),
+    ("모건스탠리 SK하이닉스 목표주가", "ko"), ("골드만삭스 SK하이닉스 목표주가", "ko"),
 ]
 PLACE = {"en": "hl=en&gl=US&ceid=US:en", "ko": "hl=ko&gl=KR&ceid=KR:ko"}
 
@@ -45,8 +43,8 @@ for begin, end in WEEKS:
                 break
             refused += 1
             time.sleep(8)
-        time.sleep(1)
-with open(OUT / "calls.tsv", "w", newline="", encoding="utf-8") as f:
+        time.sleep(0.7)
+with open(OUT / "calls_all.tsv", "w", newline="", encoding="utf-8") as f:
     w = csv.writer(f, delimiter="\t")
     w.writerow(["week", "query", "language", "place", "day", "title", "source"])
     w.writerows(rows)
