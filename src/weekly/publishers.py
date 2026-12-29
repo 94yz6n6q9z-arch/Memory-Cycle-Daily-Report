@@ -18,7 +18,7 @@ import re
 # Companies, authorities and research firms themselves, news agencies, large papers, trade papers with own reporters.
 FIRST = """
 trendforce dramexchange counterpoint idc= gartner omdia techinsights semi= canalys yole
-secform4= koreanfiling finnhub= businesswire prnewswire globenewswire samsungnewsroom samsungglobalnewsroom
+secform4 koreanfiling= koreanfiling finnhub= businesswire prnewswire globenewswire samsungnewsroom samsungglobalnewsroom
 skhynixnewsroom microntechnology= nvidia openai anthropic= googleresearch huggingface arxiv asteralabs
 reuters bloomberg yonhap apnews associatedpress= afp= kyodo dowjones nikkei focustaiwan newsis newspim
 wsj= wallstreetjournal financialtimes ft= newyorktimes washingtonpost cnbc cnn bbc guardian= barrons marketwatch
