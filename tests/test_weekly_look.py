@@ -9,7 +9,7 @@ import pytest
 from src.config import INDICATORS, SECTION_4_ONLY_INDICATORS
 from src.email_module import template
 from src.weekly import layout, look, store
-from src.weekly.catalog import ORDER
+from src.weekly.catalog import ESTIMATES, ORDER
 from src.weekly.model import FIRED, NOT_FIRED, PARTIAL, Source
 
 SAMPLES = Path(__file__).parent / "weekly_samples"
@@ -55,8 +55,9 @@ def test_the_sections_stand_where_the_daily_email_has_them(page):
     daily = re.findall(r"<h2[^>]*>(\d\w?)\. ", DAILY)
     assert daily == ["1", "2", "3", "4", "5", "5b", "6", "7"]
     assert re.findall(r"<h2[^>]*>(\d\w?)\. ", page) == daily and page.index("<h2>Executive summary") < page.index("<h2>1. ")
-    for heading in ("1. Performance overview", "2. Where we stand in the cycle", "5b. EPS Revisions Watch"):
+    for heading in ("1. Performance overview", "2. Where we stand in the cycle"):
         assert f">{heading}" in DAILY and f"<h2>{heading}</h2>" in page
+    assert ">5b. EPS Revisions Watch" in DAILY and "<h2>5b. Analyst sentiment</h2>" in page       # it looks at more now
 
 
 def test_gmail_keeps_the_style_block(page):
@@ -101,7 +102,7 @@ def test_the_box_of_the_alarm_is_that_of_the_daily_email():
 def test_the_rows_stand_in_the_order_of_the_daily_email(page):
     """By tier and id. The captive ratio and the competitors stand in section 4 only, as the owner decided."""
     ids = [i.id for i in sorted(INDICATORS, key=lambda i: (i.tier, i.id)) if i.id in ORDER]
-    names = {i.id: layout.escape(i.short_label) for i in INDICATORS}
+    names = {i.id: layout.escape(i.short_label) for i in INDICATORS} | {ESTIMATES: "Analyst sentiment"}
     third, fourth = page.split("<h2>3. ")[1].split("<h2>4. ")[0], page.split("<h2>4. ")[1].split("<h2>5. ")[0]
     rows = [r for r in re.findall(r"<tr><td><strong>([^<]+)</strong>", third)]
     assert rows == [names[i] for i in ids if i not in SECTION_4_ONLY_INDICATORS] and len(rows) == 23
@@ -130,7 +131,7 @@ def test_figures_and_badges_stay_whole(page):
     whole = next(names for names, body in rules(look.OWN) if "word-break: normal" in body)
     assert whole == ".n, .tg td, .status-badge"
     assert "word-break: break-word" in dict(rules(look.SHARED))["td"] and "(max-width: 760px)" in look.OWN
-    assert page.count("<table class='tg'") == 4         # prices, research, estimates, calendar
+    assert page.count("<table class='tg'") == 4         # prices, research, analysts, calendar
 
 
 def test_no_table_is_wider_than_a_phone(page):

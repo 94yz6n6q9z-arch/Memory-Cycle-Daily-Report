@@ -7,12 +7,13 @@ from types import SimpleNamespace as NS
 import pandas as pd
 import pytest
 
+import weekly_world as world
 from src import state
 from src.analysis import signal_scoring
 from src.config import ALL_TICKERS, GOOGLE_NEWS_QUERIES
 from src.data.news import NewsItem
 from src.diagnostics import SourceFetchStatus
-from src.weekly import collect
+from src.weekly import analysts, collect
 from src.weekly.collect import Log
 from src.weekly.period import Period
 
@@ -65,6 +66,8 @@ def test_an_error_is_shown_without_addresses_and_keys():
 def test_publisher_of_a_search_result():
     assert collect.headline(item("Memory - what next - Reuters", source="Google News (dram)")) \
         == ("Memory - what next", "Reuters")
+    assert collect.headline(item("SK hynix boosts output - 매일경제", source="Google News (hbm)")) \
+        == ("SK hynix boosts output", "Maeil Business")
     assert collect.headline(item("DDR5 - a guide", source="Tom's Hardware RAM")) \
         == ("DDR5 - a guide", "Tom's Hardware RAM")
 
@@ -175,16 +178,26 @@ def test_a_refused_question_is_named_without_the_key(insiders, caplog):
 
 def test_the_last_results_are_measured_against_the_estimates(insiders, monkeypatch):
     asked, _ = insiders
-    row = lambda day, earned, expected: {"date": day, "epsActual": earned, "epsEstimate": expected}
-    answers = {"MU": [row("2027-03-18", None, 41.0), row("2026-12-17", 39.93, 38.5), row("2026-10-05", 24.0, 25.0)],
+    row = lambda day, earned, expected, revenue=None, awaited=None: {
+        "date": day, "epsActual": earned, "epsEstimate": expected, "revenueActual": revenue, "revenueEstimate": awaited}
+    answers = {"MU": [row("2027-03-18", None, 41.0, None, 68.4e9), row("2026-12-17", 39.93, 38.5, 63.61e9, 62.3e9),
+                      row("2026-10-05", 24.0, 25.0, 50.1e9, 50.0e9)],
                "SKHY": [row("2026-10-28", 7.6, None)]}
     monkeypatch.setattr(collect.finnhub, "_get", lambda endpoint, params: (
         asked.append((endpoint, params)), {"earningsCalendar": answers[params["symbol"]]})[1])
     log = Log()
     last, = collect.beats(WEEK.end, log)                    # nothing is said about a company without an estimate
     assert (last.company, last.day, round(last.percent, 1)) == ("Micron", date(2026, 12, 17), 3.7) and log.down == []
-    assert [(e, p["symbol"], p["to"]) for e, p in asked] == [
-        ("calendar/earnings", "MU", "2027-01-08"), ("calendar/earnings", "SKHY", "2027-01-08")]
+    assert (last.revenue, last.awaited, last.ahead) == (63.61e9, 62.3e9, 68.4e9)
+    assert [(e, p["symbol"], p["from"], p["to"]) for e, p in asked] == [
+        ("calendar/earnings", "MU", "2026-09-30", "2027-04-18"), ("calendar/earnings", "SKHY", "2026-09-30", "2027-04-18")]
+
+
+def test_results_without_a_revenue_or_a_next_date_still_count(insiders, monkeypatch):
+    monkeypatch.setattr(collect.finnhub, "_get", lambda endpoint, params: {"earningsCalendar": [
+        {"date": "2026-12-17", "epsActual": 39.93, "epsEstimate": 38.5}]})
+    last, _ = collect.beats(WEEK.end, Log())
+    assert (last.earned, last.revenue, last.awaited, last.ahead) == (39.93, None, None, None)
 
 
 def test_results_that_could_not_be_read_are_named(insiders):
@@ -280,10 +293,10 @@ def sources(monkeypatch):
     closes = pd.DataFrame({"SK Hynix": [1.0, 2.0], "S&P 500": [1.0, 2.0]}, index=days)
     for name, value in dict(
             closing_prices=closes, tape=(closes, closes["S&P 500"]), direct_feeds=[], google=([], 50),
-            results_dates={}, missing_calls="", share_sales=[], analyst_actions=[], price_earnings={}, cash_flow={},
+            results_dates={}, missing_calls="", share_sales=[], analyst_steps=[], averages={}, price_earnings={}, cash_flow={},
             read_documents=[], beats=[]).items():
         monkeypatch.setattr(collect, name, lambda *a, value=value, **k: value)
-    monkeypatch.setattr(collect, "fetch_documents", lambda period, log: calls.append(period))
+    monkeypatch.setattr(collect, "fetch_documents", lambda period, log, notes: calls.append(period))
     monkeypatch.setattr(collect.dart, "fetch_dart_with_retry", lambda days_back: ({}, {"status": "ok"}))
     return calls
 
@@ -310,6 +323,16 @@ def test_values_are_found_by_company_name(monkeypatch):
     assert log.down == ["P/E values"]
 
 
+def test_sites_that_bring_old_stories_under_a_new_date_are_left_out(sources, monkeypatch):
+    """Sixth preview: the lawsuit of June 2026 over DRAM prices, published by scanx.trade on 26 December."""
+    found = [item(f"Makers sued over prices - {site}", f"https://news.google.com/{site}", "Google News (dram)")
+             for site in ("scanx.trade", "Stocktwits", "TradingKey", "Reuters")]
+    found[-1].title = "Another story - Reuters"
+    monkeypatch.setattr(collect, "google", lambda *a: (found, len(collect.SEARCHES)))
+    titles = {collect.headline(i) for i in collect.collect(WEEK, SINCE, NOW, Log()).news}
+    assert ("Another story", "Reuters") in titles and not any("sued" in title for title, _ in titles)
+
+
 @pytest.fixture
 def no_older_targets(monkeypatch):
     saved = signal_scoring.EpsRevisionsState([])
@@ -318,15 +341,20 @@ def no_older_targets(monkeypatch):
     monkeypatch.setattr(signal_scoring, "ingest_and_evaluate", lambda *a, **k: {})
 
 
-def test_two_cuts_by_one_broker_are_each_measured_against_the_one_before(monkeypatch, no_older_targets):
+def test_two_cuts_by_one_broker_are_each_measured_against_the_one_before(monkeypatch, no_older_targets, tmp_path):
+    monkeypatch.setattr(analysts, "FILE", tmp_path / "analysts.tsv")
     rows = [{"broker_korean": "미래에셋증권", "target_price_krw": t, "published_date_iso": d, "rating_english": "Buy"}
             for d, t in (("2027-01-07", 700_000), ("2026-12-20", 1_000_000), ("2027-01-05", 800_000))]
     payload = {"tickers": {"SK Hynix": {"code": "000660", "actions": rows}}}
     monkeypatch.setattr(collect.naver_finance, "fetch_naver_with_retry", lambda: (payload, {"status": "ok"}))
     monkeypatch.setattr(collect.finnhub, "fetch_finnhub_with_retry", lambda: (None, {"status": "failed"}))
     log = Log()
-    got = collect.analyst_actions([], log)
-    assert [(a.action_date_iso, a.target_price_prior, a.target_price_new) for a in got] == [
+    got = analysts.add([a for a in collect.analyst_steps([], log) if a.what == "target"], log)
+    assert [(a.day.isoformat(), a.house, a.before, a.after) for a in got] == [
+        ("2026-12-20", "Mirae Asset", "", "₩1,000,000"), ("2027-01-05", "Mirae Asset", "₩1,000,000", "₩800,000"),
+        ("2027-01-07", "Mirae Asset", "₩800,000", "₩700,000")]
+    fed = signal_scoring.load_running_state().actions           # the list of the daily report, for a way back to it
+    assert [(a.action_date_iso, a.target_price_prior, a.target_price_new) for a in fed] == [
         ("2026-12-20", None, 1_000_000), ("2027-01-05", 1_000_000, 800_000), ("2027-01-07", 800_000, 700_000)]
     assert log.down == ["US analyst ratings (Finnhub)"]
 
@@ -338,9 +366,29 @@ def test_stocks_whose_targets_did_not_load_are_named(monkeypatch, no_older_targe
     monkeypatch.setattr(collect.naver_finance, "fetch_naver_with_retry", lambda: (payload, {"status": "ok"}))
     monkeypatch.setattr(collect.finnhub, "fetch_finnhub_with_retry", lambda: ({"tickers": {}}, {"status": "ok"}))
     log = Log()
-    collect.analyst_actions([], log)
+    collect.analyst_steps([], log)
     assert log.down == ["Korean analyst targets (Samsung, SK Square)"]
     assert (log.sources[0].health, log.sources[0].detail) == ("fail", "ReadTimeout; ReadTimeout")
+
+
+def test_averages_of_all_analysts(monkeypatch):
+    """The average profit estimate and the share of Buy ratings, each against three months ago."""
+    columns = ["period", "strongBuy", "buy", "hold", "sell", "strongSell"]
+
+    def yahoo(ticker):
+        if ticker == "MU":
+            raise ConnectionError("no answer")
+        now = {"000660.KS": 85.0, "005930.KS": float("nan")}[ticker]
+        trend = pd.DataFrame({"current": [1.0, now], "90daysAgo": [1.0, 100.0]}, index=["0y", "+1y"])
+        rows = [["0m", 10, 20, 8, 1, 1], ["-1m", 0, 0, 0, 0, 0], ["-3m", 12, 24, 4, 0, 0]]
+        return NS(eps_trend=trend, recommendations=pd.DataFrame(rows, columns=columns))
+    monkeypatch.setattr(collect.yfinance, "Ticker", yahoo)
+    log = Log()
+    found = collect.averages(log)
+    assert found == {("SK Hynix", "profit"): pytest.approx(-15), ("SK Hynix", "buys"): -15.0, ("Samsung", "buys"): -15.0}
+    assert (log.sources[0].health, log.sources[0].detail, log.down) == ("warn", "no answer for Micron", [])
+    monkeypatch.setattr(collect.yfinance, "Ticker", lambda ticker: yahoo("MU"))
+    assert collect.averages(log) == {} and log.down == ["averages of all analysts (Yahoo)"]
 
 
 def document(title, day, at, address=None, relevance=("t1_lead_times",), **more):
@@ -379,7 +427,7 @@ def test_new_documents_are_read_once_and_dated_by_their_list(monkeypatch, tmp_pa
         {"company": "Micron", "availability": "full_transcript", "source_url": "https://t/micron"},
         {"company": "TSMC", "availability": "full_transcript", "source_url": "https://t/tsmc"},
         {"company": "Dell", "availability": "nothing", "source_url": None}]}
-    seen, asked = {"https://t/old", "https://t/micron", "https://t/tsmc"}, []
+    seen = {"https://t/old", "https://t/micron", "https://t/tsmc"}
 
     def digest_calls(payload):                  # the AI fails on TSMC; a placeholder is left for it
         (tmp_path / "2027-01-04" / "transcript_TSMC_2027-01-08_GAP.json").write_text("{}")
@@ -389,23 +437,30 @@ def test_new_documents_are_read_once_and_dated_by_their_list(monkeypatch, tmp_pa
     monkeypatch.setattr(collect.transcript_sources, "_load_seen_urls", lambda: set(seen))
     monkeypatch.setattr(collect.transcript_sources, "_save_seen_urls", lambda urls: (seen.clear(), seen.update(urls)))
     monkeypatch.setattr(collect.digester, "digest_transcript_results", digest_calls)
-    note = {"published_date_iso": "2027-01-08", "listed_date_iso": "2027-01-06"}
-    monkeypatch.setattr(collect.korean_brokers, "fetch_mirae_with_retry", lambda **k: (
-        {"broker": "Mirae", "notes": [{**note, "url": "https://b/1"}, {**note, "url": "https://b/2"}]}, {"status": "ok"}))
-    monkeypatch.setattr(collect.digester, "digest_korean_broker_notes", asked.extend)
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(state, "DIGESTS_DIR", tmp_path)
+    note = {"title": "SK Hynix (000660 KS/Buy)", "published_date_iso": "2027-01-06", "source_type": "korean_broker_pdf",
+            "source_id": "Mirae Asset Securities / 2027-01-06 / SK Hynix", "char_count_input": 900,
+            "digested_at_iso": "2027-01-06T01:20:00", **world.DOCUMENT}
     log = Log()
-    collect.fetch_documents(WEEK, log)
+    collect.fetch_documents(WEEK, log, [{"notes": [{**note, "raw_url": "https://b/1"}, {**note, "raw_url": "https://b/2"}]},
+                                        {"notes": [{**note, "raw_url": "https://b/2"}]}, {"notes": []}])
     assert seen == {"https://t/old", "https://t/micron"}
     assert log.health == ["The earnings call of TSMC could not be read. The next report tries again."]
-    assert [(n["url"], n["published_date_iso"]) for n in asked[0]["notes"]] == [("https://b/2", "2027-01-06")]
     assert [p.name for p in tmp_path.glob("*/*_GAP.json")] == ["transcript_Micron_2027-01-04_GAP.json"]
-    assert log.down == []
+    new, = tmp_path.glob("*/broker_*.json")         # as if the overnight job had read it now
+    assert new.name == "broker_Mirae_Asset_Securities_2027-01-06_SK_Hynix__000660_KS_Buy_.json"
+    filed = json.loads(new.read_text())
+    assert {**filed, "digested_at_iso": ""} == {**note, "raw_url": "https://b/2", "digested_at_iso": ""}
+    assert filed["digested_at_iso"] != note["digested_at_iso"]      # new to this report, whenever the saver read it
+    rivals, = (json.loads(line) for path in tmp_path.glob("state/extraction_log_*.jsonl") for line in path.read_text().splitlines())
+    assert (rivals["source"], rivals["competitor_signals"]) == ("mirae_asset", {"samsung_hbm4_share_pct": 30})
+    assert log.down == [] and (log.sources[-1].name, log.sources[-1].items) == ("Broker notes of Mirae Asset", 2)
 
-    monkeypatch.setattr(collect.korean_brokers, "fetch_mirae_with_retry", lambda **k: (
-        {"broker": "Mirae", "notes": [], "error": "list page: ReadTimeout"}, {"status": "ok"}))
     log = Log()
-    collect.fetch_documents(WEEK, log)
+    collect.fetch_documents(WEEK, log)              # the page was never open when the saver came by
     assert log.down == ["broker notes (Mirae Asset)"] and log.sources[-1].health == "fail"
+    assert log.health[-1].startswith("The notes of Mirae Asset could not be read. Since 23 December 2026")
 
 
 def test_a_missing_earnings_call_is_named(monkeypatch, tmp_path):

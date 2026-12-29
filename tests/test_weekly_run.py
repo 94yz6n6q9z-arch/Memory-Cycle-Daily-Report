@@ -1,7 +1,7 @@
 """A whole run in a repository of its own: saved before sent, sent once, and nothing left behind by a failed try."""
 import json
 import subprocess
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace as NS
 
 import anthropic
@@ -9,7 +9,7 @@ import httpx
 import pytest
 
 import weekly_world as world
-from src.weekly import charts, mail, records, repo, run, store
+from src.weekly import charts, mail, records, repo, run, seen, store
 from src.weekly.collect import NotYet
 from weekly_world import NOW, WEEK
 
@@ -44,7 +44,8 @@ def home(tmp_path, monkeypatch):
         here.at_sending = saved("state/weekly/sent.json")[KEY]["state"], bool(saved(f"state/weekly/report_{KEY}.json"))
         here.mails.append(message)
 
-    def collected(*_):
+    def collected(*given):
+        here.known = given[4]
         if isinstance(here.harvest, BaseException):
             raise here.harvest
         (folder / "state" / "digests" / "2027-01-08").mkdir(parents=True, exist_ok=True)
@@ -59,7 +60,7 @@ def home(tmp_path, monkeypatch):
     monkeypatch.setattr(run.last_report, "last", lambda after: world.before())
     monkeypatch.setattr(run.mail, "send", lambda message: here.send(message))
     monkeypatch.setattr(repo, "PAUSES", ())
-    for name in ("matrix_chart", "spot_chart", "captive_chart", "spectrum_chart"):       # they have tests of their own
+    for name in ("matrix_chart", "spot_chart", "captive_chart", "spectrum_chart", "houses_chart"):      # tested elsewhere
         monkeypatch.setattr(charts, name, lambda report: b"\x89PNG")
     return here
 
@@ -84,6 +85,45 @@ def test_a_trial_saves_only_its_own_files(home):
     assert {name.split("/")[1] for name in home.changed()} == {"weekly"}
     assert home.mails[0]["Subject"].startswith("TRIAL") and "Trial." in store.load(store.path_of(KEY))[0].sample
     assert git(home.folder, "status", "--porcelain") == ""
+
+
+@pytest.mark.parametrize("trial", [True, False])
+def test_a_broker_note_of_a_weekday_reaches_the_report_without_its_text(home, monkeypatch, trial):
+    text, page = "The text belongs to the broker. " * 10, home.folder / "state" / "cache" / "page.html"
+
+    def fetch(**_):
+        page.parent.mkdir(exist_ok=True)
+        page.write_text(text)
+        return {"broker": "Mirae Asset Securities", "notes": [{
+            "title": "SK Hynix", "url": "https://b/1", "listed_date_iso": "2027-01-04", "extracted_text": text, "html_path": str(page)}]}
+    monkeypatch.setattr(run.saver.korean_brokers, "fetch_mirae_notes", fetch)
+    monkeypatch.setattr(anthropic, "Anthropic", lambda **_: world.AI())
+    monkeypatch.setattr(run.collect.transcript_sources, "fetch_transcripts_with_retry", lambda *a, **k: ({"results": []}, {}))
+    home.time = datetime(2027, 1, 4, 1, 17, tzinfo=timezone.utc)            # Monday, 10:17 in Seoul
+    run.save_day(trial)
+
+    names = home.changed()
+    assert "state/weekly/saver/notes/2027-01-04.json" in names and not [n for n in names if n.endswith(".html")]
+    assert {name.split("/")[1] for name in names} == ({"weekly"} if trial else {"weekly", "digests", names[1].split("/")[1]})
+    assert subprocess.run(["git", "-C", str(home.server), "grep", "-q", text[:30], "main"]).returncode == 1
+    assert git(home.folder, "status", "--porcelain") == ""
+
+    line, = records.costs()
+    assert (line["report"], line["mode"]) == (KEY, "notes") and 0 < line["usd"] < 0.02
+    assert records.spent_on(KEY) == [] and records.spent_on_notes(KEY) == line["usd"] and records.may_try(KEY)
+
+    since = datetime(2026, 12, 1, tzinfo=timezone.utc)                      # the shared step stamps the real time
+    run.collect.fetch_documents(WEEK, run.Log(), run.saver.notes(since))    # on Saturday
+    document, = run.collect.read_documents(since)
+    assert (document["raw_url"], document["published_date_iso"]) == ("https://b/1", "2027-01-04")
+
+
+def test_a_weekday_without_a_new_note_costs_nothing(home, monkeypatch):
+    monkeypatch.setattr(run.saver.korean_brokers, "fetch_mirae_notes", lambda **_: {"broker": "Mirae Asset Securities", "notes": []})
+    monkeypatch.setattr(anthropic, "Anthropic", lambda **_: world.AI())
+    home.time = datetime(2027, 1, 4, 1, 17, tzinfo=timezone.utc)
+    run.save_day(trial=True)
+    assert home.changed() == ["state/weekly/saver/notes/2027-01-04.json"] and records.costs() == []
 
 
 def test_a_new_contract_price_is_looked_up_used_and_saved(home, monkeypatch):
@@ -202,11 +242,21 @@ def test_an_unclear_end_stays_unclear(home):
     assert home.saved("state/weekly/sent.json")[KEY]["state"] == "sending"
 
 
-def test_a_preview_sends_nothing_and_saves_only_its_cost(home):
+def test_a_preview_sends_nothing_and_saves_only_its_cost_and_the_headlines_it_read(home):
     assert run.make(WEEK, world.AI(), trial=True, wish="preview") == "preview"
-    assert not home.mails and home.changed() == ["state/weekly/cost.jsonl"]
+    assert not home.mails and home.changed() == ["state/weekly/analysts.tsv", "state/weekly/cost.jsonl", "state/weekly/seen.tsv"]
     page = run.PREVIEW_PAGE.read_text()
-    assert "Preview. Nothing was sent" in page and page.count("data:image/png;base64,") == 5
+    assert "Preview. Nothing was sent" in page and page.count("data:image/png;base64,") == 6
+
+
+@pytest.mark.parametrize("trial", [True, False])
+def test_headlines_from_before_the_period_are_known_and_new_ones_are_noted(home, trial):
+    old, recent = (f"a story of the {week} week about memory prices in seoul" for week in ("old", "new"))
+    seen.add([(world.D("2026-11-13"), old), (WEEK.end, recent)], NOW.date())
+    run.make(WEEK, world.AI(), trial=trial)
+    assert f"t:{old}" in home.known and f"t:{recent}" not in home.known
+    listed = git(home.server, "show", "main:state/weekly/seen.tsv")
+    assert old in listed and recent in listed and "2027-01-06\tdram spot prices slip again as buyers wait\n" in listed
 
 
 def test_a_second_run_stays_away_from_a_running_one(home):

@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 import weekly_world as world
-from src.weekly import before, report, store
+from src.weekly import before, report, signals, store
 from src.weekly.catalog import CATALOG, INSIDERS
 from src.weekly.model import FIRED, NOT_FIRED, PARTIAL, Source
 from weekly_world import D, WEEK
@@ -41,7 +41,8 @@ def test_the_next_report_starts_where_the_last_one_ended(tmp_path, monkeypatch):
     assert got.end == WEEK.end and got.statuses == {s.id: s.status for s in page.signals}
     assert got.statuses["t4_capex_slashed"] == FIRED and got.since["t4_capex_slashed"] == D("2027-01-07")
     assert (got.phase, got.alarm, got.alarm_since) == (5, 3, D("2026-07-31")) and got.carry == outcome_carry
-    assert got.analysts == page.analysts and got.dram == page.dram and got.known
+    assert got.turned == set(page.crowds[0].turned) == {"Morgan Stanley"} and got.rules == page.rules == signals.RULES
+    assert got.dram == page.dram and got.known
     assert got.brief == ("Memory prices fell a little further. Demand: buyers of memory chips are waiting. "
                          "Cycle: the decline goes on.")
 
@@ -98,6 +99,8 @@ def history(tmp_path):
     def run(day, without=None, **statuses):
         state = world.daily_state(day, **statuses)
         state["indicator_assessments"] = [a for a in state["indicator_assessments"] if a["id"] != without]
+        next(a for a in state["indicator_assessments"] if a["id"] == "t1_demand_destruction")["where_we_stand"] = (
+            "IDC PC forecast -2.4% to -11.3% for 2026.")
         files = {"prior_state": state, "dhcr_state": {"current": {"status": NOT_FIRED, "position_score": 52}},
                  "phase_state": {"current_phase": 5, "phase_5_detected_date_iso": "2026-08-08"},
                  "tcb_state": {"level": 3, "level_since": "2026-07-31", "last_verdict": {"last_date": "2026-12-18"}}}
@@ -124,6 +127,7 @@ def test_the_first_weekly_report_compares_itself_with_the_daily_one(history, tmp
     assert got.carry.alarm == {"level": 3, "level_since": "2026-07-31", "through": "2026-12-18"}
     assert got.carry.phase["through"] == "2026-12-18" and got.carry.captive == 52
     assert got.carry.notes["t2_ltas_signed"] == "Daily report of Sat 19 Dec: Text about t2_ltas_signed."
+    assert got.carry.notes["t1_demand_destruction"].endswith(": IDC PC forecast cut from -2.4% to -11.3% for 2026.")
     assert "t3_relative_strength" not in got.carry.notes    # computed anew every week
 
 

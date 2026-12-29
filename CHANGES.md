@@ -3,8 +3,8 @@
 The weekly report runs next to the daily one, with TRIAL in the subject and
 only to the mailbox it is sent from. The daily brief is unchanged.
 (1) TWO REPORTS — the week to 25 December and the week to 1 January. Then the
-trial ends by itself (LAST_TRIAL in src/weekly/start.py). Only the free weekday
-saver goes on, so the first real report finds its prices and headlines.
+trial ends by itself (LAST_TRIAL in src/weekly/start.py). Only the weekday saver
+goes on, so the first real report finds its prices and headlines.
 (2) SETTINGS — WEEKLY_TRIAL = off ends the trial at once. REPORT_CADENCE =
 weekly makes the switch: the daily brief stops, the weekly report goes to
 everybody. Both are repository variables; see SETUP.md.
@@ -36,9 +36,54 @@ on it.
 figure beside it. “For the first time” needs a source that says so. At most
 three sources follow a sentence. Mirae Asset and the Korean analyst targets are
 named as not reachable if only an error came back.
-(10) WRITING ROUNDS — a second one only if a text that matters does not fit.
-Too long or repeated sentences are now cut by code, which saves up to 5 cents.
-- Tests: +44. Failing set identical to the known one.
+(10) TWO READERS — in the fourth preview five sentences said more than their
+sources: one private author on Seeking Alpha had become “two sell-side
+downgrades”, a sum of money stood beside articles on something else. Now the
+model reads every text a second time, claim by claim, against the articles it
+names, and corrects it (src/weekly/editor.py). That takes the place of a second
+version of the whole text and costs the same. Code then holds back a figure that
+no named article gives, and the call of an analyst without the name of the firm.
+(11) ASSESSMENTS — a reason with a figure that does not stand in the evidence is
+left out, and each reason is traced back to its article. That article is in the
+news list, which now takes turns among the signals: SK Hynix's HBM4E alone had
+filled a third of it.
+(12) ANSWER FORM — the service refused the writer's form as too large (third
+preview). It is now the same small one whatever the week brings. If a form is
+refused all the same, the question is asked again without it.
+(13) MIRAE ASSET — since 23 December its page answers visitors from abroad only
+on Korean working days from 7:30 to 18:00. The weekday saver now reads its notes
+in these hours, every day, and the report takes them from there. The small model
+reads a new note at once, for about a cent that the report saves on Saturday. Only
+its answer is stored, as for the daily brief, neither the text nor the page: the
+repository is public.
+(14) OLD STORIES — websites publish an old story again under a new date, and the
+search takes it for new: in the fifth preview Micron's outlook of June came back
+as news of 27 December, and two more like it. state/weekly/seen.tsv keeps the
+headlines read so far with their first day (src/weekly/seen.py). One from before
+the period is left out. The list starts with the 1,758 stories the daily brief had
+used. The writer also gets the last results of Micron and SK Hynix (Finnhub), so
+that figures of an older quarter stand out.
+(15) WHERE WE STAND — the writer saw only this week's assessment and wrote its news
+twice. It now also gets the older note, on which the status often rests. A line
+that repeats that text is a fault. The second reader has to copy a proof for every
+claim. “Dec 18–28” is no longer read as two figures.
+(16) RULES IN CODE — the sixth test wrote only the texts anew. The second reader now
+found 16 claims without proof, but left four of them in. So code takes them out. It
+also holds back a line without a news item, a story told under a second signal and a
+point that repeats the change above it. The page leaves a sentence out of “where we
+stand” when “new this week” tells it. The next report prints it again.
+The seventh test showed four more: orders “shifted to CXMT” (from an old note), a
+director called “officer”, a share that fell “on the news” although no source says
+so, and a new story put in place of a repeated one. Names and offices now have to
+stand in the source like figures (`names.py`). A lasting text may not be put together
+from two sentences. A correction stays with its story. A fault takes only its part of
+a text along, not the whole text.
+(17) REPRINTS — Stocktwits (31%), Mashable (23%), TradingKey (14%) and scanx.trade
+(10%) bring that share of their stories again under a new date, measured on 18,104
+headlines of the daily brief since May. The weekly report no longer reads them. One
+of them had the price-fixing lawsuit of June as news of 26 December. The writer also
+gets the day on which SK Hynix and Samsung last reported.
+- Tests: +141. Failing set identical to the known one.
 
 # v3.48.0 (2026-12-28) — weekly report, not switched on
 

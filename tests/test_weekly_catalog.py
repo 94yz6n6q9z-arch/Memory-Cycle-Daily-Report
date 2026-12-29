@@ -10,10 +10,10 @@ from src.analysis.computed_verdicts import evaluate_capex_ocf, evaluate_pe
 from src.config import INDICATORS
 from src.data.cycle_matrix import MATRIX, classify_contract_row, classify_spot_column
 from src.weekly import analysts, layout, readings, replay
-from src.weekly.catalog import (BOOM, CAPTIVE, CATALOG, CUTS_EARLY, CUTS_ON, DEEP, DRAM, INSIDERS, LABEL, ONE_CUT, ORDER,
-                                PLATEAU, RIVALS, TIER, WATCH_ONLY)
+from src.weekly.catalog import (BOOM, CAPTIVE, CATALOG, CUT, DEEP, DRAM, INSIDERS, LABEL, LEADERS, MANY, MOST, ORDER, PLATEAU,
+                                RIVALS, TIER, WATCH_ONLY)
 from src.weekly.model import FIRED, NOT_FIRED, PARTIAL
-from weekly_world import action, path
+from weekly_world import act, path
 
 DAY = date(2027, 1, 8)
 
@@ -41,9 +41,23 @@ def test_dram_matrix():
         assert classify_spot_column(limit - 0.01)[0] == step and classify_spot_column(limit)[0] == step - 1
 
 
-def test_analyst_points():
-    says("t2_eps_revisions", "more than 15 points in 30 days", "Cuts under 15 points", "more than 10%")
-    assert (CUTS_ON, CUTS_EARLY, ONE_CUT) == (15, 10, 10)
+def test_analyst_houses():
+    says("t2_eps_revisions", "Morgan Stanley and Goldman Sachs turn", "downgrade", "10% cut", "sell call",
+         "one of them and 10% of the rest", "a third of all")
+    assert (LEADERS, CUT, MANY, MOST) == (("Morgan Stanley", "Goldman Sachs"), 10, 0.10, 1 / 3)
+    cut = lambda after: analysts.turned([act("2026-12-01", "UBS", "$1,000"), act("2027-01-05", "UBS", after, "$1,000")],
+                                        "SK Hynix", DAY)
+    assert cut("$900") and not cut("$901")
+
+    def status(others, *leaders):
+        """`others`: so many of 30 houses have turned."""
+        why = lambda turned: {"SK Hynix": {"rating": "Hold"} if turned else {}}
+        return analysts.judge({**{house: why(house in leaders) for house in LEADERS},
+                               **{f"House {n}": why(n < others) for n in range(30)}}).status
+    morgan, goldman = LEADERS
+    assert [status(0), status(3), status(4), status(10), status(11)] == [NOT_FIRED, NOT_FIRED, PARTIAL, PARTIAL, FIRED]
+    assert [status(0, morgan), status(2, goldman), status(3, goldman)] == [PARTIAL, PARTIAL, FIRED]
+    assert status(0, morgan, goldman) == FIRED
 
 
 def test_price_earnings():
@@ -130,11 +144,6 @@ def test_the_way_down_for_the_alarm():
     text = readings.alarm_release(3, 120_000.0, 200_000.0)
     assert f"{tape_circuit_breaker.DEESC_SESSIONS_ABOVE_MA50} closes in a row" in text
     assert "above ₩170,000." in text and tape_circuit_breaker.DEESC_DD_RECOVERY == -0.15 and not readings.alarm_release(0, 1.0, 1.0)
-
-
-def test_points_of_one_action_decide_at_the_limit():
-    assert analysts.judge([action("2027-01-05", -9.0, -15.0)], DAY).status == PARTIAL
-    assert analysts.judge([action("2027-01-05", -9.0, -15.1)], DAY).status == FIRED
 
 
 @pytest.mark.parametrize("signal_id", CATALOG)

@@ -1,30 +1,29 @@
 """Puts the finished figures together, has the sentences written and checks them.
 
 `build` takes everything from the earlier steps and decides nothing. `write` asks
-the writer, compares the text with the report and asks once more if a sentence
-that matters does not fit, or if many do not. Sentences that still do not fit
-are left out. `carry` keeps what the next run needs.
+the writer, has every sentence read a second time against its sources, and leaves
+out what still does not fit the report. `carry` keeps what the next run needs.
 """
 from __future__ import annotations
 
 import logging
 from dataclasses import dataclass, replace
 from datetime import date, timedelta
+from typing import Any
 
 import pandas as pd
 
-from src.analysis.phase_detector import compute_trailing_high
 from src.analysis.tape_circuit_breaker import compute_tcb_components
-from src.config import CYCLE_TROUGH_DATE, HYPERSCALERS, PHASE_5_DETECTION, WIDER_BASKET
-from src.weekly import analysts, calendar, check, contracts, dram, layout, readings, replay, stories, writer
+from src.config import CYCLE_TROUGH_DATE, HYPERSCALERS, WIDER_BASKET
+from src.weekly import analysts, calendar, check, contracts, cycle, dram, editor, layout, readings, replay, stories, writer
 from src.weekly.ask import ASKED
 from src.weekly.before import Before
 from src.weekly.collect import PRICES, Harvest, Log
 from src.weekly.cost import Meter, text_of
 from src.weekly.layout import day_text
-from src.weekly.model import FIRED, Analyst, Carry, Event, Move, News, Price, Report
+from src.weekly.model import Carry, Event, Move, News, Price, Report
 from src.weekly.period import Period
-from src.weekly.signals import Outcome, spent
+from src.weekly.signals import RULES, Outcome, spent
 from src.weekly.stories import Story
 from src.weekly.words import Words
 
@@ -35,7 +34,6 @@ TABLE = [*WIDER_BASKET, replay.BENCHMARK, "Nasdaq 100", SOX]
 COMPANIES = [*WIDER_BASKET, *HYPERSCALERS]          # single days of 4% or more, for the writer
 SHOWN = {"Samsung Electronics": "Samsung", SOX: "SOX"}
 CHART = pd.DateOffset(years=1)
-LATE = 4                # days before the period in which a broker note may have come in late
 NOTE = 600              # characters of an assessment kept for the next report
 
 
@@ -57,7 +55,9 @@ def build(period: Period, before: Before, harvest: Harvest, outcome: Outcome, fo
         period=period, signals=outcome.signals, moves=moves,
         phase=phase, phase_before=before.phase,
         phase_since=turned[-1]["day"] if turned else before.phase_since,
-        phase_reason=readings.phase_reason(turned[-1]) if turned and phase != before.phase else "",
+        phase_reason=cycle.why(turned[-1]) if turned and phase != before.phase else "",
+        warned=date.fromisoformat(outcome.phase["warned_iso"]) if outcome.phase.get("warned_iso") else None,
+        phase_called=cycle.called(outcome.phase, main), phase_next=_phase_next(main, outcome, period.end),
         alarm_level=level, alarm_before=before.alarm,
         alarm_since=date.fromisoformat(outcome.alarm["level_since"]) if outcome.alarm["level_since"] else None,
         alarm_reason=readings.alarm_reason(rose["components"]) if rose and level > before.alarm else "",
@@ -69,10 +69,9 @@ def build(period: Period, before: Before, harvest: Harvest, outcome: Outcome, fo
         weeks=_weeks(main), high=high, high_day=high_day,
         dram=outcome.dram, dram_days=_spot(period.end), growths=contracts.growths(period.end),
         contracts=[(m.end, m.usd) for m in contracts.on_file(period.end).values()],
-        news=news, analysts=_analysts(harvest, before, period), scores=outcome.scores,
-        cut_status=analysts.by_stock(harvest.actions, period.end),
-        largest=analysts.weightiest(harvest.actions, period.end, most=1),
-        captive=outcome.captive, events=_events(harvest, period), phase_next=_phase_next(harvest, outcome, period.end))
+        news=news, crowds=outcome.crowds, **_houses(before, period), rules=RULES,
+        captive=outcome.captive, events=_events(harvest, period),
+        results=readings.results(harvest.beats) + calendar.last_results(period.end, {b.company for b in harvest.beats}))
 
 
 def carry(period: Period, before: Before, harvest: Harvest, outcome: Outcome) -> Carry:
@@ -87,14 +86,15 @@ def carry(period: Period, before: Before, harvest: Harvest, outcome: Outcome) ->
     pe = {**before.carry.pe, **harvest.pe}
     return Carry(collected_at=harvest.now, alarm=outcome.alarm, phase=outcome.phase, notes=notes, pe=pe,
                  pe_day=period.end if set(harvest.pe) == set(pe) else before.carry.pe_day,
-                 cash=spent(harvest) or before.carry.cash, captive=outcome.captive.score)
+                 cash=spent(harvest) or before.carry.cash, captive=outcome.captive.score, analysts=len(analysts.on_file()))
 
 
 # -------------------------------------------------------------------- pieces
 
 def _numbered(found: list[Story], outcome: Outcome, until: date) -> tuple[list[News], list[Move]]:
     """The printed news, and each change with the number of the item that decided it."""
-    news = stories.printed(found, until, list(outcome.decided.values()))
+    rests = [s for note in outcome.notes.values() for s in note.rests if s.printable and s.day <= until]
+    news = stories.printed(found, until, [*outcome.decided.values(), *rests])
     numbers = {(n.title, n.url): n.number for n in news}
     moves = []
     for m in outcome.moves:
@@ -150,14 +150,15 @@ def _weeks(main: pd.Series) -> list[tuple[date, float]]:
     return list(rows.values())
 
 
-def _analysts(harvest: Harvest, before: Before, period: Period) -> list[Analyst]:
-    """Moves of the period, and those that came in too late for the last report."""
-    moves = analysts.in_period(harvest.actions, period.after, period.end)
-    if before.analysts is None:
-        return moves
-    seen = {(a.day, a.broker, a.stock, a.after) for a in before.analysts}
-    late = analysts.in_period(harvest.actions, period.after - timedelta(days=LATE), period.after)
-    return [a for a in late if (a.day, a.broker, a.stock, a.after) not in seen] + moves
+def _houses(before: Before, period: Period) -> dict[str, Any]:
+    """The steps of the period, with those from before it that only came to light since the last report, and a year of
+    the crowd for the picture."""
+    acts = analysts.read()
+    late = [a for a in analysts.on_file()[before.carry.analysts:] if a.day <= period.after] if before.carry.analysts else []
+    moved = analysts.changes(acts, period.after, period.end, late)
+    days, since = analysts.history(acts, period.end)
+    return dict(steps=[(a.house, a.day, analysts.told(a)) for a in moved], steps_count=analysts.counted(moved),
+                crowd_days=days, leader_days=since)
 
 
 def _events(harvest: Harvest, period: Period) -> list[Event]:
@@ -168,27 +169,15 @@ def _events(harvest: Harvest, period: Period) -> list[Event]:
     return calendar.coming(day, confirmed)
 
 
-def _phase_next(harvest: Harvest, outcome: Outcome, end: date) -> str:
-    main = harvest.closes[replay.MAIN].dropna()
-    close = float(main.iloc[-1])
-    top = compute_trailing_high(main, PHASE_5_DETECTION["trailing_high_window_days"], as_of=end)
-    on = [s for s in outcome.signals if s.status == FIRED]
-    return readings.phase_step(
-        int(outcome.phase["current_phase"]), sum(s.tier == 3 for s in on), close, top["high_price"],
-        top["days_since_high"], any(s.id == "t2_eps_revisions" for s in on))
+def _phase_next(main: pd.Series, outcome: Outcome, end: date) -> str:
+    level, day = int(outcome.alarm["level"]), main.index[-1].date()
+    view = cycle.look(main, day, {s.id: s.status for s in outcome.signals}, level)
+    ripe = outcome.phase.get("ripe_iso")
+    view.ripe = bool(ripe) and day - date.fromisoformat(ripe) <= cycle.RIPE_FOR
+    return cycle.ahead(view, int(outcome.phase["current_phase"]), layout.alarm_text(level).partition(" · ")[2])
 
 
 # ----------------------------------------------------------------- sentences
-
-@dataclass
-class _Try:
-    words: Words
-    wrong: list[check.Problem]
-
-    @property
-    def rank(self) -> tuple[int, int]:
-        return sum(p.drop for p in self.wrong), len(self.wrong)
-
 
 def write(report: Report, outcome: Outcome, brief: str, meter: Meter, log: Log) -> Words:
     """The sentences of the report.
@@ -196,37 +185,46 @@ def write(report: Report, outcome: Outcome, brief: str, meter: Meter, log: Log) 
     Raises if there is no usable text: a report without its summary is not sent.
     """
     given = writer.material(report, outcome.notes, brief)
-    tries: list[_Try] = []
-    wrong: list[str] = []
+    proven = writer.material(report, {}, brief, news=False)
+    wrong = ""
     for _ in range(2):
         question = {"custom_id": "report", "params": writer.request(report, given, wrong)}
         said = meter.ask("writing", [question])["report"]
         try:
-            words = check.tidy(report, writer.read(text_of(said)))
+            words = writer.read(text_of(said))
+            if getattr(said, "stop_reason", "") == "max_tokens":
+                raise ValueError("it was too long and is cut off at the end")
         except ValueError as error:
-            wrong = [f"{error}. Answer with the complete JSON."]
+            wrong = f"{error}. Answer with the complete JSON."
+            logger.warning(f"writer: {wrong}")
             continue
-        found = check.problems(report, words, given)
-        if getattr(said, "stop_reason", "") == "max_tokens":
-            found.append(check.Problem("all", "", "the text was too long and is cut off at the end", drop=False))
-        tries.append(_Try(words, found))
-        wrong = [f"{p.place}: {p.what}" + (f" in: {p.text}" if p.text else "") for p in found]
-        if wrong:
-            logger.warning("text check: " + " | ".join(wrong))
-        if not check.worth_a_try(found):
-            break
-    if not tries:
-        raise RuntimeError(f"the writer gave no usable text: {wrong[0]}")
+        words = _second_reading(report, words, given, proven, meter, log)
+        if words.points:
+            return replace(words, headline=words.headline or layout.headline(report)).told_once(check.POINTS, check.NEWS)
+        wrong = "nothing is left of the summary after the check. Take every claim from the material."
+    raise RuntimeError(f"the writer gave no usable text: {wrong}")
 
-    best = min(tries, key=lambda t: t.rank)
-    words = check.without(best.words, best.wrong)
-    for other in (t for t in tries if t is not best):
-        words = words.filled(check.without(other.words, other.wrong))
-    there = {place for place, _ in words.sentences() if "/" in place}
-    lost = len({(p.place, p.text) for p in best.wrong if p.drop and p.place not in there})
+
+def _second_reading(report: Report, words: Words, given: str, proven: str, meter: Meter, log: Log) -> Words:
+    """The words after the corrections, without the sentences that still do not fit."""
+    words = check.tidy(report, words)
+    faults = check.problems(report, words, given, proven)
+    question = {"custom_id": "second", "params": editor.request(report, words, given, [str(p) for p in faults])}
+    try:
+        answer = text_of(meter.ask("writing", [question])["second"])
+        words = check.tidy(report, editor.corrected(report, words, answer, given))
+    except ValueError as error:                 # the check by code still holds
+        logger.warning(f"second reading: {error}")
+        log.say("The second reading of the texts brought no usable answer.")
+    before, words = words, check.pared(report, words, given, proven)
+    for (place, old), (_, new) in zip(before.sentences(), words.sentences()):
+        if old != new:
+            logger.info(f"text check, {place}: “{old.text}” → “{new.text}”")
+    faults = check.problems(report, words, given, proven)
+    if faults:
+        logger.warning("text check: " + " | ".join(map(str, faults)))
+    lost = len({(p.place, p.text) for p in faults if p.drop})
     if lost:
-        log.say(f"Text check: {lost} sentence{'s' if lost > 1 else ''} did not fit the figures and "
-                f"{'were' if lost > 1 else 'was'} left out.")
-    if not words.points:
-        raise RuntimeError("nothing is left of the summary after the check")
-    return replace(words, headline=words.headline or layout.headline(report)).told_once(check.POINTS, check.NEWS)
+        log.say(f"Text check: {lost} sentence{'s' if lost > 1 else ''} left out, because no source said so or because "
+                f"{'they told' if lost > 1 else 'it told'} something twice.")
+    return check.without(words, faults)

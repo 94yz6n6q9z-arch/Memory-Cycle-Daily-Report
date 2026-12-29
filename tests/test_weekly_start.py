@@ -31,8 +31,12 @@ def meter(usd):
 
 
 def saver_done(now):
-    start.SAVER.mkdir(parents=True, exist_ok=True)
-    (start.SAVER / f"{now:%Y-%m-%d}.json").write_text("{}")
+    """What was due is saved."""
+    start.NOTES.mkdir(parents=True, exist_ok=True)
+    if start.notes_due(now):
+        (start.NOTES / f"{now.astimezone(start.KOREA):%Y-%m-%d}.json").write_text("{}")
+    if start.day_due(now):
+        (start.SAVER / f"{now:%Y-%m-%d}.json").write_text("{}")
 
 
 def weekly(now, **more):
@@ -61,7 +65,7 @@ def test_the_first_start_after_friday_evening_builds_the_report():
 
 
 def test_the_trial_ends_by_itself():
-    """Two emails are agreed. After them only the free saver goes on, so a later switch misses nothing."""
+    """Two emails are agreed. After them only the weekday saver goes on, so a later switch misses nothing."""
     assert decide(at("2026-12-28T17:17"), trial=True).job == "report"
     records.mark("2026-12-25", "sent", at("2026-12-28T17:40"))
     assert decide(at("2027-01-01T22:17"), trial=True).job == "report"
@@ -141,7 +145,21 @@ def test_the_saver_runs_once_on_weekdays():
             jobs.setdefault(now.date(), []).append(now.hour)
             saver_done(now)
         now += timedelta(hours=1)
-    assert len(jobs) == 5 and all(hours == [11] for hours in jobs.values())
+    assert len(jobs) == 5 and list(jobs.values()) == [[0, 11, 23], [11, 23], [11, 23], [11, 23], [11]]
+
+
+def test_broker_notes_are_read_only_while_their_page_is_open():
+    """Mirae Asset lets visitors from abroad in on Korean working days from 7:30 to 18:00, which is 22:30 to 9:00 UTC."""
+    records.mark("2027-01-01", "sent", at("2027-01-01T22:40"))
+    open_at = [now for now in (at("2027-01-03T00:17") + timedelta(hours=n) for n in range(7 * 24)) if start.notes_due(now)]
+    assert open_at[0] == at("2027-01-03T23:17") and open_at[-1] == at("2027-01-08T08:17")       # Monday to Friday in Seoul
+    assert {now.hour for now in open_at} == {23, *range(9)} and len(open_at) == 5 * 10
+    assert not start.notes_due(at("2027-01-05T22:30")) and start.notes_due(at("2027-01-05T22:35"))
+    assert start.notes_due(at("2027-01-05T08:44")) and not start.notes_due(at("2027-01-05T08:45"))
+    assert weekly(at("2027-01-05T01:17")) == start.Plan("saver", "the broker notes of today are not read yet")
+    saver_done(at("2027-01-05T01:17"))
+    assert weekly(at("2027-01-05T02:17")).job == "nothing"
+    assert decide(at("2027-01-06T02:17")).job == "nothing"              # and never while only the daily report is on
 
 
 def test_costs_are_kept_for_a_year():

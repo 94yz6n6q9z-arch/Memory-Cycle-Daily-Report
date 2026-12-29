@@ -13,9 +13,11 @@ import re
 import time
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta, timezone
+from types import SimpleNamespace
 from typing import Any, Callable, Iterable, Optional
 
 import pandas as pd
+import yfinance
 
 from src.analysis import digester, signal_scoring, tape_circuit_breaker
 from src.config import (
@@ -23,18 +25,19 @@ from src.config import (
     IR_SOURCES, MOTLEY_FOOL_TICKERS, RSS_FEEDS, WATCH_GOOGLE_QUERIES, YAHOO_TRANSCRIPT_TICKERS,
 )
 from src.data import (
-    dart, estimates, finnhub, korean_brokers, lab_blog_scrapers, naver_finance, news, prices,
-    transcript_sources,
+    dart, estimates, finnhub, lab_blog_scrapers, naver_finance, news, prices, transcript_sources,
 )
 from src.data.news import NewsItem
 from src.diagnostics import DiagnosticsCollector, status_from_retry_meta
-from src.state import DIGESTS_DIR, Criticality, fetch_with_retry
+from src.state import DIGESTS_DIR, Criticality, fetch_with_retry, write_digest
+from src.weekly import analysts
 from src.weekly.calendar import AHEAD, COMPANIES
 from src.weekly.catalog import INSIDERS
 from src.weekly.layout import SALES, day_text
 from src.weekly.model import Source
 from src.weekly.period import CLOSED, Period
 from src.weekly.replay import BENCHMARK, MAIN, tidy, up_to
+from src.weekly.words import plain
 
 logger = logging.getLogger(__name__)
 
@@ -43,7 +46,9 @@ RESULTS = 50                            # stories per Google search
 PAUSE, LONG_PAUSE = 2.0, 60.0           # seconds between searches, and before the second round
 SHORT = {"Samsung Electronics": "Samsung"}
 CALL_DAYS = 14                          # a transcript can appear this long after the results
-BROKER_NOTES = 15
+BROKER = "Mirae Asset Securities"
+NOT_OPEN = ("The notes of Mirae Asset could not be read. Since 23 December 2026 its page is open to visitors from abroad "
+            "only on Korean working days from 7:30 to 18:00.")
 SAME_DOCUMENT = timedelta(days=75)      # the same address again within these days is a repetition
 PRICES = {**ALL_TICKERS, "Nasdaq 100": "^NDX"}          # the daily report does not follow this index
 # Three searches of the daily report only follow the share listing in New York. It is over.
@@ -54,6 +59,9 @@ REPORTING = {"MU": "Micron", "SKHY": "SK Hynix"}        # memory makers with a s
 QUARTER = 100                           # days in which each of them reports once
 LARGE_SALE = next(i for i in INDICATORS if i.id == INSIDERS).trigger_numeric["form4_value_usd"]["trigger_above"]
 PATIENCE = timedelta(hours=14)          # a report waits this long for prices and searches
+# These websites print 10% to 31% of their stories again under a new date, elsewhere it is mostly under 1% (18,104 headlines
+# of the daily report, May to December 2026). In a preview one of them had a lawsuit of June as news of 26 December.
+REPRINTS = {"stocktwits", "mashable", "tradingkey", "scanx.trade"}
 
 
 class NotYet(RuntimeError):
@@ -121,11 +129,15 @@ class Sale:
 
 @dataclass
 class Beat:
-    """Earnings per share of the last quarter against what analysts had expected."""
+    """Earnings per share of the last quarter against what analysts had expected. All amounts are in the currency of
+    the company."""
     company: str
     day: date
     earned: float
     expected: float
+    revenue: Optional[float] = None
+    awaited: Optional[float] = None     # revenue analysts had expected
+    ahead: Optional[float] = None       # revenue they expect for the quarter that is running
 
     @property
     def percent(self) -> float:
@@ -144,7 +156,7 @@ class Harvest:
     sales: list[Sale] = field(default_factory=list)             # large ones at Micron, the newest first
     disclosures: dict = field(default_factory=dict)             # Korean filings
     documents: list[dict] = field(default_factory=list)
-    actions: list[signal_scoring.BrokerAction] = field(default_factory=list)
+    acts: list[analysts.Act] = field(default_factory=list)      # steps of analyst houses, from tables and notes
     pe: dict[str, float] = field(default_factory=dict)
     cash: dict[str, float] = field(default_factory=dict)        # percent of cash flow
     results: dict[str, list[date]] = field(default_factory=dict)    # ticker → past and coming
@@ -227,23 +239,34 @@ def headline(item: NewsItem) -> tuple[str, str]:
     if item.source.startswith("Google News"):
         title, dash, publisher = item.title.rpartition(" - ")
         if dash and title and len(publisher) <= 60:
-            return title.strip(), publisher.strip()
+            return title.strip(), KOREAN_PAPERS.get(publisher.strip(), publisher.strip())
     return item.title.strip(), item.source
+
+
+KOREAN_PAPERS = {
+    "경향신문": "Kyunghyang Shinmun", "글로벌이코노믹": "Global Economic", "뉴스1": "News1", "뉴시스": "Newsis",
+    "더벨": "The Bell", "동아일보": "Dong-A Ilbo", "디일렉": "The Elec", "디지털데일리": "Digital Daily",
+    "디지털타임스": "Digital Times", "딜사이트": "Dealsite", "매일경제": "Maeil Business", "머니투데이": "Money Today",
+    "블로터": "Bloter", "비즈워치": "BizWatch", "서울경제": "Seoul Economic Daily", "서울신문": "Seoul Shinmun",
+    "아시아경제": "Asia Business Daily", "아주경제": "Aju Business Daily", "연합뉴스": "Yonhap", "이데일리": "Edaily",
+    "전자신문": "ETNews", "조선비즈": "Chosun Biz", "조선일보": "Chosun Ilbo", "중앙일보": "JoongAng Ilbo",
+    "지디넷코리아": "ZDNet Korea", "파이낸셜뉴스": "Financial News", "한겨레": "Hankyoreh", "한국경제": "Korea Economic Daily",
+    "한국일보": "Hankook Ilbo", "헤럴드경제": "Herald Business"}
 
 
 def keys(title: str, url: str) -> set[str]:
     """What makes two stories the same: the title, or the address without its tail."""
-    plain = re.sub(r"[^\w]+", " ", title.lower()).strip()
+    words = plain(title)
     address = re.sub(r"^https?://(www\.)?", "", url or "").split("#")[0].split("?")[0].rstrip("/")
-    return {k for k in (f"t:{plain}" if plain else "", f"u:{address}" if "/" in address else "") if k}
+    return {k for k in (f"t:{words}" if words else "", f"u:{address}" if "/" in address else "") if k}
 
 
 def each_once(items: Iterable[NewsItem], since: datetime, now: datetime,
               known: Iterable[str] = ()) -> list[NewsItem]:
     """Stories of the period, newest first, without repeats.
 
-    `known` are the keys of the stories the last report printed. A story without
-    any date is left out: nobody could say whether it belongs to this period.
+    `known` are the keys of the stories the last report printed and of older headlines (seen.py).
+    A story without any date is left out: nobody could say whether it belongs to this period.
     """
     met, kept = set(known), []
     for item in items:
@@ -409,11 +432,11 @@ def _person(name: str) -> str:
 
 # ----------------------------------------------------------------- analysts
 
-def analyst_actions(documents: list[dict], log: Log) -> list[signal_scoring.BrokerAction]:
-    """Adds the new analyst moves to the saved list, oldest first, and returns the list.
+def analyst_steps(documents: list[dict], log: Log) -> list[analysts.Act]:
+    """The table of the Korean brokers and the broker notes, as steps for the memory (analysts.py).
 
-    A change of a price target is measured against the target before it. So two
-    cuts by one broker in a week must go in one after the other.
+    The list of the daily report is fed as well, for a way back to it. It measures a new target against the one before,
+    so two cuts by one broker in a week must go in one after the other.
     """
     naver, meta = naver_finance.fetch_naver_with_retry()
     stocks = (naver or {}).get("tickers") or {}
@@ -429,16 +452,41 @@ def analyst_actions(documents: list[dict], log: Log) -> list[signal_scoring.Brok
     if meta.get("status") != "ok":
         log.missing("US analyst ratings (Finnhub)")
 
-    single = [(row.get("published_date_iso", ""), name, {**company, "actions": [row]})
-              for name, company in stocks.items()
-              for row in company.get("actions", [])]
-    for _, name, company in sorted(single, key=lambda x: x[0]):
-        found = signal_scoring.actions_from_naver({"tickers": {name: company}},
-                                                  signal_scoring.load_running_state())
-        signal_scoring.append_new_actions(found)
     notes = [d for d in documents if d.get("source_type") == "korean_broker_pdf"]
+    single = [(row.get("published_date_iso", ""), name, {**company, "actions": [row]})
+              for name, company in stocks.items() for row in company.get("actions", [])]
+    for _, name, company in sorted(single, key=lambda x: x[0]):
+        signal_scoring.append_new_actions(signal_scoring.actions_from_naver(
+            {"tickers": {name: company}}, signal_scoring.load_running_state()))
     signal_scoring.ingest_and_evaluate(None, ratings, notes)
-    return signal_scoring.load_running_state().actions
+    return [*analysts.from_table(stocks), *(act for note in notes for act in analysts.from_note(note))]
+
+
+def averages(log: Log) -> dict[tuple[str, str], float]:
+    """What moved within three months, by stock: the average estimate of next year's profit in percent, and the share of
+    Buy ratings in points."""
+    out, failed = {}, []
+    for ticker, stock in analysts.STOCKS.items():
+        try:
+            yahoo = yfinance.Ticker(ticker)
+            row = yahoo.eps_trend.loc["+1y"]
+            now, then = float(row["current"]), float(row["90daysAgo"])
+            if now == now and then > 0:         # not a number is not equal to itself
+                out[stock, analysts.PROFIT] = (now / then - 1) * 100
+            counts = yahoo.recommendations.set_index("period")
+            share = 100 * (counts["strongBuy"] + counts["buy"]) / counts[
+                ["strongBuy", "buy", "hold", "sell", "strongSell"]].sum(axis=1)
+            if share["0m"] == share["0m"] and share["-3m"] == share["-3m"]:
+                out[stock, analysts.BUYS] = float(share["0m"] - share["-3m"])
+        except Exception as error:              # an average nobody can read changes nothing
+            logger.warning(f"averages of {stock}: {error!r}")
+            failed.append(stock)
+    logger.info("averages against three months ago: " + ", ".join(f"{s} {what} {x:+.1f}" for (s, what), x in out.items()))
+    log.sources.append(Source("Yahoo Finance, averages of all analysts", "yfinance", "warn" if failed else "ok", len(out), 0,
+                              f"no answer for {', '.join(failed)}" if failed else ""))
+    if not out:
+        log.missing("averages of all analysts (Yahoo)")
+    return out
 
 
 # ---------------------------------------------------------------- documents
@@ -454,8 +502,16 @@ def _saved_documents() -> list[dict]:
     return sorted(out, key=lambda d: (str(d.get("digested_at_iso") or ""), str(d.get("title"))))
 
 
-def fetch_documents(period: Period, log: Log) -> None:
-    """Reads new earnings calls and broker notes into state/digests, as the overnight job does."""
+def broker_notes_read() -> set[str]:
+    """The addresses of all broker notes the AI has read so far, also for the daily report."""
+    return {d.get("raw_url") for d in _saved_documents() if d.get("source_type") == "korean_broker_pdf"}
+
+
+def fetch_documents(period: Period, log: Log, readings: Iterable[dict] = ()) -> None:
+    """Reads new earnings calls and broker notes into state/digests, as the overnight job does.
+
+    `readings`: the broker notes the weekday saver has read. At the weekend their page is closed.
+    """
     placeholders = set(DIGESTS_DIR.glob("*/*_GAP.json"))
     calls, meta = transcript_sources.fetch_transcripts_with_retry(
         IR_SOURCES, MOTLEY_FOOL_TICKERS, YAHOO_TRANSCRIPT_TICKERS,
@@ -467,18 +523,29 @@ def fetch_documents(period: Period, log: Log) -> None:
     else:
         log.missing("earnings calls")
 
-    notes, meta = korean_brokers.fetch_mirae_with_retry(
-        days_back=max(3, period.days + 1), limit=BROKER_NOTES)
-    failed = str((notes or {}).get("error") or "")
-    log.answered("Broker notes of Mirae Asset", "broker_pdf", notes, meta, len((notes or {}).get("notes") or []), failed)
-    if notes:
-        old = {d.get("raw_url") for d in _saved_documents() if d.get("source_type") == "korean_broker_pdf"}
-        fresh = [{**n, "published_date_iso": n["listed_date_iso"]} for n in notes["notes"] if n["url"] not in old]
-        digester.digest_korean_broker_notes([{**notes, "notes": fresh}])
-    if failed or meta.get("status") != "ok":
+    readings = list(readings)
+    notes = {n["raw_url"]: n for reading in readings for n in reading["notes"]}
+    log.answered("Broker notes of Mirae Asset", "broker_pdf", readings, {"status": "ok"}, len(notes),
+                 "" if readings else NOT_OPEN)
+    old = broker_notes_read()
+    for url, note in notes.items():
+        if url not in old:
+            _file(note)
+    if not readings:
         log.missing("broker notes (Mirae Asset)")
+        log.say(NOT_OPEN)
     for path in set(DIGESTS_DIR.glob("*/*_GAP.json")) - placeholders:
         path.unlink()           # "nothing found today" is no document
+
+
+def _file(note: dict) -> None:
+    """Puts a broker note the weekday saver has read where the overnight job puts its own. The saved answer of the AI
+    goes through the shared step again, which also notes what it says about rivals and AI models."""
+    answer = SimpleNamespace(content=[SimpleNamespace(text=json.dumps(note))])
+    day, title = note["published_date_iso"], note["title"]
+    read = digester._parse_digest_response(answer, note["source_id"], note["source_type"], day, title, "", note["raw_url"])
+    name = re.sub(r"[^A-Za-z0-9._-]", "_", f"broker_{BROKER}_{day}_{title[:40]}")
+    write_digest(name, {**read.to_dict(), "char_count_input": note["char_count_input"]})
 
 
 def _try_again(calls: dict, read: set[str], log: Log) -> None:
@@ -494,17 +561,22 @@ def _try_again(calls: dict, read: set[str], log: Log) -> None:
 
 def beats(end: date, log: Log) -> list[Beat]:
     """The last results of the memory makers. Articles often leave out by how much they beat the estimates, and that
-    figure decides “EPS miss / beat narrows”."""
-    span = {"from": (end - timedelta(days=QUARTER)).isoformat(), "to": end.isoformat()}
+    figure decides “EPS miss / beat narrows”. The revenue shows which figures in the news are from an older quarter."""
+    span = {"from": (end - timedelta(days=QUARTER)).isoformat(), "to": (end + timedelta(days=QUARTER)).isoformat()}
 
     def fetch() -> list[Beat]:
         out = []
         for ticker, name in REPORTING.items():
             answer = finnhub._get("calendar/earnings", {"symbol": ticker, **span})
-            found = [Beat(name, date.fromisoformat(e["date"]), float(e["epsActual"]), float(e["epsEstimate"]))
-                     for e in (answer or {}).get("earningsCalendar") or []
-                     if e.get("date") and e.get("epsActual") is not None and (e.get("epsEstimate") or 0) > 0]
-            out += sorted(found, key=lambda b: b.day)[-1:]
+            rows = sorted((e for e in (answer or {}).get("earningsCalendar") or [] if e.get("date")),
+                          key=lambda e: e["date"])
+            told = [e for e in rows if e["date"] <= end.isoformat() and e.get("epsActual") is not None
+                    and (e.get("epsEstimate") or 0) > 0]
+            coming = [e for e in rows if e["date"] > end.isoformat()]
+            for e in told[-1:]:
+                out.append(Beat(name, date.fromisoformat(e["date"]), float(e["epsActual"]), float(e["epsEstimate"]),
+                                e.get("revenueActual"), e.get("revenueEstimate"),
+                                coming[0].get("revenueEstimate") if coming else None))
         return out
     return log.attempt("results against estimates (Finnhub)", fetch, [])
 
@@ -549,9 +621,9 @@ def missing_calls(end: date, results: dict[str, list[date]]) -> str:
 # ---------------------------------------------------------------- everything
 
 def collect(period: Period, since: datetime, now: datetime, log: Log,
-            known: Iterable[str] = (), saved: Iterable[NewsItem] = (),
+            known: Iterable[str] = (), saved: Iterable[NewsItem] = (), notes: Iterable[dict] = (),
             sleep: Callable = time.sleep) -> Harvest:
-    """`since`: when the last report collected its news. `saved`: stories of the weekday saver.
+    """`since`: when the last report collected its news. `saved`, `notes`: from the weekday saver.
 
     What is free comes first. If prices or searches are missing, the report waits
     for them up to PATIENCE, so nothing is paid for a report that has to wait.
@@ -562,17 +634,19 @@ def collect(period: Period, since: datetime, now: datetime, log: Log,
     if benchmark is None:
         log.missing("S&P 500 for the tape alarm")
 
-    begin = since - OVERLAP
+    begin, known = since - OVERLAP, set(known)
     found = direct_feeds(hours_since(begin, now), log)
     stories, answered = google(begin, now, log, sleep)
-    everything = [*found, *saved, *stories]
+    everything = [i for i in (*found, *saved, *stories) if headline(i)[1].lower() not in REPRINTS]
     kept = each_once(everything, begin, now, known)
-    logger.info(f"news: {len(everything)} found, {len(kept)} different ones of the period")
+    old = {headline(i)[0] for i in each_once(everything, begin, now) if known & keys(headline(i)[0], i.url)}
+    logger.info(f"news: {len(everything)} found, {len(kept)} different ones of the period, {len(old)} known from before"
+                + "".join(f"\n  known: {title}" for title in sorted(old)))
     missing = not_ready(closes, answered, period)
     if missing and now < period.opens + PATIENCE:
         raise NotYet(missing)
 
-    fetch_documents(period, log)
+    fetch_documents(period, log, notes)
     documents = read_documents(since)
     korean, meta = dart.fetch_dart_with_retry(days_back=max(3, period.days + 1))
     log.answered("Korean filings (DART)", "api", korean, meta,
@@ -586,7 +660,8 @@ def collect(period: Period, since: datetime, now: datetime, log: Log,
         news=kept, searches=(answered, len(SEARCHES)),
         sales=log.attempt(SALES, lambda: share_sales(now, log), []),
         disclosures=korean or {}, documents=documents,
-        actions=log.attempt("analyst moves", lambda: analyst_actions(documents, log), []),
+        acts=[*log.attempt("price targets of the Korean brokers", lambda: analyst_steps(documents, log), []),
+              *analysts.from_averages(averages(log), period.end)],
         pe=log.attempt("P/E values", lambda: price_earnings(log), {}),
         cash=log.attempt("cash flow of the cloud companies", lambda: cash_flow(log), {}),
         results=results, beats=beats(period.end, log))

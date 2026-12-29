@@ -7,23 +7,26 @@ the period, read from the history of the repository.
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Iterator, Optional
 
-from src.weekly import store
+from src.weekly import analysts, store
 from src.weekly.ask import ASIDE, ASKED
 from src.weekly.catalog import CAPTIVE, CATALOG, INSIDERS
 from src.weekly.collect import keys
 from src.weekly.layout import day_text
-from src.weekly.model import Analyst, Carry, Dram, Report, Signal, Source
+from src.weekly.model import Carry, Dram, Report, Signal, Source
 from src.weekly.words import Words
 
 DAILY = "state/prior_state.json"
 RECORDS = timedelta(days=6)     # a status from the first days on record may be older than the records
 EMPTY = ("fail", "warn")        # a source that failed, and one that answered without anything new
+# “IDC PC forecast -2.4% to -11.3%” in the daily report is no range: the forecast was cut from the first to the second.
+CUT = re.compile(r"\bforecast (?=-\d[\d.]*% to -\d)")
 
 
 @dataclass
@@ -38,11 +41,13 @@ class Before:
     carry: Carry
     dram: Optional[Dram] = None
     stands: dict[str, str] = field(default_factory=dict)            # the sentence on where a signal stood
-    analysts: Optional[list[Analyst]] = None            # moves the last report showed
+    turned: set[str] = field(default_factory=set)       # analyst houses that had turned (analysts.who)
+    warned: Optional[date] = None                       # since when the peak warning stood
     known: set[str] = field(default_factory=set)        # stories the reader has seen
     brief: str = ""                                     # what the last report said
     sources: list[Source] = field(default_factory=list)
     daily: bool = False                                 # it was a daily report: the first weekly one follows it
+    rules: int = 1                                      # version of the rules behind it (signals.RULES)
 
     def dated(self, now: list[Source]) -> list[Source]:
         """The sources of this run. One that is empty again keeps the day on which that began, so that a broken
@@ -75,7 +80,8 @@ def from_weekly(report: Report, words: Words, carry: Carry) -> Before:
         statuses={s.id: s.status for s in report.signals}, since={s.id: s.since for s in report.signals},
         phase=report.phase, phase_since=report.phase_since,
         alarm=report.alarm_level, alarm_since=report.alarm_since, carry=carry,
-        dram=report.dram, stands={i: text for i, text in stands.items() if text}, analysts=report.analysts,
+        dram=report.dram, stands={i: text for i, text in stands.items() if text}, rules=report.rules,
+        turned=analysts.who(report.crowds[0]) if report.crowds else set(), warned=report.warned,
         known={k for n in report.news for k in keys(n.title, n.url)}, brief=" ".join(told), sources=report.sources)
 
 
@@ -119,7 +125,8 @@ def from_daily(after: date, repo: Path = Path(".")) -> Before:
     began = phase.get("phase_5_detected_date_iso")
     saved = datetime.fromisoformat(state["saved_at_iso"]).replace(tzinfo=timezone.utc)
     read = {i.id for i in ASKED}
-    notes = {item["id"]: f"Daily report of {day_text(saved.date())}: {ASIDE.sub('', item['where_we_stand'])}"
+    notes = {item["id"]: f"Daily report of {day_text(saved.date())}: "
+                         + CUT.sub("forecast cut from ", ASIDE.sub("", item["where_we_stand"]))
              for item in state["indicator_assessments"] if item["id"] in read and item.get("where_we_stand")}
     return Before(
         end=after, statuses=now,

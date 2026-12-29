@@ -1,6 +1,7 @@
 """Where a signal stands, in one line, if a figure says it. The limit stands beside it on the page (catalog.py).
 
-What is said here about the tape alarm and the phase comes from the rule modules, so a changed rule changes the text.
+What is said here about the tape alarm comes from its rule module, so a changed rule changes the text. The texts about the
+analyst houses and the phase stand beside their rules (analysts.py, cycle.py).
 """
 from __future__ import annotations
 
@@ -9,9 +10,7 @@ from typing import TYPE_CHECKING, Optional
 
 from src.analysis.capex_ledger import company_stance
 from src.analysis.tape_circuit_breaker import DEESC_DD_RECOVERY, DEESC_SESSIONS_ABOVE_MA50
-from src.config import PHASE_5_DETECTION
 from src.data.cycle_matrix import MATRIX
-from src.weekly.catalog import ESTIMATES, LABEL
 from src.weekly.changes import Step
 from src.weekly.layout import day_text, money, number, signed
 from src.weekly.model import FIRED, PARTIAL, RANK, Contract, Dram
@@ -21,7 +20,6 @@ if TYPE_CHECKING:
 
 SPOT_STEPS = {2: 0.0, 3: -5.0, 4: -10.0, 5: -20.0}      # percent below the high where a column of the matrix begins
 NEXT = {FIRED: "Fires fully", PARTIAL: "Fires partly"}
-CUTS = f"“{LABEL[ESTIMATES]}”"
 
 
 def last_time(now: str, before: str = "") -> str:
@@ -100,12 +98,6 @@ def _apart(spot: float, price: Contract) -> str:
     return f"{number(abs(gap), 1)}% {'lower' if gap < 0 else 'higher'}"
 
 
-def estimates(scores: dict[str, tuple[float, float]], last: Step) -> str:
-    """Points of analyst cuts in 30 days. Raises never hide a cut. Half way to Fired, the reason comes first."""
-    reason = f"{last.reason}. " if last.status == PARTIAL else ""
-    return f"{reason}Analyst cuts in 30 days: {each({stock: abs(cut) for stock, (cut, _) in scores.items()})} points"
-
-
 def price_earnings(values: dict[str, float], as_of: Optional[date]) -> str:
     old = f" (figures of {day_text(as_of, weekday=False)})" if as_of else ""
     return f"P/E on next year's profit: {each(values)}{old}"
@@ -136,6 +128,19 @@ def beats(last: list[Beat]) -> str:
     """The last results of the memory makers."""
     return "Profit per share against estimates: " + ", ".join(
         f"{b.company} {signed(b.percent)} ({day_text(b.day, weekday=False)})" for b in last)
+
+
+def results(last: list[Beat]) -> list[str]:
+    """The same results in full, for the writer and the second reader."""
+    def amount(value: float) -> str:
+        return f"{value / 1e12:,.1f} trillion" if value >= 1e12 else f"{value / 1e9:,.1f} billion"
+
+    return [f"{b.company}, {day_text(b.day, year=True)}: earned {b.earned:,.2f} per share, analysts had expected "
+            f"{b.expected:,.2f}."
+            + (f" Revenue {amount(b.revenue)}" + (f", expected {amount(b.awaited)}" if b.awaited else "") + "."
+               if b.revenue else "")
+            + (f" For the quarter that is running analysts expect revenue of {amount(b.ahead)}." if b.ahead else "")
+            for b in last]
 
 
 def share_sale(sale: Sale) -> str:
@@ -196,38 +201,3 @@ def alarm_reason(parts: dict) -> str:
         return ""
     text = said[0] if len(said) == 1 else f"{', '.join(said[:-1])}, and {said[-1]}"
     return f"{text[0].upper()}{text[1:]}."
-
-
-def phase_reason(day: dict) -> str:
-    """Why the phase changed. `day` is the session of the change, from replay.phase."""
-    rule = PHASE_5_DETECTION
-    if day["phase"] != 5:
-        return ("On two trading days SK Hynix closed at a new 90-day high while fewer than "
-                f"{rule['t3_fire_count_threshold']} Tier 3 signals were fully fired.")
-    below = "SK Hynix is at least {}% below its 90-day high"
-    return {
-        "A": (f"At least {rule['t3_fire_count_threshold']} Tier 3 signals are fully fired and "
-              f"{below.format(number(rule['drawdown_threshold_a_pct']))}, both for "
-              f"{rule['anti_whipsaw_days_a']} days or more."),
-        "B": (f"A Tier 4 signal and at least {rule['t2_total_fire_count_threshold']} Tier 2 signals are fully "
-              f"fired, {CUTS} among them, and {below.format(number(rule['drawdown_threshold_b_pct']))}."),
-        "C": (f"{CUTS} is fully fired and {below.format(number(rule['drawdown_threshold_c_pct']))}, "
-              f"a high that is {rule['stale_high_min_days_c']} days old or more."),
-    }[day["met"][0]]
-
-
-def phase_step(phase: int, tier3_on: int, close: float, high_90: Optional[float] = None,
-               high_age: Optional[int] = None, estimates_on: bool = False) -> str:
-    """What ends phase 5 or, in phase 4, what starts it. Same rules as phase_detector."""
-    rule = PHASE_5_DETECTION
-    if phase == 5:
-        far = f" (above {money(round(high_90, -3))})" if high_90 else ""
-        return (f"Phase 5 ends when SK Hynix closes at a new 90-day high{far} on two days while fewer than "
-                f"{rule['t3_fire_count_threshold']} Tier 3 signals are fully fired (now {tier3_on}).")
-    fall = f" (now {signed((close / high_90 - 1) * 100)})" if high_90 else ""
-    age = f" (now {high_age})" if high_age is not None else ""
-    return (f"Phase 5 begins when {rule['t3_fire_count_threshold']} Tier 3 signals are fully fired (now {tier3_on}) "
-            f"and SK Hynix is {number(rule['drawdown_threshold_a_pct'])}% below its 90-day high{fall}, both for "
-            f"{rule['anti_whipsaw_days_a']} days. Or when {CUTS} is fully fired (now {'yes' if estimates_on else 'no'}), "
-            f"with the price {number(rule['drawdown_threshold_c_pct'])}% below that high and the high "
-            f"{rule['stale_high_min_days_c']} days old{age}.")

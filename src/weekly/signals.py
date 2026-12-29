@@ -8,10 +8,9 @@ what the report says.
 from __future__ import annotations
 
 import logging
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date, timedelta
-from types import SimpleNamespace
-from typing import Optional
+from typing import Callable, Optional
 
 from src.analysis import capex_ledger
 from src.analysis.capex_ledger import LEDGER_UPDATE_RE, _norm_period
@@ -23,7 +22,7 @@ from src.fast_tier import _ingest_capex_guidance_evidence as note_spending_plans
 from src.state import (
     EvidenceEntry, IndicatorEvidence, load_indicator_evidence_store, save_indicator_evidence_store,
 )
-from src.weekly import analysts, ask, captive, changes, contracts, dram, readings, replay
+from src.weekly import analysts, ask, captive, changes, contracts, cycle, dram, history, readings, replay
 from src.weekly.before import Before
 from src.weekly.catalog import (
     BEATS, BELOW_LAST_YEAR, CAPTIVE, CATALOG, DRAM, ESTIMATES, FIRST_FALL, INSIDERS, LABEL, PLATEAU, RIVALS, SPREAD, TIER,
@@ -31,7 +30,7 @@ from src.weekly.catalog import (
 from src.weekly.changes import Step
 from src.weekly.collect import Harvest, Log
 from src.weekly.layout import day_text
-from src.weekly.model import FIRED, NOT_FIRED, Captive, Contract, Dram, Move, Signal, in_order
+from src.weekly.model import FIRED, NOT_FIRED, Captive, Contract, Crowd, Dram, Move, Signal, in_order
 from src.weekly.period import Period
 from src.weekly.stories import Story, cloud_calls
 from src.weekly.writer import Note
@@ -41,6 +40,8 @@ logger = logging.getLogger(__name__)
 MAKERS = {"7A": "CXMT", "7B": "Samsung", "7C": "Micron", "7D": "HBF"}
 SAME_CALL = timedelta(days=14)      # sources date one and the same earnings call differently
 A_WEEK = timedelta(days=7)
+# 2 (28 December 2026): analyst houses have a memory (analysts.py), and the end of a boom has a rule of its own (cycle.py).
+RULES = 2
 
 
 @dataclass
@@ -60,7 +61,7 @@ class Outcome:
     notes: dict[str, Note]              # what the writer is told about each signal
     decided: dict[str, Story]           # the evidence behind a change
     dram: Dram
-    scores: dict[str, tuple[float, float]]
+    crowds: list[Crowd]                 # the analyst houses: all three stocks together, then each
     phase_days: list[dict]
     phase: dict
     alarm_days: list[dict]
@@ -72,9 +73,12 @@ def judge(period: Period, before: Before, harvest: Harvest, stories: list[Story]
           mobile: Optional[str], meter, log: Log) -> Outcome:
     """`mobile`: direction of the LPDDR contract prices, from dram.fetch_prices."""
     store = load_indicator_evidence_store()
+    acts = analysts.read()
     if before.daily:
         _start_prices(before, log)
         _put_right(before, store, log)
+    if before.rules < RULES:
+        _start_rules(before, harvest, acts, log)
     for signal_id in set(store) & set(before.statuses):     # one last status, that of the last report
         store[signal_id].current_status = before.statuses[signal_id]
     note_spending_plans(store, f"{harvest.now:%Y-%m-%d}")
@@ -91,8 +95,7 @@ def judge(period: Period, before: Before, harvest: Harvest, stories: list[Story]
     _measured(found[FIRST_FALL], price.in_a_month, readings.contract_price(price), price, period)
     _measured(found[BELOW_LAST_YEAR], price.in_a_year, readings.against_last_year(price), price, period)
     found[FIRST_FALL].fresh = readings.contract_change(price, picture.contract_before)
-    scores = analysts.balance(harvest.actions, period.end)
-    found[ESTIMATES] = _estimates(harvest, scores, period)
+    found[ESTIMATES], crowds = _houses(acts, before, period, log)
     found["t2_pe_compressed"] = _price_earnings(harvest, before, period)
     found["t2_hyperscaler_capex_revenue"] = _cash_flow(harvest, before.carry.cash, period, log)
     found["t3_relative_strength"] = _strength(harvest, period)
@@ -113,8 +116,8 @@ def judge(period: Period, before: Before, harvest: Harvest, stories: list[Story]
                     out[signal_id] = step.status
         return out
     alarm_days, alarm = replay.tape_alarm(harvest.tape, harvest.benchmark, before.carry.alarm, period.end)
-    phase_days, phase = replay.phase(harvest.closes[replay.MAIN], before.carry.phase, period.end,
-                                     lambda day: _assessments(on(day)))
+    phase_days, phase = cycle.phase(harvest.closes[replay.MAIN], before.carry.phase, period.end, on,
+                                    _levels(alarm_days, before.alarm))
 
     now, signals, moves = on(period.end), [], []
     for signal_id in CATALOG:
@@ -129,10 +132,9 @@ def judge(period: Period, before: Before, harvest: Harvest, stories: list[Story]
     remember(store, signals, moves, period)
     return Outcome(
         signals=in_order(signals), moves=moves,
-        notes={i: Note(before.carry.notes.get(i, ""), verdicts[i].held)
-               if i in verdicts and (verdicts[i].held or not verdicts[i].asked) else f.note for i, f in found.items()},
+        notes={i: _note(f.note, verdicts.get(i), before.carry.notes.get(i, "")) for i, f in found.items()},
         decided={m.id: found[m.id].decided_by for m in moves if found[m.id].decided_by},
-        dram=picture, scores=scores, phase_days=phase_days, phase=phase,
+        dram=picture, crowds=crowds, phase_days=phase_days, phase=phase,
         alarm_days=alarm_days, alarm=alarm, captive=ratio)
 
 
@@ -162,8 +164,47 @@ def _put_right(before: Before, store: dict[str, IndicatorEvidence], log: Log) ->
                     f"stepped back on {on} although nothing had reversed.")
 
 
-def _assessments(statuses: dict[str, str]) -> list[SimpleNamespace]:
-    return [SimpleNamespace(id=i, tier=TIER[i], current_status=s) for i, s in statuses.items() if i in TIER]
+def _start_rules(before: Before, harvest: Harvest, acts: list[analysts.Act], log: Log) -> None:
+    """For the first report with new rules. What they say about the time before is no news of this week, so the last
+    report is judged anew: the analyst houses from their memory, the tape alarm and the phase played back from the
+    first signals on record."""
+    record = history.read()
+    if not record or len(acts) < analysts.FEWEST:
+        return                                  # without the past nothing can be played back
+    begin = before.end - analysts.YEAR
+    first = analysts.judge(analysts.stand(acts, begin))
+    houses = analysts.steps(acts, first.status, analysts.who(first), begin, before.end)
+    old, moved = before.statuses[ESTIMATES], changes.moves(ESTIMATES, first.status, houses)
+    before.statuses[ESTIMATES] = houses[-1].status
+    before.since[ESTIMATES] = moved[-1].day if moved else None
+    before.turned = analysts.who(analysts.judge(analysts.stand(acts, before.end)))
+
+    days, before.carry.alarm = replay.tape_alarm(
+        harvest.tape, harvest.benchmark, {"level": 0, "level_since": None, "through": begin.isoformat()}, before.end)
+    before.alarm = int(before.carry.alarm["level"])
+    before.alarm_since = date.fromisoformat(before.carry.alarm["level_since"])
+    of_day, called = {step.day: step.status for step in houses}, before.phase_since
+    _, state = cycle.phase(
+        harvest.closes[replay.MAIN], {**before.carry.phase, "current_phase": 4, "through": record[0][0].isoformat()},
+        before.end, lambda day: {**history.on(record, day), ESTIMATES: of_day.get(day, first.status)}, _levels(days, 0))
+    before.carry.phase, before.phase = state, int(state["current_phase"])
+    began = state.get("phase_5_detected_date_iso")
+    before.phase_since = date.fromisoformat(began) if began else None
+    text = f"New rules since this report, played back over the past. {LABEL[ESTIMATES]}: {houses[-1].status}"
+    if before.since[ESTIMATES]:
+        text += f" since {day_text(before.since[ESTIMATES], weekday=False)}"
+    text += f" ({old} by the old points)."
+    if before.phase == 5 and called and called != before.phase_since:
+        text += (f" Phase 5: called on {day_text(before.phase_since, weekday=False)}, by the old rule on "
+                 f"{day_text(called, weekday=False)}.")
+    if before.alarm:
+        text += f" The tape alarm would have stood at this level since {day_text(before.alarm_since, weekday=False)}."
+    log.say(text)
+
+
+def _levels(days: list[dict], before: int) -> Callable[[date], int]:
+    """The level of the tape alarm on the evening of any day."""
+    return lambda day: next((d["level"] for d in reversed(days) if d["day"] <= day), before)
 
 
 # ------------------------------------------------------------ read by the model
@@ -172,9 +213,17 @@ def _read(verdict: ask.Verdict, period: Period) -> Found:
     """A change is dated by the item that decided it, if that is from the period."""
     item = verdict.decided_by
     day = item.day if item and period.contains(item.day) else period.end
-    note = Note(" ".join([verdict.summary, *verdict.reasons]).strip(), verdict.change)
+    sentences = [t if t.endswith((".", "!", "?")) else f"{t}." for t in (verdict.summary, *verdict.reasons) if t]
+    note = Note(" ".join(sentences), verdict.change, verdict.rests)
     reason = verdict.change or verdict.summary
     return Found([Step(day, verdict.status, reason, verdict.reversal)], note=note, decided_by=item)
+
+
+def _note(note: Note, verdict: Optional[ask.Verdict], old: str) -> Note:
+    """`old`: the last assessment. It stays if nothing new was read or a change did not hold."""
+    if verdict and (verdict.held or not verdict.asked):
+        return Note(old, verdict.held)
+    return replace(note, file=old) if verdict else note
 
 
 def _measured(found: Found, change: Optional[float], line: str, price: Contract, period: Period) -> None:
@@ -188,11 +237,17 @@ def _measured(found: Found, change: Optional[float], line: str, price: Contract,
 
 # --------------------------------------------------------------- from figures
 
-def _estimates(harvest: Harvest, scores: dict, period: Period) -> Found:
-    if not harvest.actions:
-        return Found()
-    steps = analysts.steps(harvest.actions, period.after, period.end)
-    return Found(steps, readings.estimates(scores, steps[-1]), note=Note(steps[-1].reason + "."))
+def _houses(acts: list[analysts.Act], before: Before, period: Period, log: Log) -> tuple[Found, list[Crowd]]:
+    """The analyst houses. Without their memory nobody can say where they stand, so the last status stays."""
+    view = analysts.stand(acts, period.end)
+    crowds = [analysts.judge(view, stock) for stock in ("", *analysts.STOCKS.values())]
+    if crowds[0].known < analysts.FEWEST:
+        log.missing("the memory of the analyst houses")
+        return Found(), []
+    steps = analysts.steps(acts, before.statuses[ESTIMATES], before.turned, period.after, period.end)
+    crowds[0].status = steps[-1].status
+    line = analysts.reason(crowds[0])
+    return Found(steps, line, note=Note(f"{line}.")), crowds
 
 
 def _price_earnings(harvest: Harvest, before: Before, period: Period) -> Found:

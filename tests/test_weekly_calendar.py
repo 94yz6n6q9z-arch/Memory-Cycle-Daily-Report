@@ -56,6 +56,16 @@ def test_every_entry_can_be_printed():
         assert e.title and e.why and not e.why.endswith(".") and e.day.weekday() < 5 or "becomes law" in e.title
 
 
+def test_the_day_of_the_last_results_is_known():
+    """Sixth preview: “SK Hynix posted record Q3 revenue” stood among the news of Christmas week."""
+    hynix = "SK Hynix: third-quarter results came on Wed 28 Oct 2026. What they said is known, not news."
+    assert calendar.last_results(D("2026-12-25"), {"Micron"}) == [
+        hynix, "Samsung: full third-quarter results came about Thu 29 Oct 2026. What they said is known, not news."]
+    assert calendar.last_results(D("2026-12-25"), {"SK Hynix", "Samsung"}) == calendar.last_results(D("2026-10-27")) == []
+    assert calendar.last_results(D("2027-01-28"), {"Samsung"}) == [
+        "SK Hynix: fourth-quarter results came about Thu 28 Jan 2027. What they said is known, not news."]
+
+
 def test_the_report_asks_for_new_market_holidays_in_december():
     last = max(e.day for e in calendar.LISTED)
     assert "market holidays" not in calendar.gap(last)

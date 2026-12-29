@@ -18,7 +18,7 @@ import logging
 import os
 import sys
 from contextlib import contextmanager
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Iterator
 
@@ -27,23 +27,25 @@ import anthropic
 from src import config
 from src.analysis import digester
 from src.weekly import before as last_report
-from src.weekly import (charts, collect, contracts, dram, handover, layout, mail, records, repo, report, saver, signals,
-                        stories, store)
+from src.weekly import (analysts, charts, collect, contracts, dram, handover, history, houses, layout, mail, records, repo,
+                        report, saver, seen, signals, stories, store)
 from src.weekly.collect import Log, NotYet
 from src.weekly.cost import LimitReached, Meter, is_outage
 from src.weekly.model import Carry, Report
 from src.weekly.period import WEEKLY, Period, latest
-from src.weekly.start import BUSY, PREVIEW, SEND
+from src.weekly.start import BUSY, PREVIEW, SEND, notes_due
 from src.weekly.words import Words
 
 logger = logging.getLogger(__name__)
 
 OWN = ("state/weekly",)
 ALL = repo.DATA
-FOUND = (contracts.FILE.as_posix(),)        # looked up once, kept in every mode
+# Prices looked up, headlines read and steps of analyst houses: kept in every mode.
+FOUND = (contracts.FILE.as_posix(), seen.FILE.as_posix(), analysts.FILE.as_posix())
 PAID = (*FOUND, "state/digests", "state/cache")     # and documents read, with the list of what was read
 FOR_SIGNALS, FOR_TEXT = 0.45, 0.15          # USD kept back for the later steps
 DOCUMENT_WAIT = 20 * 60                     # seconds for each of the two batches of documents
+NOTES_LIMIT = 0.30                          # USD for the broker notes of one weekday; one note costs about a cent
 PREVIEW_PAGE = Path("out/weekly_report.html")
 BANNER = {
     PREVIEW: "Preview. Nothing was sent, and no report was saved.",
@@ -74,10 +76,15 @@ def build(period: Period, begun: datetime, meter: Meter, banner: str = "") -> tu
     since = before.carry.collected_at
     meter.keep = FOR_SIGNALS
     with booked(meter):
-        harvest = collect.collect(period, since, begun, log, before.known, saver.stories(since))
+        if notes_due(begun):
+            saver.save_notes(begun)
+        harvest = collect.collect(period, since, begun, log, before.known | seen.before((since - collect.OVERLAP).date()),
+                                  saver.stories(since), saver.notes(since))
     mobile = dram.fetch_prices(log)
     contracts.update(period.end, meter, log)
     found = stories.read_news(harvest, meter)
+    analysts.add([*harvest.acts, *houses.read(harvest.news, meter)], log)
+    seen.add(((s.day, s.title) for s in found), begun.date())
     found += [stories.from_document(d, harvest.results) for d in harvest.documents]
     found += stories.from_filings(harvest, before.known)
     found += stories.from_results(harvest, period.after)
@@ -97,7 +104,7 @@ def build(period: Period, begun: datetime, meter: Meter, banner: str = "") -> tu
         logger.exception("hand-over to the daily report")
         log.say(f"The files for a way back to the daily report were not updated ({type(error).__name__}).")
     page.down, page.health, page.sources, page.sample = log.down, log.health, before.dated(log.sources), banner
-    page.cost_usd = sum(records.spent_on(period.key)) + meter.total
+    page.cost_usd = sum(records.spent_on(period.key)) + records.spent_on_notes(period.key) + meter.total
     page.cost_month = records.spent(begun) + meter.total
     return page, words, kept
 
@@ -144,6 +151,7 @@ def make(period: Period, client: Any, trial: bool = False, wish: str = "") -> st
         PREVIEW_PAGE.write_text(page_with_charts(page, words), encoding="utf-8")
         return PREVIEW
     store.save(page, words, carry)
+    history.add(page)
     return deliver(key, trial)
 
 
@@ -171,7 +179,12 @@ def page_with_charts(page: Report, words: Words) -> str:
 
 
 def save_day(trial: bool) -> None:
-    saver.save(now())
+    begun, meter = now(), Meter(anthropic.Anthropic(), NOTES_LIMIT)
+    with booked(meter):
+        saver.save(begun)
+    if meter.total + meter.late:
+        friday = begun.date() + timedelta(days=(4 - begun.weekday()) % 7)
+        records.note_cost(meter, friday.isoformat(), records.NOTES, "read", begun)
     if trial:
         repo.commit(OWN, "Weekly report: weekday saver")
         repo.drop()                                 # the daily report saves the prices itself

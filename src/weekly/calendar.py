@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 from datetime import date, timedelta
-from typing import Optional
+from typing import Iterable, Optional
 
 from src.weekly.model import Event
 from src.weekly.period import CALENDAR_UNTIL
@@ -36,6 +36,8 @@ def _about(day: str, title: str, why: str, kind: str, *signals: str) -> Event:
 
 
 LISTED = [
+    _on("2026-10-28", "SK Hynix: third-quarter results", *MEMORY),
+    _about("2026-10-29", "Samsung: full third-quarter results", *MEMORY),
     _on("2026-12-31", "US approvals for the Korean fabs in China end",
         "Samsung in Xi'an, SK Hynix in Wuxi and Dalian need new ones to bring in US equipment", MACRO),
     _on("2027-01-02", "US chip export act becomes law at the latest",
@@ -120,6 +122,19 @@ def _less(event: Event, name: str) -> Event:
         return replace(event, title="")
     joined = left[0] if len(left) == 1 else f"{', '.join(left[:-1])} and {left[-1]}"
     return replace(event, title=f"{joined}: {rest}")
+
+
+def last_results(day: date, known: Iterable[str] = ()) -> list[str]:
+    """When SK Hynix and Samsung last reported. Articles repeat such figures for weeks, and without the day they pass
+    for news. `known`: makers whose figures are on file."""
+    out = []
+    for name in ("SK Hynix", "Samsung"):
+        told = [e for e in LISTED if e.day <= day and e.title.startswith(f"{name}: ") and e.title.endswith("results")]
+        if told and name not in known:
+            last = max(told, key=lambda e: e.day)
+            out.append(f"{name}: {last.title.partition(': ')[2]} came {'on' if last.exact else 'about'} "
+                       f"{last.day:%a} {last.day.day} {last.day:%b %Y}. What they said is known, not news.")
+    return out
 
 
 def gap(day: date) -> str:
