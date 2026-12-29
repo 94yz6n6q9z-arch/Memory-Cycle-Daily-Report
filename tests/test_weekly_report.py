@@ -4,9 +4,11 @@ import pytest
 
 import weekly_world as world
 from src.config import ALL_TICKERS, WIDER_BASKET
-from src.weekly import report
-from src.weekly.model import NOT_FIRED, PARTIAL, Analyst
-from weekly_world import D, WEEK, action
+from src.weekly import analysts, report, signals
+from src.weekly.catalog import ESTIMATES
+from src.weekly.collect import Log
+from src.weekly.model import NOT_FIRED, PARTIAL
+from weekly_world import D, WEEK, act
 
 
 @pytest.fixture
@@ -60,15 +62,17 @@ def test_large_days_carry_short_names(made):
     assert (move["name"], move["day"]) == ("Samsung", D("2027-01-06")) and -8 < move["pct"] < -6
 
 
-def test_a_note_that_came_in_late_is_not_lost(tmp_path, monkeypatch):
-    late = action("2026-12-30", -8.0, -4.0, broker="UBS", new=1_840_000)
-    known = action("2026-12-29", -5.0, -2.0, broker="Citi", new=1_900_000)
-    fresh = action("2027-01-06", 5.0, 2.0, broker="KB", new=2_100_000)
-    shown = [Analyst(D("2026-12-29"), "Citi", "SK Hynix", known.target_price_prior, 1_900_000, "₩", "Buy", -2.0)]
-    page, _ = world.finished(tmp_path, monkeypatch, world.AI(), last=world.before(analysts=shown), actions=[known, late, fresh])
-    assert [a.broker for a in page.analysts] == ["UBS", "KB Securities"]
-    first, _ = world.finished(tmp_path / "x", monkeypatch, world.AI(), actions=[known, late, fresh])
-    assert [a.broker for a in first.analysts] == ["KB Securities"]          # first weekly report: the daily one showed them
+def test_a_step_that_came_to_light_late_is_not_lost(tmp_path, monkeypatch):
+    """The table of the brokers often has a cut only days later. Then it stands in the next report, with its own day."""
+    late, fresh = act("2026-12-30", "UBS", "₩1,800,000"), act("2027-01-06", "KB Securities", "₩2,100,000")
+    page, _ = world.finished(tmp_path, monkeypatch, world.AI(), acts=[late, fresh])
+    assert page.steps == [("UBS", D("2026-12-30"), "cut its SK Hynix target from ₩2M to ₩1.8M (−10%)"),
+                          ("KB Securities", D("2027-01-06"), "raised its SK Hynix target from ₩2M to ₩2.1M (+5%)")]
+    assert page.steps_count == "SK Hynix: 1 target cut, 1 raised"
+    known = world.before()
+    known.carry.analysts = None                 # the last report did not know the memory yet
+    first, _ = world.finished(tmp_path / "x", monkeypatch, world.AI(), last=known, acts=[late, fresh])
+    assert [house for house, *_ in first.steps] == ["KB Securities"]
 
 
 def test_a_change_points_to_the_item_that_decided_it(tmp_path, monkeypatch):
@@ -91,7 +95,8 @@ def test_a_confirmed_date_is_used(made):
 
 def test_the_page_says_how_far_the_next_step_is(made):
     page = made()
-    assert page.phase_next.startswith("Phase 5 ends when SK Hynix closes at a new 90-day high")
+    assert page.phase_next.startswith("Phase 5 ends when SK Hynix closes above ₩2,576,000 on two days")
+    assert page.phase_called == "The call to get out came on 8 Aug (41% below it)." and page.rules == signals.RULES
     assert page.alarm_level and "10 closes in a row" in page.alarm_until
 
 
@@ -114,7 +119,21 @@ def test_the_next_report_learns_what_the_cloud_companies_spent(tmp_path, monkeyp
     assert report.carry(WEEK, last, world.harvest(cash={"Meta": 90.0}), out).cash == 102.0      # three are missing
 
 
-def test_the_table_of_estimates_and_the_signal_agree(made):
-    page = made()                                           # one cut of 12% on 20 December
-    assert page.cut_status == {"SK Hynix": PARTIAL, "Micron": NOT_FIRED, "Samsung": NOT_FIRED}
-    assert page.signal("t2_eps_revisions").status == PARTIAL and page.scores["SK Hynix"] == (-6.0, 0.0)
+def test_the_analyst_houses_stand_there_with_a_year_for_the_picture(made):
+    """Morgan Stanley has warned of memory in June, and nobody else has turned."""
+    page = made()
+    assert [(c.stock, c.status, len(c.turned), c.known) for c in page.crowds] == [
+        ("", PARTIAL, 1, 12), ("SK Hynix", PARTIAL, 1, 12), ("Micron", PARTIAL, 1, 1), ("Samsung", PARTIAL, 1, 1)]
+    signal = page.signal(ESTIMATES)
+    assert (signal.status, signal.reading) == (PARTIAL, "1 of 12 analyst houses has turned: Morgan Stanley (told clients to sell)")
+    assert page.leader_days == {"Morgan Stanley": D("2026-06-29")}
+    assert page.crowd_days == [(D("2026-01-08"), 0, 0), (D("2026-06-29"), 1, 1), (D("2026-09-01"), 1, 12), (WEEK.end, 1, 12)]
+    assert page.steps == [("Daol", D("2027-01-05"), "cut its SK Hynix target from ₩2M to ₩1.9M (−5%)")]
+
+
+def test_the_next_report_knows_how_much_of_the_memory_was_told(tmp_path, monkeypatch):
+    world.enter(tmp_path, monkeypatch)
+    from types import SimpleNamespace as NS
+    out = NS(notes={}, alarm={}, phase={}, captive=NS(score=52))
+    analysts.add([act("2027-01-06", "UBS", "₩1,800,000")], Log())
+    assert report.carry(WEEK, world.before(), world.harvest(), out).analysts == len(world.MEMORY) + 1

@@ -70,10 +70,10 @@
   },
   {
    "id": "t2_eps_revisions",
-   "status": "Partially fired",
-   "before": "Partially fired",
-   "since": "2026-11-21",
-   "reading": "Samsung Securities cut its SK Hynix target by 27% on 9 Dec. Analyst cuts in 30 days: SK Hynix 4.0, Micron 1.0, Samsung 4.0 points",
+   "status": "Fired",
+   "before": "Fired",
+   "since": "2026-07-30",
+   "reading": "33 of 59 analyst houses have turned, among them Morgan Stanley (told clients to sell, target −38%) and Goldman Sachs (target −43%)",
    "fresh": "",
    "stand": ""
   },
@@ -244,10 +244,10 @@
   }
  ],
  "phase": 5,
- "phase_since": "2026-08-08",
+ "phase_since": "2026-07-03",
  "phase_before": 5,
  "alarm_level": 3,
- "alarm_since": "2026-07-31",
+ "alarm_since": "2026-07-02",
  "alarm_before": 3,
  "prices": [
   {
@@ -587,6 +587,10 @@
   [
    "2026-06-22",
    2862937.5
+  ],
+  [
+   "2026-07-02",
+   2144996.5
   ],
   [
    "2026-07-03",
@@ -2032,146 +2036,426 @@
    "why": "263 million phones, 19.9% fewer than a year ago. Published on 17 December, one day before this week"
   }
  ],
- "analysts": [
+ "crowds": [
   {
-   "day": "2026-12-21",
-   "broker": "Yuanta",
+   "stock": "",
+   "status": "Fired",
+   "turned": [
+    "Goldman Sachs",
+    "Morgan Stanley",
+    "Argus",
+    "Bernstein",
+    "BNK",
+    "BNP Paribas Exane",
+    "Cantor Fitzgerald",
+    "Citi",
+    "Daishin",
+    "Daol",
+    "Deutsche Bank",
+    "DS Investment",
+    "Hana",
+    "Hanwha",
+    "IBK",
+    "iM Securities",
+    "JPMorgan",
+    "KB Securities",
+    "Kiwoom",
+    "Korea Investment",
+    "LS Securities",
+    "Mirae Asset",
+    "Mizuho",
+    "NH Investment",
+    "Nomura",
+    "RBC Capital",
+    "Samsung Securities",
+    "Shinhan",
+    "Stifel",
+    "Susquehanna",
+    "TD Cowen",
+    "UBS",
+    "Wells Fargo"
+   ],
+   "known": 59,
+   "leaders": {
+    "Morgan Stanley": "told clients to sell, target −38%",
+    "Goldman Sachs": "target −43%"
+   },
+   "average": ""
+  },
+  {
    "stock": "SK Hynix",
-   "before": 3700000,
-   "after": 3700000,
-   "currency": "₩",
-   "label": "Target kept",
-   "points": 0.0,
-   "grade": "C",
-   "estimate": null,
-   "source": "Naver Finance"
+   "status": "Fired",
+   "turned": [
+    "Goldman Sachs",
+    "Morgan Stanley",
+    "Bernstein",
+    "BNK",
+    "Cantor Fitzgerald",
+    "Daishin",
+    "Daol",
+    "DS Investment",
+    "Hana",
+    "Hanwha",
+    "IBK",
+    "iM Securities",
+    "JPMorgan",
+    "KB Securities",
+    "Kiwoom",
+    "Korea Investment",
+    "LS Securities",
+    "Mirae Asset",
+    "NH Investment",
+    "Nomura",
+    "Samsung Securities",
+    "Shinhan"
+   ],
+   "known": 43,
+   "leaders": {
+    "Morgan Stanley": "told clients to sell, target −38%",
+    "Goldman Sachs": "target −43%"
+   },
+   "average": ""
   },
   {
-   "day": "2026-12-21",
-   "broker": "Yuanta",
-   "stock": "Samsung",
-   "before": 690000,
-   "after": 690000,
-   "currency": "₩",
-   "label": "Target kept",
-   "points": 0.0,
-   "grade": "C",
-   "estimate": null,
-   "source": "Naver Finance"
-  },
-  {
-   "day": "2026-12-22",
-   "broker": "Daol",
-   "stock": "Samsung",
-   "before": 300000,
-   "after": 300000,
-   "currency": "₩",
-   "label": "Target kept",
-   "points": 0.0,
-   "grade": "C",
-   "estimate": null,
-   "source": "Naver Finance"
-  },
-  {
-   "day": "2026-12-23",
-   "broker": "Korea Investment",
-   "stock": "SK Hynix",
-   "before": 3200000,
-   "after": 3200000,
-   "currency": "₩",
-   "label": "Target kept",
-   "points": 0.0,
-   "grade": "B",
-   "estimate": null,
-   "source": "Naver Finance"
-  },
-  {
-   "day": "2026-12-23",
-   "broker": "IBK",
-   "stock": "Samsung",
-   "before": 350000,
-   "after": 350000,
-   "currency": "₩",
-   "label": "Target kept",
-   "points": 0.0,
-   "grade": "C",
-   "estimate": null,
-   "source": "Naver Finance"
-  },
-  {
-   "day": "2026-12-23",
-   "broker": "Korea Investment",
-   "stock": "Samsung",
-   "before": 440000,
-   "after": 440000,
-   "currency": "₩",
-   "label": "Target kept",
-   "points": 0.0,
-   "grade": "B",
-   "estimate": null,
-   "source": "Naver Finance"
-  }
- ],
- "scores": {
-  "SK Hynix": [
-   -4.0,
-   0
-  ],
-  "Micron": [
-   -1.0,
-   0
-  ],
-  "Samsung": [
-   -4.0,
-   0
-  ]
- },
- "cut_status": {
-  "SK Hynix": "Partially fired",
-  "Micron": "Not fired",
-  "Samsung": "Not fired"
- },
- "largest": [
-  {
-   "day": "2026-12-09",
-   "broker": "Samsung Securities",
-   "stock": "SK Hynix",
-   "before": 3000000,
-   "after": 2200000,
-   "currency": "₩",
-   "label": "Target cut",
-   "points": -4.0,
-   "grade": "B",
-   "estimate": null,
-   "source": "Naver Finance"
-  },
-  {
-   "day": "2026-12-02",
-   "broker": "Consensus",
    "stock": "Micron",
-   "before": null,
-   "after": null,
-   "currency": "$",
-   "label": "more cuts than raises",
-   "points": -1.0,
-   "grade": "C",
-   "estimate": null,
-   "source": "Finnhub"
+   "status": "Fired",
+   "turned": [
+    "Goldman Sachs",
+    "Morgan Stanley",
+    "Argus",
+    "Bernstein",
+    "BNP Paribas Exane",
+    "Citi",
+    "Deutsche Bank",
+    "Mizuho",
+    "RBC Capital",
+    "Stifel",
+    "Susquehanna",
+    "TD Cowen",
+    "UBS",
+    "Wells Fargo"
+   ],
+   "known": 31,
+   "leaders": {
+    "Morgan Stanley": "told clients to sell, target −17%",
+    "Goldman Sachs": "target −12%"
+   },
+   "average": ""
   },
   {
-   "day": "2026-12-09",
-   "broker": "Samsung Securities",
    "stock": "Samsung",
-   "before": 400000,
-   "after": 360000,
-   "currency": "₩",
-   "label": "Target cut",
-   "points": -3.0,
-   "grade": "B",
-   "estimate": null,
-   "source": "Naver Finance"
+   "status": "Fired",
+   "turned": [
+    "Goldman Sachs",
+    "Morgan Stanley",
+    "Bernstein",
+    "BNK",
+    "Citi",
+    "Daishin",
+    "Daol",
+    "Hana",
+    "IBK",
+    "iM Securities",
+    "JPMorgan",
+    "Kiwoom",
+    "Korea Investment",
+    "Mirae Asset",
+    "Nomura",
+    "Samsung Securities",
+    "Shinhan"
+   ],
+   "known": 31,
+   "leaders": {
+    "Morgan Stanley": "told clients to sell, target −19%",
+    "Goldman Sachs": "target −30%"
+   },
+   "average": ""
   }
  ],
+ "crowd_days": [
+  [
+   "2025-12-25",
+   2,
+   27
+  ],
+  [
+   "2026-01-12",
+   2,
+   28
+  ],
+  [
+   "2026-01-15",
+   2,
+   29
+  ],
+  [
+   "2026-01-22",
+   2,
+   30
+  ],
+  [
+   "2026-03-18",
+   2,
+   31
+  ],
+  [
+   "2026-03-27",
+   1,
+   30
+  ],
+  [
+   "2026-03-31",
+   2,
+   30
+  ],
+  [
+   "2026-04-07",
+   2,
+   31
+  ],
+  [
+   "2026-04-08",
+   2,
+   32
+  ],
+  [
+   "2026-04-23",
+   2,
+   35
+  ],
+  [
+   "2026-04-24",
+   2,
+   43
+  ],
+  [
+   "2026-04-27",
+   2,
+   45
+  ],
+  [
+   "2026-04-28",
+   3,
+   46
+  ],
+  [
+   "2026-04-29",
+   3,
+   47
+  ],
+  [
+   "2026-04-30",
+   3,
+   48
+  ],
+  [
+   "2026-05-04",
+   3,
+   49
+  ],
+  [
+   "2026-05-07",
+   3,
+   50
+  ],
+  [
+   "2026-05-11",
+   3,
+   54
+  ],
+  [
+   "2026-05-13",
+   3,
+   55
+  ],
+  [
+   "2026-05-15",
+   3,
+   58
+  ],
+  [
+   "2026-05-18",
+   3,
+   59
+  ],
+  [
+   "2026-05-19",
+   2,
+   59
+  ],
+  [
+   "2026-06-16",
+   2,
+   60
+  ],
+  [
+   "2026-06-28",
+   2,
+   59
+  ],
+  [
+   "2026-06-29",
+   3,
+   59
+  ],
+  [
+   "2026-07-16",
+   4,
+   59
+  ],
+  [
+   "2026-07-30",
+   10,
+   59
+  ],
+  [
+   "2026-08-07",
+   11,
+   59
+  ],
+  [
+   "2026-08-14",
+   10,
+   59
+  ],
+  [
+   "2026-08-28",
+   10,
+   58
+  ],
+  [
+   "2026-08-31",
+   11,
+   58
+  ],
+  [
+   "2026-09-23",
+   10,
+   58
+  ],
+  [
+   "2026-09-28",
+   10,
+   59
+  ],
+  [
+   "2026-09-29",
+   12,
+   59
+  ],
+  [
+   "2026-10-08",
+   12,
+   58
+  ],
+  [
+   "2026-10-26",
+   13,
+   58
+  ],
+  [
+   "2026-10-29",
+   14,
+   58
+  ],
+  [
+   "2026-11-02",
+   15,
+   58
+  ],
+  [
+   "2026-11-04",
+   16,
+   58
+  ],
+  [
+   "2026-11-11",
+   17,
+   58
+  ],
+  [
+   "2026-11-12",
+   18,
+   58
+  ],
+  [
+   "2026-11-23",
+   19,
+   58
+  ],
+  [
+   "2026-11-24",
+   21,
+   59
+  ],
+  [
+   "2026-11-25",
+   22,
+   59
+  ],
+  [
+   "2026-12-07",
+   24,
+   59
+  ],
+  [
+   "2026-12-08",
+   25,
+   59
+  ],
+  [
+   "2026-12-09",
+   26,
+   59
+  ],
+  [
+   "2026-12-10",
+   27,
+   58
+  ],
+  [
+   "2026-12-11",
+   29,
+   58
+  ],
+  [
+   "2026-12-14",
+   30,
+   58
+  ],
+  [
+   "2026-12-17",
+   31,
+   58
+  ],
+  [
+   "2026-12-18",
+   32,
+   58
+  ],
+  [
+   "2026-12-21",
+   33,
+   59
+  ],
+  [
+   "2026-12-25",
+   33,
+   59
+  ]
+ ],
+ "leader_days": {
+  "Morgan Stanley": "2026-06-29",
+  "Goldman Sachs": "2026-11-23"
+ },
+ "steps": [
+  [
+   "Argus",
+   "2026-12-21",
+   "cut its Micron target from $1,500 to $1,200 (−20%)"
+  ]
+ ],
+ "steps_count": "Micron: 1 target cut",
  "events": [
   {
    "day": "2026-12-31",
@@ -2279,7 +2563,9 @@
    ]
   }
  ],
- "phase_next": "Phase 5 ends when SK Hynix closes at a new 90-day high on two days while fewer than 2 Tier 3 signals are fully fired (now 1).",
+ "warned": "2026-06-29",
+ "phase_called": "The warning came on 29 Jun (10% below it), the call to get out on 3 Jul (17% below it).",
+ "phase_next": "Phase 5 ends when SK Hynix closes above ₩2,577,000 on two days, which is 10% below its record, with the tape alarm off SELL (now SELL), “Analyst sentiment” not fully fired (now: Fired) and fewer than 2 signals of Tier 3 on (now 1).",
  "down": [],
  "health": [
   "Only in this sample: the statuses are those the daily report saved, except DRAM Price Evolution and Spot/contract inverted, which follow the monthly contract price. By its own rule PC/smartphone cuts would be Fired too. CapEx plateau and EPS miss still rest on last summer's results. Micron's last share sale was looked up by hand; the report will read it from Finnhub."
@@ -2290,6 +2576,7 @@
  "phase_reason": "",
  "sample": "Sample, built on 28 December from past data. Nothing was emailed.",
  "alarm_until": "Steps down after 10 closes in a row above the 50-day average (₩1,221,000) and a price above ₩2,433,000.",
+ "results": [],
  "weeks": [
   [
    "2023-12-29",
@@ -2959,40 +3246,40 @@
    "uses": [
     {
      "name": "Consumer chat",
-     "share": 20,
-     "share_before": 32,
+     "share": 20.0,
+     "share_before": 32.0,
      "length": 8500,
      "length_before": 11000,
      "found": 3517
     },
     {
      "name": "Coding agents",
-     "share": 4,
-     "share_before": 8,
+     "share": 4.0,
+     "share_before": 8.0,
      "length": 200000,
      "length_before": 100000,
      "found": null
     },
     {
      "name": "Company agents",
-     "share": 50,
-     "share_before": 51,
+     "share": 50.0,
+     "share_before": 51.0,
      "length": 65000,
      "length_before": 65000,
      "found": 15667
     },
     {
      "name": "Developers (API)",
-     "share": 14,
-     "share_before": 7,
+     "share": 14.0,
+     "share_before": 7.0,
      "length": 40000,
      "length_before": 40000,
      "found": 10000
     },
     {
      "name": "Other",
-     "share": 12,
-     "share_before": 2,
+     "share": 12.0,
+     "share_before": 2.0,
      "length": 8500,
      "length_before": 11000,
      "found": 5833
@@ -3008,7 +3295,8 @@
    "model_before": "DeepSeek V4-Pro"
   }
  },
- "sources": []
+ "sources": [],
+ "rules": 2
 },
 "words": {
  "headline": "DDR5 now costs less on the spot market than under contract, and a new US export law hit chip stocks.",
@@ -3222,16 +3510,20 @@
  "collected_at": "2026-12-25T00:00:00+00:00",
  "alarm": {
   "level": 3,
-  "level_since": "2026-07-31",
+  "level_since": "2026-07-02",
   "through": "2026-12-24"
  },
  "phase": {
   "current_phase": 5,
+  "phase_5_detected_date_iso": "2026-07-03",
+  "warned_iso": "2026-06-29",
+  "ripe_iso": "2026-12-24",
   "through": "2026-12-24"
  },
  "notes": {},
  "pe": {},
  "pe_day": null,
  "cash": null,
- "captive": null
+ "captive": null,
+ "analysts": 516
 }}

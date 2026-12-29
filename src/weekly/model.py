@@ -119,18 +119,14 @@ class News:
 
 
 @dataclass
-class Analyst:
-    day: date
-    broker: str
-    stock: str
-    before: Optional[float]
-    after: Optional[float]
-    currency: str
-    label: str                          # what the broker did, in words
-    points: float
-    grade: str = ""                     # weight of the broker: A, B or C
-    estimate: Optional[float] = None    # change of the profit estimate, percent
-    source: str = ""
+class Crowd:
+    """How many analyst houses have turned on a stock, or on the three memory makers together."""
+    stock: str                          # empty: all three
+    status: str                         # what the rule says about it
+    turned: list[str]
+    known: int                          # houses that follow it
+    leaders: dict[str, str]             # Morgan Stanley and Goldman Sachs: why they have turned, empty if they have not
+    average: str = ""                   # the average profit estimate, if it fell by 10%
 
 
 @dataclass
@@ -222,12 +218,14 @@ class Report:
     contracts: list[tuple[date, float]] = field(default_factory=list)       # contract price at the end of each month
     growths: list[tuple[date, float]] = field(default_factory=list)         # and its percent over three months
     news: list[News] = field(default_factory=list)
-    analysts: list[Analyst] = field(default_factory=list)
-    # Points of analyst cuts and of raises in 30 days, per stock. Cuts are negative.
-    scores: dict[str, tuple[float, float]] = field(default_factory=dict)
-    cut_status: dict[str, str] = field(default_factory=dict)        # what the rule says about each stock alone
-    largest: list[Analyst] = field(default_factory=list)        # the move of 30 days that weighs most, per stock
+    crowds: list[Crowd] = field(default_factory=list)           # all three stocks together, then each alone
+    crowd_days: list[tuple[date, int, int]] = field(default_factory=list)       # houses turned and known, one year
+    leader_days: dict[str, date] = field(default_factory=dict)  # since when each leader has turned
+    steps: list[tuple[str, date, str]] = field(default_factory=list)    # house, day, what it did; the leaders first
+    steps_count: str = ""               # the same as a count
     events: list[Event] = field(default_factory=list)
+    warned: Optional[date] = None       # since when the peak warning stands, in phase 5 the day it came
+    phase_called: str = ""              # when the warning and the call to get out came, in phase 5
     phase_next: str = ""                # what ends phase 5 or starts it
     down: list[str] = field(default_factory=list)                   # sources that failed
     health: list[str] = field(default_factory=list)
@@ -241,6 +239,7 @@ class Report:
     weeks: list[tuple[date, float]] = field(default_factory=list)       # SK Hynix, one close a week since 2023
     captive: Optional[Captive] = None
     sources: list[Source] = field(default_factory=list)
+    rules: int = 1                      # version of the rules behind it (signals.RULES)
 
     def signal(self, signal_id: str) -> Signal:
         return next(s for s in self.signals if s.id == signal_id)
@@ -254,18 +253,6 @@ class Report:
     def signal_moves(self) -> list[Move]:
         """The same without the two that are only watched: there an indicator changed, no signal fired."""
         return [m for m in self.last_moves if m.id not in WATCH_ONLY]
-
-    @property
-    def target_changes(self) -> str:
-        """Counted by code: "SK Hynix 8 cut, 2 raised; Samsung 2 cut"."""
-        out = []
-        for stock in dict.fromkeys(a.stock for a in self.analysts):
-            steps = [a.after - a.before for a in self.analysts if a.stock == stock and a.before and a.after]
-            said = [f"{n} {word}" for n, word in ((sum(s < 0 for s in steps), "cut"),
-                                                  (sum(s > 0 for s in steps), "raised")) if n]
-            if said:
-                out.append(f"{stock} {', '.join(said)}")
-        return "; ".join(out)
 
     def news_on(self, signal: Signal) -> bool:
         """A change or a story of the week. Else there is nothing new to say."""
@@ -305,6 +292,7 @@ class Carry:
     pe_day: Optional[date] = None
     cash: Optional[float] = None        # share of cash flow the cloud companies spend, percent
     captive: Optional[int] = None       # score of the HBM captive ratio
+    analysts: Optional[int] = None      # lines in the memory of the analyst houses
 
 
 def in_order(signals: list[Signal]) -> list[Signal]:

@@ -71,9 +71,9 @@
   {
    "id": "t2_eps_revisions",
    "status": "Fired",
-   "before": "Not fired",
-   "since": "2026-07-29",
-   "reading": "Analyst cuts in 30 days: SK Hynix 33.0, Micron 0.0, Samsung 16.5 points",
+   "before": "Partially fired",
+   "since": "2026-07-30",
+   "reading": "10 of 59 analyst houses have turned, among them Morgan Stanley (told clients to sell)",
    "fresh": "",
    "stand": ""
   },
@@ -234,10 +234,10 @@
  "moves": [
   {
    "id": "t2_eps_revisions",
-   "before": "Not fired",
+   "before": "Partially fired",
    "after": "Fired",
-   "day": "2026-07-29",
-   "reason": "Mirae Asset cut its targets for SK Hynix and Samsung by 33% on 29 July. Points of cuts in 30 days: SK Hynix 33.0",
+   "day": "2026-07-30",
+   "reason": "10 of 59 analyst houses have turned, among them Morgan Stanley (told clients to sell)",
    "reversal": "",
    "undone": false,
    "news": []
@@ -1536,393 +1536,350 @@
    "why": "Sanjay Mehrotra sold 40,000 shares for $37.3 million on 24 July, under a plan of 30 January"
   }
  ],
- "analysts": [
+ "crowds": [
   {
-   "day": "2026-07-27",
-   "broker": "Meritz",
+   "stock": "",
+   "status": "Fired",
+   "turned": [
+    "Morgan Stanley",
+    "BNK",
+    "Daishin",
+    "Hanwha",
+    "Kiwoom",
+    "Mirae Asset",
+    "New Street Research",
+    "NH Investment",
+    "Samsung Securities",
+    "Shinhan"
+   ],
+   "known": 59,
+   "leaders": {
+    "Morgan Stanley": "told clients to sell",
+    "Goldman Sachs": ""
+   },
+   "average": ""
+  },
+  {
    "stock": "SK Hynix",
-   "before": 2950000,
-   "after": 3100000,
-   "currency": "₩",
-   "label": "Target raised",
-   "points": 1.0,
-   "grade": "C",
-   "estimate": null,
-   "source": "Naver Finance"
+   "status": "Fired",
+   "turned": [
+    "Morgan Stanley",
+    "BNK",
+    "Daishin",
+    "Hanwha",
+    "Kiwoom",
+    "Mirae Asset",
+    "NH Investment",
+    "Samsung Securities",
+    "Shinhan"
+   ],
+   "known": 34,
+   "leaders": {
+    "Morgan Stanley": "told clients to sell",
+    "Goldman Sachs": ""
+   },
+   "average": ""
   },
   {
-   "day": "2026-07-27",
-   "broker": "Meritz",
-   "stock": "Samsung",
-   "before": 500000,
-   "after": 500000,
-   "currency": "₩",
-   "label": "Target kept",
-   "points": 0.0,
-   "grade": "C",
-   "estimate": null,
-   "source": "Naver Finance"
-  },
-  {
-   "day": "2026-07-28",
-   "broker": "Eugene",
-   "stock": "SK Hynix",
-   "before": 3700000,
-   "after": 3700000,
-   "currency": "₩",
-   "label": "Target kept",
-   "points": 0.0,
-   "grade": "C",
-   "estimate": null,
-   "source": "Naver Finance"
-  },
-  {
-   "day": "2026-07-28",
-   "broker": "Eugene",
-   "stock": "Samsung",
-   "before": 560000,
-   "after": 560000,
-   "currency": "₩",
-   "label": "Target kept",
-   "points": 0.0,
-   "grade": "C",
-   "estimate": null,
-   "source": "Naver Finance"
-  },
-  {
-   "day": "2026-07-29",
-   "broker": "Mirae Asset",
-   "stock": "SK Hynix",
-   "before": 4200000,
-   "after": 2800000,
-   "currency": "₩",
-   "label": "Lowered",
-   "points": -13.5,
-   "grade": "A",
-   "estimate": null,
-   "source": "Mirae Asset Securities PDF"
-  },
-  {
-   "day": "2026-07-29",
-   "broker": "Mirae Asset",
-   "stock": "Samsung",
-   "before": 550000,
-   "after": 370000,
-   "currency": "₩",
-   "label": "Lowered",
-   "points": -13.5,
-   "grade": "A",
-   "estimate": null,
-   "source": "Mirae Asset Securities PDF"
-  },
-  {
-   "day": "2026-07-29",
-   "broker": "BNK",
-   "stock": "SK Hynix",
-   "before": 1850000,
-   "after": 1480000,
-   "currency": "₩",
-   "label": "Target cut",
-   "points": -2.0,
-   "grade": "C",
-   "estimate": null,
-   "source": "Naver Finance"
-  },
-  {
-   "day": "2026-07-29",
-   "broker": "DS Investment",
-   "stock": "SK Hynix",
-   "before": 3100000,
-   "after": 3100000,
-   "currency": "₩",
-   "label": "Target kept",
-   "points": 0.0,
-   "grade": "C",
-   "estimate": null,
-   "source": "Naver Finance"
-  },
-  {
-   "day": "2026-07-29",
-   "broker": "Meritz",
-   "stock": "SK Hynix",
-   "before": 3100000,
-   "after": 3100000,
-   "currency": "₩",
-   "label": "Target kept",
-   "points": 0.0,
-   "grade": "C",
-   "estimate": null,
-   "source": "Naver Finance"
-  },
-  {
-   "day": "2026-07-30",
-   "broker": "Korea Investment",
-   "stock": "SK Hynix",
-   "before": 3800000,
-   "after": 4700000,
-   "currency": "₩",
-   "label": "Target raised",
-   "points": 4.0,
-   "grade": "B",
-   "estimate": null,
-   "source": "Naver Finance"
-  },
-  {
-   "day": "2026-07-30",
-   "broker": "Samsung Securities",
-   "stock": "SK Hynix",
-   "before": 3500000,
-   "after": 3000000,
-   "currency": "₩",
-   "label": "Target cut",
-   "points": -3.0,
-   "grade": "B",
-   "estimate": null,
-   "source": "Naver Finance"
-  },
-  {
-   "day": "2026-07-30",
-   "broker": "NH Investment",
-   "stock": "SK Hynix",
-   "before": 4100000,
-   "after": 3400000,
-   "currency": "₩",
-   "label": "Target cut",
-   "points": -3.0,
-   "grade": "B",
-   "estimate": null,
-   "source": "Naver Finance"
-  },
-  {
-   "day": "2026-07-30",
-   "broker": "Shinhan",
-   "stock": "SK Hynix",
-   "before": 4200000,
-   "after": 2700000,
-   "currency": "₩",
-   "label": "Target cut",
-   "points": -2.0,
-   "grade": "C",
-   "estimate": null,
-   "source": "Naver Finance"
-  },
-  {
-   "day": "2026-07-30",
-   "broker": "Hanwha",
-   "stock": "SK Hynix",
-   "before": 4300000,
-   "after": 3150000,
-   "currency": "₩",
-   "label": "Target cut",
-   "points": -2.0,
-   "grade": "C",
-   "estimate": null,
-   "source": "Naver Finance"
-  },
-  {
-   "day": "2026-07-30",
-   "broker": "BNK",
-   "stock": "Samsung",
-   "before": 430000,
-   "after": 300000,
-   "currency": "₩",
-   "label": "Target cut",
-   "points": -2.0,
-   "grade": "C",
-   "estimate": null,
-   "source": "Naver Finance"
-  },
-  {
-   "day": "2026-07-30",
-   "broker": "Daishin",
-   "stock": "SK Hynix",
-   "before": 3900000,
-   "after": 3200000,
-   "currency": "₩",
-   "label": "Target cut",
-   "points": -1.5,
-   "grade": "C",
-   "estimate": null,
-   "source": "Naver Finance"
-  },
-  {
-   "day": "2026-07-30",
-   "broker": "Kiwoom",
-   "stock": "SK Hynix",
-   "before": 2600000,
-   "after": 2200000,
-   "currency": "₩",
-   "label": "Target cut",
-   "points": -1.5,
-   "grade": "C",
-   "estimate": null,
-   "source": "Naver Finance"
-  },
-  {
-   "day": "2026-07-30",
-   "broker": "Kyobo",
-   "stock": "SK Hynix",
-   "before": 4000000,
-   "after": 4000000,
-   "currency": "₩",
-   "label": "Target kept",
-   "points": 0.0,
-   "grade": "C",
-   "estimate": null,
-   "source": "Naver Finance"
-  },
-  {
-   "day": "2026-07-30",
-   "broker": "KB Securities",
-   "stock": "SK Hynix",
-   "before": 4200000,
-   "after": 4200000,
-   "currency": "₩",
-   "label": "Target kept",
-   "points": 0.0,
-   "grade": "C",
-   "estimate": null,
-   "source": "Naver Finance"
-  },
-  {
-   "day": "2026-07-30",
-   "broker": "DB Securities",
-   "stock": "SK Hynix",
-   "before": null,
-   "after": 2000000,
-   "currency": "₩",
-   "label": "Buy",
-   "points": 0.0,
-   "grade": "C",
-   "estimate": null,
-   "source": "Naver Finance"
-  },
-  {
-   "day": "2026-07-30",
-   "broker": "SK Securities",
-   "stock": "SK Hynix",
-   "before": 4000000,
-   "after": 4000000,
-   "currency": "₩",
-   "label": "Target kept",
-   "points": 0.0,
-   "grade": "C",
-   "estimate": null,
-   "source": "Naver Finance"
-  },
-  {
-   "day": "2026-07-30",
-   "broker": "Hana",
-   "stock": "SK Hynix",
-   "before": 3600000,
-   "after": 3600000,
-   "currency": "₩",
-   "label": "Target kept",
-   "points": 0.0,
-   "grade": "C",
-   "estimate": null,
-   "source": "Naver Finance"
-  },
-  {
-   "day": "2026-07-30",
-   "broker": "IBK",
-   "stock": "SK Hynix",
-   "before": 4000000,
-   "after": 4000000,
-   "currency": "₩",
-   "label": "Target kept",
-   "points": 0.0,
-   "grade": "C",
-   "estimate": null,
-   "source": "Naver Finance"
-  },
-  {
-   "day": "2026-07-30",
-   "broker": "Daol",
-   "stock": "SK Hynix",
-   "before": 4200000,
-   "after": 4200000,
-   "currency": "₩",
-   "label": "Target kept",
-   "points": 0.0,
-   "grade": "C",
-   "estimate": null,
-   "source": "Naver Finance"
-  },
-  {
-   "day": "2026-07-30",
-   "broker": "DS Investment",
-   "stock": "Samsung",
-   "before": 530000,
-   "after": 530000,
-   "currency": "₩",
-   "label": "Target kept",
-   "points": 0.0,
-   "grade": "C",
-   "estimate": null,
-   "source": "Naver Finance"
-  }
- ],
- "scores": {
-  "SK Hynix": [
-   -33.0,
-   12.0
-  ],
-  "Micron": [
-   0,
-   1.0
-  ],
-  "Samsung": [
-   -16.5,
-   7.5
-  ]
- },
- "cut_status": {
-  "SK Hynix": "Fired",
-  "Micron": "Not fired",
-  "Samsung": "Fired"
- },
- "largest": [
-  {
-   "day": "2026-07-29",
-   "broker": "Mirae Asset",
-   "stock": "SK Hynix",
-   "before": 4200000,
-   "after": 2800000,
-   "currency": "₩",
-   "label": "Lowered",
-   "points": -13.5,
-   "grade": "A",
-   "estimate": null,
-   "source": "Mirae Asset Securities PDF"
-  },
-  {
-   "day": "2026-07-01",
-   "broker": "Consensus",
    "stock": "Micron",
-   "before": null,
-   "after": null,
-   "currency": "$",
-   "label": "more raises than cuts",
-   "points": 1.0,
-   "grade": "C",
-   "estimate": null,
-   "source": "Finnhub"
+   "status": "Partially fired",
+   "turned": [
+    "Morgan Stanley",
+    "New Street Research"
+   ],
+   "known": 31,
+   "leaders": {
+    "Morgan Stanley": "told clients to sell",
+    "Goldman Sachs": ""
+   },
+   "average": ""
   },
   {
-   "day": "2026-07-29",
-   "broker": "Mirae Asset",
    "stock": "Samsung",
-   "before": 550000,
-   "after": 370000,
-   "currency": "₩",
-   "label": "Lowered",
-   "points": -13.5,
-   "grade": "A",
-   "estimate": null,
-   "source": "Mirae Asset Securities PDF"
+   "status": "Fired",
+   "turned": [
+    "Morgan Stanley",
+    "BNK",
+    "Mirae Asset",
+    "Samsung Securities",
+    "Shinhan"
+   ],
+   "known": 30,
+   "leaders": {
+    "Morgan Stanley": "told clients to sell",
+    "Goldman Sachs": ""
+   },
+   "average": ""
   }
  ],
+ "crowd_days": [
+  [
+   "2025-07-31",
+   2,
+   21
+  ],
+  [
+   "2025-08-27",
+   2,
+   22
+  ],
+  [
+   "2025-09-17",
+   2,
+   23
+  ],
+  [
+   "2025-09-24",
+   1,
+   24
+  ],
+  [
+   "2025-10-07",
+   1,
+   25
+  ],
+  [
+   "2025-10-14",
+   2,
+   26
+  ],
+  [
+   "2025-12-09",
+   2,
+   27
+  ],
+  [
+   "2026-01-12",
+   2,
+   28
+  ],
+  [
+   "2026-01-15",
+   2,
+   29
+  ],
+  [
+   "2026-01-22",
+   2,
+   30
+  ],
+  [
+   "2026-03-18",
+   2,
+   31
+  ],
+  [
+   "2026-03-27",
+   1,
+   30
+  ],
+  [
+   "2026-03-31",
+   2,
+   30
+  ],
+  [
+   "2026-04-07",
+   2,
+   31
+  ],
+  [
+   "2026-04-08",
+   2,
+   32
+  ],
+  [
+   "2026-04-23",
+   2,
+   35
+  ],
+  [
+   "2026-04-24",
+   2,
+   43
+  ],
+  [
+   "2026-04-27",
+   2,
+   45
+  ],
+  [
+   "2026-04-28",
+   3,
+   46
+  ],
+  [
+   "2026-04-29",
+   3,
+   47
+  ],
+  [
+   "2026-04-30",
+   3,
+   48
+  ],
+  [
+   "2026-05-04",
+   3,
+   49
+  ],
+  [
+   "2026-05-07",
+   3,
+   50
+  ],
+  [
+   "2026-05-11",
+   3,
+   54
+  ],
+  [
+   "2026-05-13",
+   3,
+   55
+  ],
+  [
+   "2026-05-15",
+   3,
+   58
+  ],
+  [
+   "2026-05-18",
+   3,
+   59
+  ],
+  [
+   "2026-05-19",
+   2,
+   59
+  ],
+  [
+   "2026-06-16",
+   2,
+   60
+  ],
+  [
+   "2026-06-28",
+   2,
+   59
+  ],
+  [
+   "2026-06-29",
+   3,
+   59
+  ],
+  [
+   "2026-07-16",
+   4,
+   59
+  ],
+  [
+   "2026-07-30",
+   10,
+   59
+  ],
+  [
+   "2026-07-31",
+   10,
+   59
+  ]
+ ],
+ "leader_days": {
+  "Morgan Stanley": "2026-06-29"
+ },
+ "steps": [
+  [
+   "Shinhan",
+   "2026-07-30",
+   "cut its SK Hynix target from ₩4.2M to ₩2.7M (−36%)"
+  ],
+  [
+   "Mirae Asset",
+   "2026-07-29",
+   "cut its SK Hynix target from ₩4.2M to ₩2.8M (−33%)"
+  ],
+  [
+   "Mirae Asset",
+   "2026-07-29",
+   "cut its Samsung target from ₩550K to ₩370K (−33%)"
+  ],
+  [
+   "BNK",
+   "2026-07-30",
+   "cut its Samsung target from ₩430K to ₩300K (−30%)"
+  ],
+  [
+   "Hanwha",
+   "2026-07-30",
+   "cut its SK Hynix target from ₩4.3M to ₩3.15M (−27%)"
+  ],
+  [
+   "Shinhan",
+   "2026-07-31",
+   "cut its Samsung target from ₩590K to ₩450K (−24%)"
+  ],
+  [
+   "Korea Investment",
+   "2026-07-30",
+   "raised its SK Hynix target from ₩3.8M to ₩4.7M (+24%)"
+  ],
+  [
+   "BNK",
+   "2026-07-29",
+   "cut its SK Hynix target from ₩1.85M to ₩1.48M (−20%)"
+  ],
+  [
+   "Samsung Securities",
+   "2026-07-31",
+   "cut its Samsung target from ₩500K to ₩400K (−20%)"
+  ],
+  [
+   "Daishin",
+   "2026-07-30",
+   "cut its SK Hynix target from ₩3.9M to ₩3.2M (−18%)"
+  ],
+  [
+   "Nomura",
+   "2026-07-29",
+   "raised its SK Hynix target from ₩4M to ₩4.7M (+18%)"
+  ],
+  [
+   "NH Investment",
+   "2026-07-30",
+   "cut its SK Hynix target from ₩4.1M to ₩3.4M (−17%)"
+  ],
+  [
+   "Kiwoom",
+   "2026-07-30",
+   "cut its SK Hynix target from ₩2.6M to ₩2.2M (−15%)"
+  ],
+  [
+   "Samsung Securities",
+   "2026-07-30",
+   "cut its SK Hynix target from ₩3.5M to ₩3M (−14%)"
+  ],
+  [
+   "DB Securities",
+   "2026-07-30",
+   "raised its SK Hynix target from ₩1.75M to ₩2M (+14%)"
+  ],
+  [
+   "Korea Investment",
+   "2026-07-31",
+   "raised its Samsung target from ₩590K to ₩650K (+10%)"
+  ],
+  [
+   "Barclays",
+   "2026-07-30",
+   "cut its SK Hynix target from $330.00 to $300.00 (−9%)"
+  ],
+  [
+   "Meritz",
+   "2026-07-27",
+   "raised its SK Hynix target from ₩2.95M to ₩3.1M (+5%)"
+  ]
+ ],
+ "steps_count": "SK Hynix: 9 targets cut, 4 raised; Samsung: 4 targets cut, 1 raised",
  "events": [
   {
    "day": "2026-08-01",
@@ -1981,7 +1938,9 @@
    ]
   }
  ],
- "phase_next": "Phase 5 begins when 2 Tier 3 signals are fully fired (now 2) and SK Hynix is 10% below its 90-day high (now −41.1%), both for 5 days. Or when “EPS revision flip” is fully fired (now yes), with the price 20% below that high and the high 45 days old (now 39).",
+ "warned": "2026-06-29",
+ "phase_called": "",
+ "phase_next": "The cycle is ripe. Phase 5 begins when one of these holds on two trading days: the tape alarm at SELL (now SELL); “Analyst sentiment” fully fired (now: Fired); or SK Hynix 20% below its high of 90 days (now −41.1%) while that signal has at least begun to fire.",
  "down": [],
  "health": [
   "Only in this sample: four signals follow the repaired rules, not the status the daily report saved in July (EPS miss, CapEx parabolic, EPS revision flip, Spot/contract inverted)."
@@ -1992,6 +1951,7 @@
  "phase_reason": "",
  "sample": "Sample, built on 28 December from past data. Nothing was emailed.",
  "alarm_until": "Steps down after 10 closes in a row above the 50-day average (₩2,168,000) and a price above ₩2,481,000.",
+ "results": [],
  "weeks": [
   [
    "2023-11-03",
@@ -2609,40 +2569,40 @@
    "uses": [
     {
      "name": "Consumer chat",
-     "share": 32,
-     "share_before": 27,
+     "share": 32.0,
+     "share_before": 27.0,
      "length": 11000,
      "length_before": 8500,
      "found": null
     },
     {
      "name": "Coding agents",
-     "share": 8,
-     "share_before": 20,
+     "share": 8.0,
+     "share_before": 20.0,
      "length": 100000,
      "length_before": 100000,
      "found": 60000
     },
     {
      "name": "Company agents",
-     "share": 51,
-     "share_before": 27,
+     "share": 51.0,
+     "share_before": 27.0,
      "length": 65000,
      "length_before": 65000,
      "found": 32000
     },
     {
      "name": "Developers (API)",
-     "share": 7,
-     "share_before": 16,
+     "share": 7.0,
+     "share_before": 16.0,
      "length": 40000,
      "length_before": 40000,
      "found": 10167
     },
     {
      "name": "Other",
-     "share": 2,
-     "share_before": 10,
+     "share": 2.0,
+     "share_before": 10.0,
      "length": 11000,
      "length_before": 8500,
      "found": null
@@ -2658,7 +2618,8 @@
    "model_before": "DeepSeek V4-Pro"
   }
  },
- "sources": []
+ "sources": [],
+ "rules": 2
 },
 "words": {
  "headline": "The tape alarm went to SELL: SK Hynix lost 27% in three days, then regained 30% on Friday.",
@@ -2671,7 +2632,7 @@
    ]
   },
   {
-   "text": "Cycle phase: the conditions for the decline have been met since Thursday; if they hold for five days, it begins next week.",
+   "text": "Cycle phase: the tape alarm says SELL and the analysts have turned; if one of the two holds on Monday, the decline begins.",
    "news": []
   },
   {
@@ -2885,5 +2846,6 @@
  "pe": {},
  "pe_day": null,
  "cash": null,
- "captive": null
+ "captive": null,
+ "analysts": 413
 }}

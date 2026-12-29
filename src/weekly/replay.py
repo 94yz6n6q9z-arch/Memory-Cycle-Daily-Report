@@ -17,13 +17,12 @@ from typing import Callable, Optional
 
 import pandas as pd
 
-from src.analysis.phase_detector import evaluate_phase_for_run, result_to_state_dict
 from src.analysis.tape_circuit_breaker import (
     ACTION_LABELS,
     compute_tcb_components,
     compute_tcb_level,
 )
-from src.config import BIG_MOVER_THRESHOLD_PCT, PHASE_5_DETECTION
+from src.config import BIG_MOVER_THRESHOLD_PCT
 from src.data.prices import evaluate_relative_strength_signal
 
 MAIN = "SK Hynix"
@@ -109,37 +108,6 @@ def tape_alarm(frame: pd.DataFrame, benchmark: Optional[pd.Series], state: dict,
         })
         through = day
     return out, {"level": level, "level_since": since, "through": through.isoformat()}
-
-
-def phase(closes: pd.Series, state: dict, until: date,
-          assessments_on: Callable[[date], list]) -> tuple[list[dict], dict]:
-    """The cycle phase on every SK Hynix session after the last one judged.
-
-    Both directions need the condition on two different trading days. The rule
-    itself asks for two runs in a row to enter phase 5 and for one to leave it.
-    `assessments_on(day)` gives the signals with the status they had that day.
-    """
-    state = dict(state)
-    through = date.fromisoformat(state["through"])
-    out = []
-    for day in trading_days(closes, through, until):
-        result = evaluate_phase_for_run(assessments_on(day), up_to(closes, day), state,
-                                        PHASE_5_DETECTION, as_of=day)
-        new = result_to_state_dict(result, state)
-        if state.get("current_phase") == 5 and new["current_phase"] == 4 \
-                and not state.get("way_back_seen_iso"):
-            new = {**state, "way_back_seen_iso": day.isoformat(),
-                   "last_summary_line": "Phase 5 maintained: conditions for going "
-                                        "back to phase 4 met on one trading day"}
-        else:
-            new["way_back_seen_iso"] = None
-        new["through"] = day.isoformat()
-        new.pop("last_evaluated_iso", None)
-        out.append({"day": day, "phase": new["current_phase"],
-                    "changed": new["current_phase"] != state.get("current_phase", 4),
-                    "met": [c.name for c in result.condition_evals if c.met]})
-        state = new
-    return out, state
 
 
 def big_days(history: pd.DataFrame, names: list[str], after: date, until: date,
