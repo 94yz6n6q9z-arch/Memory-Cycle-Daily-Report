@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 import weekly_world as world
-from src.weekly import saver
+from src.weekly import collect, saver
 from src.weekly.start import NOTES, SAVER
 
 UTC = timezone.utc
@@ -18,6 +18,7 @@ def feeds(tmp_path, monkeypatch):
     asked, items = [], []
     monkeypatch.setattr(saver.dram, "fetch_prices", lambda log: log.missing("DRAM contract prices"))
     monkeypatch.setattr(saver.collect, "direct_feeds", lambda hours, log: asked.append(hours) or list(items))
+    monkeypatch.setattr(saver.collect, "analyst_calls", lambda since, now, log: [])
     return asked, items
 
 
@@ -42,6 +43,28 @@ def test_the_report_gets_the_stories_since_the_last_one(feeds):
     assert [s.title for s in got] == ["Story of 1 January", "Story of 4 January", "Story of 6 January"]
     assert got[0].published == datetime(2027, 1, 1, 9, tzinfo=UTC)      # sorted out by its time later on
     assert [s.title for s in saver.stories(datetime(2027, 1, 5, tzinfo=UTC))] == ["Story of 6 January"]
+
+
+def test_headlines_on_analyst_houses_are_saved_every_day(feeds, monkeypatch):
+    """29 December 2026: Raymond James's cut of Micron stood in the answer of 01:23 and was missing in the one of 01:29."""
+    found = lambda title, day: world.item(f"{title} - Moomoo", day, "Google News (Micron price target)")
+    answers = {4: [found("Raymond James Adjusts Price Target on Micron to $990", "2027-01-04"), found("Micron opens a plant", "2027-01-04")],
+               5: [found("UBS cuts Micron target", "2027-01-05"), found("UBS cuts Micron target", "2026-12-20")], 6: RuntimeError("503")}
+
+    def search(since, now, log):
+        if isinstance(answers[now.day], Exception):
+            raise answers[now.day]
+        return answers[now.day]
+    monkeypatch.setattr(saver.collect, "analyst_calls", search)
+    SAVER.mkdir(parents=True)
+    (SAVER / "2027-01-01.json").write_text(json.dumps({"at": "2027-01-01T12:00:00+00:00", "stories": []}))     # as before 29 December
+    for day in answers:
+        saver.save(datetime(2027, 1, day, 12, tzinfo=UTC))
+    begin = datetime(2027, 1, 1, 22, 20, tzinfo=UTC)
+    assert [collect.headline(s) for s in saver.calls(begin)] == [
+        ("Raymond James Adjusts Price Target on Micron to $990", "Moomoo"), ("UBS cuts Micron target", "Moomoo")]
+    assert saver.stories(begin) == []                                   # they would cost money as news
+    assert json.loads((SAVER / "2027-01-06.json").read_text())["down"][-1] == "searches for analyst houses"
 
 
 def test_files_are_kept_for_eight_weeks(feeds):

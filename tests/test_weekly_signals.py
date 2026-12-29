@@ -93,6 +93,15 @@ def test_a_change_that_does_not_hold_leaves_the_assessment_and_says_what_is_miss
     assert (note.stand, note.latest) == ("Micron trimmed its plan by 4%.", why)
 
 
+@pytest.mark.parametrize("source, holds", [("Reuters", True), ("BigGo Finance", False)])
+def test_what_is_too_thin_for_a_status_is_too_thin_for_the_news(source, holds):
+    """Preview of 29 December 2026: a forecast cut that never was fired a signal and became the headline of the page."""
+    story = stories.Story("Micron stops a second plant", source, "https://a.example/1", D("2027-01-07"), signals=["t4_capex_slashed"])
+    out = judge(world.AI(opinions={"t4_capex_slashed": {
+        "fired_status": FIRED, "deciding": 1, "evidence_for_change_vs_yesterday": "Micron stops a second plant."}}), news=[story])
+    assert (len(out.moves), story.printable) == ((1, True) if holds else (0, False))
+
+
 def test_the_store_says_what_the_report_says(folder):
     """F6: the daily report saves it before the last rules have run."""
     ai = world.AI(topics={"spot": ["t1_oem_inventory"]}, opinions={"t1_oem_inventory": {

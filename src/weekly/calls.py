@@ -82,9 +82,11 @@ def unproven(text: str, steps: Iterable[tuple[str, str]], headlines: Iterable[st
     for part in PART.split(text):
         for kind, rule in KINDS.items():
             for hit in rule.finditer(part):
-                if kind in (WARNED, CUT, RAISED, LESS, MORE) and OTHERS.search(part[:hit.start()]) and not OWN.match(hit[0]):
+                noun = bool(OWN.match(hit[0]))          # “BNK's SK Hynix target cut”: the stock stands before it
+                if kind in (WARNED, CUT, RAISED, LESS, MORE) and not noun and OTHERS.search(part[:hit.start()]):
                     continue
-                about = _stocks(part[hit.start():hit.end() + 40]) or _stocks(part)
+                near = part[max(0, hit.start() - 30):hit.end()] if noun else part[hit.start():hit.end() + 40]
+                about = _stocks(near) or _stocks(part)
                 houses = _who(part, hit)
                 if not houses and kind in (DOWNGRADED, UPGRADED, SELL) and about - {ALL} and not AGENCY.search(part) \
                         and "alarm" not in part:

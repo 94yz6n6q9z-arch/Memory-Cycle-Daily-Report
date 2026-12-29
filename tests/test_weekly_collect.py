@@ -105,6 +105,67 @@ def test_searches_refused_twice_are_named(searches):
     assert answered == 1 and log.health == ["News: 2 of 3 Google searches were refused twice (one; three)."]
 
 
+FEED = """<rss version="2.0"><channel><title>x</title>
+<item><title>모건스탠리, SK하이닉스 목표가 160만원으로 하향 - 매일경제</title><link>https://news.google.com/rss/articles/{0}1</link>
+<pubDate>Tue, 05 Jan 2027 02:00:00 GMT</pubDate><source url="https://www.mk.co.kr">매일경제</source></item>
+<item><title>Price Target Cut to $950.00 by Analysts at Bank of America - Defense World</title>
+<link>https://news.google.com/rss/articles/{0}2</link><pubDate>Mon, 04 Jan 2027 02:00:00 GMT</pubDate></item></channel></rss>"""
+
+
+@pytest.fixture
+def google_news(monkeypatch):
+    """Google News itself. The list notes each question, `bad` names the words it refuses and how often."""
+    asked, bad = [], {}
+
+    def get(url, params, **more):
+        asked.append((url, params))
+        words = params["q"].partition(" when:")[0]
+        bad[words] = bad.get(words, 0) - 1
+        if bad[words] >= 0:
+            raise collect.requests.HTTPError("503 for " + url)
+        return NS(content=FEED.format(len(asked)).encode(), raise_for_status=lambda: None)
+    monkeypatch.setattr(collect.requests, "get", get)
+    return asked, bad
+
+
+def test_steps_of_analyst_houses_are_searched_in_korean_too(google_news):
+    asked, _ = google_news
+    log = Log()
+    found = collect.analyst_calls(SINCE, NOW, log, lambda s: None)
+    assert len(asked) == len(collect.CALLS) and len(found) == 2 * len(asked) and not log.health and not log.down
+    assert {p["ceid"] for _, p in asked} == {"US:en", "KR:ko"} and all(p["q"].endswith(" when:7d") for _, p in asked)
+    assert [collect.headline(i) for i in found[:2]] == [
+        ("모건스탠리, SK하이닉스 목표가 160만원으로 하향", "Maeil Business"),
+        ("Price Target Cut to $950.00 by Analysts at Bank of America", "Defense World")]
+    assert found[0].published == datetime(2027, 1, 5, 2, tzinfo=timezone.utc)
+    assert {s.health for s in log.sources} == {"ok"} and len(log.sources) == len(collect.CALLS)
+
+
+def test_a_refused_search_for_analyst_houses_never_stops_the_report(google_news):
+    asked, bad = google_news
+    first, second = collect.CALLS[0][0], collect.CALLS[1][0]
+    bad.update({first: 1, second: 2})
+    log = Log()
+    found = collect.analyst_calls(SINCE, NOW, log, lambda s: None)
+    assert len(asked) == len(collect.CALLS) + 2 and len(found) == 2 * (len(collect.CALLS) - 1)
+    assert log.health == [f"Analyst houses: 1 of {len(collect.CALLS)} searches for their steps were refused twice."]
+
+
+def test_headlines_for_the_analyst_houses_are_kept_apart(sources, monkeypatch):
+    """They would cost money if they were sorted as news, and a story found twice is read once. What an unknown website
+    says is no news, but can be the second word on a step."""
+    story = lambda title, site: item(f"{title} - {site}", f"https://news.google.com/{title}", "Google News (Micron price target)")
+    monkeypatch.setattr(collect, "google", lambda *a: ([
+        story("UBS cuts Micron target", "Reuters"), story("Micron Forecast Cut Clouds Record", "JournalArta")], len(collect.SEARCHES)))
+    monkeypatch.setattr(collect, "analyst_calls", lambda *a: [
+        story("UBS cuts Micron target", "Reuters"), story("Citi cuts Micron target", "AOL"), story("Known cut", "Reuters")])
+    got = collect.collect(WEEK, SINCE, NOW, Log(), known={"t:known cut"}, saved_calls=[
+        story("Mizuho cuts Micron target", "Moomoo"), story("Citi cuts Micron target", "AOL")])
+    assert [collect.headline(i)[0] for i in got.news] == ["UBS cuts Micron target"]
+    assert sorted(collect.headline(i)[0] for i in got.calls) == [
+        "Citi cuts Micron target", "Micron Forecast Cut Clouds Record", "Mizuho cuts Micron target"]
+
+
 def test_only_the_searches_for_the_us_listing_are_left_out():
     """If the daily report renames one of them, it must not come back unnoticed."""
     assert len(collect.LISTING) == 3 and collect.LISTING <= set(GOOGLE_NEWS_QUERIES)
@@ -292,7 +353,7 @@ def sources(monkeypatch):
     days = pd.to_datetime(["2027-01-07", "2027-01-08"])
     closes = pd.DataFrame({"SK Hynix": [1.0, 2.0], "S&P 500": [1.0, 2.0]}, index=days)
     for name, value in dict(
-            closing_prices=closes, tape=(closes, closes["S&P 500"]), direct_feeds=[], google=([], 50),
+            closing_prices=closes, tape=(closes, closes["S&P 500"]), direct_feeds=[], google=([], 50), analyst_calls=[],
             results_dates={}, missing_calls="", share_sales=[], analyst_steps=[], averages={}, price_earnings={}, cash_flow={},
             read_documents=[], beats=[]).items():
         monkeypatch.setattr(collect, name, lambda *a, value=value, **k: value)

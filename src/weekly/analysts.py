@@ -175,8 +175,8 @@ def _step(act: Act, own: list[Act]) -> Optional[Act]:
         logger.warning(f"analysts: nobody knows the rating {act.after!r} of {act.house}")
         return None
     percent = _only_percent(act)
-    if act.what == TARGET and not percent:
-        own = [a for a in own if unit(a.after) == unit(act.after)]
+    if act.what == TARGET:                      # a target of more than a year ago is no measure for this one
+        own = [a for a in own if act.day - a.day <= YEAR and (percent or unit(a.after) == unit(act.after))]
     if not own:
         return replace(act, before="100%", after=f"{100 + amount(act.after):.0f}%") if percent else (
             replace(act, before="") if act.before == UNSEEN else act)

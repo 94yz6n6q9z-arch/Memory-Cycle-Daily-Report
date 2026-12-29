@@ -613,4 +613,4 @@ def test_changes_have_a_sign(value, shown):
 def test_amounts():
     assert [layout.money(v) for v in (1_178_000, 0.5, None)] == ["₩1,178,000", "₩0.50", "—"]
     assert [layout.short_money(v) for v in (4_200_000, 550_000, 2_850_000)] == ["₩4.2M", "₩550K", "₩2.85M"]
-    assert layout.short_money(1700, "$") == "$1,700"
+    assert [layout.short_money(v, "$") for v in (1700, 950, 237.5)] == ["$1,700", "$950", "$237.50"]

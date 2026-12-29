@@ -24,8 +24,8 @@ def reading(status, change="REVERSAL: Something ended."):
             "fired_status_evidence": [], "consensus_direction": "", "evidence_sources": []}
 
 
-def check(status, item=1, quote="idles a DRAM line", reason="Samsung stopped a line on 5 January."):
-    return {"status": status, "item": item, "quote": quote, "reason": reason}
+def check(status, item=1, quote="idles a DRAM line", reason="Samsung stopped a line on 5 January.", second=0, other=""):
+    return {"status": status, "item": item, "quote": quote, "reason": reason, "second": second, "second_quote": other}
 
 
 @pytest.mark.parametrize("prior, proposed, checked, expected", [
@@ -49,6 +49,31 @@ def test_a_status_moves_only_if_the_check_can_prove_it(prior, proposed, checked,
         assert out.reversal == (checked["reason"] if prior == FIRED else "")
     else:
         assert out.held and out.decided_by is None and not out.change
+
+
+TOLD = [Story("Micron Cuts Its Outlook After a Record Quarter", "BigGo Finance", "https://a.com/1", D("2026-12-22")),
+        Story("Micron forecast cut clouds record", "finance.biggo.com", "https://a.com/2", D("2026-12-22")),
+        Story("Micron stock falls as it lowers its outlook", "Benzinga", "https://a.com/3", D("2026-12-22")),
+        Story("Micron lowers its outlook for the second quarter", "Bloomberg.com", "https://a.com/4", D("2026-12-22")),
+        Story("Micron: results, without the text of the call", "Yahoo Finance", "https://a.com/5", D("2026-12-22"),
+              facts='{"key_metrics": {"outlook": "revenue of $50 billion, lowered from $61 billion"}}')]
+
+
+@pytest.mark.parametrize("item, quote, second, other, expected", [
+    (1, "Micron cuts its outlook", 0, "", NOT_FIRED),                                       # one website says so
+    (1, "Micron cuts its outlook", 2, "Micron forecast cut", NOT_FIRED),                    # the same one under another name
+    (1, "Micron cuts its outlook", 1, "Micron cuts its outlook", NOT_FIRED),
+    (1, "Micron cuts its outlook", 3, "Micron cuts its outlook", NOT_FIRED),                # the second does not say it so
+    (1, "Micron cuts its outlook", 9, "lowers its outlook", NOT_FIRED),
+    (1, "Micron cuts its outlook", 3, "it lowers its outlook", FIRED),                      # two of them do
+    (4, "Micron lowers its outlook", 0, "", FIRED),                                         # a news agency
+    (5, "lowered from $61 billion", 0, "", FIRED),                                          # the document itself
+])
+def test_what_one_website_says_changes_no_status(item, quote, second, other, expected):
+    """29 December 2026: JournalArta alone had a forecast cut by Micron, and there was none. The page opened with it."""
+    out = decide("t4_guidance_cuts", NOT_FIRED, reading(FIRED), check(FIRED, item, quote, second=second, other=other), TOLD)
+    assert out.status == expected and out.doubt is (TOLD[0] if expected == NOT_FIRED else None)
+    assert expected == FIRED or "only one website reports" in out.held and "outlook" not in out.held     # not even as a rumour
 
 
 def test_a_step_back_needs_a_cited_reversal():
