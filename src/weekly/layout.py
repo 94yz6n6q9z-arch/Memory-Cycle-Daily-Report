@@ -81,11 +81,11 @@ def money(value: Optional[float], currency: str = "₩") -> str:
 
 
 def short_money(value: float, currency: str = "₩") -> str:
-    """Price targets: ₩4.2M, ₩550K, $1,700."""
+    """Price targets: ₩4.2M, ₩550K, $1,700, $950."""
     for size, letter in ((1e6, "M"), (1e3, "K")):
         if currency == "₩" and value >= size:
             return f"₩{f'{value / size:.2f}'.rstrip('0').rstrip('.')}{letter}"
-    return money(value, currency)
+    return money(value, currency).removesuffix(".00")
 
 
 def tokens(count: float) -> str:
