@@ -25,4 +25,4 @@ jobs:
           HAIKU_MODEL_OVERRIDE: ${{ secrets.HAIKU_MODEL_OVERRIDE }}
           SONNET_MODEL_OVERRIDE: ${{ secrets.SONNET_MODEL_OVERRIDE }}
           PYTHONUNBUFFERED: "1"
-        run: python -m known_cases.houses
+        run: python -m known_cases.live_calls
