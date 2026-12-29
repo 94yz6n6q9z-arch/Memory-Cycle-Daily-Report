@@ -1,6 +1,6 @@
 # Weekly report plan
 
-*Status 28 December 2026: step 1 is live on `main` (v3.47.1), and so is the silent test of step 2 (v3.47.2). The weekly report (steps 3 and 4) runs next to the daily one as a trial (v3.48.1): marked TRIAL and only to the mailbox it is sent from. The first trial email went out on 28 December. Contract growth is measured every month now (section 11.5). The daily report keeps running as before. All line numbers refer to `main` at `1a8d299` (v3.47.0). Your answers set the frame: cost comes first, one weekly run, no alerts, research twice a year, no compromise on the assessment, the familiar look, and nothing in the email that no longer helps.*
+*Status 29 December 2026: step 1 is live on `main` (v3.47.1), and so is the silent test of step 2 (v3.47.2). The weekly report (steps 3 and 4) runs next to the daily one as a trial (v3.48.1): marked TRIAL and only to the mailbox it is sent from. The first trial email went out on 28 December. After it, the analyst signal and the call at the peak were rebuilt (v3.49.0, section 11.6). Contract growth is measured every month (section 11.5). The daily report keeps running as before. All line numbers refer to `main` at `1a8d299` (v3.47.0). Your answers set the frame: cost comes first, one weekly run, no alerts, research twice a year, no compromise on the assessment, the familiar look, and nothing in the email that no longer helps.*
 
 **Contents:** 1 Summary · 2 Decisions · 3 Where the money goes · 4 Core elements to change · 5 What you lose, what stays · 6 Weekly or daily: one setting · 7 Why the report comes late, and the fix · 8 What happened in October · 9 Faults to repair · 10 Audit of every daily assumption · 11 How the weekly run works · 12 The weekly report · 13 Steps, tests, switch, way back · 14 Risks · 15 Test baseline · 16 Corrections and open points
 
@@ -31,8 +31,9 @@ The schedule alone is not enough. The rest comes from not paying for text nobody
 4. The news steps, which today cost more than writing the report, become at least 80% cheaper.
 5. Research runs on 1 April and 1 October.
 6. Contract growth is measured with the contract price of every month. It no longer rests on TrendForce's quarterly forecasts (section 11.5).
-7. One setting switches between weekly and daily.
-8. The email keeps its look and becomes short: about 14 phone screens instead of 81. Every signal still says what we look for, where we stand and what is new. All graphs stay. The bear, base and bull cases and everything on the US listing are gone (section 12).
+7. "Analyst sentiment" replaces the EPS signal. It never forgets a step of an analyst house, and the end of a boom is called weeks earlier (section 11.6).
+8. One setting switches between weekly and daily.
+9. The email keeps its look and becomes short: about 14 phone screens instead of 81. Every signal still says what we look for, where we stand and what is new. All graphs stay. The bear, base and bull cases and everything on the US listing are gone (section 12).
 
 **What you lose:** mostly speed. A signal change reaches you after 2.6 days on average, 5 at most (section 5).
 
@@ -44,7 +45,7 @@ The schedule alone is not enough. The rest comes from not paying for text nobody
 
 ## 2. Decisions
 
-**Settled by your answers:** step 1 is live · the silent test of step 2 is running · the weekly report is built · cost first · the email keeps its look and becomes short · no bear, base and bull case · nothing on the US listing · 1D, S&P 500, Nasdaq 100 and SOX in the price table · three short texts for every signal · all graphs every week · contract growth by the month, with your limits · the trials may run, and the change is made within two weeks · the peak at the end of Phase 4 · everything weekly · no alerts · research every six months · faults get repaired · report early in the morning · a way back to daily.
+**Settled by your answers:** step 1 is live · the silent test of step 2 is running · the weekly report is built · cost first · the email keeps its look and becomes short · no bear, base and bull case · nothing on the US listing · 1D, S&P 500, Nasdaq 100 and SOX in the price table · three short texts for every signal · all graphs every week · contract growth by the month, with your limits · one signal for analyst sentiment, with a memory, early and led by Morgan Stanley and Goldman Sachs · an earlier call at the peak · the trials may run, and the change is made within two weeks · the peak at the end of Phase 4 · everything weekly · no alerts · research every six months · faults get repaired · report early in the morning · a way back to daily.
 
 | # | Still open | My recommendation | If you choose otherwise |
 |---|---|---|---|
@@ -53,7 +54,7 @@ The schedule alone is not enough. The rest comes from not paying for text nobody
 | 3 | Keep the weekday saver? One or two minutes a day, no email, no paid proxy. It is free, except for about a cent when Mirae Asset has a new note, which the report would otherwise pay on Saturday. It stores the DRAM spot price, the headlines of the direct news feeds and the notes of Mirae Asset, whose page is closed to visitors from abroad at the weekend (section 10.6) | Yes | About four of five DRAM prices are lost for good, because the page shows only the latest one. So is about a tenth of the useful news, and Mirae's notes would be missing in every report |
 | 4 | Report on Saturday, covering Friday close to Friday close? | Yes | Another day is a small change |
 | 5 | The switch on Friday 8 January: daily report off, weekly report on, to everybody who gets the daily one today | Yes, if the trial of 2 January came by itself, every difference is explained, and you like both emails. I ask you after that trial | Each week later costs about $2.30 more: six daily reports instead of one weekly |
-| 6 | Repair the faults of section 9 in the daily report as well? | No. The weekly report has these repairs, and the daily one ends with the switch. The one you would notice: from 31 December the daily card of the HBM captive ratio shows AI sales of $49B instead of $121B (F33). Its status does not change. And its DRAM matrix goes on with the forecast of 31 March, so it says "Partially fired" where the weekly report says "Fired". It also gets no notes of Mirae Asset, because its overnight job runs outside the opening hours | I bring them over one by one, and those marked ◆ only after a before/after for you |
+| 6 | Repair the faults of section 9 in the daily report as well? | No. The weekly report has these repairs, and the daily one ends with the switch. The one you would notice: from 31 December the daily card of the HBM captive ratio shows AI sales of $49B instead of $121B (F33). Its status does not change. And its DRAM matrix goes on with the forecast of 31 March, so it says "Partially fired" where the weekly report says "Fired". The same holds for its analyst signal (F35). It also gets no notes of Mirae Asset, because its overnight job runs outside the opening hours | I bring them over one by one, and those marked ◆ only after a before/after for you |
 
 **Defaults I will apply unless you object**
 
@@ -249,7 +250,7 @@ The old daily path keeps its present start times. The new path's own daily mode 
 
 ## 9. Faults to repair
 
-All of these are in the daily report today, except F1, which is repaired. **The weekly report is built without them.** Repairs marked ◆ can move a signal, and the trials show you each such difference. The steps are those of section 13. F23 to F34 came to light while building.
+All of these are in the daily report today, except F1, which is repaired. **The weekly report is built without them.** Repairs marked ◆ can move a signal, and the trials show you each such difference. The steps are those of section 13. F23 to F35 came to light while building.
 
 | # | Fault | Evidence | Repair | Step |
 |---|---|---|---|---|
@@ -287,6 +288,7 @@ All of these are in the daily report today, except F1, which is repaired. **The 
 | F32 | **The rivals card names other limits than the code uses,** 50% and 70% for Samsung's share of NVIDIA's HBM4 (`src/email_module/template.py:889–890`) instead of 25% and 50% (`src/analysis/competitor_aggregator.py:318–328`). The market shares in it were typed in on 22 May and have not changed since | Read in code and in the saved file | The card shows only the computed profit at risk, its three parts and the limit in use | 4 |
 | F33 | ◆ **The AI sales behind the HBM captive ratio lose companies.** The code takes the newest quarter of each cloud company, also when that entry has no yearly figure (`src/analysis/dhcr.py:444–485`). The company then drops out of the sum and of the growth | Google has been missing since 30 June: the email says $97B, right is $121B. Microsoft drops out on 31 December ($49B, +425%), Oracle on 31 March 2027 ($28B, no growth figure). From then on the signal would wrongly say "Partially fired" | The newest quarter that has a yearly figure. All of these are from the first quarter of 2026, and the card says so. The research of April could renew them | 3, built |
 | F34 | **Whole pages of Mirae Asset's notes lie in the public repo.** The shared step keeps a copy of every page it reads (`src/data/korean_brokers.py:488–493`), and the overnight job saves the folder with everything else | 28 pages from 18 May to 8 December in `state/cache/broker_html/` | The weekly report stores only the AI's answer, neither the page nor its text. The 28 old pages are still there. They can go with the clean-up of step 7 if you want; older versions of the repo would still hold them | 3, built |
+| F35 | ◆ **The analyst signal is blind and forgets.** Its list holds no global house. It drops the old target of a broker after two months, and without an old target a cut does not count. It ignores ratings | Morgan Stanley's cuts of 9 November and Goldman Sachs' of 23 November never counted, nor did eleven cuts of 14 to 52% by Korean brokers between 31 August and 24 November. BNK's step from Buy to Hold on 14 September was in the data, unused. The signal stood at "Partially fired" | A permanent memory and one signal for analyst sentiment (section 11.6) | 5, built |
 
 ---
 
@@ -399,7 +401,7 @@ Google refused some searches in 15 of 36 daily runs; on the worst day 41 of abou
 | Contract price, every month | DRAM price matrix, spot/contract spread, contract decline, negative price prints | A gain: today these four rest on forecasts and news. Now they follow the price itself (section 11.5) |
 | News and events | Efficiency shock, demand cuts, demand-destruction language, lead times, OEM inventory, long-term contracts, insider sales, layoffs | Judged once, on the whole week's evidence |
 | Earnings and quarterly data | Capex parabolic, capex/cash flow, capex plateau, EPS miss, supplier inventory, equipment orders, capex slashed, guidance cuts | No loss once the windows are "since the last report" (C4, C7, C17) |
-| Rolling sums | EPS revisions (7 and 30 days) | Dates must be the broker's dates, each event once (F2) |
+| Analyst houses | Analyst sentiment, in the daily report "EPS revision flip" with sums over 7 and 30 days | A gain: every step stays on file, and a house counts by where it stands, not by what it did in the last 30 days (section 11.6) |
 | Watch items | Captive ratio, competitors | No loss: lookbacks of 30 to 180 calendar days. The US listing is no longer followed |
 
 ### 10.8 Prompts
@@ -537,6 +539,8 @@ All of them are in `state/weekly/`, so a trial never touches the files of the da
 | `saver/notes/<date>.json` | What the AI took from Mirae Asset's notes, read in the Korean office hours. Not their text | 3 weeks |
 | `seen.tsv` | The headlines read so far with their first day, so that an old story under a new date is noticed. It began with the 1,758 the daily report had used | 400 days |
 | `contract_prices.csv` | The DDR5 contract price of every month since October 2025, with the day it was known and its source | Always |
+| `analysts.tsv` | Every step of every analyst house on SK Hynix, Samsung and Micron: rating, price target, profit estimate, warning, each with its headline and source. 521 lines from 63 houses at the start | Always |
+| `statuses.tsv` | Every change of every signal since 17 May 2026, so that a new rule can be played back over the past | Always |
 
 **States of a report**
 
@@ -568,7 +572,7 @@ If a report is missed, the next one covers two weeks and says so.
 | If one case is computed, all are | No cases any more. If they come back, all three come from one function and one close |
 | Prompt rules decay, code checks do not | Every weekly rule that protects a status or a number has a code check: statuses, dates, figures, repeated earnings, wording, length |
 | Both legs need the check | Leg one: the fixed rules right after the signals. Leg two: the check before sending |
-| A downgrade needs a citable reversal | The entry of the change prints the stored `REVERSAL:` text. A quiet week or a failed source can never lower a protected signal |
+| A downgrade needs a citable reversal | The entry of the change prints the stored `REVERSAL:` text. A quiet week or a failed source can never lower a protected signal. "Analyst sentiment" steps back only if a house came back, and the entry names it |
 | Derived numbers come from their source fields | The age of the decline and every change since the last report are computed from the dates printed next to them |
 
 ### 11.5 The contract price: measured every month
@@ -616,6 +620,81 @@ With the forecasts, had every one of them been read, the first signal would have
 
 **Before a return to daily for good**, the daily report has to take over the same rule. Until then it would go on with the forecast of 31 March.
 
+### 11.6 Analyst sentiment and the call at the peak
+
+**What was wrong.** You were right twice. The analyst signal stood at "Partially fired" after Morgan Stanley and Goldman Sachs had cut their targets for SK Hynix by 38% and 43% (F35). And Tier 3 was called "concurrent, at stock peak", although nothing in it was on when the peak came.
+
+**The big picture**, from the saved daily reports:
+
+| Day | SK Hynix against its record | Tier 1 fired | Tier 2 fired | Tier 3 fired | Analysts, by the new rule |
+|---|---|---|---|---|---|
+| 22 June, record close | 0% | 4 of 6 | 5 of 7 | 0 of 6 | Not fired |
+| 29 June | −10% | 4 | 6 | 0 | **Partially fired:** Morgan Stanley warns |
+| 3 July | −17% | 4 | 6 | 1 | Partially fired |
+| 30 July | −55% | 4 | 5 | 1 | **Fired:** eight Korean brokers cut |
+| 8 August, old call of Phase 5 | −51% | 4 | 7 | 2 | Fired |
+
+So the peak came in the middle of Tier 2. Tier 3 confirms the decline, and is named so now. Every way into Phase 5 needed Tier 3 or the analyst signal, and that one could not hear the big houses. Hence the call came almost seven weeks after the peak.
+
+**The memory comes first.** `analysts.tsv` keeps every step of every house, back to January 2025 for Micron and to April 2026 for the Korean stocks. New steps come from the broker table of Naver, the broker notes and the headlines of the week. Nothing is ever overwritten.
+
+**When has a house turned on a stock?** One of these within twelve months is enough:
+
+- **Downgrade:** its rating is below its best, for example Hold after Buy.
+- **Target cut:** its price target is 10% or more below its own highest.
+- **Profit cut:** it cut its profit estimate by 10% or more.
+- **Warning:** it told investors to sell, or that the rise is over or near its end.
+
+Friendly words never take that back. A warning ends with a better rating or a higher target, a cut when the house is back near its best.
+
+**How many have to turn?** All three stocks together, and each house counts once:
+
+| Status | One of these |
+|---|---|
+| Partially fired | Morgan Stanley or Goldman Sachs · 10% of all houses |
+| Fired | Both of them · one of them and 10% of the others · a third of all houses |
+
+Two averages count like 10% of the houses, because no source names every step of every house: the average profit estimate falls by 10% within three months, or the share of Buy ratings by 10 points.
+
+**When is the end of the boom called?**
+
+| Step | Rule |
+|---|---|
+| Ripe | On one of the last 90 days, at least 3 of the 6 signals of Tier 1 and 4 of the 7 of Tier 2 were fully fired |
+| **Peak warning** | Ripe, and the analysts are at least partially fired |
+| **Get out**, Phase 5 | Ripe, and on two trading days in a row one of these: the analysts are fired · the tape alarm stands at SELL · the price is 20% below its high of 90 days while the analysts are at least partially fired |
+| Back to Phase 4 | On two trading days in a row within 10% of the record, the alarm off SELL, the analysts not fired, fewer than two signals of Tier 3 on |
+
+The old way back was a new high of 90 days. The rebound high of 2 October leaves that window at the end of December, so any bounce in January would have put the report back into the boom, 55% below the record.
+
+**Played back over 2026**
+
+| | Old rule | New rule |
+|---|---|---|
+| Warning | none | 29 June, 10% below the record |
+| Call to get out | 8 August, 51% below | 3 July, 17% below |
+| Read in a weekly report | 8 August | both on Saturday 4 July |
+
+From the close of 3 July to the low of 25 November the share lost another 57%.
+
+**What to expect of it**
+
+- This is a fit to one crash, not a proof. The tape alarm was itself tuned on this summer, and the tiers cannot be tested before May 2026, because no older reports exist.
+- The crowd is late. In every cycle since 2013 the share was already 17 to 43% below its high when enough houses had turned. In 2026 the average target of about 24 Korean brokers rose until 29 July.
+- One leader alone can be wrong. Four times since 2013, Morgan Stanley or Goldman Sachs turned while the share was still within 10% of its high. Morgan Stanley was right in 2018 (Micron lost up to 50% within a year) and in 2026. Goldman Sachs was wrong in 2016 and 2017: Micron more than doubled within a year each time. So one leader is a warning, and the call needs the price or more houses.
+- Waiting for both leaders would have been too late in 2026: Goldman Sachs cut on 23 November, two days before the lowest close so far.
+- Ratings hardly move: 40 of 41 analysts still rate SK Hynix a Buy, 60% below its record. A signal that waits for Hold would still be waiting.
+- It says when to get out, not when to come back.
+
+**Can the live report hear the big houses?** No free list names them, but the headlines do. Once a week the large model reads all headlines with a house and a memory stock. It copies, and code converts the amounts and looks every step up in its headline. A warning needs two publishers. Tested on 18 past weeks, for 21 cents:
+
+| Round | Result |
+|---|---|
+| 1 | Morgan Stanley's warning of 29 June was missed. 230,000 won became 2.3 million. One headline was taken for a downgrade that never happened |
+| 2, repaired | The warning is found in the week to 3 July. No leader turns in the six weeks before the peak. All cuts of November and December are right |
+
+A cut stays out if no headline of the week gives its size. That happened once in 2026 with a global house (UBS on Micron, in November).
+
 ---
 
 ## 12. The weekly report
@@ -635,13 +714,13 @@ The busy week of 31 July has the same length.
 
 1. **Header.** Week covered, day of the prices, holidays, sources that could not be reached.
 2. **Tape alarm.** Its level, since when, the distance from the peak, and what brings it down again.
-3. **Executive summary.** Phase and tier counts, one box for each change of the week, one headline, two to four points with links, and what to watch next.
+3. **Executive summary.** Phase and tier counts, a box "Peak warning" or "Get out" when it comes to that, one box for each change of the week, one headline, two to four points with links, and what to watch next.
 4. **§1 Performance overview.** Eleven stocks, then the S&P 500, the Nasdaq 100 and the SOX, with 1D, 1W, 1M, 3M, 6M and 1Y.
-5. **§2 Where we stand in the cycle.** The chart with its five phases, and one line on what ends the present one.
+5. **§2 Where we stand in the cycle.** The chart with its five phases, when the warning and the call came, and what ends the present phase.
 6. **§3 Tier indicators, weekly status.** All 23 signals, each with its status and three short texts: what we look for, where we stand, what is new this week. On a computer these are columns, on a phone three lines.
 7. **§4 Deep dive.** DRAM prices with the cycle matrix and the chart of spot and contract. The HBM captive ratio with its matrix, the spectrum bar, what would move the score, and the half-yearly research it is built on. The competitors.
 8. **§5 Other news of the week.** At most five stories that stand nowhere else.
-9. **§5b EPS Revisions Watch.** Points and status per stock, the broker action that weighs most, and up to three more.
+9. **§5b Analyst sentiment.** Its status, a graph of the share of houses that have turned, each stock with Morgan Stanley and Goldman Sachs, the steps of the week, and the rule.
 10. **§6 Calendar.** The next five weeks, with the signals each date informs.
 11. **§7 Data sources.** Counts, what failed and since when, what has been silent for four weeks, and the cost of the report.
 
@@ -652,6 +731,8 @@ A quiet week gets fewer sentences, not filler. In the past, 8 of 27 weeks had no
 | Daily email | Weekly report | Why |
 |---|---|---|
 | Bear, base and bull case, with anchor, peak window and sanity check | Gone | Your wish: the decline is here |
+| "EPS revision flip": points for the last 30 days | "Analyst sentiment": where every house stands against its own best of twelve months | Your wish, and F35 (section 11.6) |
+| Tier 3 "concurrent, at stock peak" | "Confirms the decline" | Your reading of the summer. The saved reports confirm it |
 | Signal and card on the US listing, three searches, five SEC feeds | Gone | Your wish: it is done |
 | The same story three or four times | Once | Length |
 | Rule, status and long text for every signal | Three short texts: what we look for, where we stand, what is new | Your wish. The names alone do not explain themselves |
@@ -678,9 +759,9 @@ A quiet week gets fewer sentences, not filler. In the past, 8 of 27 weeks had no
 > Week ending Friday, December 25, 2026 · prices of Thu 24 Dec
 >
 > 🛑 **TAPE CIRCUIT BREAKER — LEVEL 3: SELL**
-> SK Hynix is **58.9% below** its peak of 22 Jun. Level held since 31 Jul. Steps down after 10 closes in a row above the 50-day average (₩1,221,000) and a price above ₩2,433,000.
+> SK Hynix is **58.9% below** its peak of 22 Jun. Level held since 2 Jul. Steps down after 10 closes in a row above the 50-day average (₩1,221,000) and a price above ₩2,433,000.
 >
-> **We are currently in Phase 5 (Decline since the peak of 22 Jun).** T1: 5/6 fired (1 partial) | T2: 7/7 fired (1 partial), was 7/7 (2 partial) | T3: 2/6 fired (1 partial) | T4: 1/4 fired (1 partial)
+> **We are currently in Phase 5 (Decline since the peak of 22 Jun).** T1: 5/6 fired (1 partial) | T2: 7/7 fired, was 7/7 (1 partial) | T3: 2/6 fired (1 partial) | T4: 1/4 fired (1 partial)
 >
 > **NEW TRIGGER EVENT — TIER 2 · Spot/contract inverted — Partially fired → Fired on Mon 21 Dec.** Sellers clear stock before the end of the year, and buyers wait. The spot price usually leads contracts by 6 to 10 weeks.
 >
@@ -731,7 +812,7 @@ Tests and trials add about $1.90 of AI cost in total: seven test builds $1.43, t
 | **The daily report is unchanged.** Complete run without network, old and new code, same inputs | Same email, same AI questions, same saved data |
 | **Test suite** | 711 new tests pass, those of steps 4 and 5 included. The 41 known failures are the same, by name; no new one |
 | **DRAM price rule** on every day of 2026 | The new monthly rule differs from the daily report on purpose. What it would have said stands in section 11.5 |
-| **Analyst rule** on 169 past runs | Same status in 140. The other 29 are explained: in 11 the daily rule never worked (F2), in 10 the AI had been stricter than the rule and in 8 milder. The same with the repaired weights (F31) |
+| **Analyst rule** on 169 past runs (replaced on 29 December, section 11.6) | Same status in 140. The other 29 are explained: in 11 the daily rule never worked (F2), in 10 the AI had been stricter than the rule and in 8 milder. The same with the repaired weights (F31) |
 | **Tape alarm, phase, relative strength** on made-up prices | One weekly replay gives the same as one daily run per session. How often the report runs no longer matters |
 | **Report weeks** with late starts, holidays and a missed week | Every week has exactly one report window; a missed one is covered by the next report |
 | **Way back**: switch on six past Fridays | Same alarm and relative strength as without a switch. The complete daily report then starts from all 24 statuses the two share |
@@ -774,6 +855,7 @@ Tests and trials add about $1.90 of AI cost in total: seven test builds $1.43, t
 | 1 | To 25 December | Sent on 28 December at 19:25 UTC, started by hand. One email, only to the mailbox it is sent from, identical to the page that was checked before |
 | 2 | To 1 January | By itself, early on Saturday 2 January, with the contract price of December |
 
+- **Changed after the first trial, on your reading of it:** the analyst signal, the names of the tiers and the call at the peak (section 11.6). They are live since 29 December, for the weekly report only. The page of 2 January shows them first. Under Data sources it says what only the new rules moved, so that nobody takes it for news of the week.
 - **What the first trial does not show.** Its texts are those of build 7 after the final rules, which ran on the recorded answers of the AI. The trial of 2 January is the first complete run with all of them.
 - **Trial 1 against the daily report of 28 December:** 22 of the 24 shared signals have the same status. "DRAM Price Evolution" is Fired instead of Partially fired, because the contract price is now measured every month. "PC/smartphone cuts" is Fired instead of Partially fired, because the daily report stepped back on 12 August although nothing had reversed.
 - The second one is compared in the same way: statuses, missing stories, arrival time, size, cost. You get a short list of the differences and their reasons.
@@ -817,6 +899,8 @@ Tests and trials add about $1.90 of AI cost in total: seven test builds $1.43, t
 | The provider retires today's small model, and the new one judges differently | Medium | Signals move for a technical reason | No voluntary change for judging; the test set from section 3.3 must be passed before a forced one |
 | Shorter answers and bigger groups make the news filter worse | Medium | Relevant headlines dropped | Kept lists compared in step 2; dropped headlines stay in the log |
 | The AI takes an opinion for a fact, or good news for bad | Medium | A wrong status, and the next report builds on it | The large model decides every change and has to copy the proof. 16 cases with a known answer, all decided rightly, are the test for every later change of these questions |
+| The rule for the call at the peak fits only the summer it was made from | Medium | A false alarm, or a call that comes late | It needs a ripe cycle first, and then the price or the analysts on two trading days in a row. Every change of a signal is stored, so the rule can be checked against the next cycle |
+| The headlines leave out a step of an analyst house | Medium | The signal turns later | A house counts from its next step at the latest, because the memory knows its best rating and highest target. The averages of all analysts are a second way in |
 | A sentence says more than its sources | Medium | You act on something nobody reported | The second reading and the rules in code (step 8 in section 11.1). They come from the faults of four test builds (step 5) |
 | A week's evidence leads to other verdicts than six daily looks | Medium | Statuses differ from the daily report | Compared on two trials; fixed rules unchanged, except for the contract price |
 | The mail app shows the page differently from the browser | Medium | Layout suffers, facts do not | Built only with rules that Gmail and Apple Mail know; the trials go to a real mailbox first |
@@ -846,7 +930,7 @@ A plain `pytest` stops at the file that cannot be loaded; use `pytest --continue
 
 **After step 1:** 1,460 passed, 41 failed, 1 file cannot be loaded. The difference is 14 new tests and one outdated schedule test, now corrected.
 
-**With the weekly report** (on `main` since 28 December): 2,201 passed, 711 of them new. The same 41 failed.
+**With the weekly report and its new rules** (on `main` since 29 December): 2,308 passed, 818 of them for the weekly report. The same 41 failed.
 
 ---
 
@@ -861,7 +945,7 @@ A plain `pytest` stops at the file that cannot be loaded; use `pytest --continue
 | Newer small model for all small steps | Not for judging. In a test it gave other answers on four signals (section 3.3) |
 | October: only the stuck run | The move to public and a possible limit belong to the story (section 8) |
 | Paid proxy: left unchanged | Most of its traffic is avoidable (F19) |
-| 17 faults | 34: late starts, the missing key, the transcript warning that never runs, one wrong signal status, a flaw in manual starts, and twelve more found while building (F23 to F34) |
+| 17 faults | 35: late starts, the missing key, the transcript warning that never runs, one wrong signal status, a flaw in manual starts, and thirteen more found while building (F23 to F35) |
 | An identical question keeps its last answer (K4) | Simpler: a signal without news is not asked |
 | A change is read twice by the same small model | Not enough. Both readings can make the same mistake. Now the large model decides, with a quote that code looks up (step 5) |
 | Faults in the text go back to the writer, who writes everything anew | The new version could bring new faults, and code sees only figures, not claims. Now a second reading proves or corrects the single claims, and code cuts what stays without proof |
@@ -876,6 +960,8 @@ A plain `pytest` stops at the file that cannot be loaded; use `pytest --continue
 | One timer for all hours, for the early start | 24 timers. In the test GitHub started a single one only twice in 13 hours (section 7) |
 | Contract growth from TrendForce's newest forecast | Still too slow, and dependent on a reading step that had failed since spring. Now measured with the price of every month (section 11.5) |
 | "DDR4 has sold below its contract price since 1 April", in the sample of 26 December | Wrong. An old daily text said so, and I had taken it over. DDR4 8Gb costs $38.10 on the spot market and $28.00 under contract. "Spot/contract inverted" is now decided by the two DDR5 prices, and it fired on 21 December |
+| The EPS signal with its points of 30 days, taken over from the daily report into the first trial | Blind to the big houses, and it forgot. Now one signal for analyst sentiment with a memory (section 11.6) |
+| Phase 5 by the old conditions, dated 8 August | Almost seven weeks after the peak. By the new rule the call comes on 3 July |
 | Trials on 2 and 9 January, switch on 15 January | 28 December and 2 January, switch on 8 January. You asked for two weeks |
 | About $2.95, then $3.05 a month from April | About $2.50. The writing step is now measured; it needs about a third of what I had planned |
 
@@ -897,8 +983,9 @@ A plain `pytest` stops at the file that cannot be loaded; use `pytest --continue
 
 - Real invoices, for the AI and for the proxy.
 - One uninterrupted weekly run with the final rules, started by GitHub itself. Every part has run on GitHub's machines, sending included, but the final rules for the texts only on recorded answers. The trial of 2 January shows it.
-- That Mirae Asset's page opens for GitHub's machines in the Korean office hours. The hours come from the Korean press, the start on 23 December from our own logs. The first reading is possible from 22:30 UTC on 28 December.
-- That GitHub starts all 24 timers of one job. It does so with three. They have been on `main` since the afternoon of 28 December, and starts come 9 to 13 hours late.
+- That GitHub starts all 24 timers of one job. It does so with three. The timers have been on `main` since the afternoon of 28 December, and the first two starts came on 29 December at 00:13 and 00:37 UTC, about nine hours late. Three days later the list of runs shows how many of 24 come.
+- That the notes of Mirae Asset are read on every Korean working day. Its page opened for GitHub's machines on 28 December at 22:39 UTC in a test and on 29 December at 00:13 UTC for the first start by timer. The job needs one start within ten hours each day.
+- The warnings of analyst houses before 2026, and the two averages of all analysts: no free source goes back that far.
 - How today's small model does with 50 headlines per question. The test in section 3.3 used the newer model; the silent test of step 2 checks today's.
 - How the email looks in your mail app. The first trial email is in your inbox.
 - How many of the silent sources are broken and how many had nothing to say. 20 of them were empty on both days compared, 1 August and 26 December, but both were Saturdays. After four weekly reports the page names them.
