@@ -176,6 +176,7 @@ class Verdict:
     texts: list[str] = field(default_factory=list)      # every reading in full, for the guidance ledger
     asked: bool = True                  # False: nothing new, so the last assessment stands
     held: str = ""                      # why a change that was proposed did not hold
+    doubt: Optional[Story] = None       # the story it came from, if no second publisher tells it
     rests: list[Story] = field(default_factory=list)    # the articles the reasons come from
 
 
@@ -276,7 +277,7 @@ def decide(signal_id: str, prior: str, reading: dict, check: dict, items: list[S
     """What becomes of a change the reading proposes. See the rules at the top of this file."""
     step, sure = (RANK[status] - RANK[prior] for status in (reading["fired_status"], check["status"]))
     item = _item(items, check["item"])
-    reason, quote = check["reason"].strip(), check["quote"].strip()
+    reason, quote, doubt = check["reason"].strip(), check["quote"].strip(), None
     if step < 0 and signal_id in LATCHED_UP_ONLY_IDS:
         why = reason = "This signal stays on once it has fired."
     elif step * sure <= 0:
@@ -284,7 +285,8 @@ def decide(signal_id: str, prior: str, reading: dict, check: dict, items: list[S
     elif item is None or not stated(item, quote):
         why, reason = f"the source does not say “{quote}”", "No source of the period states it clearly enough."
     elif not confirmed(item, _item(items, check["second"]), check["second_quote"]):
-        why, reason = f"only {item.source} says so", f"So far only {item.source} reports it: “{quote}”."
+        why, doubt = f"only {item.source} says “{quote}”", item
+        reason = "A change that only one website reports does not count until a second publisher confirms it."
     elif step < 0 and not REVERSAL.search(_texts_of(reading)):
         why, reason = "no reversal is cited", "Nothing that fired the signal has ended."
     elif step > 0 and signal_id == "t4_layoffs" and not any(
@@ -296,7 +298,7 @@ def decide(signal_id: str, prior: str, reading: dict, check: dict, items: list[S
         return Verdict(next(s for s, r in RANK.items() if r == rank), [f"The source says: “{quote}”"], reason,
                        reason if step < 0 else "", item, reason, [item.source])
     logger.warning(f"{signal_id}: {prior} → {reading['fired_status']} not accepted, {why}. {reason}")
-    return Verdict(prior, held=reason or "The evidence of the period is not clear enough for a change.")
+    return Verdict(prior, held=reason or "The evidence of the period is not clear enough for a change.", doubt=doubt)
 
 
 REVERSAL = re.compile(r"REVERSAL\s*:\s*(.+)", re.S)
