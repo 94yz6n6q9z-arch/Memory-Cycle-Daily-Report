@@ -45,7 +45,7 @@ The schedule alone is not enough. The rest comes from not paying for text nobody
 
 ## 2. Decisions
 
-**Settled by your answers:** step 1 is live · the silent test of step 2 is running · the weekly report is built · cost first · the email keeps its look and becomes short · no bear, base and bull case · nothing on the US listing · 1D, S&P 500, Nasdaq 100 and SOX in the price table · three short texts for every signal · all graphs every week · contract growth by the month, with your limits · one signal for analyst sentiment, with a memory, early and led by Morgan Stanley and Goldman Sachs · an earlier call at the peak · the trials may run, and the change is made within two weeks · the peak at the end of Phase 4 · everything weekly · no alerts · research every six months · faults get repaired · report early in the morning · a way back to daily.
+**Settled by your answers:** step 1 is live · the silent test of step 2 is running · the weekly report is built · cost first · the email keeps its look and becomes short · no bear, base and bull case · nothing on the US listing · 1D, S&P 500, Nasdaq 100 and SOX in the price table · three short texts for every signal · all graphs every week · contract growth by the month, with your limits · one signal for analyst sentiment, with a memory, early and led by Morgan Stanley and Goldman Sachs · an earlier call at the peak · the trials may run, and the change is made within two weeks · until then the report runs as it is, only faults are repaired · after the switch come the cycle as a whole and the link between the call and the tape alarm (section 11.8) · the peak at the end of Phase 4 · everything weekly · no alerts · research every six months · faults get repaired · report early in the morning · a way back to daily.
 
 | # | Still open | My recommendation | If you choose otherwise |
 |---|---|---|---|
@@ -55,7 +55,6 @@ The schedule alone is not enough. The rest comes from not paying for text nobody
 | 4 | Report on Saturday, covering Friday close to Friday close? | Yes | Another day is a small change |
 | 5 | The switch on Friday 8 January: daily report off, weekly report on, to everybody who gets the daily one today | Yes, if the trial of 2 January came by itself, every difference is explained, and you like both emails. I ask you after that trial | Each week later costs about $2.30 more: six daily reports instead of one weekly |
 | 6 | Repair the faults of section 9 in the daily report as well? | No. The weekly report has these repairs, and the daily one ends with the switch. The one you would notice: from 31 December the daily card of the HBM captive ratio shows AI sales of $49B instead of $121B (F33). Its status does not change. And its DRAM matrix goes on with the forecast of 31 March, so it says "Partially fired" where the weekly report says "Fired". The same holds for its analyst signal (F35). It also gets no notes of Mirae Asset, because its overnight job runs outside the opening hours | I bring them over one by one, and those marked ◆ only after a before/after for you |
-| 7 | Separate the model's call from the tape alarm? Today the model also says "get out" because the alarm stands at SELL (section 11.8) | Yes. Then two red lights mean two kinds of evidence, and the alarm is a real safety net. In 2026 the model's own call comes on 8 July instead of 3 July, and the alarm's SELL of 2 July stands next to it | One fall in the price lights both, and looks like two opinions |
 
 **Defaults I will apply unless you object**
 
@@ -758,7 +757,7 @@ So the model usually warns first, the alarm usually says "leave" first, and the 
 
 **Is Saturday soon enough for SELL?** So far yes. At the close of the first session after the Saturday, the share stood on average 3% higher than on the day of SELL. It was lower in 3 of 11 cases, by 7% at most.
 
-**The one link.** In the weekly report the alarm never asks the model. But the model counts two days of SELL as a reason of its own, and stays at "get out" as long as SELL stands. A safety net has to show when the model is wrong, so it should not feed the model. **Proposal (decision 7):** cut the link and show both next to each other at the top of the report. Today nothing changes with that: both say "leave".
+**The one link.** In the weekly report the alarm never asks the model. But the model counts two days of SELL as a reason of its own, and stays at "get out" as long as SELL stands. A safety net has to show when the model is wrong, so it should not feed the model. **Proposal:** cut the link and show both next to each other at the top of the report. Today nothing changes with that: both say "leave". You decided on 29 December to let the report run as it is until it is live. So the link stays for now, and the question comes back after the switch.
 
 ---
 
@@ -847,7 +846,7 @@ Dates assume a yes to decision 5 by Thursday 7 January. A later yes moves steps 
 | 5 | Preview and two trial emails | From 28 December; second trial Saturday 2 January | Next to it |
 | 6 | Switch | Friday 8 January, first weekly report Saturday 9 January | Replaces it |
 | 7 | Bill check, clean-up, cheaper research | After four weekly reports, before 1 April | |
-| Next job | The cycle as a whole: from Phase 5 back to Phase 1, and when to come back in | Asked for on 29 December. It follows decision 7 | First on past cycles only |
+| Next job | The cycle as a whole: from Phase 5 back to Phase 1, and when to come back in | When the weekly report is live, from Saturday 9 January | First on past cycles only |
 
 Tests and trials add about $3.10 of AI cost in total: ten test builds $2.22, the tests with known cases $0.38, the tests of the question about analyst headlines $0.21, and the second trial about $0.30. I had estimated $1. The extra went into the faults listed in step 5 and into the new analyst rules.
 
@@ -941,11 +940,12 @@ Tests and trials add about $3.10 of AI cost in total: ten test builds $2.22, the
 - Remove dead code: the old alerter, `src/main.py`, unused template parts, the unused chart. Update the documentation and `CLAUDE.md`.
 - After eight weeks, with your OK: give the new path its own daily mode, test it once and remove the old daily path.
 
-### Next job — The cycle as a whole *(asked for on 29 December)*
+### Next job — The cycle as a whole *(starts when the weekly report is live)*
 So far the code knows only the way from Phase 4 to Phase 5 and back to 4. Nothing leads on to Phase 1.
 - What Phases 1 to 5 look like in the signals and in the price, and how long they lasted in past cycles.
 - When Phase 5 ends and Phase 1 begins: a fixed rule in code, with a reason that can be quoted, in both directions.
 - When to come back in: tested on the lows of 2011/12, 2015/16, 2018/19, 2022/23 and 2025 before anything enters the report.
+- At the same time: whether to cut the link between the call and the tape alarm (section 11.8).
 
 ### Way back
 
