@@ -42,10 +42,11 @@ the alarm off SELL. The old way back, a new high of 90 days, would have been
 open to any bounce from January on.
 (7) PLAYED BACK — 2026: warning on 29 June (10% below the record), call on 3 July
 (17% below). A weekly report would have shown both on 4 July. That is a fit to one
-crash, not a proof: over all cycles since 2013 the crowd of analysts was late
-every time (17% to 43% below the high), and one leader alone was early twice (2018,
-2026) and wrong four times. Hence “Partially” for one, and the price as a second
-witness.
+crash, not a proof. Over all cycles since 2013 the crowd of analysts was late every
+time (17% to 43% below the high). A leader turned four times with the share within
+10% of its high: Morgan Stanley was right in 2018 and 2026, Goldman Sachs wrong in
+2016 and 2017, when Micron doubled within a year. Hence “Partially” for one, and
+the price as a second witness.
 (8) RECORD — state/weekly/statuses.tsv holds every change of every signal since
 17 May 2026, so the next change of a rule can be played back. The first report
 with new rules judges the last one anew and says so under Data sources; what only
