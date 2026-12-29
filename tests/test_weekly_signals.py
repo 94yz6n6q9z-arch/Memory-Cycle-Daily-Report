@@ -304,6 +304,8 @@ def test_the_sentence_of_the_last_report_stays_until_the_status_changes():
         "fired_status": FIRED, "deciding": 1, "evidence_for_change_vs_yesterday": "Micron stops a second plant."}})
     out = judge(ai, before=world.before(stands=stands))
     assert status(out, "t4_layoffs").stand == "No job cuts." and status(out, "t4_capex_slashed").stand == ""
+    asked = [text for kind, text in ai.asked if "from the last report: Micron paused one plant." in text]
+    assert len(asked) == 2                                      # the first reading and the check
 
 
 def test_the_newest_share_sale_says_where_that_signal_stands():
