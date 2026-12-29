@@ -158,9 +158,10 @@ def test_headlines_for_the_analyst_houses_are_kept_apart(sources, monkeypatch):
     monkeypatch.setattr(collect, "analyst_calls", lambda *a: [
         story("UBS cuts Micron target", "Reuters"), story("Citi cuts Micron target", "AOL"), story("Old cut", "Stocktwits"),
         story("Known cut", "Reuters")])
-    got = collect.collect(WEEK, SINCE, NOW, Log(), known={"t:known cut"})
+    got = collect.collect(WEEK, SINCE, NOW, Log(), known={"t:known cut"}, saved_calls=[
+        story("Mizuho cuts Micron target", "Moomoo"), story("Citi cuts Micron target", "AOL")])
     assert [collect.headline(i)[0] for i in got.news] == ["UBS cuts Micron target"]
-    assert [collect.headline(i)[0] for i in got.calls] == ["Citi cuts Micron target"]
+    assert sorted(collect.headline(i)[0] for i in got.calls) == ["Citi cuts Micron target", "Mizuho cuts Micron target"]
 
 
 def test_only_the_searches_for_the_us_listing_are_left_out():

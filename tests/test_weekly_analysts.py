@@ -87,6 +87,15 @@ def test_a_share_split_is_not_taken_for_a_cut(memory):
     assert "share split or a misprint: a price target of UBS, SK Hynix, from ₩2,000,000 to ₩400,000. Please check." in log.health[0]
 
 
+def test_a_target_of_more_than_a_year_ago_is_no_measure(memory):
+    """CLSA on Micron: $155 in August 2025, $1,700 in October 2026. That was no share split."""
+    log = Log()
+    analysts.add([act("2025-08-27", "CLSA", "$155", stock="Micron")], log)
+    got, = analysts.add([act("2026-10-02", "CLSA", "$1,700", stock="Micron")], log)
+    assert (got.before, got.after) == ("", "$1,700") and not log.health
+    assert analysts.add([act("2026-10-28", "CLSA", "$155", stock="Micron")], log) == [] and "misprint" in log.health[0]
+
+
 def test_ratings_and_warnings_are_kept_as_well(memory):
     new = memory(rating("2026-04-28", "BNK", "Buy"), rating("2026-09-14", "BNK", "Hold"), rating("2026-09-21", "BNK", "Hold"),
                  rating("2026-10-01", "BNK", "Strange word"))

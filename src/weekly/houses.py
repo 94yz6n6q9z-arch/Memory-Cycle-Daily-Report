@@ -52,9 +52,10 @@ NAMES = {
     "Stifel": r"stifel|스티펠", "TD Cowen": r"cowen|코웬", "RBC Capital": r"\brbc\b", "Wedbush": r"wedbush|웨드부시", "Rosenblatt": r"rosenblatt|로젠블",
     "Raymond James": r"raymond james", "Needham": r"needham|니덤", "Piper Sandler": r"piper sandler|파이퍼", "Evercore": r"evercore|에버코어",
     "Oppenheimer": r"oppenheimer|오펜하이머", "Baird": r"\bbaird\b", "Wolfe Research": r"wolfe research", "Melius Research": r"\bmelius\b",
-    "Argus": r"\bargus\b", "Loop Capital": r"loop capital", "Truist": r"\btruist\b", "New Street Research": r"new street",
+    "Argus": r"\bargus\b", "Loop Capital": r"loop capital", "Truist": r"\btruist\b", "New Street Research": r"new ?street",
     "William Blair": r"william blair", "DA Davidson": r"d\.?a\.? davidson", "Redburn": r"redburn", "Summit Insights": r"summit insights",
-    "Freedom Broker": r"freedom (?:broker|capital|finance)", "Lynx Global": r"\blynx\b", "China Renaissance": r"china renaissance", "Itau BBA": r"\bita[uú]\b", "Benchmark": r"\bbenchmark (?:co|analyst|research)"}
+    "Freedom Broker": r"freedom (?:broker|capital|finance)", "Phillip Securities": r"phillip (?:securities|capital)",
+    "Aletheia Capital": r"aletheia", "Lynx Global": r"\blynx\b", "China Renaissance": r"china renaissance", "Itau BBA": r"\bita[uú]\b", "Benchmark": r"\bbenchmark (?:co|analyst|research)"}
 WORDS = {
     "SK Hynix": r"hynix|하이닉스|닉스|\bskhy\b", "Samsung": r"samsung|삼성전자|삼전|만 ?전자", "Micron": r"micron|마이크론|\$?\bmu\b",
     ALL: r"memory|메모리|\bd-?ram\b|\bnand\b|d램|semi(?:conductor|s\b)|\bchips?\b|chipmaker|반도체"}
@@ -149,12 +150,18 @@ def _rows(answer: str) -> list:
     return rows if isinstance(rows, list) else []
 
 
+def names_both(story: NewsItem) -> bool:
+    """A house and a memory stock."""
+    title, _ = headline(story)
+    return bool(HOUSE.search(title) and STOCK.search(title))
+
+
 def chosen(news: Iterable[NewsItem]) -> list[Item]:
     """The headlines with a house and a stock, those with a word for a step first, then the newest."""
     items = []
     for story in news:
         title, publisher = headline(story)
-        if HOUSE.search(title) and STOCK.search(title):
+        if names_both(story):
             text = " ".join((story.summary or "").split())
             items.append(Item(_workday(story.published), title, publisher,
                               "" if plain(title) in plain(text) or plain(text) in plain(title) else text[:TEXT]))

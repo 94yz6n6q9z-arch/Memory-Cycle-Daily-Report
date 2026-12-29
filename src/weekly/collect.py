@@ -666,8 +666,8 @@ def missing_calls(end: date, results: dict[str, list[date]]) -> str:
 
 def collect(period: Period, since: datetime, now: datetime, log: Log,
             known: Iterable[str] = (), saved: Iterable[NewsItem] = (), notes: Iterable[dict] = (),
-            sleep: Callable = time.sleep) -> Harvest:
-    """`since`: when the last report collected its news. `saved`, `notes`: from the weekday saver.
+            saved_calls: Iterable[NewsItem] = (), sleep: Callable = time.sleep) -> Harvest:
+    """`since`: when the last report collected its news. `saved`, `notes`, `saved_calls`: from the weekday saver.
 
     What is free comes first. If prices or searches are missing, the report waits
     for them up to PATIENCE, so nothing is paid for a report that has to wait.
@@ -689,7 +689,7 @@ def collect(period: Period, since: datetime, now: datetime, log: Log,
     missing = not_ready(closes, answered, period)
     if missing and now < period.opens + PATIENCE:
         raise NotYet(missing)
-    calls = log.attempt("searches for analyst houses", lambda: analyst_calls(begin, now, log, sleep), [])
+    calls = [*saved_calls, *log.attempt("searches for analyst houses", lambda: analyst_calls(begin, now, log, sleep), [])]
     met = {key for item in kept for key in keys(headline(item)[0], item.url)}
 
     fetch_documents(period, log, notes)
