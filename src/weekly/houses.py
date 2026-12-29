@@ -254,6 +254,8 @@ def _act(row: dict, items: list[Item], known: list[Act]) -> tuple[Optional[Act],
         return make("", new) if -90 < amount(new) < 0 else (None, "no cut in percent")
     if stock not in LISTED[unit(new)] or (unit(new) == "$") != (amount(new) < WON_FROM):
         return None, "the currency does not fit the stock or the amount"
+    if not _new_target(amount(new), item.whole):
+        return None, "the old target, or by how much it was cut"
     if stock == "SK Hynix" and unit(new) == "$" and not _new_york(new, known):
         return None, "a target in won, converted to dollars"
     fits = old and unit(old) == unit(new) and amount(old) in stand_there and old != new
@@ -285,7 +287,9 @@ def _gap(act: Act, direction: str, known: list[Act]) -> Act:
 # ------------------------------------------------------------------- amounts
 
 SIZE = {"백만": 1e6, "만": 1e4, "천": 1e3, "million": 1e6, "mln": 1e6, "mn": 1e6, "m": 1e6, "thousand": 1e3, "k": 1e3, "": 1}
-NUMBER = re.compile(r"(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s?(?:(백만|만|천)|(million|mln|mn|m|thousand|k)\b)?", re.I)
+DIGITS = r"\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?"
+NUMBER = re.compile(rf"({DIGITS})\s?(?:(백만|만|천)|(million|mln|mn|m|thousand|k)\b)?", re.I)
+OLD_OR_SIZE = re.compile(r"\b(?:by|from)\s+(?:(?:almost|about|around|nearly|over|more than|up to)\s+)?(?:us)?[$₩]?\s?$", re.I)
 
 
 def _numbers(text: str) -> list[float]:
@@ -304,7 +308,13 @@ def _numbers(text: str) -> list[float]:
 
 def amounts(text: str) -> set[float]:
     """What may be meant by the numbers of a headline: 160만 is 1,600,000, and “30% 43만” holds the bare 43 as well."""
-    return {*_numbers(text), *(float(n.replace(",", "")) for n in re.findall(r"\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?", text))}
+    return {*_numbers(text), *(float(n.replace(",", "")) for n in re.findall(DIGITS, text))}
+
+
+def _new_target(value: float, text: str) -> bool:
+    """“Price target cut by almost $1,000” (Micron, 24 November 2026) gives the size of the cut. The new target was $775."""
+    places = [found for found in NUMBER.finditer(text) if value in amounts(found[0])]
+    return not places or any(not OLD_OR_SIZE.search(text[:found.start()]) for found in places)
 
 
 def _value(text: str, stock: str, direction: Any = None) -> str:

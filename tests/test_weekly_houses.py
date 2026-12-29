@@ -1,5 +1,6 @@
 """Headlines about the global analyst houses: the model copies, the code checks."""
 import json
+import re
 from datetime import datetime, timezone
 
 import pytest
@@ -53,6 +54,7 @@ def test_only_headlines_with_a_house_and_a_stock_are_shown():
     ("Morgan Stanley: Samsung Electronics target 309,000 won", "Samsung", "309,000 won", "₩309,000"),
     ("Morgan Stanley lowers Micron price target to $1,000", "Micron", "$1,000", "$1,000"),
     ("Micron Technology (NASDAQ:MU) Price Target Cut to $950.00 by Analysts at Morgan Stanley", "Micron", "$950.00", "$950"),
+    ("Morgan Stanley Cuts Micron (NASDAQ:MU) Price Target to $1,200.00", "Micron", "$1,200.00", "$1,200"),
     ("Morgan Stanley lowers Micron price target to 1000 from 1200", "Micron", "1000", "$1,000"),
     ("모건스탠리 하이닉스 ADR 목표가 330달러→300달러", "SK Hynix", "300달러", "$300"),
     ("Morgan Stanley slashes SK Hynix target by 38%", "SK Hynix", "-38%", "62%"),
@@ -69,6 +71,18 @@ def test_the_old_amount_counts_only_if_it_stands_there_too():
     title = "모건스탠리, SK하이닉스 목표가 260만→160만원"
     got = lambda before: read(title, row(1, MORGAN, "SK Hynix", TARGET, "160만원", "", before=before))[0].before
     assert (got("260만"), got("300만"), got("160만원"), got("")) == ("₩2,600,000", "", "", "")
+
+
+@pytest.mark.parametrize("title, after, there", [
+    ("Argus Cuts Micron Stock Target by $300 and Still Says Buy", "$300", False),                       # December 2026
+    ("MU Stock Downgraded, Price Target Cut By Almost $1,000: BNP Paribas Flags 2028 Risks", "$1,000", False),
+    ("Raymond James Adjusts Price Target on Micron Technology to $990 From $1,500", "$1,500", False),
+    ("Raymond James Adjusts Price Target on Micron Technology to $990 From $1,500", "$990", True),
+    ("Argus cuts Micron target by $300 to $1,200", "$1,200", True),
+    ("Micron target cut to $300 by Argus, by $300 less than before", "$300", True)])
+def test_the_size_of_a_cut_and_the_old_target_are_no_new_target(title, after, there):
+    house = next(name for name, words in houses.NAMES.items() if re.search(words, title, re.I))
+    assert len(read(title, row(1, house, "Micron", TARGET, after, "", direction="down"))) == there
 
 
 @pytest.mark.parametrize("change", [

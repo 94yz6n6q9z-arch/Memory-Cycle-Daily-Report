@@ -11,7 +11,10 @@ all in English, and none asks for a price target of Micron or Samsung. In seven
 weeks of 2026 with 39 known steps they brought 10. With eight searches more
 (collect.CALLS, five of them in Korean) it is 37 of 39. These headlines are read
 for the analyst houses only, so they do not cost money as news.
-(3) CHECK — tried on seven months of the daily brief. It would have cut out no true
+(3) AMOUNTS — “cuts Micron target by $300” was read as a target of $300, and
+“$1,200.00” as two numbers. Now the size of a cut and the old target never count as
+the new one. In 187 amounts of real headlines the rule turns away 25, all rightly.
+(4) CHECK — tried on seven months of the daily brief. It would have cut out no true
 rating change, and at least three false ones: “Goldman Sachs upgrade” of Micron (23
 June, it stayed at Neutral until 3 December), “Morgan Stanley downgraded MU” (25
 July, Overweight since October 2025) and “Bernstein downgraded to Sell” (12 December,
