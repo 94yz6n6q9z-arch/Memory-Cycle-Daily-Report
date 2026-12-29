@@ -72,8 +72,8 @@ TOLD = [Story("Micron Cuts Its Outlook After a Record Quarter", "BigGo Finance",
 def test_what_one_website_says_changes_no_status(item, quote, second, other, expected):
     """29 December 2026: JournalArta alone had a forecast cut by Micron, and there was none. The page opened with it."""
     out = decide("t4_guidance_cuts", NOT_FIRED, reading(FIRED), check(FIRED, item, quote, second=second, other=other), TOLD)
-    assert out.status == expected
-    assert expected == FIRED or out.held == "So far only BigGo Finance reports it: “Micron cuts its outlook”."
+    assert out.status == expected and out.doubt is (TOLD[0] if expected == NOT_FIRED else None)
+    assert expected == FIRED or "only one website reports" in out.held and "outlook" not in out.held     # not even as a rumour
 
 
 def test_a_step_back_needs_a_cited_reversal():

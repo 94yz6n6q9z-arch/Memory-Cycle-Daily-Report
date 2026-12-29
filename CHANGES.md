@@ -1,4 +1,4 @@
-# v3.49.2 (2026-12-29) — weekly report: a complete memory of analyst houses, and searches of its own
+# v3.49.2 (2026-12-29) — weekly report: a complete memory of analyst houses, searches of its own, and whose word counts
 
 Only the weekly report changes. The daily brief is unchanged.
 (1) MEMORY — 25 steps since May 2026 were missing in state/weekly/analysts.tsv. The
@@ -25,6 +25,16 @@ June, it stayed at Neutral until 3 December), “Morgan Stanley downgraded MU”
 July, Overweight since October 2025) and “Bernstein downgraded to Sell” (12 December,
 it was Market Perform). In “BNK's SK Hynix target cut” the stock before the noun
 counts now.
+(6) WHOSE WORD COUNTS — a preview had fired “Guidance cuts” and opened with “Micron
+cuts its outlook”. The only source was a headline of an unknown website. Micron had
+raised its outlook five days before. The weekly report now reads only the
+publishers in src/weekly/publishers.py. They stand for 84% of the headlines of the
+daily brief. A status changes on a document, or on one story of a news agency, a
+large paper or a research firm. For everyone else a second publisher has to say the
+same, with a quote that code looks up. If nobody does, the story is not shown as
+news either. A step of an analyst house that only an unknown website reports needs a
+second paper that tells of it. All 85 steps since May with a headline on file still
+get through.
 
 # v3.49.1 (2026-12-29) — weekly report: a call of an analyst only if it is on file
 

@@ -89,10 +89,10 @@ Statuses
 - Not fired: nothing meets it, or what fired it has been reversed.
 
 Rules
-- Every item in <evidence> was collected from the source it names. An item proves a change if it reports a fact: an \
+- Every item in <evidence> was collected from the source it names. One item is enough if it reports a fact: an \
 event, a figure, the announcement of a company or the forecast of a research firm. A title counts like a text.
-- A website can be wrong. So look for a second item, from another publisher, that reports the same fact.
-- If items contradict each other, the later one counts.
+- If items contradict each other, the later one counts. On one and the same event, a company, a news agency or a \
+research firm counts more than a website that retells it.
 - The last status stays unless one item states the fact that changes it. What is only likely, implied or missing \
 changes nothing.
 - If the figure that counts is not given, for example by how much results beat the estimates, the status stays.
@@ -107,11 +107,12 @@ Answer
 - status: the right one.
 - item: the number of the item in <evidence> that proves a change, 0 if the last status stays.
 - quote: the words of that item that prove it, copied letter by letter, 3 to 25 words. Empty if the last status stays.
-- second: the number of an item from another publisher that reports the same fact, 0 if there is none.
-- second_quote: the words of that second item that prove it, copied the same way. Empty if there is none.
+- second: the number of an item from another publisher that reports the same fact, 0 if there is none. This is only \
+for the file. That there is none is no reason for another status.
+- second_quote: the words of that second item that report it, copied the same way. Empty if there is none.
 - reason: at most 25 words for the investor, in plain English and with dates: what happened, or which fact is still \
 missing. Write "On 23 December TrendForce reported that lower prices bring buyers back", not "The reversal condition \
-is met". No item numbers, no thresholds, not a word about statuses or the first reader."""
+is met". No item numbers, no thresholds, not a word about statuses, the first reader or how many sources there are."""
 
 PROPOSAL = """<signal>
 {name} (id {id}): {fires}
@@ -176,6 +177,7 @@ class Verdict:
     texts: list[str] = field(default_factory=list)      # every reading in full, for the guidance ledger
     asked: bool = True                  # False: nothing new, so the last assessment stands
     held: str = ""                      # why a change that was proposed did not hold
+    doubt: Optional[Story] = None       # the story it came from, if no second publisher tells it
     rests: list[Story] = field(default_factory=list)    # the articles the reasons come from
 
 
@@ -276,7 +278,7 @@ def decide(signal_id: str, prior: str, reading: dict, check: dict, items: list[S
     """What becomes of a change the reading proposes. See the rules at the top of this file."""
     step, sure = (RANK[status] - RANK[prior] for status in (reading["fired_status"], check["status"]))
     item = _item(items, check["item"])
-    reason, quote = check["reason"].strip(), check["quote"].strip()
+    reason, quote, doubt = check["reason"].strip(), check["quote"].strip(), None
     if step < 0 and signal_id in LATCHED_UP_ONLY_IDS:
         why = reason = "This signal stays on once it has fired."
     elif step * sure <= 0:
@@ -284,7 +286,8 @@ def decide(signal_id: str, prior: str, reading: dict, check: dict, items: list[S
     elif item is None or not stated(item, quote):
         why, reason = f"the source does not say “{quote}”", "No source of the period states it clearly enough."
     elif not confirmed(item, _item(items, check["second"]), check["second_quote"]):
-        why, reason = f"only {item.source} says so", f"So far only {item.source} reports it: “{quote}”."
+        why, doubt = f"only {item.source} says “{quote}”", item
+        reason = "A change that only one website reports does not count until a second publisher confirms it."
     elif step < 0 and not REVERSAL.search(_texts_of(reading)):
         why, reason = "no reversal is cited", "Nothing that fired the signal has ended."
     elif step > 0 and signal_id == "t4_layoffs" and not any(
@@ -296,7 +299,7 @@ def decide(signal_id: str, prior: str, reading: dict, check: dict, items: list[S
         return Verdict(next(s for s, r in RANK.items() if r == rank), [f"The source says: “{quote}”"], reason,
                        reason if step < 0 else "", item, reason, [item.source])
     logger.warning(f"{signal_id}: {prior} → {reading['fired_status']} not accepted, {why}. {reason}")
-    return Verdict(prior, held=reason or "The evidence of the period is not clear enough for a change.")
+    return Verdict(prior, held=reason or "The evidence of the period is not clear enough for a change.", doubt=doubt)
 
 
 REVERSAL = re.compile(r"REVERSAL\s*:\s*(.+)", re.S)
