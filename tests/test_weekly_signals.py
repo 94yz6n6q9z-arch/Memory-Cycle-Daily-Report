@@ -234,8 +234,9 @@ def record(folder):
 
 def test_new_rules_are_played_back_and_are_no_news(record):
     """28 December 2026: what only the new rules change must not stand in the report as an event of the week."""
-    log, before = Log(), record()
+    log, before = Log(), record(stands={ESTIMATES: "Analyst cuts in 30 days: SK Hynix 4.0 points."})
     out = judge(before=before, log=log)
+    assert status(out, ESTIMATES).stand == ""
     assert out.moves == [] and status(out, ESTIMATES).status == PARTIAL and status(out, ESTIMATES).before == PARTIAL
     assert status(out, ESTIMATES).since == D("2026-06-29")
     assert before.turned == {"Morgan Stanley"} and before.phase == 5 and out.phase["current_phase"] == 5

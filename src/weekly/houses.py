@@ -5,8 +5,8 @@ when Morgan Stanley or Goldman Sachs moves, ten papers print it on the same day.
 a house and of a memory stock go to the large model in one question, for one to three cents a week. Korean houses come
 from the table of Naver (analysts.from_table).
 
-The model only copies. This code accepts a step if house, stock, amount and the copied words stand in the headline. A
-word of advice needs two publishers, because one alone may have made a headline of half a sentence.
+The model only copies. This code turns amounts into figures and accepts a step if house, stock and amount stand in the
+headline. A word of advice needs two publishers, because one alone may have made a headline of half a sentence.
 """
 from __future__ import annotations
 
@@ -59,19 +59,27 @@ STEP = re.compile(r"target|\bPT\b|rating|upgrad|downgrad|\bcuts?\b|slash|lower|r
                   r"\bbuy\b|overweight|underweight|neutral|\bhold\b|warn|peak|winter|estimate|목표|상향|하향|투자의견|매도|매수|비중|경고|"
                   r"고점|정점|겨울|전망", re.I)
 WARNS = re.compile(r"\bsell|reduc|trim|\bcut|take profits?|avoid|\bexit|get out|peak|winter|climax|bubble|final rally|downturn|"
-                   r"inflection|top(?:ped|ping)|underweight|bearish|over\b|매도|축소|차익|고점|정점|겨울|거품|버블|피크|하락|끝", re.I)
+                   r"inflection|top(?:ped|ping)|underweight|bearish|over\b|warn|매도|매각|축소|줄[이여]|차익|고점|정점|겨울|거품|버블|피크|"
+                   r"하락|끝|경고", re.I)
+RATED = r"\b(?:{0})\b[^.;,]{{0,40}}?(?:rating|to (?:{1})\b)"
+CHANGED = {         # a headline must say it before a rating counts as changed
+    DOWNGRADED: re.compile(r"downgrad|" + RATED.format("cuts?|lowers?|lowered|slash(?:es)?|reduces?",
+                           "hold|neutral|sell|reduce|under|equal|market|sector|peer") + r"|투자의견.{0,12}(?:하향|강등|내려|낮)", re.I),
+    UPGRADED: re.compile(r"upgrad|" + RATED.format("raises?|raised|lifts?|lifted", "buy|over|strong|add|positive")
+                         + r"|투자의견.{0,12}(?:상향|올려|높)", re.I)}
 
 RULES = f"""You read headlines for a private investor who follows the makers of memory chips SK Hynix, Samsung \
 Electronics and Micron. List every step that an analyst house took on one of them.
 
 What counts as a step
-- rating: the rating of the house, new or repeated. after: its words, for example Hold or Overweight. If a headline \
-only says that the house downgraded or upgraded the stock, after is "{DOWNGRADED}" or "{UPGRADED}".
-- target: its price target, new or repeated. after: the amount with its sign, ₩1,600,000 or $1,080. If no amount is \
-given but the change in percent, that: -43%.
+- rating: the rating of the house, new or repeated. after: its words as the headline writes them, for example Hold or \
+Overweight. If a headline only says that the house downgraded or upgraded the stock, after is "{DOWNGRADED}" or "{UPGRADED}".
+- target: its price target, new or repeated. after: the amount letter by letter as the headline writes it, with its \
+unit: 160만원, $1,080, 1.6 million won. Never convert it. If no amount is given but the change in percent, that: -43%.
 - profit: its estimate of the company's profit was changed. after: by how many percent, -12%.
-- advice: the house itself tells investors to sell, to reduce or to take profits, or says that the peak or a downturn \
-has come. after: "{SELL}". stock is "{ALL}" if it speaks of memory or chip stocks as a whole.
+- advice: the house itself tells investors to sell, to reduce or to take profits, or it warns that the rise of memory or \
+chip stocks is over or near its end: a peak, a climax, a last rally, a bubble, a winter. after: "{SELL}". stock is \
+"{ALL}" if it speaks of memory or chip stocks as a whole.
 
 Rules
 - Only the published view of the house itself, that is of its analysts and strategists. Not its trading desk, not \
@@ -81,12 +89,11 @@ is none.
 - To prefer one of two shares to the other ("buy the US share, sell the Korean one") is no advice to sell.
 - "Buy the dip", a good entry point and other friendly words are no step.
 - One row per house, stock and kind of step. A headline that cuts the targets of Samsung and SK Hynix gives two rows.
-- before: the old rating or amount if the headline gives it, else empty.
+- before: the old rating or amount if the headline gives it, again as it is written, else empty.
 - direction: up, down or same if the headline says so, else unknown.
-- Korean headlines count in units of ten thousand won: 160만 is ₩1,600,000. 46만전자 means Samsung at ₩460,000, \
-310만닉스 means SK Hynix at ₩3,100,000.
+- 46만전자 means Samsung at 46만원, 310만닉스 means SK Hynix at 310만원.
 - house: one of {', '.join(NAMES)}. Other houses are left out.
-- quote: the words of the headline that say it, copied letter by letter, at most 15.
+- quote: the words of the headline that say it, copied letter by letter in one piece, at most 15.
 - When the words leave a doubt, write no row. No row at all is a good answer for a quiet week."""
 
 ROW = {"item": {"type": "integer"}, "house": {"type": "string"},
@@ -192,23 +199,28 @@ def _act(row: dict, items: list[Item]) -> tuple[Optional[Act], str]:
     item = items[n - 1]
     if not re.search(NAMES[house], item.whole, re.I) or not re.search(WORDS[stock], item.whole, re.I):
         return None, "house or stock is not in the headline"
-    if len(plain(quote).split()) < QUOTED or plain(quote) not in plain(item.whole):
-        return None, "the quote is not in the headline"
+    quoted = len(plain(quote).split()) >= QUOTED and plain(quote) in plain(item.whole)
     make = lambda old, new: (Act(item.day, house, stock, what, old, new, item.title, item.publisher), "")
     if stock == ALL and what != ADVICE:
         return None, "only advice is about all of them"
     if what == ADVICE:
         if after.lower() != SELL or not WARNS.search(item.whole):
             return None, "no advice to sell"
-        return make("", SELL)
+        return make("", SELL) if quoted else (None, "the quote is not in the headline")
     if what == RATING:
-        bare = after.lower() in (DOWNGRADED, UPGRADED)          # the headline does not name the rating
-        if not grade(after) or not bare and plain(after) not in plain(item.whole):
-            return None, "no known rating in the headline"
-        return make(before if grade(before) and plain(before) in plain(item.whole) else "", after.lower() if bare else after)
+        if not grade(after):
+            return None, "no known rating"
+        old = before if grade(before) and plain(before) in plain(item.whole) else ""
+        if after.lower() not in CHANGED and plain(after) in plain(item.whole):
+            return make(old, after)
+        # the words are not in the headline, or it only says that the rating was changed
+        word = after.lower() if after.lower() in CHANGED else {"down": DOWNGRADED, "up": UPGRADED}.get(row.get("direction"))
+        if word is None or not CHANGED[word].search(item.whole):
+            return None, "the rating is not in the headline"
+        return make(old, word)
+    new, old = _value(after, stock, row.get("direction")), _value(before, stock)
     stand_there = amounts(item.whole)
-    new, old = _value(after), _value(before)
-    if not new or not _stands(new, stand_there):
+    if not new or abs(amount(new)) not in stand_there:
         return None, "the amount is not in the headline"
     if what == PROFIT:
         return make("", new) if unit(new) == "%" and amount(new) else (None, "no change in percent")
@@ -216,7 +228,8 @@ def _act(row: dict, items: list[Item]) -> tuple[Optional[Act], str]:
         return make("", new) if -90 < amount(new) < 0 else (None, "no cut in percent")
     if stock not in LISTED[unit(new)] or (unit(new) == "$") != (amount(new) < WON_FROM):
         return None, "the currency does not fit the stock or the amount"
-    return make(old if old and unit(old) == unit(new) and _stands(old, stand_there) and old != new else "", new)
+    known = old and unit(old) == unit(new) and amount(old) in stand_there and old != new
+    return make(old if known else "", new)
 
 
 def _gap(act: Act, direction: str, known: list[Act]) -> Act:
@@ -229,34 +242,43 @@ def _gap(act: Act, direction: str, known: list[Act]) -> Act:
     return replace(act, before=UNSEEN) if rose and (direction == "up" and rose < 0 or direction == "down" and rose > 0) else act
 
 
-def _value(text: str) -> str:
-    """An amount or a percentage the way the memory writes it, or nothing."""
-    found = re.fullmatch(r"([₩$])\s?([\d,]+(?:\.\d+)?)", text)
-    if found:
-        return analysts.target(float(found[2].replace(",", "")), found[1])
-    found = re.fullmatch(r"([+\-−]?)\s?(\d+(?:\.\d+)?)\s?%", text)
-    return f"{'-' if found[1] in ('-', '−') else '+'}{float(found[2]):.0f}%" if found else ""
+# ------------------------------------------------------------------- amounts
+
+SIZE = {"백만": 1e6, "만": 1e4, "천": 1e3, "million": 1e6, "mln": 1e6, "mn": 1e6, "m": 1e6, "thousand": 1e3, "k": 1e3, "": 1}
+NUMBER = re.compile(r"(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s?(?:(백만|만|천)|(million|mln|mn|m|thousand|k)\b)?", re.I)
 
 
-SIZE = {"k": 1e3, "thousand": 1e3, "m": 1e6, "mn": 1e6, "million": 1e6, "만": 1e4, "천": 1e3, "백만": 1e6}
-AMOUNT = re.compile(r"(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s?(백만|만|천|k\b|thousand|mn?\b|million)?\s?(\d{1,3}(?:,\d{3})|\d{4})?", re.I)
+def _numbers(text: str) -> list[float]:
+    """Every number of a text in full: 1.6M, 1.6 million and 160만 are 1,600,000, 30만9천 is 309,000."""
+    out, end, open_ = [], -1, False
+    for found in NUMBER.finditer(text):
+        digits, korean, english = found.groups()
+        value = float(digits.replace(",", "")) * SIZE[(korean or english or "").lower()]
+        if open_ and found.start() == end and value < 1e4:
+            out[-1] += value                    # what follows 만 without a gap belongs to it
+        else:
+            out.append(value)
+        end, open_ = found.end(), korean == "만"
+    return [round(value, 2) for value in out]
 
 
 def amounts(text: str) -> set[float]:
-    """Every number of a headline in full: 1.6M, 1.6 million and 160만 are 1,600,000."""
-    out = set()
-    for digits, size, rest in AMOUNT.findall(text):
-        value = float(digits.replace(",", ""))
-        out.add(value)
-        if size:
-            out.add(round(value * SIZE[size.lower()], 2))
-            if size == "만" and rest:           # 37만5000원
-                out.add(value * 1e4 + float(rest.replace(",", "")))
-        if rest:
-            out.add(float(rest.replace(",", "")))
-    return out
+    """What may be meant by the numbers of a headline: 160만 is 1,600,000, and “30% 43만” holds the bare 43 as well."""
+    return {*_numbers(text), *(float(n.replace(",", "")) for n in re.findall(r"\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?", text))}
 
 
-def _stands(value: str, there: set[float]) -> bool:
-    number = abs(amount(value))
-    return any(abs(number - x) <= max(0.005 * number, 0.5 if unit(value) == "%" else 0) for x in there)
+def _value(text: str, stock: str, direction: Any = None) -> str:
+    """An amount or a percentage of a headline the way the memory writes it, or nothing."""
+    numbers = _numbers(text)
+    if len(numbers) != 1:
+        return ""
+    if "%" in text or "percent" in text.lower():
+        down = re.match(r"\s*[-−–]", text) or direction == "down" and "+" not in text
+        return f"{'-' if down else '+'}{numbers[0]:.0f}%"
+    if re.search(r"\$|달러|dollar|usd", text, re.I):
+        sign = "$"
+    elif re.search(r"₩|원|won|krw", text, re.I):
+        sign = "₩"
+    else:                                       # 160만 or 1000: the stock and the size tell
+        sign = "$" if stock == "Micron" or stock == "SK Hynix" and numbers[0] < WON_FROM else "₩"
+    return analysts.target(numbers[0], sign)

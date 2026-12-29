@@ -98,6 +98,17 @@ def test_ratings_and_warnings_are_kept_as_well(memory):
     assert first.after == DOWNGRADED
 
 
+def test_a_downgrade_is_one_step_with_and_without_its_words(memory, tmp_path):
+    """December 2026: four days after the cut to Market Perform a paper only wrote of “Bernstein's downgrade”."""
+    memory(rating("2026-12-01", "Bernstein", "Outperform", stock="Micron"))
+    step, = analysts.add([rating("2026-12-07", "Bernstein", DOWNGRADED, stock="Micron"),
+                          rating("2026-12-07", "Bernstein", "Market Perform", stock="Micron"),
+                          rating("2026-12-11", "Bernstein", DOWNGRADED, stock="Micron")], Log())
+    assert (step.before, step.after) == ("Outperform", "Market Perform")
+    later, = memory(rating("2027-04-11", "Bernstein", DOWNGRADED, stock="Micron"))
+    assert (later.before, later.after) == ("Market Perform", DOWNGRADED)            # months later it is a second one
+
+
 def test_the_file_on_record_is_whole():
     lines = (REPO / analysts.FILE).read_text(encoding="utf-8").splitlines()
     assert lines[0].split("\t") == analysts.HEAD and len(lines) > 500

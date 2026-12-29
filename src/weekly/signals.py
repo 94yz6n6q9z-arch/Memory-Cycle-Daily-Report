@@ -178,6 +178,7 @@ def _start_rules(before: Before, harvest: Harvest, acts: list[analysts.Act], log
     before.statuses[ESTIMATES] = houses[-1].status
     before.since[ESTIMATES] = moved[-1].day if moved else None
     before.turned = analysts.who(analysts.judge(analysts.stand(acts, before.end)))
+    before.stands.pop(ESTIMATES, None)          # it counts in the old points
 
     days, before.carry.alarm = replay.tape_alarm(
         harvest.tape, harvest.benchmark, {"level": 0, "level_since": None, "through": begin.isoformat()}, before.end)
