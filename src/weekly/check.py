@@ -16,6 +16,7 @@ from typing import Callable, Optional
 from src.config import BROKER_AUTHORITY_TIERS, TRACKED_BROKERS
 from src.data.naver_finance import KOREAN_TO_ENGLISH_BROKER
 from src.weekly.analysts import short_name
+from src.weekly.calls import on_file, unproven
 from src.weekly.catalog import BY_CODE, CATALOG, DEEP, INSIDERS, LABEL
 from src.weekly.figures import MONTH, exact, figures, unknown
 from src.weekly.model import Report
@@ -121,7 +122,7 @@ def problems(report: Report, words: Words, given: str, proven: Optional[str] = N
 
 def _judge(report: Report, words: Words, given: str, proven: Optional[str]) -> Callable[[str, Said], list[Problem]]:
     """What is wrong with a text at its place in these words."""
-    known, pool = {n.number for n in report.news}, figures(given)
+    known, pool, steps = {n.number for n in report.news}, figures(given), on_file(report)
     order = [s.id for s in report.signals]
     sure = pool if proven is None else figures(proven)
 
@@ -148,6 +149,9 @@ def _judge(report: Report, words: Words, given: str, proven: Optional[str]) -> C
             add("says “for the first time”, but none of its news does")
         for call in _nameless(text):
             add(f"does not name the firm: “{call}”", story=False)
+        rests_on = [n.title for n in report.news if n.number in said.news or place == "headline" or place.startswith("stands/")]
+        for call in unproven(text, steps, rests_on):
+            add(f"no step of an analyst house on file: “{call}”", story=False)
         if place == "news" and not known & set(said.news):
             add("rests on no news item")
         kind, _, own = place.partition("/")

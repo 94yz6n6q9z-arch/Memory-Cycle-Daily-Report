@@ -43,9 +43,11 @@ items themselves: an assessment can be wrong. Never write a source, a link or a 
 - The date of a news item is the day it was published, not the day of the event. Websites print old stories again \
 under a new date. A result or an outlook of a company that does not fit LAST RESULTS is from an older quarter: leave \
 it out. Results from before the PERIOD are known, even if an article of this week tells them again.
-- Name the firm when you speak of an analyst, a downgrade or a target. The website that reports a call is not the \
-firm, and authors on Seeking Alpha, The Motley Fool and similar sites are private persons, no analysts. Two articles \
-about one event are one event.
+- Tell a rating of SK Hynix, Samsung or Micron and an advice to sell memory stocks only if ANALYST HOUSES lists it. If \
+an article tells of a downgrade that is not listed there, leave it out: authors on Seeking Alpha, The Motley Fool and \
+similar sites are private persons, and the website that reports a call is not the house. A price target, an estimate or \
+another call may also rest on a news item whose title names the house. Always name the house, but never put a name to a \
+call that gives none. Two articles about one event are one event.
 - Use weekdays or dates like 22 Dec. Never write today, yesterday, tomorrow, overnight or daily.
 - Do not write signal ids, matrix codes or other internal terms, such as reversal condition, firing evidence \
 or Scenario B. Put the names of signals in quotes: “Guidance cuts”.

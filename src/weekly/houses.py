@@ -2,11 +2,12 @@
 
 No free list names them for the two Korean stocks, and Yahoo's list for Micron ends in October 2026. The headlines do:
 when Morgan Stanley or Goldman Sachs moves, ten papers print it on the same day. So all headlines with the name of such
-a house and of a memory stock go to the large model in one question, for one to three cents a week. Korean houses come
-from the table of Naver (analysts.from_table).
+a house and of a memory stock go to the large model, for two to five cents a week. They come from the news of the report
+and from a few searches of their own (collect.CALLS). Korean houses come from the table of Naver (analysts.from_table).
 
 The model only copies. This code turns amounts into figures and accepts a step if house, stock and amount stand in the
-headline. A word of advice needs two publishers, because one alone may have made a headline of half a sentence.
+headline. A word of advice needs two publishers, because one alone may have made a headline of half a sentence. So does
+a downgrade that does not say to what. The real ones of 2026 stood in four papers and more.
 """
 from __future__ import annotations
 
@@ -31,11 +32,15 @@ from src.weekly.words import plain
 
 logger = logging.getLogger(__name__)
 
-MOST = 150                  # headlines per question; the busiest week of 2026 had 94
+MOST = 100                  # headlines per question
+QUESTIONS = 5               # a quiet week needs one, the busiest of 2026 (4 to 11 December) three
 MAX_TOKENS = 8000
 QUOTED = 2                  # words the copied piece must have at least
 LISTED = {"$": ("Micron", "SK Hynix"), "₩": ("SK Hynix", "Samsung")}       # SK Hynix trades in New York as well
 WON_FROM = 20_000           # no target in dollars is as high, none in won as low
+KOREAN = {"매수": "Buy", "적극매수": "Strong Buy", "강력매수": "Strong Buy", "비중확대": "Overweight", "시장수익률상회": "Outperform",
+          "중립": "Neutral", "보유": "Hold", "시장수익률": "Market Perform", "비중유지": "Equal Weight", "동일비중": "Equal Weight",
+          "매도": "Sell", "비중축소": "Underweight", "시장수익률하회": "Underperform"}
 TEXT = 300                  # characters of a summary shown below its title
 NAMES = {
     "Morgan Stanley": r"morgan stanley|모[건간] ?스탠리", "Goldman Sachs": r"goldman|골드만", "JPMorgan": r"j\.?p\.? ?morgan|jp ?모[건간]|제이피모건",
@@ -49,7 +54,7 @@ NAMES = {
     "Oppenheimer": r"oppenheimer|오펜하이머", "Baird": r"\bbaird\b", "Wolfe Research": r"wolfe research", "Melius Research": r"\bmelius\b",
     "Argus": r"\bargus\b", "Loop Capital": r"loop capital", "Truist": r"\btruist\b", "New Street Research": r"new street",
     "William Blair": r"william blair", "DA Davidson": r"d\.?a\.? davidson", "Redburn": r"redburn", "Summit Insights": r"summit insights",
-    "Lynx Global": r"\blynx\b", "China Renaissance": r"china renaissance", "Itau BBA": r"\bita[uú]\b", "Benchmark": r"\bbenchmark (?:co|analyst|research)"}
+    "Freedom Broker": r"freedom (?:broker|capital|finance)", "Lynx Global": r"\blynx\b", "China Renaissance": r"china renaissance", "Itau BBA": r"\bita[uú]\b", "Benchmark": r"\bbenchmark (?:co|analyst|research)"}
 WORDS = {
     "SK Hynix": r"hynix|하이닉스|닉스|\bskhy\b", "Samsung": r"samsung|삼성전자|삼전|만 ?전자", "Micron": r"micron|마이크론|\$?\bmu\b",
     ALL: r"memory|메모리|\bd-?ram\b|\bnand\b|d램|semi(?:conductor|s\b)|\bchips?\b|chipmaker|반도체"}
@@ -64,8 +69,9 @@ WARNS = re.compile(r"\bsell|reduc|trim|\bcut|take profits?|avoid|\bexit|get out|
 RATED = r"\b(?:{0})\b[^.;,]{{0,40}}?(?:rating|to (?:{1})\b)"
 CHANGED = {         # a headline must say it before a rating counts as changed
     DOWNGRADED: re.compile(r"downgrad|" + RATED.format("cuts?|lowers?|lowered|slash(?:es)?|reduces?",
-                           "hold|neutral|sell|reduce|under|equal|market|sector|peer") + r"|투자의견.{0,12}(?:하향|강등|내려|낮)", re.I),
-    UPGRADED: re.compile(r"upgrad|" + RATED.format("raises?|raised|lifts?|lifted", "buy|over|strong|add|positive")
+                           r"hold|neutral|sell|reduce|under(?:weight|perform)|equal[ -]?weight|(?:market|sector|peer)[ -]"
+                           r"(?:perform|weight)") + r"|투자의견.{0,12}(?:하향|강등|내려|낮)", re.I),
+    UPGRADED: re.compile(r"upgrad|" + RATED.format("raises?|raised|lifts?|lifted", "buy|overweight|outperform|strong buy|add|positive")
                          + r"|투자의견.{0,12}(?:상향|올려|높)", re.I)}
 
 RULES = f"""You read headlines for a private investor who follows the makers of memory chips SK Hynix, Samsung \
@@ -125,15 +131,22 @@ def read(news: Iterable[NewsItem], meter: Meter) -> list[Act]:
     items = chosen(news)
     if not items:
         return []
-    answer = text_of(meter.ask("analysts", [{"custom_id": "houses", "params": request(items)}])["houses"])
+    asked = [{"custom_id": f"houses-{first}", "params": request(items[first:first + MOST], first + 1)}
+             for first in range(0, len(items), MOST)]
+    answers = meter.ask("analysts", asked)
+    rows = [row for question in asked for row in _rows(text_of(answers[question["custom_id"]]))]
+    acts = accepted(rows, items)
+    logger.info(f"analyst houses: {len(items)} headlines, {len(rows)} steps found, {len(acts)} accepted")
+    return acts
+
+
+def _rows(answer: str) -> list:
     try:
         rows = json.loads(answer)["steps"]
     except (ValueError, KeyError, TypeError):   # only possible when the answer was cut off
         found = json_repair.loads(answer)
-        rows = found.get("steps", []) if isinstance(found, dict) else []
-    acts = accepted(rows, items)
-    logger.info(f"analyst houses: {len(items)} headlines, {len(rows)} steps found, {len(acts)} accepted")
-    return acts
+        rows = found.get("steps") if isinstance(found, dict) else None
+    return rows if isinstance(rows, list) else []
 
 
 def chosen(news: Iterable[NewsItem]) -> list[Item]:
@@ -146,9 +159,9 @@ def chosen(news: Iterable[NewsItem]) -> list[Item]:
             items.append(Item(_workday(story.published), title, publisher,
                               "" if plain(title) in plain(text) or plain(text) in plain(title) else text[:TEXT]))
     items.sort(key=lambda i: (bool(STEP.search(i.title)), i.day), reverse=True)
-    if len(items) > MOST:
-        logger.warning(f"analyst houses: {len(items)} headlines, the first {MOST} are read")
-    return items[:MOST]
+    if len(items) > MOST * QUESTIONS:
+        logger.warning(f"analyst houses: {len(items)} headlines, the first {MOST * QUESTIONS} are read")
+    return items[:MOST * QUESTIONS]
 
 
 def _workday(at: datetime) -> date:
@@ -159,9 +172,10 @@ def _workday(at: datetime) -> date:
     return day - timedelta(days=max(0, day.weekday() - 4))
 
 
-def request(items: list[Item]) -> dict[str, Any]:
+def request(items: list[Item], first: int = 1) -> dict[str, Any]:
+    """`first`: the number of the first headline, so that every one has its own in all questions of a week."""
     lines = "\n".join(f"{n} | {i.day} | {i.publisher} | {i.title}{f' | {i.text}' if i.text else ''}"
-                      for n, i in enumerate(items, 1))
+                      for n, i in enumerate(items, first))
     return {"model": SONNET_MODEL, "max_tokens": MAX_TOKENS, "temperature": 0, "system": RULES, "output_config": FORM,
             "messages": [{"role": "user", "content": f"HEADLINES (number | date | publisher | title | first words)\n{lines}"}]}
 
@@ -172,22 +186,33 @@ def accepted(rows: list[dict], items: list[Item]) -> list[Act]:
     known = analysts.read()
     acts: list[Act] = []
     for row in rows:
-        act, why = _act(row, items)
+        act, why = _act(row, items, known)
         if act is None:
             logger.info(f"analyst houses: left out, {why}: {row}")
         else:
             acts.append(_gap(act, str(row.get("direction")), known))
     said_by = defaultdict(set)
     for a in acts:
-        if a.what == ADVICE:
-            said_by[a.house].add(a.source.lower())
-    alone = [a for a in acts if a.what == ADVICE and len(said_by[a.house]) < 2]
+        said_by[_claim(a)].add(a.source.lower())
+    alone = [a for a in acts if _claim(a) and len(said_by[_claim(a)]) < 2]
     for a in alone:
         logger.info(f"analyst houses: left out, only {a.source} says so: {a.house}, {a.said}")
     return [a for a in acts if a not in alone]
 
 
-def _act(row: dict, items: list[Item]) -> tuple[Optional[Act], str]:
+def _claim(act: Act) -> Optional[tuple]:
+    """What two papers have to say: a warning, and a rating that was changed without a word to what.
+
+    “Citi's Micron downgrade was the key” (BigGo, 25 December 2026) was a lower target. Citi had kept its Buy.
+    """
+    if act.what == ADVICE:
+        return act.house, ADVICE
+    if act.what == RATING and act.after in (DOWNGRADED, UPGRADED):
+        return act.house, act.stock, act.after
+    return None
+
+
+def _act(row: dict, items: list[Item], known: list[Act]) -> tuple[Optional[Act], str]:
     """The step, or why it does not count."""
     try:
         n, house, stock, what = int(row["item"]), str(row["house"]), str(row["stock"]), str(row["what"])
@@ -205,16 +230,17 @@ def _act(row: dict, items: list[Item]) -> tuple[Optional[Act], str]:
         return None, "only advice is about all of them"
     if what == ADVICE:
         if after.lower() != SELL or not WARNS.search(item.whole):
-            return None, "no advice to sell"
+            return None, "no warning"
         return make("", SELL) if quoted else (None, "the quote is not in the headline")
     if what == RATING:
-        if not grade(after):
+        new, old = _rating(after), _rating(before)
+        if not grade(new):
             return None, "no known rating"
-        old = before if grade(before) and plain(before) in plain(item.whole) else ""
-        if after.lower() not in CHANGED and plain(after) in plain(item.whole):
-            return make(old, after)
+        old = old if grade(old) and plain(before) in plain(item.whole) else ""
+        if new.lower() not in CHANGED and plain(after) in plain(item.whole):
+            return make(old, new)
         # the words are not in the headline, or it only says that the rating was changed
-        word = after.lower() if after.lower() in CHANGED else {"down": DOWNGRADED, "up": UPGRADED}.get(row.get("direction"))
+        word = new.lower() if new.lower() in CHANGED else {"down": DOWNGRADED, "up": UPGRADED}.get(row.get("direction"))
         if word is None or not CHANGED[word].search(item.whole):
             return None, "the rating is not in the headline"
         return make(old, word)
@@ -228,8 +254,22 @@ def _act(row: dict, items: list[Item]) -> tuple[Optional[Act], str]:
         return make("", new) if -90 < amount(new) < 0 else (None, "no cut in percent")
     if stock not in LISTED[unit(new)] or (unit(new) == "$") != (amount(new) < WON_FROM):
         return None, "the currency does not fit the stock or the amount"
-    known = old and unit(old) == unit(new) and amount(old) in stand_there and old != new
-    return make(old if known else "", new)
+    if stock == "SK Hynix" and unit(new) == "$" and not _new_york(new, known):
+        return None, "a target in won, converted to dollars"
+    fits = old and unit(old) == unit(new) and amount(old) in stand_there and old != new
+    return make(old if fits else "", new)
+
+
+def _rating(words: str) -> str:
+    """The English word for a rating a Korean paper gives in Korean."""
+    return KOREAN.get(re.sub(r"[\s'\"‘’“”]", "", words), words)
+
+
+def _new_york(value: str, known: list[Act]) -> bool:
+    """In New York SK Hynix trades at a small part of its price in Seoul. A paper that converts a won target to dollars
+    gives several times as much as all targets for that share."""
+    others = [amount(a.after) for a in known if (a.stock, a.what) == ("SK Hynix", TARGET) and unit(a.after) == "$"]
+    return not others or amount(value) <= 2 * max(others[-20:])
 
 
 def _gap(act: Act, direction: str, known: list[Act]) -> Act:

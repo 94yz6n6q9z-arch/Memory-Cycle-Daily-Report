@@ -16,7 +16,9 @@ from datetime import date, datetime, timedelta, timezone
 from types import SimpleNamespace
 from typing import Any, Callable, Iterable, Optional
 
+import feedparser
 import pandas as pd
+import requests
 import yfinance
 
 from src.analysis import digester, signal_scoring, tape_circuit_breaker
@@ -54,6 +56,13 @@ PRICES = {**ALL_TICKERS, "Nasdaq 100": "^NDX"}          # the daily report does 
 # Three searches of the daily report only follow the share listing in New York. It is over.
 LISTING = {"SK Hynix F-1 SEC filing", "SK Hynix ADR roadshow", "SK Hynix US listing pricing"}
 SEARCHES = [query for query in GOOGLE_NEWS_QUERIES if query not in LISTING]
+# Read for the analyst houses only (houses.py). The daily report searches for no price target of Micron, and it only reads
+# English, while the targets for SK Hynix and Samsung stand in Korean papers first. In seven weeks of 2026 with 39 known
+# steps its searches brought 10 of them, and together with these 37. The last two are there for the two leaders.
+CALLS = [("Micron price target", "en"), ("Micron price target cut", "en"), ("Samsung Electronics price target", "en"),
+         ("SK하이닉스 목표주가 하향", "ko"), ("SK하이닉스 목표주가", "ko"), ("마이크론 목표주가", "ko"),
+         ("모건스탠리 SK하이닉스 목표주가", "ko"), ("골드만삭스 SK하이닉스 목표주가", "ko")]
+EDITIONS = {"en": dict(hl="en", gl="US", ceid="US:en"), "ko": dict(hl="ko", gl="KR", ceid="KR:ko")}
 SALES_DAYS = 180                        # share sales are read for this time, so the page can name the last one
 REPORTING = {"MU": "Micron", "SKHY": "SK Hynix"}        # memory makers with a share in the US, which Finnhub follows
 QUARTER = 100                           # days in which each of them reports once
@@ -152,6 +161,7 @@ class Harvest:
     tape: pd.DataFrame                  # SK Hynix with high, low and volume
     benchmark: Optional[pd.Series]
     news: list[NewsItem] = field(default_factory=list)
+    calls: list[NewsItem] = field(default_factory=list)         # more headlines, for the analyst houses only
     searches: tuple[int, int] = (0, 0)  # answered, asked
     sales: list[Sale] = field(default_factory=list)             # large ones at Micron, the newest first
     disclosures: dict = field(default_factory=dict)             # Korean filings
@@ -193,31 +203,65 @@ def google(since: datetime, now: datetime, log: Log,
     chance at the end; the ones still missing then are counted in the report.
     """
     hours = hours_since(since, now)
-    window = f"{math.ceil(hours / 24)}d"
+
+    def ask(query: str, seen: DiagnosticsCollector) -> list[NewsItem]:
+        return news.fetch_google_news([query], hours, collector=seen, watch_queries=WATCH_GOOGLE_QUERIES,
+                                      per_query=RESULTS, window=_window(hours))
+    items, waiting = _rounds(SEARCHES, ask, log, sleep)
+    if waiting:
+        some = "; ".join(waiting[:3]) + (" and others" if len(waiting) > 3 else "")
+        log.say(f"News: {len(waiting)} of {len(SEARCHES)} Google searches were refused twice ({some}).")
+    return items, len(SEARCHES) - len(waiting)
+
+
+def analyst_calls(since: datetime, now: datetime, log: Log, sleep: Callable = time.sleep) -> list[NewsItem]:
+    """Headlines on price targets and ratings, in English and in Korean."""
+    def ask(search: tuple[str, str], seen: DiagnosticsCollector) -> list[NewsItem]:
+        words, language = search
+        try:
+            with seen.track(f"Google News: {words}", "google_news") as note:
+                answer = requests.get("https://news.google.com/rss/search", headers=news.HEADERS, timeout=20, params={
+                    "q": f"{words} when:{_window(hours_since(since, now))}", **EDITIONS[language]})
+                answer.raise_for_status()
+                entries = feedparser.parse(answer.content).entries
+                note.items_returned = len(entries)
+        except requests.RequestException as error:
+            logger.warning(f"search for {words!r}: {error!r}")
+            return []
+        return [NewsItem(e.get("title", "").strip(), e.get("link", ""), f"Google News ({words})",
+                         datetime(*e.published_parsed[:6], tzinfo=timezone.utc) if e.get("published_parsed") else None)
+                for e in entries]
+    items, waiting = _rounds(CALLS, ask, log, sleep)
+    if waiting:
+        log.say(f"Analyst houses: {len(waiting)} of {len(CALLS)} searches for their steps were refused twice.")
+    return items
+
+
+def _window(hours: int) -> str:
+    return f"{math.ceil(hours / 24)}d"
+
+
+def _rounds(searches: list, ask: Callable, log: Log, sleep: Callable) -> tuple[list[NewsItem], list]:
+    """All stories, and the searches that were refused twice."""
     items: list[NewsItem] = []
-    waiting = list(SEARCHES)
+    waiting = list(searches)
     for last_round in (False, True):
         refused = []
-        for n, query in enumerate(waiting):
+        for n, search in enumerate(waiting):
             if n:
                 sleep(PAUSE)
             seen = DiagnosticsCollector()
-            items += news.fetch_google_news([query], hours, collector=seen,
-                                            watch_queries=WATCH_GOOGLE_QUERIES,
-                                            per_query=RESULTS, window=window)
+            items += ask(search, seen)
             if not all(s.reached for s in seen.all()):
-                refused.append(query)
-            if last_round or query not in refused:
+                refused.append(search)
+            if last_round or search not in refused:
                 log.seen(seen.all())
         waiting = refused
         if not waiting:
             break
         if not last_round:
             sleep(LONG_PAUSE)
-    if waiting:
-        some = "; ".join(waiting[:3]) + (" and others" if len(waiting) > 3 else "")
-        log.say(f"News: {len(waiting)} of {len(SEARCHES)} Google searches were refused twice ({some}).")
-    return items, len(SEARCHES) - len(waiting)
+    return items, waiting
 
 
 DATE_IN_ADDRESS = re.compile(r"/(20\d\d)[/-]?([01]\d)[/-]?([0-3]\d)(?=[/_.-]|$)")
@@ -645,6 +689,8 @@ def collect(period: Period, since: datetime, now: datetime, log: Log,
     missing = not_ready(closes, answered, period)
     if missing and now < period.opens + PATIENCE:
         raise NotYet(missing)
+    calls = log.attempt("searches for analyst houses", lambda: analyst_calls(begin, now, log, sleep), [])
+    met = {key for item in kept for key in keys(headline(item)[0], item.url)}
 
     fetch_documents(period, log, notes)
     documents = read_documents(since)
@@ -658,6 +704,7 @@ def collect(period: Period, since: datetime, now: datetime, log: Log,
     return Harvest(
         now=now, since=since, closes=closes, tape=frame, benchmark=benchmark,
         news=kept, searches=(answered, len(SEARCHES)),
+        calls=each_once([i for i in calls if headline(i)[1].lower() not in REPRINTS], begin, now, known | met),
         sales=log.attempt(SALES, lambda: share_sales(now, log), []),
         disclosures=korean or {}, documents=documents,
         acts=[*log.attempt("price targets of the Korean brokers", lambda: analyst_steps(documents, log), []),
