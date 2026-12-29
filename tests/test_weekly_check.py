@@ -165,9 +165,13 @@ def test_a_figure_of_this_week_comes_from_its_news_and_not_from_an_assessment(de
 def test_a_call_of_an_analyst_names_the_firm(december, text, call):
     """Fourth preview: the two sell-side analysts were one private author and an article about him."""
     given = f"{STOCKS} 1.1 7 28 Bernstein, Counterpoint, Samsung Securities, Bank of America"
-    assert one(december[0], text, given=given) == ([f"does not name the firm: “{call}”"] if call else [])
+    day = december[0].period.end
+    report = replace(december[0], steps=[("Bernstein", day, "downgraded Micron"), ("Samsung Securities", day, "cut its Samsung target by 9%"),
+                                         ("Bank of America", day, "raised its Micron target by 5%")])
+    faults = [w for w in one(report, text, given=given) if "on file" not in w]
+    assert faults == ([f"does not name the firm: “{call}”"] if call else [])
     words = Words("", [], lines={"t2_eps_revisions": Said(text, [2])})
-    left = without(words, problems(december[0], words, given)).lines["t2_eps_revisions"]
+    left = without(words, problems(report, words, given)).lines["t2_eps_revisions"]
     assert left == (Said("") if call else Said(text, [2]))              # nor does the title of the story stand in
 
 

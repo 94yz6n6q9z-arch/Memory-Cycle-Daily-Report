@@ -6,7 +6,8 @@ a house and of a memory stock go to the large model in one question, for one to 
 from the table of Naver (analysts.from_table).
 
 The model only copies. This code turns amounts into figures and accepts a step if house, stock and amount stand in the
-headline. A word of advice needs two publishers, because one alone may have made a headline of half a sentence.
+headline. A word of advice needs two publishers, because one alone may have made a headline of half a sentence. So does
+a downgrade that does not say to what. The real ones of 2026 stood in four papers and more.
 """
 from __future__ import annotations
 
@@ -68,8 +69,9 @@ WARNS = re.compile(r"\bsell|reduc|trim|\bcut|take profits?|avoid|\bexit|get out|
 RATED = r"\b(?:{0})\b[^.;,]{{0,40}}?(?:rating|to (?:{1})\b)"
 CHANGED = {         # a headline must say it before a rating counts as changed
     DOWNGRADED: re.compile(r"downgrad|" + RATED.format("cuts?|lowers?|lowered|slash(?:es)?|reduces?",
-                           "hold|neutral|sell|reduce|under|equal|market|sector|peer") + r"|투자의견.{0,12}(?:하향|강등|내려|낮)", re.I),
-    UPGRADED: re.compile(r"upgrad|" + RATED.format("raises?|raised|lifts?|lifted", "buy|over|strong|add|positive")
+                           r"hold|neutral|sell|reduce|under(?:weight|perform)|equal[ -]?weight|(?:market|sector|peer)[ -]"
+                           r"(?:perform|weight)") + r"|투자의견.{0,12}(?:하향|강등|내려|낮)", re.I),
+    UPGRADED: re.compile(r"upgrad|" + RATED.format("raises?|raised|lifts?|lifted", "buy|overweight|outperform|strong buy|add|positive")
                          + r"|투자의견.{0,12}(?:상향|올려|높)", re.I)}
 
 RULES = f"""You read headlines for a private investor who follows the makers of memory chips SK Hynix, Samsung \
@@ -191,12 +193,23 @@ def accepted(rows: list[dict], items: list[Item]) -> list[Act]:
             acts.append(_gap(act, str(row.get("direction")), known))
     said_by = defaultdict(set)
     for a in acts:
-        if a.what == ADVICE:
-            said_by[a.house].add(a.source.lower())
-    alone = [a for a in acts if a.what == ADVICE and len(said_by[a.house]) < 2]
+        said_by[_claim(a)].add(a.source.lower())
+    alone = [a for a in acts if _claim(a) and len(said_by[_claim(a)]) < 2]
     for a in alone:
         logger.info(f"analyst houses: left out, only {a.source} says so: {a.house}, {a.said}")
     return [a for a in acts if a not in alone]
+
+
+def _claim(act: Act) -> Optional[tuple]:
+    """What two papers have to say: a warning, and a rating that was changed without a word to what.
+
+    “Citi's Micron downgrade was the key” (BigGo, 25 December 2026) was a lower target. Citi had kept its Buy.
+    """
+    if act.what == ADVICE:
+        return act.house, ADVICE
+    if act.what == RATING and act.after in (DOWNGRADED, UPGRADED):
+        return act.house, act.stock, act.after
+    return None
 
 
 def _act(row: dict, items: list[Item], known: list[Act]) -> tuple[Optional[Act], str]:

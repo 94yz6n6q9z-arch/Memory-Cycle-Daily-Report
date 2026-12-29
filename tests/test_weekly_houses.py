@@ -86,8 +86,7 @@ def test_ratings_need_their_words():
     said = lambda after, title=title, **more: read(title, row(1, "Bernstein", "Micron", RATING, after, "", **more))
     got, = said("Market Perform", before="Outperform")
     assert (got.before, got.after) == ("Outperform", "Market Perform")
-    got, = said(DOWNGRADED, before="Buy")
-    assert (got.before, got.after) == ("", DOWNGRADED)                  # “Buy” does not stand there
+    assert said("Market Perform", before="Buy")[0].before == ""         # “Buy” does not stand there
     assert said("Fairly nice") == []
 
 
@@ -119,8 +118,22 @@ def test_a_won_target_in_dollars_is_none_for_the_new_york_share():
     ("Bernstein lowers Micron target, keeps its view", DOWNGRADED, "down", None),
     ("Bernstein cuts Micron target to $900", "Hold", "down", None), ("Bernstein on Micron", "Hold", "same", None)])
 def test_a_changed_rating_must_be_said(title, after, direction, wanted):
-    got = read(title, row(1, "Bernstein", "Micron", RATING, after, "", direction=direction))
-    assert [a.after for a in got] == ([wanted] if wanted else [])
+    rows = [row(n, "Bernstein", "Micron", RATING, after, "", direction=direction) for n in (1, 2)]
+    got = read(title, *rows, more=[item(title, "2027-01-07", source="Bloomberg")])
+    assert [a.after for a in got] == ([wanted] * 2 if wanted else [])
+    assert len(analysts.add(got, Log())) == bool(wanted)                # one step, however many papers print it
+
+
+def test_a_downgrade_without_the_new_rating_needs_two_publishers():
+    """Test build of 29 December 2026: Citi had cut its target and kept its Buy, a translated headline said “downgrade”."""
+    title = "Behind the “Golden Mother” Dumping Nanya Tech: Citi's Micron Downgrade Was the Key"
+    says = lambda n, after=DOWNGRADED, stock="Micron": row(n, "Citi", stock, RATING, after, "Micron Downgrade", direction="down")
+    other = lambda text: item(text, "2027-01-06", source="Bloomberg")
+    assert read(title, says(1)) == [] == read(title, says(1), says(2), more=[item(title, "2027-01-07")])
+    assert len(read(title, says(1), says(2), more=[other("Citi downgrades Micron")])) == 2
+    assert read(title, says(1), says(2, stock="Samsung"), more=[other("Citi downgrades Samsung")]) == []
+    named, = read(title, says(1), says(2, "Neutral"), more=[other("Citi downgrades Micron to Neutral")])
+    assert (named.after, named.source) == ("Neutral", "Bloomberg")      # who names the new rating needs no second one
 
 
 def test_a_warning_needs_two_publishers():

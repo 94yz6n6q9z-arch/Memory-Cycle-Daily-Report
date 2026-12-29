@@ -53,9 +53,10 @@ What is wrong
 or "as evidence of".
 - An old story as news. The date of an item is the day it was published, and websites print old stories again under a new \
 date. A result or an outlook of a company that does not fit LAST RESULTS is from an older quarter.
-- A downgrade, a new target or another call of an analyst without the name of the firm. The website that reports a call is \
-not the firm, authors on Seeking Alpha, The Motley Fool and similar sites are private persons, and an article about a call \
-is no second one. Take such a call out and keep the rest of the text.
+- A rating of SK Hynix, Samsung or Micron or an advice to sell that ANALYST HOUSES does not list with the same house and \
+the same share. A target or another call of an analyst without the name of the house, or with a name its news item does \
+not give. The website that reports a call is not the house, authors on Seeking Alpha, The Motley Fool and similar sites \
+are private persons, and an article about a call is no second one. Take such a call out and keep the rest of the text.
 - Two articles about one event told as two events, or facts of two items told as cause and effect.
 - "could", "may", "reportedly" or a question in the source, but a plain fact in the text.
 - A move of a share price after the day of the prices (see PERIOD) without its date.

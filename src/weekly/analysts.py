@@ -18,8 +18,9 @@ Two averages count like 10% of the houses, because no source names every step of
 falls by 10% within three months, or the share of Buy ratings falls by 10 points.
 
 What to expect of it, from the steps of 58 houses on Micron since 2013: the crowd is late, the shares were 17% to 43%
-below their high when it had turned. One leader alone was early in 2018, as in 2026, but wrong in 2017 and 2020. So a
-leader alone is a warning, and cycle.py looks at the price as well before it calls the end of a boom.
+below their high when it had turned. Four times a leader turned with the share within 10% of its high: Morgan Stanley was
+right in 2018 and 2026, Goldman Sachs wrong in 2016 and 2017, when Micron doubled within a year. So a leader alone is a
+warning, and cycle.py looks at the price as well before it calls the end of a boom.
 """
 from __future__ import annotations
 
