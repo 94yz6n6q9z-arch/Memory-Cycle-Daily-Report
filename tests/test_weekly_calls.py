@@ -47,7 +47,8 @@ HEADLINES = ["Micron downgraded to Sell as analyst warns memory boom could be ne
     ("Samsung Securities cut its SK Hynix target.", "Samsung Securities, cut its SK Hynix target"),
     ("UBS cut its Micron profit estimate.", "UBS, cut its Micron profit estimate"),
     ("Goldman Sachs told investors to sell memory stocks.", "Goldman Sachs, told investors to sell"),
-    ("Nomura told clients to sell chips.", "Nomura, told clients to sell"), ("Barclays warns of a peak in 2027.", "Barclays, warns")])
+    ("Nomura told clients to sell chips.", "Nomura, told clients to sell"), ("Barclays warns of a peak in 2027.", "Barclays, warns"),
+    ("UBS: Micron target cut.", "UBS, target cut"), ("Samsung Securities warned of a peak.", "Samsung Securities, warned")])
 def test_a_step_that_is_not_on_file(text, first):
     assert unproven(text, STEPS, HEADLINES)[0] == first
 
@@ -62,6 +63,9 @@ def test_a_step_that_is_not_on_file(text, first):
     # a headline says it, and it is no rating of the three stocks
     "Citi raised its Micron target to $1,150.", "Goldman Sachs downgraded Applied Materials.", "Nomura warns that CXMT could flood the market.",
     "Nomura cut its Samsung target to ₩500K.", "KB Securities cut its SK Hynix target.",
+    # somebody else does it
+    "Goldman Sachs cut its SK Hynix target after Samsung warned of a weak quarter.", "Citi says Micron raised its sales target.",
+    "Goldman Sachs cut its SK Hynix target after TrendForce warned of falling prices.",
     # no step of a house
     "Morgan Stanley sees $1.7T of capex in 2027.", "Citi kept its Buy on Micron.", "TrendForce downgraded its forecast for Samsung.",
     "Samsung cut its DRAM output to lift prices.", "Samsung cuts prices to hold its share.", "Samsung cuts HBM4 time to market.",
