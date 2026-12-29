@@ -151,6 +151,19 @@ def test_a_downgrade_without_the_new_rating_needs_two_publishers():
     assert (named.after, named.source) == ("Neutral", "Bloomberg")      # who names the new rating needs no second one
 
 
+def test_a_step_reported_by_an_unknown_website_needs_a_second_one():
+    """It need not give the amount: of all papers that had Goldman's cuts of 23 November 2026 only a small one did."""
+    says = row(1, GOLDMAN, "SK Hynix", TARGET, "200만원", "하향")
+    story = lambda title, site: item(title, "2027-01-06", source=site)
+    first = story("골드만삭스, SK하이닉스 목표주가 350만→200만원 하향", "이코노미블록")
+    kept = lambda *others: [(a.after, a.source) for a in houses.accepted([says], houses.chosen([first, *others]))]
+    same = story("Goldman cuts SK Hynix target", "이코노미블록")
+    raised, other = story("Goldman raises SK Hynix target", "Reuters"), story("Goldman cuts Samsung target", "Reuters")
+    assert kept() == [] == kept(same) == kept(raised) == kept(other) == kept(story("UBS cuts SK Hynix target", "Reuters"))
+    assert kept(story("Goldman Sachs Slashes Samsung, SK Hynix Price Targets", "BigGo Finance")) == [("₩2,000,000", "이코노미블록")]
+    assert kept(story("골드만삭스, 삼전닉스 목표주가 하향", "지방신문")) == [("₩2,000,000", "이코노미블록")]
+
+
 def test_a_warning_needs_two_publishers():
     """One paper alone may have made it from half a sentence."""
     first = "Morgan Stanley tells clients to sell chip stocks"

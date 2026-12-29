@@ -32,7 +32,7 @@ from src.data import (
 from src.data.news import NewsItem
 from src.diagnostics import DiagnosticsCollector, status_from_retry_meta
 from src.state import DIGESTS_DIR, Criticality, fetch_with_retry, write_digest
-from src.weekly import analysts
+from src.weekly import analysts, publishers
 from src.weekly.calendar import AHEAD, COMPANIES
 from src.weekly.catalog import INSIDERS
 from src.weekly.layout import SALES, day_text
@@ -68,9 +68,6 @@ REPORTING = {"MU": "Micron", "SKHY": "SK Hynix"}        # memory makers with a s
 QUARTER = 100                           # days in which each of them reports once
 LARGE_SALE = next(i for i in INDICATORS if i.id == INSIDERS).trigger_numeric["form4_value_usd"]["trigger_above"]
 PATIENCE = timedelta(hours=14)          # a report waits this long for prices and searches
-# These websites print 10% to 31% of their stories again under a new date, elsewhere it is mostly under 1% (18,104 headlines
-# of the daily report, May to December 2026). In a preview one of them had a lawsuit of June as news of 26 December.
-REPRINTS = {"stocktwits", "mashable", "tradingkey", "scanx.trade"}
 
 
 class NotYet(RuntimeError):
@@ -288,14 +285,23 @@ def headline(item: NewsItem) -> tuple[str, str]:
 
 
 KOREAN_PAPERS = {
-    "경향신문": "Kyunghyang Shinmun", "글로벌이코노믹": "Global Economic", "뉴스1": "News1", "뉴시스": "Newsis",
-    "더벨": "The Bell", "동아일보": "Dong-A Ilbo", "디일렉": "The Elec", "디지털데일리": "Digital Daily",
-    "디지털타임스": "Digital Times", "딜사이트": "Dealsite", "매일경제": "Maeil Business", "머니투데이": "Money Today",
-    "블로터": "Bloter", "비즈워치": "BizWatch", "서울경제": "Seoul Economic Daily", "서울신문": "Seoul Shinmun",
-    "아시아경제": "Asia Business Daily", "아주경제": "Aju Business Daily", "연합뉴스": "Yonhap", "이데일리": "Edaily",
-    "전자신문": "ETNews", "조선비즈": "Chosun Biz", "조선일보": "Chosun Ilbo", "중앙일보": "JoongAng Ilbo",
+    "경향신문": "Kyunghyang Shinmun", "국민일보": "Kookmin Ilbo", "글로벌이코노믹": "Global Economic", "뉴스1": "News1",
+    "뉴스웍스": "Newsworks", "뉴스핌": "Newspim", "뉴시스": "Newsis", "더구루": "The Guru", "더벨": "The Bell",
+    "동아일보": "Dong-A Ilbo", "디일렉": "The Elec", "디지털데일리": "Digital Daily", "디지털타임스": "Digital Times",
+    "디지털투데이": "Digital Today", "딜사이트": "Dealsite", "마켓인": "Edaily Market In", "매일경제": "Maeil Business",
+    "매일경제 마켓": "Maeil Business", "머니S": "Money S", "머니투데이": "Money Today", "문화일보": "Munhwa Ilbo",
+    "블로터": "Bloter", "블루밍비트": "bloomingbit", "비즈니스포스트": "Business Post", "비즈워치": "BizWatch",
+    "서울경제": "Seoul Economic Daily", "서울경제TV": "Seoul Economic TV", "서울신문": "Seoul Shinmun", "세계일보": "Segye Ilbo",
+    "아시아경제": "Asia Business Daily", "아이뉴스24": "iNews24", "아주경제": "Aju Business Daily", "연합뉴스": "Yonhap",
+    "연합뉴스TV": "Yonhap News TV", "연합인포맥스": "Yonhap Infomax", "이데일리": "Edaily", "이데일리TV": "Edaily TV",
+    "이투데이": "Etoday", "전자신문": "ETNews", "조선비즈": "Chosun Biz", "조선일보": "Chosun Ilbo", "중앙일보": "JoongAng Ilbo",
     "지디넷코리아": "ZDNet Korea", "파이낸셜뉴스": "Financial News", "한겨레": "Hankyoreh", "한국경제": "Korea Economic Daily",
-    "한국일보": "Hankook Ilbo", "헤럴드경제": "Herald Business"}
+    "한국경제TV": "Korea Economic TV", "한국일보": "Hankook Ilbo", "헤럴드경제": "Herald Business", "富途牛牛": "Futu"}
+
+
+def listed(item: NewsItem) -> bool:
+    """From a feed that was chosen for the report, or by a publisher whose word counts."""
+    return not item.source.startswith("Google News") or publishers.known(headline(item)[1])
 
 
 def keys(title: str, url: str) -> set[str]:
@@ -681,15 +687,18 @@ def collect(period: Period, since: datetime, now: datetime, log: Log,
     begin, known = since - OVERLAP, set(known)
     found = direct_feeds(hours_since(begin, now), log)
     stories, answered = google(begin, now, log, sleep)
-    everything = [i for i in (*found, *saved, *stories) if headline(i)[1].lower() not in REPRINTS]
+    everything = [*found, *saved, *stories]
+    others = [i for i in everything if not listed(i)]
+    everything = [i for i in everything if listed(i)]
     kept = each_once(everything, begin, now, known)
     old = {headline(i)[0] for i in each_once(everything, begin, now) if known & keys(headline(i)[0], i.url)}
-    logger.info(f"news: {len(everything)} found, {len(kept)} different ones of the period, {len(old)} known from before"
-                + "".join(f"\n  known: {title}" for title in sorted(old)))
+    logger.info(f"news: {len(everything)} found, {len(kept)} different ones of the period, {len(old)} known from before, "
+                f"{len(others)} more by unknown websites" + "".join(f"\n  known: {title}" for title in sorted(old)))
     missing = not_ready(closes, answered, period)
     if missing and now < period.opens + PATIENCE:
         raise NotYet(missing)
-    calls = [*saved_calls, *log.attempt("searches for analyst houses", lambda: analyst_calls(begin, now, log, sleep), [])]
+    calls = [*saved_calls, *log.attempt("searches for analyst houses", lambda: analyst_calls(begin, now, log, sleep), []),
+             *others]
     met = {key for item in kept for key in keys(headline(item)[0], item.url)}
 
     fetch_documents(period, log, notes)
@@ -704,7 +713,7 @@ def collect(period: Period, since: datetime, now: datetime, log: Log,
     return Harvest(
         now=now, since=since, closes=closes, tape=frame, benchmark=benchmark,
         news=kept, searches=(answered, len(SEARCHES)),
-        calls=each_once([i for i in calls if headline(i)[1].lower() not in REPRINTS], begin, now, known | met),
+        calls=each_once(calls, begin, now, known | met),
         sales=log.attempt(SALES, lambda: share_sales(now, log), []),
         disclosures=korean or {}, documents=documents,
         acts=[*log.attempt("price targets of the Korean brokers", lambda: analyst_steps(documents, log), []),

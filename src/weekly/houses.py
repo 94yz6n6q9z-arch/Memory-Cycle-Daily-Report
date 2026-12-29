@@ -23,7 +23,7 @@ import json_repair
 
 from src.config import SONNET_MODEL
 from src.data.news import NewsItem
-from src.weekly import analysts
+from src.weekly import analysts, publishers
 from src.weekly.analysts import (ADVICE, ALL, DOWNGRADED, PROFIT, RATING, SELL, STOCKS, TARGET, UNSEEN, UPGRADED, Act,
                                  amount, grade, unit)
 from src.weekly.collect import headline
@@ -67,6 +67,8 @@ STEP = re.compile(r"target|\bPT\b|rating|upgrad|downgrad|\bcuts?\b|slash|lower|r
 WARNS = re.compile(r"\bsell|reduc|trim|\bcut|take profits?|avoid|\bexit|get out|peak|winter|climax|bubble|final rally|downturn|"
                    r"inflection|top(?:ped|ping)|underweight|bearish|over\b|warn|매도|매각|축소|줄[이여]|차익|고점|정점|겨울|거품|버블|피크|"
                    r"하락|끝|경고", re.I)
+WAYS = [re.compile(r"\b(?:cut|slash|lower|trim|reduc|halv|downgrad)|하향|낮[추춘췄]|내[려렸린]|깎", re.I),
+        re.compile(r"\b(?:rais|hik|lift|boost|upgrad|doubl|tripl)|상향|높[이인였]|올[려렸린]", re.I)]
 RATED = r"\b(?:{0})\b[^.;,]{{0,40}}?(?:rating|to (?:{1})\b)"
 CHANGED = {         # a headline must say it before a rating counts as changed
     DOWNGRADED: re.compile(r"downgrad|" + RATED.format("cuts?|lowers?|lowered|slash(?:es)?|reduces?",
@@ -200,8 +202,9 @@ def accepted(rows: list[dict], items: list[Item]) -> list[Act]:
             acts.append(_gap(act, str(row.get("direction")), known))
     said_by = defaultdict(set)
     for a in acts:
-        said_by[_claim(a)].add(a.source.lower())
-    alone = [a for a in acts if _claim(a) and len(said_by[_claim(a)]) < 2]
+        said_by[_claim(a)].add(publishers.one(a.source))
+    alone = [a for a in acts if _claim(a) and len(said_by[_claim(a)]) < 2
+             or not publishers.known(a.source) and not _seconded(a, items)]
     for a in alone:
         logger.info(f"analyst houses: left out, only {a.source} says so: {a.house}, {a.said}")
     return [a for a in acts if a not in alone]
@@ -217,6 +220,17 @@ def _claim(act: Act) -> Optional[tuple]:
     if act.what == RATING and act.after in (DOWNGRADED, UPGRADED):
         return act.house, act.stock, act.after
     return None
+
+
+def _seconded(act: Act, items: list[Item]) -> bool:
+    """What a website reports that nobody knows: does another one tell of a step of this house on this stock, the same way?
+
+    It need not give the amount. On 23 November 2026 a dozen papers had Goldman's cuts, only a small one said to how much.
+    """
+    ways = [way for way in WAYS if way.search(act.said)]
+    return any(re.search(NAMES[act.house], i.whole, re.I) and re.search(WORDS[act.stock], i.whole, re.I)
+               and any(way.search(i.title) for way in ways) and publishers.one(i.publisher) != publishers.one(act.source)
+               for i in items)
 
 
 def _act(row: dict, items: list[Item], known: list[Act]) -> tuple[Optional[Act], str]:
