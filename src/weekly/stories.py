@@ -40,6 +40,9 @@ smartphone chipmaker chipmaking""".split()) + (
 BEST = 250                      # stories read for the signals
 PRINTED = 80                    # of them for the writer
 SURE = 10                       # score of a story that needs none
+# The Chinese rivals are in a handful of headlines a week, and the rules for the score only know their capacity. When the US
+# took CXMT off its list of military companies on 28 December 2026, the story got a 6 and was missing in the first trial.
+RIVALS = re.compile(r"\b(?:cxmt|changxin|ymtc|yangtze memory)\b", re.I)
 LOG_DAYS = 10                   # an event already logged in these days is not logged again
 CALLS = timedelta(days=100)     # one quarter of earnings calls
 SALES = timedelta(days=30)      # share sales reported in this time are evidence, those since the last report are news
@@ -79,14 +82,17 @@ def read_news(harvest: Harvest, meter: Meter) -> list[Story]:
     Also logs the events found in them (competitors, spending plans), which the
     fixed rules read afterwards.
     """
-    sure, to_score, dropped = lean.split_by_keywords(harvest.news, PRODUCT_WORDS)
+    sure, rest, dropped = lean.split_by_keywords(harvest.news, PRODUCT_WORDS)
+    sure += [i for i in rest if RIVALS.search(headline(i)[0])]
+    to_score = [i for i in rest if not RIVALS.search(headline(i)[0])]
     answers = _texts(meter.ask("news", lean.score_requests(to_score)))
     scores, unread = lean.read_scores(answers, to_score)
     rated = [(i, SURE) for i in sure] + [r for r in zip(to_score, scores) if r[1] >= lean.KEEP_FROM]
     best = sorted(rated, key=lambda r: (r[1], r[0].published), reverse=True)[:BEST]
     chosen = [item for item, _ in best]
     logger.info(f"news: {len(harvest.news)} stories, {len(dropped)} without a known word, {len(rated)} scored "
-                f"{lean.KEEP_FROM} or more, {len(best)} read, {unread} without a readable score")
+                f"{lean.KEEP_FROM} or more, {len(best)} read down to score {best[-1][1] if best else '—'}, "
+                f"{unread} without a readable score")
 
     answers = _texts(meter.ask("news", lean.sort_requests(best) + lean.event_requests(chosen)))
     found = {row["index"]: row for row in lean.read_sorted(answers, best, limit=BEST)["relevant_news"]}

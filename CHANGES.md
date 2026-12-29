@@ -35,6 +35,16 @@ same, with a quote that code looks up. If nobody does, the story is not shown as
 news either. A step of an analyst house that only an unknown website reports needs a
 second paper that tells of it. All 85 steps since May with a headline on file still
 get through.
+(7) AN OLD FIGURE — another preview called IDC's PC forecast of April (−11.3%)
+“unrevised”. IDC had lowered it to −13.9% on 2 December, and the last report had
+said so. The questions about a signal only knew the file of the daily brief, which
+grows when a status changes. Now they also see what the last report said, and no
+answer may claim that an old figure still stands.
+(8) CHINESE RIVALS — on 28 December the US took CXMT off its list of military
+companies, and Micron fell. The trial report collected the story and did not read
+it: the rules for the score only know the capacity of CXMT, so it got a 6 where 250
+others had more. Headlines that name CXMT or YMTC are now always read. They are a
+handful a week.
 
 # v3.49.1 (2026-12-29) — weekly report: a call of an analyst only if it is on file
 

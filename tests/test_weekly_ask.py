@@ -139,6 +139,20 @@ def test_a_revised_forecast_does_not_read_like_a_range():
     assert "IDC PC shipments revised from -2.4% to -11.3% for 2026; phones revised down" in text
 
 
+def test_both_questions_know_what_the_last_report_said():
+    """In the tenth preview the check called IDC's forecast of April “unrevised”, four weeks after IDC had lowered it."""
+    indicator = next(i for i in ASKED if i.id == "t1_demand_destruction")
+    on_file = IndicatorEvidence(indicator.id, FIRED, "2026-04-15", "2026-04-15", [EvidenceEntry(
+        "2026-04-15", "forecast", "IDC PC shipments revised -2.4% to -11.3% for 2026", "IDC", "live", "")])
+    last = "IDC forecasts PC shipments −13.9% in 2026."
+    first = ask.question(indicator, FIRED, on_file, ITEMS, last)
+    check = ask.proposal(indicator, FIRED, on_file, ITEMS, reading(PARTIAL, "x"), last)
+    for text in (first, check):
+        assert text.index("-11.3%") < text.index(f"Newest, from the last report: {last}")
+    assert "from the last report:" not in ask.question(indicator, FIRED, on_file, ITEMS)
+    assert "may have been revised since" in ask.WEEKLY and "may have been revised since" in ask.CHECK
+
+
 def test_only_the_document_a_change_rests_on_is_shown_at_length():
     calls = [Story(f"Call {n}", "S", "u", D("2027-01-05"), facts=str(n) * 9000) for n in (1, 2)]
     long, short = ask._listed(calls, [1]).split("\n")

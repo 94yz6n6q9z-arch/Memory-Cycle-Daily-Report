@@ -60,6 +60,7 @@ later and better source counts, and you say so.
 Without such an item the prior status stays, up or down.
 - For every signal, a status lower than the prior one also needs "REVERSAL:" in \
 evidence_for_change_vs_yesterday, followed in plain words by what has ended.
+- A figure on file may have been revised since. Never write that it still stands because the period brings no newer one.
 - Your sentences go to a reader who knows none of these rules. Write plain English: no signal ids, rule \
 names, version numbers or persistence categories. Give dates, never "today" or "yesterday"."""
 
@@ -101,7 +102,7 @@ a mixed picture is none, and news that fit the signal confirm it.
 - Do not mix up what only sounds alike. The end of a shortage or an expected glut is not a return of demand. A \
 forecast counts only where "On when" speaks of one. What analysts expect is not what a company announces. Other parts \
 of Samsung are not its memory business.
-- What is on file already is nothing new.
+- What is on file already is nothing new. A figure on file may have been revised since: never write that it still stands.
 
 Answer
 - status: the right one.
@@ -209,28 +210,33 @@ def _listed(items: list[Story], full: Iterable[int] = ()) -> str:
         for n, s in enumerate(items, 1))
 
 
-def _rule(indicator: Indicator, prior: Optional[str], store: Any) -> dict[str, Any]:
-    """What both questions say about a signal."""
+def _rule(indicator: Indicator, prior: Optional[str], store: Any, last: str) -> dict[str, Any]:
+    """What both questions say about a signal.
+
+    `last`: its text in the last report. The file of the daily report only grows when a status changes. In the tenth
+    preview it still had IDC's forecast of April, and the check called it “unrevised” four weeks after IDC had lowered it.
+    """
+    file = REVISED.sub("revised from ", store.format_for_layer2_prompt()) if store else "(nothing on file)"
     return dict(
         name=indicator.name, id=indicator.id, what=OLD.sub("", indicator.what_to_look_for),
         numbers=json.dumps(indicator.trigger_numeric, ensure_ascii=False, default=str),
         stitching=indicator.stitching or "—", prior=prior or "unknown",
-        store=REVISED.sub("revised from ", store.format_for_layer2_prompt()) if store else "(nothing on file)")
+        store=file + (f"\nNewest, from the last report: {last}" if last else ""))
 
 
-def question(indicator: Indicator, prior: Optional[str], store: Any, items: list[Story]) -> str:
+def question(indicator: Indicator, prior: Optional[str], store: Any, items: list[Story], last: str = "") -> str:
     text = QUESTION.format(
-        **_rule(indicator, prior, store), tier=indicator.tier, cadence=indicator.cadence or "—",
+        **_rule(indicator, prior, store, last), tier=indicator.tier, cadence=indicator.cadence or "—",
         patterns=json.dumps(indicator.trigger_patterns[:15], ensure_ascii=False),
         items=_listed(items) or "None. Nothing in the period mentions this signal.")
     return ASIDE.sub("", text)
 
 
-def proposal(indicator: Indicator, prior: str, store: Any, items: list[Story], reading: dict) -> str:
+def proposal(indicator: Indicator, prior: str, store: Any, items: list[Story], reading: dict, last: str = "") -> str:
     """The question of the check: the change, what the first reader says for it, and the same evidence."""
     rule = CATALOG[indicator.id]
     return ASIDE.sub("", PROPOSAL.format(
-        **_rule(indicator, prior, store), fires=rule.fires, ends=rule.ends, proposed=reading["fired_status"],
+        **_rule(indicator, prior, store, last), fires=rule.fires, ends=rule.ends, proposed=reading["fired_status"],
         deciding=reading.get("deciding") or "—", reasons=_texts_of(reading),
         items=_listed(items, [reading.get("deciding") or 0])))
 
@@ -370,18 +376,21 @@ def sources_of(text: str, items: list[Story]) -> list[Story]:
 
 
 def ask(stories: list[Story], prior: dict[str, str], store: dict[str, Any], period: Period, meter: Meter,
-        calls: Iterable[Story] = ()) -> dict[str, Verdict]:
+        calls: Iterable[Story] = (), last: Optional[dict[str, str]] = None) -> dict[str, Verdict]:
     """A verdict for every signal in ASKED.
 
+    `last`: what the last report said where each signal stands.
     `calls`: the newest earnings calls of the four large cloud companies. The
     levelling-off question always sees them, so a call that came in during a
     week without a report is not lost.
     """
+    last = last or {}
     items = {i.id: evidence(i, stories) for i in ASKED}
     items[PLATEAU] = sorted(items[PLATEAU] + [c for c in calls if c not in items[PLATEAU]],
                             key=lambda s: (s.day, s.title))
     until = max((s.day for s in stories), default=None)
-    requests = {i.id: _request(i.id, question(i, prior.get(i.id), store.get(i.id), items[i.id]), period, until)
+    requests = {i.id: _request(i.id, question(i, prior.get(i.id), store.get(i.id), items[i.id], last.get(i.id, "")),
+                               period, until)
                 for i in ASKED if any(not s.standing for s in items[i.id]) or prior.get(i.id) not in RANK}
 
     answers = meter.ask("signals", list(requests.values()))
@@ -391,7 +400,7 @@ def ask(stories: list[Story], prior: dict[str, str], store: dict[str, Any], peri
     # The figures of spending plans go into the guidance ledger, so they are read twice.
     plans = [requests[i] for i in first if i == PLATEAU and "LEDGER_UPDATE" in _texts_of(first[i])]
     answers = meter.ask("signals", plans + [check_request(
-        i.id, proposal(i, prior[i.id], store.get(i.id), items[i.id], first[i.id])) for i in new])
+        i.id, proposal(i, prior[i.id], store.get(i.id), items[i.id], first[i.id], last.get(i.id, ""))) for i in new])
 
     out = {i.id: Verdict(prior.get(i.id, NOT_FIRED), asked=False) for i in ASKED}
     out |= {i: _verdict(i, r, requests[i]["params"]["messages"][0]["content"], items[i]) for i, r in first.items()}

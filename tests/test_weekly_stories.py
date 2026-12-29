@@ -37,6 +37,20 @@ def test_low_scores_are_dropped_and_the_best_stay(monkeypatch):
     assert [(s.title, s.score) for s in found] == [("DRAM two", 9), ("DRAM four", 7)]
 
 
+def test_a_story_about_a_chinese_rival_is_always_read(monkeypatch):
+    """The first trial missed that the US took CXMT off its list of military companies: the story had a score of 6."""
+    monkeypatch.setattr(stories, "BEST", 2)
+    asked = world.AI(scores={"one": 9, "two": 8, "CXMT": 1})
+    news = [item("DRAM one"), item("DRAM two"),
+            item("US removes CXMT from Pentagon's list of Chinese military companies", source="Reuters")]
+    found = stories.read_news(world.harvest(news=news), Meter(asked, sleep=lambda s: None))
+    assert [(s.source, s.score) for s in found] == [("Reuters", stories.SURE), ("Reuters", 9)]
+    assert "US removes CXMT" not in next(text for kind, text in asked.asked if kind == "score")    # nothing to ask about
+    for name in ("ChangXin", "YMTC", "Yangtze Memory's", "cxmt"):
+        assert stories.RIVALS.search(f"{name} doubles output")
+    assert not stories.RIVALS.search("Changxing prices rise")
+
+
 def test_events_are_logged_once_with_the_day_of_the_article():
     won = {"HBM output": {"competitor_signals": {"cxmt_oem_mainstream_win": "Dell"}}}
     news = [item("SK Hynix raises HBM output", "2027-01-04")]
