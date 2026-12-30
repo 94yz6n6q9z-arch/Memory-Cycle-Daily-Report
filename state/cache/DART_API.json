@@ -1,19 +1,52 @@
 {
   "source_id": "DART API",
   "payload": {
-    "fetched_at_iso": "2026-12-29T15:22:00.199596",
+    "fetched_at_iso": "2026-12-30T14:40:32.381605",
     "tickers": {
       "SK Hynix": {
         "corp_code": "00164779",
-        "n_disclosures": 0,
-        "n_material": 0,
-        "disclosures": []
-      },
-      "Samsung Electronics": {
-        "corp_code": "00126380",
         "n_disclosures": 2,
         "n_material": 0,
         "disclosures": [
+          {
+            "report_nm": "\uc784\uc6d0\u318d\uc8fc\uc694\uc8fc\uc8fc\ud2b9\uc815\uc99d\uad8c\ub4f1\uc18c\uc720\uc0c1\ud669\ubcf4\uace0\uc11c",
+            "rcept_dt": "20261230",
+            "rcept_no": "20261230000787",
+            "flr_nm": "\uae40\uc131\ud55c",
+            "is_material": false,
+            "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261230000787"
+          },
+          {
+            "report_nm": "\uc720\ud615\uc790\uc0b0\ucde8\ub4dd\uacb0\uc815              ",
+            "rcept_dt": "20261230",
+            "rcept_no": "20261230801171",
+            "flr_nm": "SK\ud558\uc774\ub2c9\uc2a4",
+            "is_material": false,
+            "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261230801171"
+          }
+        ]
+      },
+      "Samsung Electronics": {
+        "corp_code": "00126380",
+        "n_disclosures": 4,
+        "n_material": 0,
+        "disclosures": [
+          {
+            "report_nm": "\uc784\uc6d0\u318d\uc8fc\uc694\uc8fc\uc8fc\ud2b9\uc815\uc99d\uad8c\ub4f1\uc18c\uc720\uc0c1\ud669\ubcf4\uace0\uc11c",
+            "rcept_dt": "20261230",
+            "rcept_no": "20261230001042",
+            "flr_nm": "\uc591\uac78",
+            "is_material": false,
+            "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261230001042"
+          },
+          {
+            "report_nm": "\uc784\uc6d0\u318d\uc8fc\uc694\uc8fc\uc8fc\ud2b9\uc815\uc99d\uad8c\ub4f1\uc18c\uc720\uc0c1\ud669\ubcf4\uace0\uc11c",
+            "rcept_dt": "20261230",
+            "rcept_no": "20261230001039",
+            "flr_nm": "\uc774\uc6d0\uc9c4",
+            "is_material": false,
+            "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261230001039"
+          },
           {
             "report_nm": "\uc784\uc6d0\u318d\uc8fc\uc694\uc8fc\uc8fc\ud2b9\uc815\uc99d\uad8c\ub4f1\uc18c\uc720\uc0c1\ud669\ubcf4\uace0\uc11c",
             "rcept_dt": "20261229",
@@ -40,5 +73,5 @@
       }
     }
   },
-  "fetched_at_iso": "2026-12-29T15:22:10.839651"
+  "fetched_at_iso": "2026-12-30T14:40:45.134195"
 }

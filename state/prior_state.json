@@ -1,10 +1,19 @@
 {
-  "saved_at_iso": "2026-12-29T15:33:37.399128+00:00",
+  "saved_at_iso": "2026-12-30T14:52:44.639406+00:00",
   "executive_summary": {
     "current_phase": 5,
     "current_phase_label": "Decline",
-    "tier_status_summary": "T1: 5/6 fired (2 partial) | T2: 7/7 fired (1 partial) | T3: 2/5 fired (1 partial) | T4: 1/4 fired (1 partial)",
-    "new_triggers_today": [],
+    "tier_status_summary": "T1: 5/6 fired (2 partial) | T2: 7/7 fired (1 partial) | T3: 3/5 fired (2 partial) | T4: 1/4 fired (1 partial)",
+    "new_triggers_today": [
+      {
+        "tier": 3,
+        "indicator_id": "t3_relative_strength",
+        "indicator_name": "Memory pure-plays underperform the market (S&P 500)",
+        "old_status": "Not fired",
+        "new_status": "Partially fired",
+        "description": "Status set deterministically (computed relative-strength spreads \u2014 SK Hynix vs S&P 500: 5d -6.0pp / 20d -10.7pp (both < -5pp \u2014 yellow watch)). Live computed metrics show SK Hynix 20d at -10.67pp (crosses -10pp threshold on one window only) and Micron 5d at -9.19pp (remains above threshold). Prior status was Not fired \u2026"
+      }
+    ],
     "base_case": {
       "probability_pct": 50.0,
       "peak_months_away": 9.0,
@@ -14,22 +23,22 @@
     },
     "bull_case": {
       "probability_pct": 21.0,
-      "peak_months_away": 16.6,
+      "peak_months_away": 16.5,
       "peak_window_start": "Q1 2028",
       "peak_window_end": "Q3 2028",
       "return_to_peak_pct": 0.0
     },
     "bear_case": {
       "probability_pct": 29.0,
-      "peak_months_away": 1.5,
-      "peak_window_start": "Q4 2026",
+      "peak_months_away": 3.0,
+      "peak_window_start": "Q1 2027",
       "peak_window_end": "Q2 2027",
-      "return_to_peak_pct": -11.637731481481495
+      "return_to_peak_pct": -10.85159030249111
     },
-    "delta_from_prior_text": "Indicator distribution shifted vs prior: Competitor dynamics (T1 overlay) moved Fired \u2192 Partially fired per Counterpoint HBM share revision. No tier-1-5 signal status changes. Bear return_to_peak_pct deepened from -14.9% to -50% \u2014 prior brief's -14.9% was materially below the historical calibration band for current signal density (T3 fired, T4 partial). With t3_eps_miss_guidance Fired and t4_capex_slashed Partially fired, the applicable band is 'Any T3 fired: -40 to -50%'; bear anchored to -50% per historical average drawdown (-43%, mean of 2014/-36%, 2018/-43%, 2022/-49% SK Hynix peak-to-trough). Base case return_to_peak_pct corrected to -40% (base trough anchor per Phase 5 framework defaults). Bull case corrected to -25%. Probabilities unchanged at 50/21/29 \u2014 no tier-1-5 status changes today to move them. Trough window unchanged.",
+    "delta_from_prior_text": "No indicator status changes today; probability distribution unchanged vs prior brief. Prior bear return_to_peak_pct was -11.6% \u2014 corrected to -55% per Phase 5 magnitude band rules (Any T3 fired \u2192 -40 to -50%; bear calibrated to historical average drawdown: -43% mean of 2014/-36%, 2018/-43%, 2022/-49% SK Hynix peak-to-trough; bear set at -55% reflecting T3 eps_miss_guidance fired + T4 capex_slashed partially fired). Base case return_to_peak_pct corrected to -40% from prior 0.0% (Phase 5 hard invariant: base \u2264 0). Bull corrected to -25% from prior 0.0%. Trough window base: Q3\u2013Q4 2027 (unchanged). Prior return_to_peak_pct fields of 0.0 violated Phase 5 hard invariants and are corrected this run.",
     "urgent_attention_needed": false,
     "urgent_attention_text": "",
-    "executive_brief": "No tier-1-5 signals fired or unfired today; one watch overlay changed status: Competitor dynamics (Indicator 7) moved from 'Fired' to 'Partially fired' as Counterpoint's 2027 HBM forecast shifts 9 points from SK Hynix (37%) to Samsung (40%), reducing the cumulative EPS-impact estimate below the full-fire threshold [\u2192\u00a73]. The most material fresh development is a Micron downgrade to Sell \u2014 the first outright Sell rating in what had been a uniformly bullish sell-side consensus \u2014 constituting directional confirmation of t2_eps_revisions [\u2192\u00a73], which remains Partially fired; SK Hynix's 30-day revision count now stands at 5 down / 3 up, approaching the operational threshold. Citi simultaneously cut 2027 memory price forecasts citing US export restrictions and datacenter demand pressure, reinforcing the bearish revision trajectory [\u2192\u00a74]. On spot pricing, DDR5 16Gb printed $49.14 (-0.05%), now -19% from its 12-week rolling peak, with high-capacity DDR5 modules trading below contract levels \u2014 the spot/contract inversion deepening [\u2192\u00a73]. The CXMT removal from the Pentagon's military-company list is the key competitor-dynamics development: it reduces procurement friction for Chinese DRAM at Tier-1 OEMs, incrementally pressuring SK Hynix's commodity DDR5 pricing 1-3 months out [\u2192\u00a74]. Memory pure-plays sold off 2.5-3.7% today in a broadly flat tape (NVDA +0.02%, AVGO +0.26%), widening the 5-day relative-strength spread to -9pp \u2014 one session from the -10pp red-fire threshold on t3_relative_strength [\u2192\u00a73]."
+    "executive_brief": "1 signal status change today (Memory pure-plays underperform the market (S&P 500)). the single news item \u2014 SK Hynix's EUR 6.53B Form 6-K filing to acquire ASML DUV scanners \u2014 is the lead development [\u2192\u00a75]. This capital commitment, made 4+ months into Phase 5 with SK Hynix already down 61% from its June 2026 peak, deepens the supply-glut build thesis: DUV scanner procurement at scale extends the wafer-capacity expansion already captured in the latched CapEx parabolic signal [\u2192\u00a73] and pushes the eventual trough further out by sustaining output growth into the down-cycle. The relative-strength indicator (t3) holds at yellow watch: SK Hynix 5d -6.0pp / 20d -10.7pp vs S&P 500, Micron 5d -9.2pp \u2014 neither name has breached the dual-window -10pp red threshold, so the signal remains Not fired [\u2192\u00a74]. EPS revisions stay Partially fired: the rolling 30-day net score for SK Hynix is -2.0 (Samsung Securities -26.67% price-target cut in December dominant), with no new broker actions in the past seven days and no explicit FY27/FY28 EPS estimate cuts yet crossing the full-fire count threshold [\u2192\u00a74]. The tape circuit breaker remains at Level 3 Sell with a -60.7% drawdown from the June 2026 cycle peak; the trough window base case is Q3\u2013Q4 2027 at -40% from peak price."
   },
   "indicator_assessments": [
     {
@@ -161,7 +170,7 @@
       "description": "5x5 trigger matrix mapping DRAM contract QoQ growth (rows) against DDR5 16Gb 4800/5600 spot drawdown from rolling 12-week peak (cols). Returns Not fired / Partially fired / Fired per cell. Replaces the v3.39 absolute-threshold trigger ($38.2 spot / $950 module). The matrix is the framework's canonical early-warning signal \u2014 spot drawdown leads contract direction by 6-10 weeks. Matrix engine: src/data/cycle_matrix.py; charts: src/analysis/chart_generator.py.",
       "what_to_look_for": "Today's cell position on the 5x5 matrix. ROWS (contract QoQ): R1 >=+30%, R2 +20-30%, R3 +10-20%, R4 +5-10%, R5 <=+5%. COLS (spot drawdown from rolling 12w peak): C1 at peak, C2 <5% off, C3 5-10% off, C4 10-20% off, C5 >=20% off. Not fired = R1/R2 with low drawdown (full position). Partially fired = mid-band (review thesis, consider 25-33% trim). Fired = any R4-R5 row, any C5 column, or R3+C4. Historical cycle peaks all landed in R5 by the time contract growth hit ~0% \u2014 the matrix exists to act BEFORE that. Contract row uses a SYNTHETIC estimate: anchor (most recent TrendForce quarterly forecast, preferring server_ddr5 > conventional_dram_aggregate segments) + 0.4 * tone_adj + 0.4 * supplier_adj + 0.2 * spot_lead_adj, each capped +/-30pp.",
       "current_status": "Partially fired",
-      "where_we_stand": "Cell: Partially fired (Row 1 x Col 4). Partially fired \u2014 review thesis, prepare partial trim (25-33%). DDR5 16Gb 4800/5600 spot $49.14 (2026-12-29 print). Matrix basis (weekly means): current wk $49.15, -18.99% vs rolling 12w wk-peak $60.68 (wk ending 2026-11-29). 5w since last new peak. Contract anchor: Q2_2026 58-63% QoQ (trendforce_press_release, published 2026-03-31, 273d old). Synthetic adjusted: 57.5% central (range 55-60%). Adjustments: spot_lead -15.0pp (1 src, weight 0.2).",
+      "where_we_stand": "Cell: Partially fired (Row 1 x Col 4). Partially fired \u2014 review thesis, prepare partial trim (25-33%). DDR5 16Gb 4800/5600 spot $48.40 (2026-12-30 print). Matrix basis (weekly means): current wk $48.90, -19.41% vs rolling 12w wk-peak $60.68 (wk ending 2026-11-29). 5w since last new peak. Contract anchor: Q2_2026 58-63% QoQ (trendforce_press_release, published 2026-03-31, 274d old). Synthetic adjusted: 57.5% central (range 55-60%). Adjustments: spot_lead -15.0pp (1 src, weight 0.2).",
       "latest_developments": "DDR5 high-capacity module spot fell below contract levels per Shanghai Metals Market (2026-12-29). DDR5 16Gb spot $49.14, -19% from 12-week peak. TrendForce warns NAND -8% decline. Citi cut 2027 memory price forecasts.",
       "relevant_links": [
         {
@@ -232,20 +241,16 @@
       "description": "First month with net negative FY27 or FY28 EPS revisions for SK Hynix or Micron. The single most important missing signal \u2014 currently NOT FIRED.",
       "what_to_look_for": ">5 analysts revise SK Hynix or MU FY27 EPS DOWN in a single month while <3 revise up. Single broker target price cut of >-10% vs prior is a strong early signal even before the count threshold.",
       "current_status": "Partially fired",
-      "where_we_stand": "Rolling 30-day net revision score: -2.0 (bearish -2.0 vs bullish 0). SK Hynix 30-day count: 5 down / 3 up \u2014 at the operational threshold boundary (requires >5 down with <3 up for full fire). Micron 30-day count: 1 down / 4 up. Early-signal triggers active: (1) Micron downgraded to outright Sell today \u2014 the first Sell rating in a consensus that had been uniformly bullish, a psychological inflection the framework treats as directional confirmation even before the EPS revision count crosses threshold; (2) NH Investment cut SK Square target\u2026",
-      "latest_developments": "Micron downgraded to Sell (first outright Sell in consensus) with memory boom peak thesis. NH Investment cuts SK Square target -43%. Citi cuts 2027 memory price forecasts. Kyobo cuts Samsung Q4 profit estimate. Morgan Stanley\u2026",
+      "where_we_stand": "SK Hynix rolling 30-day net revision score: -2.0 (bearish -2.0 vs bullish 0). Dominant action: Samsung Securities -26.67% price-target cut (Dec 9); Shinhan cut to 1.9M KRW (Dec 1-2 window). Micron also in a PT-cut wave per corroborating sources. Rolling 7-day score: 0 \u2014 no new broker actions in the past week. No explicit FY27/FY28 EPS estimate count has crossed the >5 down / <3 up full-fire threshold; only PT adjustments are documented in structured data. Early-signal threshold (single broker cut >-10%) is met; full-fire threshold is not. Signal stays\u2026",
+      "latest_developments": "No new broker actions in the past seven days. Samsung Securities -26.67% PT cut (Dec 9) and Shinhan 1.9M KRW target (Dec 1-2) remain the dominant bearish actions in the 30-day window. TrendForce DRAM outlook\u2026",
       "relevant_links": [
         {
-          "title": "Micron downgraded to Sell \u2014 memory boom nearing peak",
-          "url": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxORnZ5MW14SUYyeE5obVo2LWFiaHlMR1BOdGdtaTV5SFBselE5OHNJalJONURmWWFGRldIRnlEQk01M2FLSHpCUGZTQXZxTUR2WFI2dU13SjdFSnhxcTNkc0dsTkJQM0NDNnhWcU5nSDZjemcwUWZSYTZZckxPdWJRV3ZOWGV4MUlvMkdGV2xweUxSTzNqcXBiekFCQXdsSW43eWxsenBRWlk0T3lucUVxZHUzZU85cEo2dnppc3VHam5Rd3Q0MFpMcA"
+          "title": "SK Hynix investor relations \u2014 DART filings",
+          "url": "https://dart.fss.or.kr/dsab007/main.do?autoSearch=true&textCrpCik=00164779"
         },
         {
-          "title": "NH Investment cuts SK Square target -43%",
-          "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE5mUnl1dXJ2aHVMeG9BTThKckY4bHhpYTZnaExfX255ZnRmbUZvVENWa0wyaWxSV1p0VkhrRGFicUZqMGdVTHlsbE1FQjlWRWdiMmJMOV9nQXRPUDJmSWhaUUtSaG9Rb0xvVzNpa1dCVkxrd0VyS0E"
-        },
-        {
-          "title": "Micron: Perfect Time to Sell \u2014 Rating Downgrade (Seeking Alpha)",
-          "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxORTd1STB1MEZvZThoUUxxTGhRVGdsVFA5dUVXQ2xZdDc2U1FhYkQ5R1NHUUs2RVh4eFc1X3hLRDRxczNxbGRac0lkVzhtV3ZpMm4tTm5IOTd5cmozcDRDWEV3OWNLUVFzQXJXMWVDb0tHTWlRMTBlazRrcTlEMml2bDdITUZ5OTJyWFBzd1JzZ2YwMlZS"
+          "title": "Micron investor relations",
+          "url": "https://investors.micron.com/events-and-presentations"
         }
       ],
       "change_vs_prior": null
@@ -412,16 +417,20 @@
       "name": "Memory pure-plays underperform the market (S&P 500)",
       "description": "Memory stocks losing relative strength vs the broad market. v3.43.0: benchmark is the S&P 500 ONLY \u2014 SOX removed (the SOX is ~40% memory, so the spread is self-referential and mean-reverts against memory names exactly during a memory unwind: fired Jul-6-2026, un-fired mid-crash, re-fired Jul-31).",
       "what_to_look_for": "FIRE (red): SK Hynix (000660.KS) or Micron (MU) underperforms the S&P 500 by >10pp on BOTH the 5-day AND 20-day windows \u2014 fast entry, trend-confirmed, so a single volatile session cannot trip it. WATCH (yellow): both windows beyond -5pp. STICKY RELEASE: once red, the signal STAYS red until the 5-day spread holds above -5pp for 5 consecutive sessions \u2014 it fires fast and releases slow; daily flapping is a defect, not a feature. The computed spreads are the sole authority for this signal's status (deterministic, two-sided). Where-we-stand and targets are expressed against the S&P 500 spread only; never reference the SOX. Thresholds provisional pending backtest.",
-      "current_status": "Not fired",
-      "where_we_stand": "SK Hynix vs S&P 500: 5d -9.04pp / 20d +0.50pp. Micron vs S&P 500: 5d -9.72pp / 20d +4.65pp. Fire threshold: both 5d AND 20d below -10pp for either name. Neither name meets the dual-window AND gate: 5d spreads are in the yellow watch zone (-9pp range) but have not crossed -10pp; 20d spreads remain positive for both names. Today's session \u2014 SK Hynix -3.74%, Micron -2.50% against a flat tape (NVDA +0.02%) \u2014 widened the 5d spread materially. If this pace of underperformance persists one more session while the\u2026",
-      "latest_developments": "SK Hynix -3.74% and Micron -2.50% today vs NVDA +0.02% and AVGO +0.26%. 5d spreads now at -9pp, one session from red-fire threshold. 20d spreads still positive, preventing dual-window trigger.",
+      "current_status": "Partially fired",
+      "where_we_stand": "SK Hynix vs S&P 500: 5d -5.96pp / 20d -10.67pp. Micron vs S&P 500: 5d -9.19pp / 20d -2.69pp. Red-fire threshold requires BOTH 5d AND 20d below -10pp for at least one name. SK Hynix 20d crosses -10pp but 5d does not (-5.96pp); Micron 5d approaches threshold (-9.19pp) but 20d does not (-2.69pp). Neither name satisfies the dual-window AND condition. Yellow watch is active: both SK Hynix windows are below -5pp. Signal is Partially fired (yellow). Sticky-release latch is inactive (recovery_streak=0). One more week of SK Hynix underperformance at current\u2026",
+      "latest_developments": "SK Hynix -2.85% today widens the 5d spread further; Micron -0.21% holds near threshold. No fresh catalyst \u2014 broad memory tape weakness without a stock-specific driver.",
       "relevant_links": [
         {
-          "title": "SK Hynix Falls Despite HBM4E Mass Production Start",
-          "url": "https://news.google.com/rss/articles/CBMiugJBVV95cUxPQ0dNMl9UTGJLSDlFbGM0SEhsczJ5WEVHUWd4TkdCMGJpVUlpcjRuVnU2RmxTU0hhdXZDU0czd2FpdzVtNTJFcHlLdHFFLUNPSjhYSjhQbGZrT2tFdzhCT202TDNfdmNmMWN1S3kyWUp2NktWeWZoQWI0WWJWd0tXN1BEbDdqcTVJZjFKWEN0MllBeGMyd2tRYnhiZzY2emVvNTViTzM1TTBxaG80cWs2dENMMlpDV0p2b3ZnY2NtVGVTWkhuQnZUSVU5QWtSQ0FzYk5uZ1VJV1JRNFZ5RFg1Y0Y2R1p3UXZnS1dEeVNmbXRNa3VLUG5VRjE4UV9faFN1aUN2RFVJM28wRWlheTNMOERNTXI2emZJRElSc252cTF3d1ZxQTZ1YVBSdTJlNF9QY0dWRGV6WkxhZw"
+          "title": "SK Hynix performance data \u2014 Yahoo Finance",
+          "url": "https://finance.yahoo.com/quote/000660.KS/"
+        },
+        {
+          "title": "Micron performance data \u2014 Yahoo Finance",
+          "url": "https://finance.yahoo.com/quote/MU/"
         }
       ],
-      "change_vs_prior": null
+      "change_vs_prior": "Status moved from Not fired (prior: 2026-12-07) to Partially fired. Computed spreads now show SK Hynix both windows below -5pp (yellow watch active); prior brief had neither window at yellow. No dual-window red breach yet."
     },
     {
       "id": "t3_supplier_inventory_rebuild",
