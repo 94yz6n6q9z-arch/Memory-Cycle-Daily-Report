@@ -1,0 +1,81 @@
+name: growth-engine-backtest
+on:
+  workflow_dispatch:
+    inputs:
+      max_tickers:
+        description: 'Cap tickers (smoke test). Empty = full universe'
+        required: false
+        default: ''
+      calls_per_min:
+        description: 'FMP rate limit'
+        required: false
+        default: '250'
+      min_universe:
+        description: 'Min scored names per monthly panel'
+        required: false
+        default: '50'
+      run_backtest:
+        description: 'Run stage 2 after the cache build'
+        type: boolean
+        default: true
+
+concurrency:
+  group: growth-engine
+  cancel-in-progress: false
+
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    defaults:
+      run:
+        working-directory: backtest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: install deps
+        run: pip install -q pandas pyarrow numpy requests
+
+      - name: restore data cache
+        uses: actions/cache/restore@v4
+        with:
+          path: backtest/ge-cache
+          key: growth-engine-cache-${{ github.run_id }}
+          restore-keys: growth-engine-cache-
+
+      - name: build data cache (resumable)
+        env:
+          FMP_API_KEY: ${{ secrets.FMP_API_KEY }}
+        run: |
+          ARGS="--cache ge-cache --calls-per-min ${{ inputs.calls_per_min }}"
+          if [ -n "${{ inputs.max_tickers }}" ]; then
+            ARGS="$ARGS --max-tickers ${{ inputs.max_tickers }}"
+          fi
+          python 01_build_cache.py $ARGS
+
+      - name: save data cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: backtest/ge-cache
+          key: growth-engine-cache-${{ github.run_id }}
+
+      - name: run backtest
+        if: ${{ inputs.run_backtest }}
+        run: |
+          python 02_run_backtest.py --cache ge-cache --out results \
+            --min-universe ${{ inputs.min_universe }}
+
+      - name: upload outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: growth-engine-output-${{ github.run_id }}
+          path: |
+            backtest/ge-cache/coverage_report.txt
+            backtest/results/
+          if-no-files-found: warn
