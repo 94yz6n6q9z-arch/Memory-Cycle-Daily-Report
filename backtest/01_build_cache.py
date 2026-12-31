@@ -120,30 +120,36 @@ def stage_a(fmp, cache, cfg, report, max_tickers=None):
     if os.path.exists(sym_path):
         symbols = pd.read_parquet(sym_path)
     else:
-        active = fmp.stock_list()
-        if active is None:
-            sys.exit("stock-list failed — check key/plan")
-        report.append(f"stock-list: {len(active)} raw rows, "
-                      f"columns={sorted(active.columns)[:10]}")
-        exch_col = next((c for c in ("exchangeShortName", "exchange")
-                         if c in active.columns), None)
-        type_col = "type" if "type" in active.columns else None
-        a = active.copy()
-        if exch_col:
-            a = a[a[exch_col].astype(str).isin(US_EXCHANGES)]
-        if type_col:
-            a = a[a[type_col].astype(str).str.lower() == "stock"]
+        # actives: company-screener per US exchange (has flags), else
+        # stock-list (symbol+name only on /stable) with suffix heuristics
+        parts = []
+        for ex in ("NYSE", "NASDAQ", "AMEX"):
+            s = fmp.screener(ex)
+            if s is not None:
+                for flag in ("isEtf", "isFund"):
+                    if flag in s.columns:
+                        s = s[~s[flag].astype(bool)]
+                parts.append(s[["symbol"]])
+                report.append(f"screener {ex}: {len(s)} non-ETF/fund names")
+        if parts:
+            a = pd.concat(parts, ignore_index=True)
+        else:
+            active = fmp.stock_list()
+            if active is None:
+                sys.exit("stock-list failed — check key/plan")
+            report.append(f"screener unavailable -> stock-list fallback: "
+                          f"{len(active)} raw rows (NO exchange/type info; "
+                          f"expect wasted calls on foreign/OTC)")
+            a = active[["symbol"]]
         a = a[a["symbol"].astype(str).map(looks_us)]
-        report.append(f"active after US filter: {len(a)} "
-                      f"(exch_col={exch_col}, type_col={type_col})")
-        a = a[["symbol"]].assign(status="active")
+        report.append(f"active after US filter: {len(a)}")
+        a = a.assign(status="active")
 
-        dl = fmp.delisted(max_pages=400)
-        if dl is None:          # transient failure -> one more attempt
-            dl = fmp.delisted(max_pages=400)
+        dlog = []
+        dl = fmp.delisted(log=dlog)
+        report.extend(dlog)
         if dl is not None and "symbol" in dl.columns:
-            report.append(f"delisted-companies: {len(dl)} raw rows, "
-                          f"columns={sorted(dl.columns)[:8]}")
+            report.append(f"delisted-companies: {len(dl)} raw rows")
             dl = dl[dl["symbol"].astype(str).map(looks_us)]
             dl = dl[["symbol"]].assign(status="delisted")
             symbols = pd.concat([a, dl], ignore_index=True)

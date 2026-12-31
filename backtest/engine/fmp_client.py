@@ -113,13 +113,29 @@ class FMP:
         js = self.get("stock-list", limit=50000)
         return pd.DataFrame(js) if isinstance(js, list) and js else None
 
-    def delisted(self, max_pages: int = 100):
+    def screener(self, exchange: str):
+        """company-screener: active names on one exchange, with sector/
+        marketCap/isEtf flags. Returns None if the plan lacks it."""
+        js = self.get("company-screener", exchange=exchange, limit=10000)
+        return pd.DataFrame(js) if isinstance(js, list) and js else None
+
+    def delisted(self, max_pages: int = 300, page_size: int = 500,
+                 log: list | None = None):
         frames = []
         for page in range(max_pages):
-            js = self.get("delisted-companies", page=page, limit=100)
+            js = self.get("delisted-companies", page=page, limit=page_size)
+            if js is None:                      # one retry per page
+                js = self.get("delisted-companies", page=page,
+                              limit=page_size)
             if not isinstance(js, list) or not js:
+                if log is not None:
+                    log.append(f"delisted page {page}: "
+                               f"{'error' if js is None else 'empty'} -> stop")
                 break
             frames.append(pd.DataFrame(js))
-            if len(js) < 100:
+            if len(js) < page_size:
+                if log is not None:
+                    log.append(f"delisted pages fetched: {page + 1} "
+                               f"(last page {len(js)} rows)")
                 break
         return pd.concat(frames, ignore_index=True) if frames else None

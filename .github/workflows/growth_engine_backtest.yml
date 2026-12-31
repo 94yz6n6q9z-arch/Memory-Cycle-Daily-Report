@@ -44,8 +44,8 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: backtest/ge-cache
-          key: growth-engine-cache-v2-${{ github.run_id }}
-          restore-keys: growth-engine-cache-v2-
+          key: growth-engine-cache-v3-${{ github.run_id }}
+          restore-keys: growth-engine-cache-v3-
 
       - name: build data cache (resumable)
         env:
@@ -62,7 +62,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: backtest/ge-cache
-          key: growth-engine-cache-v2-${{ github.run_id }}
+          key: growth-engine-cache-v3-${{ github.run_id }}
 
       - name: run backtest
         if: ${{ inputs.run_backtest }}
