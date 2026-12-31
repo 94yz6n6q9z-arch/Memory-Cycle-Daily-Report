@@ -27,48 +27,52 @@
       "evidence_count": 0
     },
     "t1_demand_destruction": {
-      "last_full_regen_date": "2026-12-24",
+      "last_full_regen_date": "2026-12-31",
       "current_status": "Partially fired",
-      "where_we_stand": "Partially fired. IDC PC forecast -2.4% to -11.3% for 2026 (firing condition met). the model transitioned to Partially fired 2026-08-12 citing strong AI infrastructure demand offsetting consumer-device weakness. Today's Dell Q4 transcript diff shows demand-supply gap widening with AI server backlog at $132.3B (+39% QoQ) \u2014 no consumer demand destruction\u2026",
-      "latest_developments": "Dell Q4 transcript: 'demand continues to exceed supply; gap between component supply and end-user demand continues to widen' \u2014 AI server demand accelerating, no consumer destruction language. No new IDC/Counterpoint/Gartner revision in today's feed.",
+      "where_we_stand": "Partially fired. Quantity condition met: IDC PC forecast -2.4% to -11.3% for 2026; Counterpoint smartphone -2%. Intensification evidence today: TrendForce warns of weaker gadget demand (24/7 Wall St., Dec 31); Samsung/SK Hynix shares down on investor expectations of AI buildout slowdown (PYMNTS, Dec 30). Apple's ~30% mobile DRAM price acceptance\u2026",
+      "latest_developments": "TrendForce flagged weaker gadget demand (Dec 31). Apple accepted ~30% Samsung mobile DRAM price hike \u2014 OEM cost pass-through confirmed active, the leading demand-destruction transmission mechanism. Watch for this to feed into SK Hynix/Micron estimate\u2026",
       "relevant_links": [
         {
-          "title": "Dell Q4 2026 Earnings Transcript Diff",
-          "url": "https://investors.dell.com"
+          "title": "TrendForce warns weaker gadget demand \u2014 24/7 Wall St.",
+          "url": "https://news.google.com/rss/articles/CBMiqwJBVV95cUxQaXB3RkJJX1NVSkQ0M0lPRjg3cU05NURHRTVzeDZnVUNKUnpPMlBFSXdzaVNZblREZWowem1pdTdad1NndjhDd29qVkJpbUhwTDJlaXlkeUx0TFd6OFdGbU12OGJ2OVdIbEs2NlF6UVNBbjZRRm1hQlc3UjkwYm5Xbm1NdlN1S1U5by1XSmZiZF9vb1JmbTIxT3Njcnpnei1ReWc3NFhxZXVrbXR5bkh5aERpekpJNFJtMDBqUWQ4WkVYd0daVG9rZHZUVGVVNjhvRUdYR0w3ZkxsMk01d3ZTS3JRdGg2c2lMRUNmMEVxQ0VJZmxTNFJzMkxhOEpXM19xUk1hREs4bng4U0JKR1diQU9uUlBMZlNzQV9ReFI1V1ozUmYtNVZZOE1tNA"
         },
         {
-          "title": "TrendForce DRAM Spot Price 2026-12-24",
-          "url": "https://www.trendforce.com/price/dram/dram_spot"
+          "title": "Apple accepts 30% Samsung DRAM price hike \u2014 Moomoo",
+          "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxQT0FvdWRqek8tMEtGZVJpaGszX01Eb3p4WHNXZ2xtZE5tU3RsN2JMbDF6WWZ6U29PUkN3NGs0bFV4TkRieUxBYTVrc3VhckZzOWpkQk5Hc1VnSjhPa2hjT2NjcTlJY3NQbTlua2JlSGJncG1mYXB1VGo1Q2tBeEFFaUp3My1JSGhPT0F2dDFaYm4zUXhrZUlQYWtpSjl1WDlSUUk1OA"
+        },
+        {
+          "title": "Samsung/SK Hynix shares tumble on AI slowdown fears \u2014 PYMNTS",
+          "url": "https://news.google.com/rss/articles/CBMizgFBVV95cUxNV2xsXzVOWWtObXhLR1FhbTV1WjRyRzhTb0hJQmxTMXR5QnN6Q3pGZ3pMemstZm9OdnZxeV9mYUlySEpMSGROQzRQWTdLdGNoeVd4azd4MjVENTRrZmFQbFJIbjRRNE9RV092RzV2Y3paeFFXX0hsWFkyUHZabFNqM3Y5MXJzVm11c28wSnZ6c3p5VEw2SHI0SzFHTEg3TDhNMWpLQzF1dENIaldRTnNDbFVfYnZPWlRMZHQ3OE40Y3A0bXF2Y3gzR3Z3R2ljUQ"
         }
       ],
       "change_vs_prior": null,
       "fingerprint": "e72f7d9a182e4329",
       "status": "Partially fired",
-      "updated_date": "2026-12-24",
+      "updated_date": "2026-12-31",
       "fingerprint_algo": "v3-fired-status",
       "evidence_count": 0
     },
     "t1_efficiency_shock": {
-      "last_full_regen_date": "2026-12-24",
+      "last_full_regen_date": "2026-12-31",
       "current_status": "Fired",
-      "where_we_stand": "Fired. Google TurboQuant (March 24, 2026) \u2014 6x KV-cache compression, 8x speedup on H100 \u2014 remains the permanent anchor event (official Google Research blog, threshold 2x required, 8x delivered). Today adds corroborating but non-firing evidence: Google TPU Ironwood split-cache inference test showing ~20% per-host memory loss in disaggregated serving, and\u2026",
-      "latest_developments": "Google TPU Ironwood split-cache test (dual-prompt-host, ~20% cache loss per host) and AMD/Panmnesia CXL 3.2 pooling deployment both confirm memory disaggregation trend. No new 2x+ efficiency announcement from Google/OpenAI/Anthropic/Meta/DeepSeek today.",
+      "where_we_stand": "Fired. Permanent evidence: Google TurboQuant (March 24, 2026) \u2014 6x KV-cache compression, 8x speedup \u2014 satisfies the primary trigger (official lab source, 2x+ multiplier). Today adds secondary corroboration: an AI researcher claims to have 'completely solved' the KV cache problem with 10x savings (Tom's Hardware, Dec 30); DeepSeek-V4.1-Flash KV cache\u2026",
+      "latest_developments": "Tom's Hardware (Dec 30) reports a researcher claiming 10x KV cache savings; DeepSeek-V4.1-Flash adds further compression claims. Both are secondary-tier corroboration \u2014 the signal was already Fired on TurboQuant. Directional trend of efficiency gains accelerating\u2026",
       "relevant_links": [
         {
-          "title": "Google TPU Inference Split Cache Test",
-          "url": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxOQVdhWmZoRkhFZ0dCMkxIWi1LWk5uWE12c1BPREFZVkg5Um1zdGdUeHB6ZHdwWEVoQkJEVGMwMFlHV1pWbVpjZHd6M0JmZlVXcTFTdkxyTEhyMloyYUEzZkxMcnFFN05TNFVjbkJFNnJHVHhyTWI2R29hU3FfMzBXR1BmUy1qRnhLenhtT3VmVDM2Q1FpRGdVTjdJZnk3c3ZwZ1lXQmJfT05Xc2hubDdqYnBGNlpjbGtTSW1vV1Mta1BhREp5V2JuM2IwOGF5TnEw"
+          "title": "AI researcher claims 10x KV cache savings \u2014 Tom's Hardware",
+          "url": "https://www.tomshardware.com/tech-industry/artificial-intelligence/ai-researcher-claims-to-have-completely-solved-the-kv-cache-problem-with-10x-savings-lastkvs-memory-cut-is-conditionally-valid-but-the-post-follows-a-trend-of-hype"
         },
         {
-          "title": "AMD and Panmnesia CXL 3.0 Memory Pooling",
-          "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxOX05YcklFalFHbUJ1VTNuZVBaZ0JKd2VtMUo5VWZVajBHb2ktS2pvZHhGdDdWWFdzT0dUazZiWkhXX0ZwSDl4UEcyQWtIZ0lORXJQTW1JZEtqXzlCdTZSTHNXR0ZkQlM5RUQ2WmpaMmY1Q3RxMTJyTS1kclNyQTJJYWhCZk5EbkZuazR3V3QyUG0"
+          "title": "DeepSeek-V4.1-Flash KV cache compression \u2014 Baidu AI Cloud",
+          "url": "https://news.google.com/rss/articles/CBMiV0FVV95cUxPQkpoMXQ1clRYVlhMTm4tNzJMNC1vNUhtWDdndnNFMnNGd1lZb1YwRjlaY0FIXzRrS0o3dGZyMWo1aTU0VLDV0dEtaFJuU2VwTXJhRXU2UzNXdw"
         }
       ],
       "change_vs_prior": null,
       "fingerprint": "614aa365f41e275a",
       "status": "Fired",
-      "updated_date": "2026-12-24",
+      "updated_date": "2026-12-31",
       "fingerprint_algo": "v3-fired-status",
-      "evidence_count": 1
+      "evidence_count": 2
     },
     "t1_lead_times": {
       "last_full_regen_date": "2026-12-26",
@@ -89,24 +93,20 @@
       "evidence_count": 0
     },
     "t1_oem_inventory": {
-      "last_full_regen_date": "2026-12-24",
+      "last_full_regen_date": "2026-12-31",
       "current_status": "Fired",
-      "where_we_stand": "Fired. TrendForce Q3 2025 (Sept 1, 2025): supplier inventory 2-3 weeks, OEM/buyer inventory 10 weeks \u2014 7+ week gap, both sides confirmed simultaneously. Reversal requires buyer inventory <5 weeks OR supplier inventory >5 weeks (gap <3 weeks). Today's Dell Q4 transcript explicitly states 'demand continues to exceed supply; gap between\u2026",
-      "latest_developments": "Dell Q4 transcript: demand-supply gap widening, AI server backlog $132.3B. No new TrendForce inventory weeks print today. Signal persists on quarterly cadence; no reversal condition met.",
+      "where_we_stand": "Fired. Stitched trigger met: TrendForce Q3 2025 documented supplier inventory ~2-3 weeks and OEM/buyer inventory ~10 weeks \u2014 a 7+ week gap exceeding the >5-week unprecedented threshold. No new TrendForce quarterly print in today's feed; quarterly-persistence rule applies. Dell Q4 transcript (Dec 31 diff) adds fresh corroboration: 'Demand continues to\u2026",
+      "latest_developments": "Dell Q4 transcript explicitly states the demand-supply gap is widening and memory demand remains ahead of supply into 2027, corroborating the stitched inventory gap. No new TrendForce print to update the quantitative measure.",
       "relevant_links": [
         {
-          "title": "Dell Q4 2026 Earnings \u2014 Demand-Supply Gap Commentary",
-          "url": "https://investors.dell.com"
-        },
-        {
-          "title": "TrendForce Q3 2025 Memory Inventory Report",
-          "url": "https://www.trendforce.com"
+          "title": "Dell Q4 transcript \u2014 demand-supply gap widening language",
+          "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxNbXRVaXYzRXlzeVN1dlVaVnQyN3dWaWdDc1BrS0RsTTZMUWZGM29JOXYzRFZpbGZ3X3BBNUY0LVFwd2txOTNFVzhxdmhUZUJqTVljYm1Dc0xBc3diZDRNSmJBSXV6ZWsyUkMxaHZyRHN4U1hfRHVvdTZLOUhNNzJRSzdPcWNfWGFrdVlyTUpZNG9GZw"
         }
       ],
       "change_vs_prior": null,
       "fingerprint": "614aa365f41e275a",
       "status": "Fired",
-      "updated_date": "2026-12-24",
+      "updated_date": "2026-12-31",
       "fingerprint_algo": "v3-fired-status",
       "evidence_count": 0
     },

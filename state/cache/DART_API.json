@@ -1,7 +1,7 @@
 {
   "source_id": "DART API",
   "payload": {
-    "fetched_at_iso": "2026-12-30T14:40:32.381605",
+    "fetched_at_iso": "2026-12-31T14:51:49.991714",
     "tickers": {
       "SK Hynix": {
         "corp_code": "00164779",
@@ -28,9 +28,33 @@
       },
       "Samsung Electronics": {
         "corp_code": "00126380",
-        "n_disclosures": 4,
+        "n_disclosures": 7,
         "n_material": 0,
         "disclosures": [
+          {
+            "report_nm": "\uc784\uc6d0\u318d\uc8fc\uc694\uc8fc\uc8fc\ud2b9\uc815\uc99d\uad8c\ub4f1\uc18c\uc720\uc0c1\ud669\ubcf4\uace0\uc11c",
+            "rcept_dt": "20261231",
+            "rcept_no": "20261231000632",
+            "flr_nm": "\uae40\uc218\ubaa9",
+            "is_material": false,
+            "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261231000632"
+          },
+          {
+            "report_nm": "\uc784\uc6d0\u318d\uc8fc\uc694\uc8fc\uc8fc\ud2b9\uc815\uc99d\uad8c\ub4f1\uc18c\uc720\uc0c1\ud669\ubcf4\uace0\uc11c",
+            "rcept_dt": "20261231",
+            "rcept_no": "20261231000628",
+            "flr_nm": "\ucd5c\uc6d0\uc900",
+            "is_material": false,
+            "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261231000628"
+          },
+          {
+            "report_nm": "\uc784\uc6d0\u318d\uc8fc\uc694\uc8fc\uc8fc\ud2b9\uc815\uc99d\uad8c\ub4f1\uc18c\uc720\uc0c1\ud669\ubcf4\uace0\uc11c",
+            "rcept_dt": "20261231",
+            "rcept_no": "20261231000024",
+            "flr_nm": "\ubc15\uc21c\ucca0",
+            "is_material": false,
+            "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261231000024"
+          },
           {
             "report_nm": "\uc784\uc6d0\u318d\uc8fc\uc694\uc8fc\uc8fc\ud2b9\uc815\uc99d\uad8c\ub4f1\uc18c\uc720\uc0c1\ud669\ubcf4\uace0\uc11c",
             "rcept_dt": "20261230",
@@ -73,5 +97,5 @@
       }
     }
   },
-  "fetched_at_iso": "2026-12-30T14:40:45.134195"
+  "fetched_at_iso": "2026-12-31T14:52:02.536695"
 }
