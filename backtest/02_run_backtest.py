@@ -130,7 +130,10 @@ def main():
     print(f"  {len(sd)} monthly panels: {sd[0].date()} -> {sd[-1].date()}; "
           f"median universe {int(np.median([len(v) for v in scores.values()]))}")
 
-    col = "adjClose" if "adjClose" in px_adj.columns else "close"
+    col = next((c for c in ("adjClose", "close", "price", "adjclose")
+                if c in px_adj.columns), None)
+    if col is None:
+        sys.exit(f"no price column in prices_adj (have {list(px_adj.columns)[:8]})")
     w_adj = px_adj.pivot_table(index="date", columns="symbol", values=col,
                                aggfunc="last").sort_index()
     qqq = bench.get(cfg.benchmark)

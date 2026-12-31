@@ -34,13 +34,24 @@ US_EXCHANGES = {"NYSE", "NASDAQ", "AMEX", "New York Stock Exchange",
 
 DELISTED_PROBES = ["SIVB", "FRC", "BBBY", "TWTR", "ATVI", "SGEN"]
 
-INC_COLS = ["symbol", "date", "filingDate", "acceptedDate", "reportedCurrency",
-            "revenue", "grossProfit", "operatingIncome", "netIncome",
-            "epsdiluted", "weightedAverageShsOutDil"]
-BS_COLS = ["symbol", "date", "filingDate", "acceptedDate",
-           "totalAssets", "totalDebt", "cashAndShortTermInvestments"]
-CF_COLS = ["symbol", "date", "filingDate", "acceptedDate",
-           "operatingCashFlow", "freeCashFlow", "depreciationAndAmortization"]
+# store FULL statement rows — /stable renamed fields vs v3 (e.g. epsdiluted),
+# so column whitelists silently drop data; panel.py resolves aliases at read
+FOREIGN_SUFFIXES = {
+    "DE","F","SG","MU","BE","DU","HM","HA","L","PA","AS","BR","MC","MI","VI",
+    "SW","ST","OL","CO","HE","IC","T","KS","KQ","HK","SS","SZ","TW","TWO",
+    "BK","JK","KL","SI","AX","NZ","TO","V","CN","NE","SA","MX","BA","SN",
+    "LM","CR","QA","SR","AD","DB","TA","CA","JO","NS","BO","IR","AT","LS",
+    "PR","WA","BD","RG","TL","VS","ME","IS","KA"}
+
+
+def looks_us(sym: str) -> bool:
+    if not sym or any(c in sym for c in "^=/ "):
+        return False
+    if "." in sym:
+        suf = sym.rsplit(".", 1)[-1].upper()
+        if suf in FOREIGN_SUFFIXES:
+            return False
+    return True
 
 
 # ------------------------------------------------------------------ helpers
@@ -112,27 +123,35 @@ def stage_a(fmp, cache, cfg, report, max_tickers=None):
         active = fmp.stock_list()
         if active is None:
             sys.exit("stock-list failed — check key/plan")
+        report.append(f"stock-list: {len(active)} raw rows, "
+                      f"columns={sorted(active.columns)[:10]}")
         exch_col = next((c for c in ("exchangeShortName", "exchange")
                          if c in active.columns), None)
         type_col = "type" if "type" in active.columns else None
         a = active.copy()
         if exch_col:
-            a = a[a[exch_col].isin(US_EXCHANGES)]
+            a = a[a[exch_col].astype(str).isin(US_EXCHANGES)]
         if type_col:
             a = a[a[type_col].astype(str).str.lower() == "stock"]
+        a = a[a["symbol"].astype(str).map(looks_us)]
+        report.append(f"active after US filter: {len(a)} "
+                      f"(exch_col={exch_col}, type_col={type_col})")
         a = a[["symbol"]].assign(status="active")
 
         dl = fmp.delisted(max_pages=400)
+        if dl is None:          # transient failure -> one more attempt
+            dl = fmp.delisted(max_pages=400)
         if dl is not None and "symbol" in dl.columns:
-            ec = next((c for c in ("exchangeShortName", "exchange")
-                       if c in dl.columns), None)
-            if ec:
-                dl = dl[dl[ec].isin(US_EXCHANGES) | dl[ec].isna()]
+            report.append(f"delisted-companies: {len(dl)} raw rows, "
+                          f"columns={sorted(dl.columns)[:8]}")
+            dl = dl[dl["symbol"].astype(str).map(looks_us)]
             dl = dl[["symbol"]].assign(status="delisted")
             symbols = pd.concat([a, dl], ignore_index=True)
         else:
             symbols = a
-            report.append("WARNING: delisted-companies list unavailable")
+            report.append("WARNING: delisted-companies list unavailable -> "
+                          "historical universe is ACTIVE-ONLY (survivorship "
+                          "bias; probes below still verify price depth)")
         symbols = symbols.drop_duplicates("symbol")
         symbols.to_parquet(sym_path)
     report.append(f"symbols: {len(symbols)} total "
@@ -215,11 +234,11 @@ def stage_b(fmp, cache, cfg, report, max_tickers=None):
     fetch_shards(fmp, cache, "prices_adj", surv,
                  lambda t: fmp.eod(t, "dividend-adjusted", cfg.price_start), cfg)
     fetch_shards(fmp, cache, "inc_q", surv,
-                 lambda t: fmp.statements(t, "income-statement"), cfg, INC_COLS)
+                 lambda t: fmp.statements(t, "income-statement"), cfg)
     fetch_shards(fmp, cache, "bs_q", surv,
-                 lambda t: fmp.statements(t, "balance-sheet-statement"), cfg, BS_COLS)
+                 lambda t: fmp.statements(t, "balance-sheet-statement"), cfg)
     fetch_shards(fmp, cache, "cf_q", surv,
-                 lambda t: fmp.statements(t, "cash-flow-statement"), cfg, CF_COLS)
+                 lambda t: fmp.statements(t, "cash-flow-statement"), cfg)
     fetch_shards(fmp, cache, "splits", surv,
                  lambda t: fmp.splits(t), cfg)
     fetch_shards(fmp, cache, "grades", surv,
@@ -259,9 +278,12 @@ def stage_b(fmp, cache, cfg, report, max_tickers=None):
                       f"earliest fiscal date {inc['date'].min().date()}, "
                       f"median first fiscal date "
                       f"{inc.groupby('symbol')['date'].min().median().date()}")
-        acc = inc["acceptedDate"].notna().mean()
+        acc = inc["acceptedDate"].notna().mean() \
+            if "acceptedDate" in inc.columns else 0.0
         report.append(f"acceptedDate present on {acc:.0%} of income rows "
                       f"(point-in-time keying)")
+        eps_alias = [c for c in inc.columns if "eps" in c.lower()]
+        report.append(f"eps-like income columns: {eps_alias}")
     gr = read_shards(cache, "grades")
     if gr is not None:
         gr["date"] = pd.to_datetime(gr["date"])

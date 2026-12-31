@@ -57,9 +57,59 @@ def _split_factor(splits: pd.DataFrame | None) -> dict:
     return out
 
 
+FIELD_ALIASES = {
+    # canonical -> candidates in order of preference (v3 and /stable names)
+    "epsdiluted": ["epsdiluted", "epsDiluted", "dilutedEPS", "eps"],
+    "weightedAverageShsOutDil": [
+        "weightedAverageShsOutDil", "weightedAverageDilutedSharesOutstanding",
+        "weightedAverageShsOut", "weightedAverageSharesOutstanding"],
+    "grossProfit": ["grossProfit"],
+    "operatingIncome": ["operatingIncome"],
+    "netIncome": ["netIncome"],
+    "revenue": ["revenue"],
+    "totalAssets": ["totalAssets"],
+    "totalDebt": ["totalDebt"],
+    "cashAndShortTermInvestments": [
+        "cashAndShortTermInvestments", "cashAndCashEquivalents"],
+    "operatingCashFlow": [
+        "operatingCashFlow", "netCashProvidedByOperatingActivities"],
+    "freeCashFlow": ["freeCashFlow"],
+    "depreciationAndAmortization": [
+        "depreciationAndAmortization", "depreciationAmortization"],
+    "filingDate": ["filingDate", "fillingDate"],
+    "acceptedDate": ["acceptedDate"],
+    "reportedCurrency": ["reportedCurrency"],
+}
+
+
+def _canonicalize(df: pd.DataFrame) -> pd.DataFrame:
+    ren = {}
+    for canon, cands in FIELD_ALIASES.items():
+        if canon in df.columns:
+            continue
+        for c in cands[1:]:
+            if c in df.columns:
+                ren[c] = canon
+                break
+    df = df.rename(columns=ren)
+    for canon in FIELD_ALIASES:
+        if canon not in df.columns:
+            df[canon] = np.nan
+    return df
+
+
 def prepare_fundamentals(inc: pd.DataFrame, bs: pd.DataFrame,
                          cf: pd.DataFrame, splits: pd.DataFrame | None,
                          cfg: Config) -> pd.DataFrame:
+    inc, bs, cf = _canonicalize(inc), _canonicalize(bs), _canonicalize(cf)
+    inc = inc[["symbol", "date", "filingDate", "acceptedDate",
+               "reportedCurrency", "revenue", "grossProfit",
+               "operatingIncome", "netIncome", "epsdiluted",
+               "weightedAverageShsOutDil"]]
+    bs = bs[["symbol", "date", "acceptedDate", "totalAssets", "totalDebt",
+             "cashAndShortTermInvestments"]]
+    cf = cf[["symbol", "date", "acceptedDate", "operatingCashFlow",
+             "freeCashFlow", "depreciationAndAmortization"]]
     """Merge quarterly statements, compute TTM / YoY / SUE / screens.
     Returns long frame with one row per (symbol, fiscal quarter) and a
     `known` timestamp = max acceptedDate of merged statements + lag."""

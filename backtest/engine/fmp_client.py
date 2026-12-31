@@ -30,7 +30,7 @@ class FMP:
             except Exception:
                 time.sleep(2.0 * (attempt + 1))
                 continue
-            if r.status_code == 429:
+            if r.status_code == 429 or r.status_code >= 500:
                 time.sleep(6.0 * (attempt + 1))
                 continue
             if r.status_code != 200:
