@@ -1,0 +1,773 @@
+{
+ "date": "2026-12-31",
+ "complete": true,
+ "problem": null,
+ "cost_usd": {
+  "today": {
+   "score": 0.0934,
+   "price articles": 0,
+   "write": 0.1231,
+   "sort": 0.1266,
+   "events": 0.0262,
+   "signals": 0.073
+  },
+  "new": {
+   "score": 0.0099,
+   "sort": 0.0234,
+   "events": 0.008,
+   "signals": 0.0134
+  }
+ },
+ "headlines": {
+  "fetched": 438,
+  "scored": 212,
+  "without_score": 0,
+  "first_pass_differs": [],
+  "kept_today": 137,
+  "kept_new": 149,
+  "kept_both": 132
+ },
+ "used_in_report": {
+  "headlines": 3,
+  "lost": [],
+  "not_for_writer_today": [
+   "[News] SK hynix Reportedly Builds U.S. Testbed to Validate Memory with NVIDIA, AMD AI Chips Amid Custom HBM Push"
+  ],
+  "not_for_writer_new": [
+   "AI researcher claims to have ‘completely solved’ the KV cache problem with 10x savings"
+  ]
+ },
+ "sorting": {
+  "today": {
+   "news": 54,
+   "analyst_moves": [],
+   "price_comments": [],
+   "news_per_signal": {
+    "t1_competitor_dynamics": 3,
+    "t1_decode_hbm_captive_ratio": 2,
+    "t1_efficiency_shock": 2,
+    "t1_price_cuts_no_demand": 2,
+    "t1_spot_decline": 13,
+    "t2_capex_parabolic": 18,
+    "t2_eps_revisions": 15,
+    "t3_contract_decline": 3,
+    "t4_layoffs": 1
+   },
+   "cut_off": true
+  },
+  "new": {
+   "news": 80,
+   "analyst_moves": [
+    {
+     "ticker": "SKHY",
+     "broker": "Multiple brokers",
+     "action": "upgrade",
+     "detail": "SK Hynix seen tripling in new-year stock picks"
+    },
+    {
+     "ticker": "SKHY",
+     "broker": "Multiple brokerages",
+     "action": "upgrade",
+     "detail": "SK Hynix tripling outlook despite split views"
+    },
+    {
+     "ticker": "ANT",
+     "broker": "Seeking Alpha",
+     "action": "downgrade",
+     "detail": "Downgrading Anthropic after 90% run"
+    },
+    {
+     "ticker": "SSNLF",
+     "broker": "Shinhan Securities",
+     "action": "target_cut",
+     "detail": "Samsung Electronics target price lowered"
+    },
+    {
+     "ticker": "SKHY",
+     "broker": "Shinhan Securities",
+     "action": "target_cut",
+     "detail": "SK Hynix target price lowered"
+    },
+    {
+     "ticker": "SKHY",
+     "broker": "Unknown",
+     "action": "estimate_cut",
+     "detail": "SK Hynix estimates cut on China demand; rating maintained Buy"
+    },
+    {
+     "ticker": "SKHY",
+     "broker": "Goldman Sachs",
+     "action": "estimate_cut",
+     "detail": "Goldman cutting memory stock estimates"
+    },
+    {
+     "ticker": "MU",
+     "broker": "Goldman Sachs",
+     "action": "upgrade",
+     "detail": "Goldman calls Micron a Buy despite cutting other memory stocks"
+    },
+    {
+     "ticker": "SKHY",
+     "broker": "BofA",
+     "action": "estimate_cut",
+     "detail": "BofA cuts SK Hynix estimates on weak China demand"
+    },
+    {
+     "ticker": "SKHY",
+     "broker": "BofA",
+     "action": "target_cut",
+     "detail": "SK Hynix price target lowered to $225 from $268"
+    },
+    {
+     "ticker": "SKHY",
+     "broker": "BofA",
+     "action": "target_cut",
+     "detail": "Price target lowered to $225 from $268"
+    },
+    {
+     "ticker": "SKHY",
+     "broker": "Shinhan",
+     "action": "target_cut",
+     "detail": ""
+    },
+    {
+     "ticker": "SSNLF",
+     "broker": "Shinhan",
+     "action": "target_cut",
+     "detail": ""
+    },
+    {
+     "ticker": "SKHY",
+     "broker": "Multiple",
+     "action": "target_cut",
+     "detail": ""
+    },
+    {
+     "ticker": "SSNLF",
+     "broker": "Multiple",
+     "action": "target_cut",
+     "detail": ""
+    },
+    {
+     "ticker": "MU",
+     "broker": "Multiple",
+     "action": "estimate_cut",
+     "detail": ""
+    }
+   ],
+   "price_comments": [
+    {
+     "product": "DDR5 16Gb 4800/5600",
+     "price_level": "47.729",
+     "move": "▼-1.38%",
+     "language": "Spot price decline"
+    },
+    {
+     "product": "DDR4 16Gb 3200",
+     "price_level": "60.625",
+     "move": "▼-1.82%",
+     "language": "Spot price decline"
+    },
+    {
+     "product": "DRAM contract",
+     "price_level": "flatlined",
+     "move": "0%",
+     "language": "DRAM contract prices flatlined in December"
+    },
+    {
+     "product": "Samsung mobile DRAM",
+     "price_level": "30% premium",
+     "move": "▲+30%",
+     "language": "Apple agrees to pay Samsung 30% more for memory chips"
+    },
+    {
+     "product": "Mobile DRAM",
+     "price_level": "30% hike",
+     "move": "▲+30%",
+     "language": "Samsung secures 30% mobile DRAM price hike from Apple"
+    },
+    {
+     "product": "64GB DDR5",
+     "price_level": "declined",
+     "move": "▼-27.6%",
+     "language": "64GB DDR5 quotes drop 27.6%"
+    },
+    {
+     "product": "Samsung Mobile DRAM",
+     "price_level": "~30% price hike",
+     "move": "up",
+     "language": "Apple accepts 30% price increase; AI server demand squeezes capacity; price pressure expected to persist until 2027"
+    },
+    {
+     "product": "DRAM/NAND",
+     "price_level": "peak",
+     "move": "down",
+     "language": "Analysts forecast memory price peak in Q4 2026; stocks sink 34-37% as cycle peaks"
+    },
+    {
+     "product": "NAND",
+     "price_level": "falling",
+     "move": "down",
+     "language": "NAND prices forecast to fall in Q1 2027"
+    },
+    {
+     "product": "Mobile DRAM",
+     "price_level": "30% higher",
+     "move": "up",
+     "language": "Apple agrees to pay Samsung 30% more for mobile DRAM as AI demand tightens supply"
+    },
+    {
+     "product": "Memory chips (DRAM/NAND)",
+     "price_level": "surging",
+     "move": "up",
+     "language": "Apple's memory costs surging; warning signal for Micron and Samsung"
+    },
+    {
+     "product": "NAND",
+     "price_level": "falling 3-8%",
+     "move": "down",
+     "language": "TrendForce sees NAND prices falling 3-8% in Q1 2027; 2027 oversupply forecast"
+    },
+    {
+     "product": "Memory chips",
+     "price_level": "30% higher",
+     "move": "up",
+     "language": "Apple agrees to pay Samsung 30% more for memory chips"
+    },
+    {
+     "product": "DRAM",
+     "price_level": "peak",
+     "move": "peaking concerns",
+     "language": "Many think DRAM prices are peaking; long-term contracts may prevent repeat of 2023 downturn"
+    },
+    {
+     "product": "DRAM",
+     "price_level": "contract",
+     "move": "gains slowing",
+     "language": "DRAM price gains slow"
+    },
+    {
+     "product": "Mobile DRAM",
+     "price_level": "contract",
+     "move": "+30%",
+     "language": "Apple procurement prices rise 30% as AI servers squeeze capacity"
+    },
+    {
+     "product": "DRAM",
+     "price_level": "contract",
+     "move": "+30%",
+     "language": "Apple set to pay Samsung 30% more for DRAM"
+    },
+    {
+     "product": "DRAM",
+     "price_level": "contract",
+     "move": "tempered gains",
+     "language": "Long-term supply deals may temper DRAM price gains next year"
+    }
+   ],
+   "news_per_signal": {
+    "t1_competitor_dynamics": 9,
+    "t1_demand_destruction": 6,
+    "t1_efficiency_shock": 6,
+    "t1_oem_inventory": 1,
+    "t1_price_cuts_no_demand": 3,
+    "t1_spot_decline": 12,
+    "t2_capex_parabolic": 20,
+    "t2_eps_revisions": 20,
+    "t2_ltas_signed": 11,
+    "t2_pe_compressed": 1,
+    "t3_contract_decline": 7,
+    "t3_relative_strength": 6,
+    "t4_guidance_cuts": 1,
+    "t4_yoy_asp_negative": 1
+   }
+  }
+ },
+ "events": {
+  "today": {
+   "capex_signals | Anthropic raises $81 billion in IPO, becomes first publicly listed frontier AI company - DD News": {
+    "company": "Anthropic",
+    "note": "Anthropic raises $81 billion in IPO"
+   },
+   "competitor_signals | Following a 34% single-quarter plunge, Samsung’s HBM4E is poised to debut at CES 2027, aiming to secure the top global position in the HBM market. - 富途牛牛": {
+    "samsung_hbm4e_announcement": true
+   },
+   "capex_signals | SK Hynix plans to spend US$7 billion on ASML chipmaking gear - The Business Times": {
+    "company": "SK Hynix",
+    "capex_2026_guidance_usd_b": 7.0,
+    "note": "SK Hynix to buy $7 billion worth of DUV chipmaking equipment from ASML"
+   },
+   "competitor_signals | Will iPhone RAM Prices Rise? Apple Reportedly Eyes CXMT After Pentagon Drops 'Military Companies' Tag - International Business Times UK": {
+    "us_export_controls_easing_event": true,
+    "cxmt_oem_mainstream_win": "Apple"
+   },
+   "capex_signals | SK hynix Will Pour $10 Billion into U.S. AI. These Heavy Investments Will Protect Market Share for SKHY Stock. - Yahoo Finance": {
+    "company": "SK Hynix",
+    "capex_2026_guidance_usd_b": 10.0,
+    "note": "SK hynix Will Pour $10 Billion into U.S. AI"
+   },
+   "competitor_signals | [News] SK hynix Hits HBM4E Mass Production Milestone, Betting on 8-High over 12-High as NVIDIA Demand Reportedly Shifts": {
+    "hbf_hyperscaler_design_win": "NVIDIA+unknown+unknown"
+   },
+   "competitor_signals | [News] SK hynix Reportedly Builds U.S. Testbed to Validate Memory with NVIDIA, AMD AI Chips Amid Custom HBM Push": {
+    "hbf_hyperscaler_design_win": "NVIDIA+unknown+unknown"
+   }
+  },
+  "new": {
+   "competitor_signals | Following a 34% single-quarter plunge, Samsung’s HBM4E is poised to debut at CES 2027, aiming to secure the top global position in the HBM market. - 富途牛牛": {
+    "samsung_hbm4e_announcement": true
+   },
+   "competitor_signals | Why SK Hynix (NASDAQ:SKHY) Slid on the Nasdaq Composite: CXMT's Removal from a Pentagon List Raised Memory Competition Concerns - Kalkine Media": {
+    "us_export_controls_easing_event": true
+   },
+   "competitor_signals | Will iPhone RAM Prices Rise? Apple Reportedly Eyes CXMT After Pentagon Drops 'Military Companies' Tag - International Business Times UK": {
+    "us_export_controls_easing_event": true,
+    "cxmt_oem_mainstream_win": "Apple"
+   },
+   "competitor_signals | Pentagon removes CXMT from military blacklist amid US-China technology tensions - New Electronics": {
+    "us_export_controls_easing_event": true
+   }
+  },
+  "listing_detector_today": {
+   "edgar_entries": 0,
+   "headline_entries": 1,
+   "signals": {
+    "final_size_usd_b": 81.0
+   }
+  },
+  "listing_detector_new": {
+   "edgar_entries": 0,
+   "headline_entries": 0,
+   "signals": {}
+  }
+ },
+ "signals": {
+  "t1_competitor_dynamics": {
+   "today": "Partially fired",
+   "new": "Partially fired",
+   "in_report": "Fired",
+   "asked_again": false,
+   "news_only_today": [],
+   "news_only_new": [],
+   "news_both": 0,
+   "question_today": "1d204c1e0e9957c1",
+   "question_new": "1d204c1e0e9957c1",
+   "repeat_today": true,
+   "repeat_new": true,
+   "status_last_time": "Partially fired",
+   "usd_today": 0.00276
+  },
+  "t1_demand_destruction": {
+   "today": "Partially fired",
+   "new": "Partially fired",
+   "in_report": "Partially fired",
+   "asked_again": false,
+   "news_only_today": [],
+   "news_only_new": [],
+   "news_both": 0,
+   "question_today": "9ad1e42989d22b81",
+   "question_new": "9ad1e42989d22b81",
+   "repeat_today": true,
+   "repeat_new": true,
+   "status_last_time": "Partially fired",
+   "usd_today": 0.00281
+  },
+  "t1_efficiency_shock": {
+   "today": "Fired",
+   "new": "Fired",
+   "in_report": "Fired",
+   "asked_again": true,
+   "news_only_today": [],
+   "news_only_new": [
+    "Decoding the Trillion-Parameter MoE Architecture: Technical Breakthroughs and Applications of K2-Base - Baidu AI Cloud"
+   ],
+   "news_both": 2,
+   "question_today": "e5da4aa7d04469c5",
+   "question_new": "6402b18c98d990e3",
+   "repeat_today": false,
+   "repeat_new": false,
+   "status_last_time": "Fired",
+   "usd_today": 0.00348,
+   "reasons_new": [
+    "TurboQuant (Google Research, March 24, 2026) published 6x KV-cache compression and 8x speedup — permanent literature entry, reversal_condition: not applicable.",
+    "Today's news mentions KV cache compression (DeepSeek-V4.1-Flash, Baidu AI Cloud) and MoE efficiency (K2-Base, Baidu AI Cloud) but these are secondary/aggregator sources (Google News digests) without explicit primary-lab announcement or multiplier confirmation. Status preserves on permanent prior evidence."
+   ],
+   "reasons_today": [
+    "Signal remains Fired per permanent evidence store entry: Google TurboQuant (March 24, 2026) published 6x KV-cache compression and 8x speedup. Permanent persistence category — once published, the technique cannot be unannounced.",
+    "Today's secondary news (Baidu AI Cloud, DeepSeek-V4.1-Flash KV cache compression) adds corroborating coverage of the efficiency-breakthrough pattern, but does not meet primary trigger criteria (official lab blog or arXiv with 2x+ multiplier). Status preserves Fired on the recorded TurboQuant evidence."
+   ]
+  },
+  "t1_lead_times": {
+   "today": "Not fired",
+   "new": "Not fired",
+   "in_report": "Not fired",
+   "asked_again": false,
+   "news_only_today": [],
+   "news_only_new": [],
+   "news_both": 0,
+   "question_today": "a740a96c694abe1c",
+   "question_new": "a740a96c694abe1c",
+   "repeat_today": true,
+   "repeat_new": true,
+   "status_last_time": "Not fired",
+   "usd_today": 0.00243
+  },
+  "t1_oem_inventory": {
+   "today": "Fired",
+   "new": "Fired",
+   "in_report": "Fired",
+   "asked_again": false,
+   "news_only_today": [],
+   "news_only_new": [],
+   "news_both": 0,
+   "question_today": "61602b49a6e1b2b3",
+   "question_new": "61602b49a6e1b2b3",
+   "repeat_today": true,
+   "repeat_new": true,
+   "status_last_time": "Fired",
+   "usd_today": 0.0027
+  },
+  "t1_price_cuts_no_demand": {
+   "today": "Fired",
+   "new": "Fired",
+   "in_report": "Fired",
+   "asked_again": true,
+   "news_only_today": [],
+   "news_only_new": [
+    "“I Snapped Up Samsung Electronics and SK Hynix—What Should I Do?”; NAND Prices Forecast to Fall in Q1 Next Year - 매일경제"
+   ],
+   "news_both": 0,
+   "question_today": "13aea96267822a7e",
+   "question_new": "a0971f6c5c2c7a9a",
+   "repeat_today": true,
+   "repeat_new": false,
+   "status_last_time": "Fired",
+   "usd_today": 0.00246,
+   "reasons_new": [
+    "TrendForce April 28, 2026 statement: 'DDR4 price cuts failed to revive purchasing activity' remains in evidence store with quarterly persistence",
+    "No reversal condition met today: no published statement that price cuts ARE reviving demand or that demand has returned",
+    "Quarterly persistence rule: silence in today's news does not unfire; only explicit contradicting evidence (demand revival statement) reverses"
+   ],
+   "reasons_today": [
+    "TrendForce April 28, 2026 statement: 'DDR4 price cuts failed to revive purchasing activity' — permanent quarterly persistence record, no reversal condition met",
+    "No evidence today matches reversal_condition ('TrendForce or peer publishes statement that DDR4/DDR5 price cuts ARE reviving purchasing activity, or that demand has returned')",
+    "Silence in today's news feed does not unfire quarterly-persistence signals; status preserves until explicit contradicting evidence"
+   ]
+  },
+  "t1_spot_decline": {
+   "today": "Not fired",
+   "new": "Not fired",
+   "in_report": "Partially fired",
+   "asked_again": false,
+   "news_only_today": [],
+   "news_only_new": [],
+   "news_both": 0,
+   "question_today": "06a09c8b54833209",
+   "question_new": "06a09c8b54833209",
+   "repeat_today": true,
+   "repeat_new": true,
+   "status_last_time": "Not fired",
+   "usd_today": 0.00273
+  },
+  "t1_us_adr_event": {
+   "today": "Fired",
+   "new": "Fired",
+   "in_report": "Fired",
+   "asked_again": false,
+   "news_only_today": [],
+   "news_only_new": [],
+   "news_both": 0,
+   "question_today": "296d503e4fd94695",
+   "question_new": "296d503e4fd94695",
+   "repeat_today": true,
+   "repeat_new": true,
+   "status_last_time": "Fired",
+   "usd_today": 0.00282
+  },
+  "t2_capex_parabolic": {
+   "today": "Fired",
+   "new": "Fired",
+   "in_report": "Fired",
+   "asked_again": false,
+   "news_only_today": [],
+   "news_only_new": [],
+   "news_both": 0,
+   "question_today": "0d4cf056b411784c",
+   "question_new": "0d4cf056b411784c",
+   "repeat_today": true,
+   "repeat_new": true,
+   "status_last_time": "Fired",
+   "usd_today": 0.00379
+  },
+  "t2_eps_revisions": {
+   "today": "Partially fired",
+   "new": "Partially fired",
+   "in_report": "Partially fired",
+   "asked_again": true,
+   "news_only_today": [
+    "SK Hynix in spotlight as BofA cuts estimates on weak China demand - TradingView",
+    "Samsung Electronics, SK Hynix Shed $38 Billion in Value on Final Trading Day as 2028 Estimates Are Cut - bloomingbit"
+   ],
+   "news_only_new": [],
+   "news_both": 1,
+   "question_today": "d799117d6ca3e454",
+   "question_new": "8caa888b1364616c",
+   "repeat_today": false,
+   "repeat_new": false,
+   "status_last_time": "Partially fired",
+   "usd_today": 0.00566,
+   "reasons_new": [
+    "Single broker target price cut threshold met: Shinhan cut SK Hynix PT by -36.67% on 2026-12-30 (₩3.0M → ₩1.9M), exceeding -10% early-signal trigger",
+    "Rolling 30-day weighted score remains negative (-4.0 net): two Tier-C broker PT cuts (Shinhan -36.67%, Samsung -26.67%) with zero bullish revisions in past 30 days",
+    "News confirms deteriorating memory market outlook driving target price cuts, aligning with trigger pattern 'target price cut'"
+   ],
+   "reasons_today": [
+    "Rolling 30-day score net -4.0 (bearish -4.0, bullish 0) from Naver Finance; two Tier-C brokers cut SK Hynix target prices >-26% in past 30 days (Samsung -26.67%, Shinhan -36.67%), meeting early-signal threshold (>-10% single broker cut)",
+    "News confirms BofA cutting estimates on weak China demand and 2028 estimates being cut across sector; no contradicting upward EPS revisions in 7-day window (score_net -2.0)",
+    "Evidence store shows persistent downward revision pressure since Nov 21 (BNK -36.36% PT cut); current data (Dec 30) shows no reversal—Shinhan cut further to ₩1.9M, maintaining bearish momentum"
+   ]
+  },
+  "t2_hyperscaler_capex_revenue": {
+   "today": "Fired",
+   "new": "Fired",
+   "in_report": "Fired",
+   "asked_again": false,
+   "news_only_today": [],
+   "news_only_new": [],
+   "news_both": 0,
+   "question_today": "19a419b3fcd02fa7",
+   "question_new": "19a419b3fcd02fa7",
+   "repeat_today": true,
+   "repeat_new": true,
+   "status_last_time": "Fired",
+   "usd_today": 0.00314
+  },
+  "t2_insider_sales": {
+   "today": "Fired",
+   "new": "Fired",
+   "in_report": "Fired",
+   "asked_again": false,
+   "news_only_today": [],
+   "news_only_new": [],
+   "news_both": 0,
+   "question_today": "54c1a2aee7f021fb",
+   "question_new": "54c1a2aee7f021fb",
+   "repeat_today": false,
+   "repeat_new": false,
+   "status_last_time": "Fired",
+   "usd_today": 0.00354
+  },
+  "t2_ltas_signed": {
+   "today": "Fired",
+   "new": "Fired",
+   "in_report": "Fired",
+   "asked_again": false,
+   "news_only_today": [],
+   "news_only_new": [],
+   "news_both": 0,
+   "question_today": "7f4f137d484419aa",
+   "question_new": "7f4f137d484419aa",
+   "repeat_today": true,
+   "repeat_new": true,
+   "status_last_time": "Fired",
+   "usd_today": 0.00268
+  },
+  "t2_pe_compressed": {
+   "today": "Fired",
+   "new": "Fired",
+   "in_report": "Fired",
+   "asked_again": false,
+   "news_only_today": [],
+   "news_only_new": [],
+   "news_both": 0,
+   "question_today": "b85cf43864fc4d3a",
+   "question_new": "b85cf43864fc4d3a",
+   "repeat_today": true,
+   "repeat_new": true,
+   "status_last_time": "Fired",
+   "usd_today": 0.00277
+  },
+  "t2_spot_contract_spread": {
+   "today": "Fired",
+   "new": "Fired",
+   "in_report": "Fired",
+   "asked_again": false,
+   "news_only_today": [],
+   "news_only_new": [],
+   "news_both": 0,
+   "question_today": "c3d1d7dd514ec43e",
+   "question_new": "c3d1d7dd514ec43e",
+   "repeat_today": true,
+   "repeat_new": true,
+   "status_last_time": "Fired",
+   "usd_today": 0.0022
+  },
+  "t3_capex_plateau": {
+   "today": "Partially fired",
+   "new": "Partially fired",
+   "in_report": "Partially fired",
+   "asked_again": false,
+   "news_only_today": [],
+   "news_only_new": [],
+   "news_both": 0,
+   "question_today": "2e256e78f06e55bd",
+   "question_new": "2e256e78f06e55bd",
+   "repeat_today": true,
+   "repeat_new": true,
+   "status_last_time": "Partially fired",
+   "usd_today": 0.0031
+  },
+  "t3_contract_decline": {
+   "today": "Not fired",
+   "new": "Not fired",
+   "in_report": "Not fired",
+   "asked_again": false,
+   "news_only_today": [],
+   "news_only_new": [],
+   "news_both": 0,
+   "question_today": "a396240bf9352bb2",
+   "question_new": "a396240bf9352bb2",
+   "repeat_today": true,
+   "repeat_new": true,
+   "status_last_time": "Not fired",
+   "usd_today": 0.00235
+  },
+  "t3_eps_miss_guidance": {
+   "today": "Fired",
+   "new": "Fired",
+   "in_report": "Fired",
+   "asked_again": false,
+   "news_only_today": [],
+   "news_only_new": [],
+   "news_both": 0,
+   "question_today": "dae485e22ff5ab12",
+   "question_new": "dae485e22ff5ab12",
+   "repeat_today": true,
+   "repeat_new": true,
+   "status_last_time": "Fired",
+   "usd_today": 0.00289
+  },
+  "t3_relative_strength": {
+   "today": "Partially fired",
+   "new": "Partially fired",
+   "in_report": "Partially fired",
+   "asked_again": false,
+   "news_only_today": [],
+   "news_only_new": [],
+   "news_both": 0,
+   "question_today": "85759b8071887a55",
+   "question_new": "85759b8071887a55",
+   "repeat_today": false,
+   "repeat_new": false,
+   "status_last_time": "Not fired",
+   "usd_today": 0.00454
+  },
+  "t3_supplier_inventory_rebuild": {
+   "today": "Not fired",
+   "new": "Not fired",
+   "in_report": "Not fired",
+   "asked_again": false,
+   "news_only_today": [],
+   "news_only_new": [],
+   "news_both": 0,
+   "question_today": "65ce779ad6ddb121",
+   "question_new": "65ce779ad6ddb121",
+   "repeat_today": true,
+   "repeat_new": true,
+   "status_last_time": "Not fired",
+   "usd_today": 0.00228
+  },
+  "t3_wfe_orders_crack": {
+   "today": "Not fired",
+   "new": "Not fired",
+   "in_report": "Not fired",
+   "asked_again": false,
+   "news_only_today": [],
+   "news_only_new": [],
+   "news_both": 0,
+   "question_today": "c85db8c4c4c2a033",
+   "question_new": "c85db8c4c4c2a033",
+   "repeat_today": true,
+   "repeat_new": true,
+   "status_last_time": "Not fired",
+   "usd_today": 0.00228
+  },
+  "t4_capex_slashed": {
+   "today": "Partially fired",
+   "new": "Partially fired",
+   "in_report": "Partially fired",
+   "asked_again": true,
+   "news_only_today": [
+    "Goldman’s Fund Arm Cut Memory Chips; DRAM Is 73% of Micron - FourWeekMBA"
+   ],
+   "news_only_new": [],
+   "news_both": 0,
+   "question_today": "b102e153807a867f",
+   "question_new": "2347b0b4ee694877",
+   "repeat_today": false,
+   "repeat_new": true,
+   "status_last_time": "Partially fired",
+   "usd_today": 0.00252,
+   "reasons_new": [
+    "Micron paused $4.5B Taiwan HBM plant construction (Nov 16, 2026) — signals capex reduction in response to market conditions, meeting >10% reduction threshold per reversal_condition of evidence [1]",
+    "No contradicting evidence today; Layer 2 transition logic (Not fired → Partially fired) persists absent explicit reversal"
+   ],
+   "reasons_today": [
+    "Micron paused $4.5B Taiwan HBM plant construction (Nov 16, 2026) — recorded in evidence store as capex reduction signal",
+    "No reversal evidence today: no announcement of capex restoration, fab restart, or plan reinstatement",
+    "Goldman fund memory-chip reduction is portfolio rebalancing (73% DRAM weighting), not a capex cut announcement by a memory maker"
+   ]
+  },
+  "t4_guidance_cuts": {
+   "today": "Not fired",
+   "new": "Not fired",
+   "in_report": "Not fired",
+   "asked_again": false,
+   "news_only_today": [],
+   "news_only_new": [],
+   "news_both": 0,
+   "question_today": "883446710ee14fcc",
+   "question_new": "883446710ee14fcc",
+   "repeat_today": true,
+   "repeat_new": true,
+   "status_last_time": "Not fired",
+   "usd_today": 0.00213
+  },
+  "t4_layoffs": {
+   "today": "Not fired",
+   "new": "Not fired",
+   "in_report": "Not fired",
+   "asked_again": false,
+   "news_only_today": [],
+   "news_only_new": [],
+   "news_both": 0,
+   "question_today": "0b95cf8827c0407e",
+   "question_new": "0b95cf8827c0407e",
+   "repeat_today": true,
+   "repeat_new": true,
+   "status_last_time": "Not fired",
+   "usd_today": 0.00246
+  },
+  "t4_yoy_asp_negative": {
+   "today": "Not fired",
+   "new": "Not fired",
+   "in_report": "Not fired",
+   "asked_again": false,
+   "news_only_today": [],
+   "news_only_new": [],
+   "news_both": 0,
+   "question_today": "a630f8c9c0e268e6",
+   "question_new": "a630f8c9c0e268e6",
+   "repeat_today": true,
+   "repeat_new": true,
+   "status_last_time": "Not fired",
+   "usd_today": 0.0025
+  }
+ },
+ "cut_off": [],
+ "seconds": {
+  "score": 92,
+  "sort + events": 92,
+  "signals": 92
+ }
+}
