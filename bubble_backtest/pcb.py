@@ -37,10 +37,17 @@ def candidates(S, meta):
     return E.reset_index(drop=True)
 
 
-def evaluate(S, E, sp, cfg):
+def listed(cfg, ticker):
+    """The rule for this listing: outside the US (a suffix in the ticker) only S&P sessions of earlier dates count."""
+    return dict(cfg, sp_lag_days=1 if "." in ticker else 0)
+
+
+def evaluate(S, E, sp, cfg, same_day=False):
+    """`same_day`: the first version of 1 Jan 2027, which let the S&P close of the same date count for every listing."""
     kept, result, lag = [], [], []
     for r in E.itertuples():
         idx, vf = S[r.ticker]
+        cfg = dict(cfg, sp_lag_days=0) if same_day else listed(cfg, r.ticker)
         v = vf[r.t0:r.t0 + HORIZON + 1]
         shock = market_shock_days(sp, idx, cfg)[r.t0:r.t0 + HORIZON + 1]
         n, pk = len(v), r.pk - r.t0
@@ -89,6 +96,12 @@ def main():
     say("")
     say("Kept = exit price as a share of the run's peak, real parabolas only. Loss columns = all chip candidates, entry at the brand price,")
     say("result = price at the exit (or when the brand lapses) divided by entry.")
+    K0 = evaluate(S, E, sp, PCB, same_day=True)[0]
+    say("")
+    say("Market-wide shock days count only S&P sessions that had closed before the stock's own close: for listings outside the US")
+    say("those of earlier dates. The first version of 1 Jan 2027 let the S&P close of the same date count for every listing, which")
+    say(f"a stock in Asia or Europe cannot know at its close. With it the Parabola Circuit Breaker kept {K0[chips_real].mean():.1%} on all chips,")
+    say(f"{K0[now_real].mean():.1%} / {np.median(K0[now_real]):.0%} this cycle, {K0[old_real].mean():.1%} on earlier chips and {K0[all_real].mean():.1%} on all sectors.")
 
     K, R, X = res[RULES[2][0]]
     Kf = res[RULES[1][0]][0]
@@ -102,7 +115,7 @@ def main():
     # SK Hynix on unadjusted closes, through the stand-alone entry point (brand detection included)
     H = pd.read_csv(lib.DATA / "hynix_raw.csv", index_col=0, parse_dates=True)
     hc = H["Close"].astype(float)
-    eps = parabola_circuit_breaker(hc, sp)
+    eps = parabola_circuit_breaker(hc, sp)                       # Seoul: the default, S&P sessions of earlier dates
     ep = [x for x in eps if x["brand_date"] >= pd.Timestamp("2025-01-01")][0]
     peak = float(hc.max())
     b = hc.index.get_loc(ep["brand_date"])
@@ -131,10 +144,11 @@ def main():
     sub = E[E.chips]
     for r in sub.itertuples():
         idx, vf = S[r.ticker]
-        got = {x["brand_date"]: x for x in parabola_circuit_breaker(pd.Series(vf, index=idx), sp)}
+        rule = listed(PCB, r.ticker)
+        got = {x["brand_date"]: x for x in parabola_circuit_breaker(pd.Series(vf, index=idx), sp, rule)}
         if r.gate_date in got:
             hit += 1
-            e, lapsed, rows = pcb_run(vf[r.t0:r.t0 + HORIZON + 1], market_shock_days(sp, idx)[r.t0:r.t0 + HORIZON + 1], PCB, path=True)
+            e, lapsed, rows = pcb_run(vf[r.t0:r.t0 + HORIZON + 1], market_shock_days(sp, idx, rule)[r.t0:r.t0 + HORIZON + 1], rule, path=True)
             want = idx[r.t0 + e] if e is not None else (idx[r.t0 + rows[-1][0]] if lapsed else None)
             same_exit += int(got[r.gate_date]["exit_date"] == want or (want is None and got[r.gate_date]["status"] == "live"))
     say(f"\nStand-alone entry point on the {len(sub)} chip candidates: finds {hit} of the study's brand days; same outcome date on {same_exit} of those.")

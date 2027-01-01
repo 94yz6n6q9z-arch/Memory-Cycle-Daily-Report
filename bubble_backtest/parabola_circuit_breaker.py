@@ -16,8 +16,11 @@ THE RULE
   6. Excused days.  On a market-wide shock day a close below the stop does not count, unless
      the close is at or below a floor: the first stop, or 35% below the highest close.
      Market-wide shock day = the S&P 500's drawdown from its 250-session high is 4 or more of
-     its own 60-session daily sigmas, or one S&P day falls 2 sigmas (worst of today and
-     yesterday, for the time-zone offset). Same test as the Tape Circuit Breaker.
+     its own 60-session daily sigmas, or one S&P day falls 2 sigmas (worst of the last two S&P
+     sessions). Same test as the Tape Circuit Breaker. Only S&P sessions that had closed before
+     the stock's own close count (sp_lag_days): for a listing outside the US those of earlier
+     dates (1), because New York closes after Asia and Europe; for a US listing the same day (0).
+     So what is said about a day never changes when New York closes later.
   7. Lapse.  The brand lapses after 126 sessions without a new closing high.
   8. Next brand.  Only after the old run has ended: the close has fallen 50% from the run's
      high, or the run has gone 126 sessions without a new high.
@@ -51,6 +54,8 @@ CONFIG = dict(
     run_end_fall=0.50,       # old run has ended once the close is this far below its high
     # market-wide shock day: same constants as src/analysis/tape_circuit_breaker.py
     sp_vol_win=60, sp_dd_sigma=-4.0, sp_day_sigma=-2.0, sp_peak_window=250,
+    sp_lag_days=1,           # S&P sessions that count for a day: those of earlier dates (1, a listing
+                             # outside the US) or also the same day (0, a US listing)
 )
 
 
@@ -59,10 +64,11 @@ def market_shock_days(sp_close: pd.Series, index, cfg: dict = CONFIG) -> np.ndar
     ret = sp_close.pct_change()
     vol = ret.rolling(cfg["sp_vol_win"]).std()
     dd = sp_close / sp_close.rolling(cfg["sp_peak_window"], min_periods=20).max() - 1
-    worst = lambda s: pd.concat([s, s.shift(1)], axis=1).min(axis=1)   # noqa: E731  today or yesterday
-    day = worst(ret / vol).reindex(index, method="ffill")
-    dds = worst(dd / vol).reindex(index, method="ffill")
-    return ((dds <= cfg["sp_dd_sigma"]) | (day <= cfg["sp_day_sigma"])).fillna(False).values
+    worst = lambda s: pd.concat([s, s.shift(1)], axis=1).min(axis=1)   # noqa: E731  the last two S&P sessions
+    known = pd.DatetimeIndex(index) - pd.Timedelta(days=cfg.get("sp_lag_days", 1))    # closed before the stock's close
+    day = worst(ret / vol).reindex(known, method="ffill").values
+    dds = worst(dd / vol).reindex(known, method="ffill").values
+    return np.nan_to_num((dds <= cfg["sp_dd_sigma"]) | (day <= cfg["sp_day_sigma"])).astype(bool)
 
 
 def brand_days(close: pd.Series, cfg: dict = CONFIG) -> np.ndarray:
