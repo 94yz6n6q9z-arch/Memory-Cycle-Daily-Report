@@ -1,0 +1,109 @@
+ge-cache matched key: 'growth-engine-cache-v3-53081850896' hit='false'
+universe: 705 live + 243 delisted candidates
+  yahoo 25/705 ok=25
+  yahoo 50/705 ok=50
+  yahoo 75/705 ok=75
+  yahoo 100/705 ok=100
+  yahoo 125/705 ok=125
+  yahoo 150/705 ok=150
+  yahoo 175/705 ok=175
+  yahoo 200/705 ok=200
+$058470.KS: possibly delisted; no timezone found
+
+1 Failed download:
+['058470.KS']: possibly delisted; no timezone found
+  yahoo 225/705 ok=224
+$DSPG: possibly delisted; no timezone found
+
+1 Failed download:
+['DSPG']: possibly delisted; no timezone found
+  yahoo 250/705 ok=248
+  yahoo 275/705 ok=273
+  yahoo 300/705 ok=298
+  yahoo 325/705 ok=323
+  yahoo 350/705 ok=348
+$SKLZ: possibly delisted; no price data found  (1d 1928-01-26 -> 2027-01-01)
+
+1 Failed download:
+['SKLZ']: possibly delisted; no price data found  (1d 1928-01-26 -> 2027-01-01)
+  yahoo 375/705 ok=372
+$SMAR: possibly delisted; no timezone found
+
+1 Failed download:
+['SMAR']: possibly delisted; no timezone found
+  yahoo 400/705 ok=396
+$AUO: possibly delisted; no timezone found
+
+1 Failed download:
+['AUO']: possibly delisted; no timezone found
+  yahoo 425/705 ok=420
+$SOW.DE: possibly delisted; no timezone found
+
+1 Failed download:
+['SOW.DE']: possibly delisted; no timezone found
+  yahoo 450/705 ok=444
+  yahoo 475/705 ok=469
+  yahoo 500/705 ok=494
+$REC.OL: possibly delisted; no timezone found
+$066970.KQ: possibly delisted; no timezone found
+$VAR1.DE: possibly delisted; no timezone found
+
+3 Failed downloads:
+['REC.OL', '066970.KQ', 'VAR1.DE']: possibly delisted; no timezone found
+  yahoo 525/705 ok=516
+  yahoo 550/705 ok=541
+$SAVA: possibly delisted; no timezone found
+$BLUE: possibly delisted; no timezone found
+
+2 Failed downloads:
+['SAVA', 'BLUE']: possibly delisted; no timezone found
+  yahoo 575/705 ok=564
+$SKX: possibly delisted; no timezone found
+
+1 Failed download:
+['SKX']: possibly delisted; no timezone found
+  yahoo 600/705 ok=588
+  yahoo 625/705 ok=613
+$010620.KS: possibly delisted; no timezone found
+
+1 Failed download:
+['010620.KS']: possibly delisted; no timezone found
+  yahoo 650/705 ok=637
+  yahoo 675/705 ok=662
+$CHK: possibly delisted; no timezone found
+$CTRA: possibly delisted; no price data found  (1d 1928-01-26 -> 2027-01-01)
+
+2 Failed downloads:
+['CHK']: possibly delisted; no timezone found
+['CTRA']: possibly delisted; no price data found  (1d 1928-01-26 -> 2027-01-01)
+  yahoo 700/705 ok=685
+  yahoo 705/705 ok=690
+live series ok: 688
+  fmp delisted 100/243 accepted=29
+  fmp delisted 125/243 accepted=44
+delisted accepted: 82
+hynix raw rows: 6746 last=2026-12-30 close=1,124,000
+cls           status        
+bio_consumer  data_extracted     67
+commodity     data_extracted     23
+              no_content          1
+crypto        data_extracted     16
+cyclical      data_extracted    111
+              fetch_failed        1
+              no_content          4
+delisted      data_extracted     77
+              fetch_failed      113
+              no_content          5
+              rejected_alive     48
+ev_clean      data_extracted     59
+              fetch_failed        3
+index         data_extracted     73
+              no_content          3
+memory        data_extracted     18
+semis         data_extracted    109
+              fetch_failed        1
+              no_content          1
+tech          data_extracted    212
+              fetch_failed        1
+              no_content          2
+prices.npz 12.4 MB, series=765
