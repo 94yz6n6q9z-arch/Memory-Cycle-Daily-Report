@@ -95,3 +95,27 @@ Up-legs of 7× or more and what followed: 000660.KS 2007-07-20 10.1× → -85%; 
 - Remaining upside is not explained by speed, extension or volatility (rank correlations within ±0.16); time-to-peak is partly explained by volatility and last-month speed (about -0.3 to -0.4).
 - Not used for calibration: the 15 assets that hit the 10x gate in H1 2026 (same event as Hynix).
 - Bias: delisted names before 2003 are mostly missing (FMP history starts 2003 for many), so single-stock worst cases from the dot-com bust are under-represented.
+
+## 8. Branding it earlier: gain over the last six months (at a 3-year high)
+| gate | n | peak ÷ gate price | weeks to peak | top already in (peak < +10%) | doubles again | P(trough < gate px) | SK Hynix: date, price → actual |
+|---|---|---|---|---|---|---|---|
+| 6m>=3x | 394 | 1.03 / 1.23 / 1.79 / 3.37 / 6.86 | 0.4 / 3.2 / 17.5 / 48.4 / 100.8 | 15% | 45% | 83% | 2025-10-27, ₩535,000 → ×5.46 in 31.8 weeks |
+| 6m>=3.5x | 281 | 1.04 / 1.25 / 1.79 / 3.26 / 6.04 | 0.4 / 2.6 / 14.0 / 37.0 / 83.6 | 15% | 44% | 84% | 2026-02-20, ₩949,000 → ×3.08 in 16.2 weeks |
+| 6m>=4x | 205 | 1.07 / 1.27 / 1.72 / 3.13 / 5.29 | 0.2 / 1.8 / 11.6 / 28.4 / 63.1 | 12% | 45% | 84% | 2026-02-26, ₩1,099,000 → ×2.66 in 15.4 weeks |
+| 6m>=5x | 129 | 1.01 / 1.13 / 1.61 / 2.59 / 4.35 | 0.2 / 0.8 / 5.8 / 17.8 / 39.2 | 22% | 37% | 85% | 2026-06-22, ₩2,919,000 → ×1.00 in 0.0 weeks |
+| 12m>=5x | 314 | 1.02 / 1.17 / 1.77 / 2.98 / 5.26 | 0.2 / 2.0 / 12.7 / 37.9 / 83.8 | 18% | 42% | 85% | 2026-02-24, ₩1,005,000 → ×2.90 in 15.8 weeks |
+| 12m>=10x | 100 | 1.02 / 1.19 / 1.52 / 2.56 / 3.92 | 0.2 / 1.9 / 5.7 / 14.7 / 39.0 | 18% | 37% | 90% | 2026-05-11, ₩1,880,000 → ×1.55 in 5.6 weeks |
+
+### SK Hynix at 6m>=3x: 2025-10-27, ₩535,000 (fitted on data cut that day)
+- Peak level: 80% range ₩0.57M–₩4.27M (×1.07–×7.97); median ₩0.94M; middle half ₩0.68M–₩1.82M. ACTUAL ₩2.92M (×5.46). [n=388, held-out coverage 80%]
+- Time to peak: 80% range 1.0–116.6 weeks; median 20.5; middle half 4.9–51.7; 80% within 69. ACTUAL 31.8 weeks. [n=388]
+- Trough vs the gate price: 80% range ₩0.05M–₩0.75M; median ₩0.25M. ACTUAL low so far ₩1.03M. [n=279]
+
+### SK Hynix at 6m>=4x: 2026-02-26, ₩1,099,000 (fitted on data cut that day)
+- Peak level: 80% range ₩1.18M–₩6.94M (×1.07–×6.31); median ₩1.93M; middle half ₩1.44M–₩3.56M. ACTUAL ₩2.92M (×2.66). [n=199, held-out coverage 80%]
+- Time to peak: 80% range 1.3–100.5 weeks; median 14.8; middle half 6.7–40.1; 80% within 44. ACTUAL 15.4 weeks. [n=199]
+- Trough vs the gate price: 80% range ₩0.04M–₩1.43M; median ₩0.38M. ACTUAL low so far ₩1.03M. [n=155]
+- After 6m>=4x, 41% of 205 runs went on to 10× in 12 months before peaking: median 4.2 weeks later, at ×1.56 the brand price, with a median 5.2 weeks then left to the peak.
+- After 6m>=4x, 63% of 205 runs went on to 5× in six months before peaking: median 0.7 weeks later, at ×1.20 the brand price, with a median 5.7 weeks then left to the peak.
+- Share of the 12-month move earned in the last six months (tested at 12m>=5x): when it is 80% or more, the median time to peak is 9 weeks against 15; remaining upside is the same (median ×1.79 against ×1.75).
+- Week-by-week cone after 6m>=4x (n=219): Hynix inside the 80% band in 90% of 42 weeks (see cone_6m4x.csv).
