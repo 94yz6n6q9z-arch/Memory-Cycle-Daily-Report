@@ -1,0 +1,45 @@
+name: bubble-backtest
+# Research only. Lives on the claude/bubble-backtest branch; never runs from main.
+on:
+  push:
+    branches: [claude/bubble-backtest]
+    paths:
+      - 'bubble_backtest/run.py'
+      - '.github/workflows/bubble_backtest.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bubble-backtest
+  cancel-in-progress: true
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: install deps
+        run: pip install -q yfinance pandas numpy requests
+      - name: run backtest
+        env:
+          FMP_API_KEY: ${{ secrets.FMP_API_KEY }}
+          PYTHONUNBUFFERED: '1'
+        run: mkdir -p bubble_backtest/results && python bubble_backtest/run.py 2>&1 | tee bubble_backtest/results/run.log
+      - name: commit results to branch
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f bubble_backtest/results
+          git commit -m "bubble backtest results [skip ci]" || echo "nothing to commit"
+          git push
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bubble-backtest-${{ github.run_id }}
+          path: bubble_backtest/results/
