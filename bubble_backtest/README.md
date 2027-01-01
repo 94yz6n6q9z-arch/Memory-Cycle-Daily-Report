@@ -7,6 +7,9 @@ Question: once a stock goes parabolic, what are the 80% ranges for (a) how high 
 - `lib.py` — gates, episodes, point-in-time features.
 - `analyze.py` — ranges, validation, Hynix application → `results/summary.md` (start there),
   `results/cone_10x.png`, `results/episodes.csv`.
+- `breaker.py` — circuit-breaker study: exit rules (trailing stops, SAR, ratchets, TCB-style keys)
+  run on every parabola candidate → `results/breaker_summary.md`. Research only; the production
+  Tape Circuit Breaker is not touched.
 
 Runs on push to this branch only (`.github/workflows/bubble_backtest.yml`). Prices are re-fetched
 only if the snapshot is missing or the commit message contains `[refetch]`.
