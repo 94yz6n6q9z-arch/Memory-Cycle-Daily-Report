@@ -22,11 +22,11 @@ SK Hynix (raw closes): peak ₩2,919,000 on 2026-06-22, low since ₩1,030,000 o
 - Same ranges refitted with everything known today: peak ×1.09–×6.57 (median ×1.92); weeks 0.9–140.8 (median 22.5); trough 6%–47% of peak (median 27%).
 
 ### Gate 12m>=5x: 2026-02-24 at ₩1,005,000  (250-day vol 55%, last month +36%)
-- Peak level: 80% range ×1.03–×5.37 → ₩1.04M–₩5.39M; median ×1.87 = ₩1.88M; middle half ₩1.25M–₩2.81M. ACTUAL ₩2.92M (×2.90). [n=313, held-out coverage 80%]
+- Peak level: 80% range ×1.03–×5.35 → ₩1.04M–₩5.38M; median ×1.87 = ₩1.88M; middle half ₩1.25M–₩2.78M. ACTUAL ₩2.92M (×2.90). [n=313, held-out coverage 80%]
 - Time to peak: 80% range 0.6–128.4 weeks; median 18.5; middle half 5.5–46.9. ACTUAL 15.8 weeks. [n=313, held-out coverage 80%]
 - Fall, as share of the peak: 80% range 4%–48% of peak (i.e. -52% to -96%); median 24% (-76%). With the actual peak: ₩0.13M–₩1.41M, median ₩0.71M. ACTUAL low so far ₩1.03M (35%). [n=238, held-out coverage 80%]
 - Trough vs the gate price (peak unknown): 80% range 6%–117% of gate → ₩0.07M–₩1.18M; median ₩0.41M; 75% odds below ₩0.69M. ACTUAL low so far 102% of gate. [n=238]
-- One-sided: 80% of peaks were in within 54 weeks and below ×3.53 (₩3.54M); 90% of troughs ended below 47% of the peak (with the actual peak: below ₩1.36M).
+- One-sided: 80% of peaks were in within 54 weeks and below ×3.30 (₩3.32M); 90% of troughs ended below 47% of the peak (with the actual peak: below ₩1.36M).
 - Same ranges refitted with everything known today: peak ×1.03–×5.36 (median ×1.87); weeks 0.6–127.0 (median 18.5); trough 5%–46% of peak (median 26%).
 
 ### Gate 12m>=10x: 2026-05-11 at ₩1,880,000  (250-day vol 65%, last month +82%)
