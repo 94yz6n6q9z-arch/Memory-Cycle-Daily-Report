@@ -222,8 +222,8 @@ def zigzag(v, down=0.40, up=1.0):
     return piv
 
 
-def build(S, meta):
-    E = lib.extract(S, meta)
+def build(S, meta, strict=False, gates=None):
+    E = lib.extract(S, meta, gates=gates, strict=strict)
     E = E[(E.vol250 <= MAX_VOL) | E.vol250.isna()].copy()
     E["y_up"] = np.log(E.up)
     E["y_wk"] = np.log1p(E.bars_to_peak)
@@ -625,6 +625,123 @@ def main():
                             doubling=dict(date=str(d2.date()), px=px2, n=len(a5), up_after=ua, weeks_after=wa,
                                           trough_after=ta, p_below_doubling_px=float((a5t.tr_after < 1).mean()),
                                           hynix_up_after=hy_after, hynix_weeks_after=float(hy_wk_after)))
+
+    # ---------------------------------------------------------------- 10. real parabolas, strict shape
+    # Candidate = the brand. Real parabola (known only afterwards) =
+    #   (1) at least doubles from the brand price to its peak,
+    #   (2) with no setback of 35% on the way (50% for cyclicals) and no six-month stall,
+    #   (3) then falls at least 35% from the peak (50% for cyclicals).
+    say(f"\n## 10. Real parabolas, strict shape rules ({g4} brand)")
+    say(f"A run ends at the first fall of {lib.FALL:.0%} from its high ({lib.FALL_CYCLICAL:.0%} for cyclicals: "
+        f"{', '.join(sorted(lib.CYCLICAL))}) or after {lib.STALL // 21} months without a new high. Real parabola = at least "
+        f"doubled before that, then fell at least that much. All drops are % below the peak. Quantiles p10 / p25 / p50 / p75 / p90.")
+
+    def classify(Ex, cutoff):
+        cand = Ex[(Ex.gate == g4) & (Ex.gate_date <= cutoff - years(COHORT_Y[g4]))]
+        done = cand[cand.status != "open"]
+        ok = (done.up >= 2) & (done.dd >= done.fall_rule)
+        return done, done[ok], done[done.up < 2]
+
+    Es = build(S, meta, strict=True, gates=[g4])
+    done, real, fizz = classify(Es, today)
+    cyc = real[real.cls.isin(lib.CYCLICAL)]
+    old_enough = lambda d: d[(d.peak_date <= today - years(TROUGH_Y)) | (d.dead & (d.last_date < today))]   # noqa: E731
+    say(f"Candidates {len(done)}: real parabolas {len(real)} ({len(real) / len(done):.0%}), fizzled before doubling "
+        f"{len(fizz)} ({len(fizz) / len(done):.0%}), doubled but never fell enough {len(done) - len(real) - len(fizz)}.")
+    say("| | all real parabolas | cyclical real parabolas | fizzled candidates |")
+    say("|---|---|---|---|")
+    rows10 = [
+        ("n", lambda d: str(len(d))),
+        ("peak ÷ brand price", lambda d: fq(d.up)),
+        ("weeks brand → peak", lambda d: fq(d.bars_to_peak / 5, "{:.0f}")),
+        ("deepest setback on the way up", lambda d: fq(d.interim_dd, "{:.0%}")),
+        ("weeks peak → -35%", lambda d: fq(d.bars_to_m35 / 5, "{:.0f}")),
+        ("weeks peak → -50%", lambda d: fq(d.bars_to_fall50 / 5, "{:.0f}")),
+        ("DROP from peak to final low", lambda d: fq(old_enough(d).dd, "{:.0%}") + f" (n={len(old_enough(d))})"),
+        ("weeks peak → final low", lambda d: fq(old_enough(d).bars_peak_to_trough / 5, "{:.0f}")),
+        ("final low ÷ brand price", lambda d: fq(old_enough(d).trough_vs_gate)),
+        ("later traded below the brand price", lambda d: f"{(old_enough(d).trough_vs_gate < 1).mean():.0%}"),
+    ]
+    for nm, fn in rows10:
+        say(f"| {nm} | {fn(real)} | {fn(cyc)} | {fn(fizz)} |")
+    say("Cyclical real parabolas: " + "; ".join(
+        f"{r.ticker} {r.peak_date.year} ×{r.up:.1f} then -{r.dd:.0%}" for r in cyc.sort_values("peak_date").itertuples()) + ".")
+    _, real_b, _ = classify(build(S4, meta, strict=True, gates=[g4]), gd4)
+    say(f"Check with data cut at the brand day ({gd4.date()}): {len(real_b)} real parabolas, peak ÷ brand {fq(real_b.up)}, "
+        f"weeks to peak {fq(real_b.bars_to_peak / 5, '{:.0f}')}.")
+    hs = Es[(Es.ticker == HYNIX) & (Es.gate_year >= 2025)].iloc[0]
+    hdrop = 1 - low_raw / peak_raw
+    ru, rw = lib.wq(real.up, QS), lib.wq(real.bars_to_peak / 5, QS)
+    rd, cd = lib.wq(old_enough(real).dd, QS), lib.wq(old_enough(cyc).dd, QS)
+    say(f"\nSK Hynix against a real parabola (brand ₩{px4:,.0f} on {gd4.date()}; deepest setback on the way up {hs.interim_dd:.0%}; "
+        f"-35% reached {hs.bars_to_m35 / 5:.0f} weeks after the peak, -50% after {hs.bars_to_fall50 / 5:.0f} weeks):")
+    say(f"- Peak: ×{ru[0]:.2f}–×{ru[4]:.2f} (80%), median ×{ru[2]:.2f} → ₩{px4 * ru[0] / 1e6:.2f}M–₩{px4 * ru[4] / 1e6:.2f}M, "
+        f"median ₩{px4 * ru[2] / 1e6:.2f}M, middle half ₩{px4 * ru[1] / 1e6:.2f}M–₩{px4 * ru[3] / 1e6:.2f}M. ACTUAL ₩{peak_raw / 1e6:.2f}M "
+        f"(×{hy_up:.2f}, percentile {(real.up < hy_up).mean():.0%}; among cyclicals {(cyc.up < hy_up).mean():.0%}).")
+    say(f"- Weeks to peak: {rw[0]:.0f}–{rw[4]:.0f} (80%), median {rw[2]:.0f}, middle half {rw[1]:.0f}–{rw[3]:.0f}. ACTUAL {hy_wk:.1f} "
+        f"(percentile {(real.bars_to_peak / 5 < hy_wk).mean():.0%}; among cyclicals {(cyc.bars_to_peak / 5 < hy_wk).mean():.0%}).")
+    say(f"- Drop from peak to final low: all real -{rd[0]:.0%} to -{rd[4]:.0%} (80%), median -{rd[2]:.0%} → ₩{peak_raw * (1 - rd[4]) / 1e6:.2f}M–"
+        f"₩{peak_raw * (1 - rd[0]) / 1e6:.2f}M, median ₩{peak_raw * (1 - rd[2]) / 1e6:.2f}M. Cyclicals -{cd[0]:.0%} to -{cd[4]:.0%}, median "
+        f"-{cd[2]:.0%} → ₩{peak_raw * (1 - cd[4]) / 1e6:.2f}M–₩{peak_raw * (1 - cd[0]) / 1e6:.2f}M, median ₩{peak_raw * (1 - cd[2]) / 1e6:.2f}M. "
+        f"ACTUAL so far -{hdrop:.0%} (₩{low_raw / 1e6:.2f}M): {(old_enough(real).dd > hdrop).mean():.0%} of real parabolas and "
+        f"{(old_enough(cyc).dd > hdrop).mean():.0%} of cyclical ones ended lower than that.")
+    wl_all = lib.wq(old_enough(real).bars_peak_to_trough / 5, QS)
+    wl = lib.wq(old_enough(cyc).bars_peak_to_trough / 5, QS)
+    wk_since = (len(hc.loc[peak_day:last_day]) - 1) / 5
+    say(f"- Weeks from peak to final low: all real median {wl_all[2]:.0f} (middle half {wl_all[1]:.0f}–{wl_all[3]:.0f}); cyclicals median "
+        f"{wl[2]:.0f} (middle half {wl[1]:.0f}–{wl[3]:.0f}). Hynix is {wk_since:.0f} weeks past its peak.")
+    odds10 = {x: float(len(real) / max(1, (done.up >= x).sum())) for x in (1.0, 1.25, 1.5, 1.75, 2.0)}
+    say("Odds a candidate turns out a real parabola: " + "; ".join(
+        (f"once +{x - 1:.0%} above the brand {v:.0%}" if x > 1 else f"on brand day {v:.0%}") for x, v in odds10.items()) + ".")
+
+    # the shape, aligned on the peak: price as a share of the peak price, week by week
+    def aligned(d, w0=-20, w1=104):
+        rows = []
+        for w in range(w0, w1 + 1):
+            vals = []
+            for r in d.itertuples():
+                v = S[r.ticker][1]
+                j = r.pk + 5 * w
+                if 0 <= j < len(v):
+                    vals.append(v[j] / v[r.pk])
+                elif j >= len(v) and r.dead:
+                    vals.append(v[-1] / v[r.pk])
+            rows.append([w, len(vals)] + [float(np.quantile(vals, q)) for q in QS])
+        return pd.DataFrame(rows, columns=["week_from_peak", "n", "p10", "p25", "p50", "p75", "p90"]).set_index("week_from_peak")
+
+    al, alc = aligned(real), aligned(cyc)
+    ip = hc.index.get_loc(peak_day)
+    al["cyclical_p50"] = alc.p50
+    al["hynix"] = pd.Series({w: float(hc.iloc[ip + 5 * w] / peak_raw) for w in al.index if 0 <= ip + 5 * w < len(hc)})
+    al.round(4).to_csv(OUT / "shape_real_parabolas.csv")
+    say("\nShape aligned on the peak — price as % of the peak price:")
+    say("| weeks from peak | real parabolas: p10 | median | p90 | cyclical median | SK Hynix |")
+    say("|---|---|---|---|---|---|")
+    for w in (-16, -12, -8, -4, 0, 2, 4, 8, 12, 16, 20, 26, 34, 52, 78, 104):
+        r = al.loc[w]
+        hy = f"{r.hynix:.0%}" if np.isfinite(r.hynix) else "—"
+        say(f"| {w:+d} | {r.p10:.0%} | {r.p50:.0%} | {r.p90:.0%} | {r.cyclical_p50:.0%} | {hy} |")
+    wk_now = int(max(w for w in al.index if np.isfinite(al.loc[w, "hynix"])))
+    now = al.loc[wk_now]
+    vals_now = []
+    for r in real.itertuples():
+        v = S[r.ticker][1]
+        j = r.pk + 5 * wk_now
+        if j < len(v):
+            vals_now.append(v[j] / v[r.pk])
+        elif r.dead:
+            vals_now.append(v[-1] / v[r.pk])
+    say(f"At {wk_now} weeks past the peak Hynix is at {now.hynix:.0%} of its peak; the median real parabola was at {now.p50:.0%} "
+        f"(cyclical median {now.cyclical_p50:.0%}); {np.mean(np.array(vals_now) < now.hynix):.0%} of real parabolas were lower at that point.")
+    res["real_parabolas"] = dict(brand=g4, candidates=len(done), n=len(real), share=float(len(real) / len(done)),
+                                 n_cyclical=len(cyc), up=ru, weeks=rw, drop=rd, drop_cyclical=cd,
+                                 cyc_up=lib.wq(cyc.up, QS), cyc_weeks=lib.wq(cyc.bars_to_peak / 5, QS),
+                                 weeks_to_low=wl_all, weeks_to_low_cyclical=wl, odds=odds10,
+                                 hynix=dict(up=hy_up, weeks=float(hy_wk), drop_so_far=hdrop,
+                                            pct_up=float((real.up < hy_up).mean()),
+                                            pct_weeks=float((real.bars_to_peak / 5 < hy_wk).mean()),
+                                            share_ended_lower=float((old_enough(real).dd > hdrop).mean()),
+                                            share_ended_lower_cyclical=float((old_enough(cyc).dd > hdrop).mean())))
 
     E.drop(columns=["y_up", "y_wk", "y_tp", "y_tg"]).to_csv(OUT / "episodes.csv", index=False)
     (OUT / "summary.md").write_text("\n".join(L) + "\n")

@@ -117,15 +117,22 @@ def gate_masks(v, a):
     }
 
 
-def run_episode(v, t0):
+# Strict "parabola shape" rules (used for the real-parabola class):
+#   a run ends at the first fall of FALL from its high (FALL_CYCLICAL for cyclicals),
+#   or after STALL bars without a new high.
+CYCLICAL = {"memory", "semis", "cyclical", "commodity"}
+FALL, FALL_CYCLICAL, STALL = 0.35, 0.50, 126
+
+
+def run_episode(v, t0, fall=1 - BURST, fade=FADE):
     """From gate bar t0: running peak, burst/fade, trough. Returns dict of indices."""
     n = len(v)
     seg = v[t0:]
     rm = np.maximum.accumulate(seg)
     is_new = seg >= rm
     last_hi = np.maximum.accumulate(np.where(is_new, np.arange(len(seg)), 0))
-    burst = np.flatnonzero(seg <= BURST * rm)
-    fade = np.flatnonzero(np.arange(len(seg)) - last_hi >= FADE)
+    burst = np.flatnonzero(seg <= (1 - fall) * rm)
+    fade = np.flatnonzero(np.arange(len(seg)) - last_hi >= fade)
     jb = burst[0] if len(burst) else None
     jf = fade[0] if len(fade) else None
     if jb is not None and (jf is None or jb <= jf):
@@ -162,8 +169,12 @@ def features_at(v, a, i):
     return f
 
 
-def extract(series, meta, gates=None):
-    """One row per (ticker, gate, episode)."""
+def extract(series, meta, gates=None, strict=False):
+    """One row per (ticker, gate, episode).
+
+    strict=False: a run ends at -50% from its high or after 3 years without a new high.
+    strict=True:  parabola-shape rules above (35% / 50% for cyclicals, 6-month stall).
+    """
     rows = []
     for t, (idx, v) in series.items():
         n = len(v)
@@ -172,6 +183,9 @@ def extract(series, meta, gates=None):
         a = base_arrays(v)
         masks = gate_masks(v, a)
         dead = bool(meta.loc[t, "dead"]) if "dead" in meta.columns else False
+        cls_t = meta.loc[t, "cls"]
+        fall_t = (FALL_CYCLICAL if cls_t in CYCLICAL else FALL) if strict else 1 - BURST
+        fade_t = STALL if strict else FADE
         for g, m in masks.items():
             if gates and g not in gates:
                 continue
@@ -182,8 +196,13 @@ def extract(series, meta, gates=None):
                 if k >= len(cand):
                     break
                 t0 = int(cand[k])
-                e = run_episode(v, t0)
+                e = run_episode(v, t0, fall_t, fade_t)
                 pk, tr, conf = e["pk"], e["tr"], e["conf"]
+                run = v[t0:pk + 1]
+                interim = float((1 - run / np.maximum.accumulate(run)).max())
+                aft = v[pk:e["stop"] + 1]
+                f35 = np.flatnonzero(aft <= 0.65 * v[pk])
+                f50 = np.flatnonzero(aft <= 0.50 * v[pk])
                 complete = (e["rec"] is not None) or dead or (n - 1 - pk >= TROUGH_WIN)
                 peak, trough, p0 = v[pk], v[tr], v[t0]
                 f = features_at(v, a, t0)
@@ -205,7 +224,9 @@ def extract(series, meta, gates=None):
                     bars_peak_to_trough=tr - pk, trough_vs_gate=trough / p0,
                     bars_to_m50=float(t50[0]) if len(t50) else np.nan,
                     bars_peak_to_below_gate=float(below_gate[0]) if len(below_gate) else np.nan,
-                    recovered=e["rec"] is not None,
+                    recovered=e["rec"] is not None, fall_rule=fall_t, interim_dd=interim,
+                    bars_to_m35=float(f35[0]) if len(f35) else np.nan,
+                    bars_to_fall50=float(f50[0]) if len(f50) else np.nan,
                     run12_at_peak=fp["ln_r252"], ext200_at_peak=fp["ln_ext200"],
                     ext1000_at_peak=fp["ln_ext1000"],
                     trough_vs_ma200_gate=trough / f["ma200"] if np.isfinite(f["ma200"]) else np.nan,
