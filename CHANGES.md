@@ -1,3 +1,63 @@
+# v3.50.0 (2027-01-01) — Parabola Circuit Breaker: the exit rule while the stock is a parabola candidate
+
+Today's brief does not change: no brand is live, so the verdict of the Tape Circuit
+Breaker passes through untouched. The weekly report is unchanged.
+(1) WHY — the Tape Circuit Breaker is the general breaker. Its stop-out depth is 30%
+below the high, so on a parabola it gives back about a third of the peak before it
+says SELL. A tighter general stop is knocked out by the setbacks a parabola has on
+the way up. Ruling of 2027-01-01: once the stock is branded a parabola candidate the
+Parabola Circuit Breaker decides. Outside of that the Tape Circuit Breaker decides.
+(2) THE RULE (src/analysis/parabola_circuit_breaker.py, daily closes, no AI) —
+Brand: the first day the close is up 4x in six months (126 sessions) while within 5%
+of its 3-year high. Entry is that close. First stop: 30% below entry. Every session
+the stop moves toward the highest close since the brand: stop = stop + speed x
+(highest close - stop), and it is never above the lower of the two previous closes.
+Speed: 0.015 on the brand day, +0.001 at every new closing high, at most 0.075. Once
+the highest close has doubled the entry the speed is 0.10. Exit: a close below the
+stop. On a market-wide shock day (the Tape Circuit Breaker's own S&P 500 test) a
+close below the stop does not count, unless the close is at or below the first stop
+or 35% below the highest close. The brand lapses after 126 sessions without a new
+closing high. The next brand is possible only once the old run is over: the close
+has fallen 50% from the run's high, or 126 sessions have passed without a new high.
+(3) WHO DECIDES — three states. Brand live and the stop holds: the Parabola Circuit
+Breaker decides, a blue banner shows the stop for the next close, and the peak is
+treated as still ahead. Stop hit and the run not over: it decides, SELL, red banner,
+post-peak wording from the run's high. No brand, or the run is over: the Tape
+Circuit Breaker, exactly as before. While the Parabola Circuit Breaker decides, what
+the Tape Circuit Breaker reads on its own is shown in the banner as a side note. If
+the price makes a new high after the exit, the SELL stays (the rule does not
+re-enter), but the brief no longer says that the peak is behind us.
+(4) SK HYNIX 2026, the check values — brand 26 February at ₩1,099,000, first stop
+₩769,300. 31 March: close ₩807,000 below the stop ₩862,563, excused (Iran, a
+market-wide shock day). 27 May: doubled, speed 0.10. 22 June: peak ₩2,919,000, stop
+₩2,251,692. 1 July: close ₩2,560,000 below the stop ₩2,599,829, EXIT at 88% of the
+peak and 2.33x the entry. 29 July: 52% below the high, the run is over and the
+episode counts as a real parabola. No brand since. These values are tests on real
+closes, and each date is computed on a price history cut at that date.
+(5) EVIDENCE (branch claude/bubble-backtest, bubble_backtest/results/pcb_summary.md)
+— 18 real chip parabolas: the exit kept 64.5% of the peak on average. The 11 of this
+cycle: 63.5% on average, 75% in the middle. Micron 85%, SK Hynix 88%, Kioxia 81%,
+SanDisk 75%; Western Digital 36% and AXT 13% were stopped out months before their
+peak. Of all 57 chip candidates, 49% lose money from the brand price; the typical
+loss is 23%, the worst 34%. About 100 variants were tried on 18 cases, so the lead
+over a plain trailing stop (+4.9 points, 80% range -0.8 to +10.6) is not proven.
+(6) STATE AND FAILURE — every run computes the whole path again from the price
+history, so a missed day cannot lose the brand. state/pcb_state.json is the record
+of the last run. If prices cannot be fetched while the Parabola Circuit Breaker
+decides, the stored verdict is shown and marked STALE, as the Tape Circuit Breaker
+does. If it fails in any other way the Tape Circuit Breaker decides alone and the
+brief goes out. Prices are the dividend-adjusted closes the Tape Circuit Breaker
+uses, so the won amounts in the brief are about 2% below the prints of 2026; every
+date above is the same on adjusted closes (checked).
+(7) LIMITS — the weekly report still reads the Tape Circuit Breaker directly. The
+phase of the framework (Phase 5 since 8 August) is not touched: a new brand would
+show "run live" beside scenarios that are anchored to the trough. Neither matters
+while no brand is live; a new brand needs a close 4x above the close of six months
+earlier.
+(8) TESTS — 22 new (tests/test_v3_50_0_parabola_circuit_breaker.py). Whole suite:
+2,442 pass; the 41 failures and one file that cannot be imported are the same as
+before this change.
+
 # v3.49.2 (2026-12-29) — weekly report: a complete memory of analyst houses, searches of its own, and whose word counts
 
 Only the weekly report changes. The daily brief is unchanged.

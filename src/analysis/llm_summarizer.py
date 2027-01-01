@@ -1431,7 +1431,11 @@ def build_sonnet_analysis_prompt(
             f"drawdown {_tcb.get('drawdown_pct')}% "
             f"(components fired: {', '.join(_tcb.get('components_fired') or []) or 'none'}).\n"
         )
-        if int(_tcb.get("level", 0)) >= 2:
+        # v3.50.0 — a Parabola Circuit Breaker exit followed by a new high is a
+        # sell that did not mark the peak; post_peak is False then and the hard
+        # rule below must not fire. Tape Circuit Breaker verdicts always carry
+        # post_peak = (level >= 2), so nothing changes for them.
+        if int(_tcb.get("level", 0)) >= 2 and _tcb.get("post_peak", True):
             computed_text += (
                 "  HARD RULE — POST-PEAK STATE: the price/volume circuit breaker has "
                 "deterministically established that the cycle PEAK IS BEHIND US. You "
@@ -1441,6 +1445,31 @@ def build_sonnet_analysis_prompt(
                 "to the trough band). Fundamental indicators that have not caught up "
                 "are described as lagging the tape, never as evidence the peak is ahead.\n"
             )
+    # v3.50.0 — Parabola Circuit Breaker state, quoted verbatim when it decides.
+    _pcb = (computed_metrics or {}).get("parabola_circuit_breaker") or {}
+    _pep = _pcb.get("episode") or {}
+    _pn = lambda x: f"{x:,.0f}" if isinstance(x, (int, float)) else "n/a"   # noqa: E731
+    if _pcb.get("status") == "stale" and _pcb.get("regime") in ("live", "exited"):
+        computed_text += (
+            f"- PARABOLA CIRCUIT BREAKER DATA IS STALE: prices could not be fetched today; "
+            f"the state below was computed on closes to {_pcb.get('last_date')}.\n"
+        )
+    if _pcb.get("regime") == "live":
+        computed_text += (
+            f"- PARABOLA CIRCUIT BREAKER: RUN LIVE (it decides; the Tape Circuit Breaker "
+            f"is on standby). Branded {_pep.get('brand_date')} at {_pn(_pep.get('entry'))}; "
+            f"highest close {_pn(_pep.get('high'))} on {_pep.get('high_date')}; stop for the "
+            f"next close {_pn(_pep.get('next_stop'))} ({_pcb.get('stop_distance_pct')}% from the "
+            f"last close {_pn(_pcb.get('last_close'))}). The exit is a close below the stop; "
+            f"do not describe the run as over while the stop holds.\n"
+        )
+    elif _pcb.get("regime") == "exited":
+        computed_text += (
+            f"- PARABOLA CIRCUIT BREAKER: SELL — stop hit on {_pep.get('exit_date')} at "
+            f"{_pn(_pep.get('exit_price'))} (branded {_pep.get('brand_date')} at "
+            f"{_pn(_pep.get('entry'))}; highest close before the exit {_pn(_pep.get('high'))}). "
+            f"New high since the exit: {bool(_pep.get('new_high_since_exit'))}.\n"
+        )
     if computed_metrics:
         rs = computed_metrics.get("relative_strength_full") or {}
         if rs:

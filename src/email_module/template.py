@@ -241,7 +241,12 @@ def build_email_html(
     # L2/L3 red family; STALE data flagged; components listed with values.
     # This is the deterministic exit-state machine — no LLM writes a word
     # of it and nothing below may soften it.
-    if tcb_verdict and int(tcb_verdict.get("level", 0)) >= 1:
+    # v3.50.0 — while a parabola brand is live, or its stop has been hit and the
+    # run is not over, the Parabola Circuit Breaker decides and its banner takes
+    # this slot. Outside of that the Tape Circuit Breaker banner is unchanged.
+    if tcb_verdict and tcb_verdict.get("governed_by") == "pcb":
+        parts.append(_build_pcb_banner(tcb_verdict))
+    elif tcb_verdict and int(tcb_verdict.get("level", 0)) >= 1:
         parts.append(_build_tcb_banner(tcb_verdict))
 
     if (
@@ -3313,6 +3318,66 @@ def _build_tcb_banner(tcb: dict) -> str:
     return (
         f"<div class='urgent-banner' style='background:{box_bg};"
         f"border:2px solid {box_border}'>" + "".join(lines) + "</div>"
+    )
+
+
+def _build_pcb_banner(v: dict) -> str:
+    """v3.50.0 — Parabola Circuit Breaker banner. Deterministic; no LLM writes
+    a word of it. Shown only while the PCB decides (brand live, or stop hit and
+    the run not over)."""
+    pcb = v.get("pcb") or {}
+    ep = pcb.get("episode") or {}
+    regime = pcb.get("regime")
+    last_c, last_d = pcb.get("last_close"), pcb.get("last_date")
+    won = lambda x: f"₩{x:,.0f}" if isinstance(x, (int, float)) else "n/a"   # noqa: E731
+    shadow = v.get("tcb_shadow") or {}
+    shadow_txt = (f" The Tape Circuit Breaker on its own reads level "
+                  f"{html.escape(str(shadow.get('level')))}; it takes over when the run is over."
+                  if shadow.get("level") is not None else "")
+    if regime == "live":
+        box_bg, box_border, pill_bg, body = "#E8F1FA", "#1F5A96", "#1F5A96", "#143A61"
+        head = "📈 PARABOLA CIRCUIT BREAKER — RUN LIVE: holding above the stop"
+        dist = pcb.get("stop_distance_pct")
+        doubled = ep.get("doubled_date")
+        excused = ep.get("excused") or []
+        text = (
+            f"Branded a parabola candidate on {html.escape(str(ep.get('brand_date')))} at "
+            f"{won(ep.get('entry'))}. Highest close {won(ep.get('high'))} on "
+            f"{html.escape(str(ep.get('high_date')))}; last close {won(last_c)} "
+            f"({html.escape(str(last_d))}). <strong>Stop for the next close: "
+            f"{won(ep.get('next_stop'))}</strong>"
+            + (f" ({dist:+.1f}% from the last close)" if isinstance(dist, (int, float)) else "")
+            + ". "
+            + (f"The price doubled the entry on {html.escape(str(doubled))}, so the stop now "
+               f"closes 10% of the gap to the high each session. " if doubled else
+               f"Not yet doubled; first stop {won(ep.get('first_stop'))}. ")
+            + (f"Closes below the stop excused as market-wide shocks: "
+               f"{html.escape(', '.join(excused))}. " if excused else "")
+            + "A close below the stop is the exit." + shadow_txt
+        )
+    else:
+        box_bg, box_border, pill_bg, body = "#F6E0E0", "#7A1212", "#7A1212", "#5A0E0E"
+        head = "🛑 PARABOLA CIRCUIT BREAKER — SELL: parabola stopped out"
+        high, entry, exit_p = ep.get("high"), ep.get("entry"), ep.get("exit_price")
+        kept = f"{exit_p / high:.0%} of the high" if high and exit_p else "n/a"
+        mult = f"{exit_p / entry:.2f}× the brand price" if entry and exit_p else "n/a"
+        text = (
+            f"<strong>Closed below the stop on {html.escape(str(ep.get('exit_date')))} at "
+            f"{won(exit_p)}</strong> ({kept}, {mult}). Brand {html.escape(str(ep.get('brand_date')))} "
+            f"at {won(entry)}; highest close before the exit {won(high)} on "
+            f"{html.escape(str(ep.get('high_date')))}. Last close {won(last_c)} "
+            f"({html.escape(str(last_d))}). "
+            + ("The price has made a new high since the exit; the rule does not re-enter. "
+               if ep.get("new_high_since_exit") else "")
+            + "The run is over once the close is 50% below its high or six months pass "
+              "without a new high." + shadow_txt
+        )
+    if pcb.get("status") == "stale":
+        head += " (STALE DATA — last computed verdict)"
+    return (
+        f"<div class='urgent-banner' style='background:{box_bg};border:2px solid {box_border}'>"
+        f"<span class='label' style='background:{pill_bg};color:#fff'>{head}</span><br/>"
+        f"<span class='text' style='color:{body}'>{text}</span></div>"
     )
 
 

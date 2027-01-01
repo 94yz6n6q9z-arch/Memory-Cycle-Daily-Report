@@ -128,6 +128,7 @@ from src.data.dart import fetch_dart_with_retry
 from src.config import HYPERSCALERS
 from src.analysis.signal_reasoner import reason_all_signals
 from src.analysis.tape_circuit_breaker import run_tape_circuit_breaker
+from src.analysis.parabola_circuit_breaker import arbitrate as arbitrate_breakers, run_parabola_circuit_breaker
 from src.analysis.computed_verdicts import (
     apply_reversal_gate,
     evaluate_all as evaluate_computed_verdicts,
@@ -563,6 +564,17 @@ def run_fast_tier() -> int:
         logger.warning(f"[tcb] call-site failure (non-fatal): {e}")
         tcb_verdict = None
 
+    # v3.50.0 — Parabola Circuit Breaker. Once the stock is branded a parabola
+    # candidate the PCB decides; outside of that the Tape Circuit Breaker's
+    # verdict passes through untouched (Raul's ruling 2027-01-01). Never raises;
+    # None = PCB offline, the TCB decides alone.
+    try:
+        pcb_verdict = run_parabola_circuit_breaker()
+        tcb_verdict = arbitrate_breakers(tcb_verdict, pcb_verdict)
+    except Exception as e:
+        logger.warning(f"[pcb] call-site failure (non-fatal, TCB decides alone): {e}")
+        pcb_verdict = None
+
     # v3.39.7.9: Compute per-company 2-quarter capex/OCF mean, then cross-
     # company mean. Pre-v3.39.7.9 used snaps[0] (single quarter) — the May
     # 21 brief showed why: Amazon Q1 2026 OCF dipped to $26.03B (vs $54.46B
@@ -624,6 +636,7 @@ def run_fast_tier() -> int:
         },
         "relative_strength_full": rel_strength_verdict,
         "tape_circuit_breaker": tcb_verdict or {},
+        "parabola_circuit_breaker": pcb_verdict or {},
         "dart_material_disclosures": dart_data or {},
     }
 
