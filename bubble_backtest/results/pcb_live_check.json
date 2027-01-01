@@ -1,0 +1,252 @@
+{
+ "ok": true,
+ "ran_at_utc": "2027-01-01 17:48",
+ "steps": {
+  "ref": {
+   "commit": "c81e1b2",
+   "subject": "v3.50.0: Parabola Circuit Breaker decides while the stock is a parabola candidate",
+   "python": "3.12.16",
+   "pandas": "3.1.2",
+   "numpy": "2.6.0",
+   "yfinance": "1.9.0"
+  },
+  "import": {
+   "fast_tier_imports": true,
+   "config": {
+    "brand_gain": 4.0,
+    "brand_window": 126,
+    "near_high": 0.95,
+    "high_window": 756,
+    "first_stop": 0.3,
+    "start_speed": 0.015,
+    "step": 0.001,
+    "max_speed": 0.075,
+    "doubled_multiple": 2.0,
+    "doubled_speed": 0.1,
+    "excuse_market_shock": true,
+    "floor_from_high": 0.35,
+    "lapse_sessions": 126,
+    "run_end_fall": 0.5
+   }
+  },
+  "state_before": {
+   "tcb_state": {
+    "level": 3,
+    "action": "SELL \u2014 thesis stopped out",
+    "level_since": "2026-07-31",
+    "last_date": "2026-12-30",
+    "data_status": "fresh"
+   },
+   "pcb_state_exists": false
+  },
+  "tcb": {
+   "level": 3,
+   "action": "SELL \u2014 thesis stopped out",
+   "level_since": "2026-07-31",
+   "post_peak": true,
+   "data_status": "fresh",
+   "last_close": 1124000.0,
+   "last_date": "2026-12-30",
+   "peak_price": 2862937.5,
+   "peak_date": "2026-06-22",
+   "drawdown_pct": -60.74,
+   "components_fired": [
+    "shock",
+    "drawdown",
+    "distribution",
+    "trend_break"
+   ]
+  },
+  "pcb": {
+   "verdict": {
+    "regime": "none",
+    "status": "data_ok",
+    "rows": 1219,
+    "benchmark": true,
+    "last_close": 1124000.0,
+    "last_date": "2026-12-30",
+    "brands_in_frame": 1,
+    "episode": {
+     "brand_date": "2026-02-26",
+     "entry": 1077712.25,
+     "first_stop": 754398.575,
+     "status": "exited",
+     "exit_date": "2026-07-01",
+     "exit_price": 2510832.5,
+     "high": 2862937.5,
+     "high_date": "2026-06-22",
+     "stop": 2549896.1744892523,
+     "next_stop": null,
+     "speed": 0.1,
+     "doubled_date": "2026-05-27",
+     "excused": [
+      "2026-03-31"
+     ],
+     "run_over": true,
+     "run_end_date": "2026-07-29",
+     "run_high": 2862937.5,
+     "run_high_date": "2026-06-22",
+     "new_high_since_exit": false,
+     "parabola_confirmed": true
+    }
+   },
+   "state_file_written": true,
+   "state_updated": "2027-01-01"
+  },
+  "arbitrate": {
+   "passes_tcb_through_untouched": true,
+   "governed_by": "tcb",
+   "level": 3,
+   "action": "SELL \u2014 thesis stopped out",
+   "level_since": "2026-07-31"
+  },
+  "replay": {
+   "rows": 1219,
+   "from": "2021-12-30",
+   "to": "2026-12-30",
+   "benchmark_rows": 1254,
+   "days_replayed": 386,
+   "regime_changes": [
+    {
+     "date": "2025-06-02",
+     "regime": "none",
+     "close": 202667.84375,
+     "brand": null,
+     "exit": null
+    },
+    {
+     "date": "2026-02-26",
+     "regime": "live",
+     "close": 1077712.25,
+     "brand": "2026-02-26",
+     "exit": null
+    },
+    {
+     "date": "2026-07-01",
+     "regime": "exited",
+     "close": 2510832.5,
+     "brand": "2026-02-26",
+     "exit": "2026-07-01"
+    },
+    {
+     "date": "2026-07-29",
+     "regime": "none",
+     "close": 1374092.25,
+     "brand": "2026-02-26",
+     "exit": "2026-07-01"
+    }
+   ],
+   "episodes": [
+    {
+     "brand_date": "2026-02-26",
+     "entry": 1077712.25,
+     "first_stop": 754398.575,
+     "status": "exited",
+     "exit_date": "2026-07-01",
+     "exit_price": 2510832.5,
+     "high": 2862937.5,
+     "high_date": "2026-06-22",
+     "stop": 2549896.1744892523,
+     "next_stop": null,
+     "speed": 0.1,
+     "doubled_date": "2026-05-27",
+     "excused": [
+      "2026-03-31"
+     ],
+     "run_over": true,
+     "run_end_date": "2026-07-29",
+     "run_high": 2862937.5,
+     "run_high_date": "2026-06-22",
+     "new_high_since_exit": false,
+     "parabola_confirmed": true
+    }
+   ],
+   "market_shock_days_2026": [
+    "2026-01-20",
+    "2026-01-21",
+    "2026-02-12",
+    "2026-02-13",
+    "2026-03-06",
+    "2026-03-09",
+    "2026-03-11",
+    "2026-03-12",
+    "2026-03-13",
+    "2026-03-16",
+    "2026-03-17",
+    "2026-03-18",
+    "2026-03-19",
+    "2026-03-20",
+    "2026-03-23",
+    "2026-03-24",
+    "2026-03-25",
+    "2026-03-26",
+    "2026-03-27",
+    "2026-03-30",
+    "2026-03-31",
+    "2026-04-01",
+    "2026-04-02",
+    "2026-04-03",
+    "2026-04-06",
+    "2026-04-07",
+    "2026-04-08",
+    "2026-06-05",
+    "2026-06-08",
+    "2026-06-10",
+    "2026-06-11",
+    "2026-07-29",
+    "2026-07-30",
+    "2026-09-16",
+    "2026-09-17",
+    "2026-10-30",
+    "2026-11-02",
+    "2026-11-03",
+    "2026-11-04",
+    "2026-11-05",
+    "2026-11-06",
+    "2026-11-09",
+    "2026-11-10",
+    "2026-11-11",
+    "2026-11-16",
+    "2026-11-17",
+    "2026-11-18",
+    "2026-11-19",
+    "2026-11-20",
+    "2026-11-23",
+    "2026-11-24",
+    "2026-11-25",
+    "2026-11-26",
+    "2026-11-27",
+    "2026-11-30",
+    "2026-12-01",
+    "2026-12-02",
+    "2026-12-03",
+    "2026-12-04",
+    "2026-12-07",
+    "2026-12-08",
+    "2026-12-09",
+    "2026-12-10",
+    "2026-12-11",
+    "2026-12-14",
+    "2026-12-15",
+    "2026-12-16",
+    "2026-12-17",
+    "2026-12-18",
+    "2026-12-21",
+    "2026-12-22",
+    "2026-12-23",
+    "2026-12-30"
+   ]
+  },
+  "email": {
+   "tape_banner": true,
+   "parabola_banner": false,
+   "same_email_as_tcb_alone": true,
+   "html_chars": 13811
+  },
+  "tests": {
+   "returncode": 0,
+   "summary": "63 passed in 3.42s"
+  }
+ },
+ "failed_steps": []
+}
