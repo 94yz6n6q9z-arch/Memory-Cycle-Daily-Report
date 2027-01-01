@@ -119,3 +119,24 @@ Up-legs of 7× or more and what followed: 000660.KS 2007-07-20 10.1× → -85%; 
 - After 6m>=4x, 63% of 205 runs went on to 5× in six months before peaking: median 0.7 weeks later, at ×1.20 the brand price, with a median 5.7 weeks then left to the peak.
 - Share of the 12-month move earned in the last six months (tested at 12m>=5x): when it is 80% or more, the median time to peak is 9 weeks against 15; remaining upside is the same (median ×1.79 against ×1.75).
 - Week-by-week cone after 6m>=4x (n=219): Hynix inside the 80% band in 90% of 42 weeks (see cone_6m4x.csv).
+
+## 9. Real ones only: runs that at least doubled after the 6m>=4x brand (data cut at 2026-02-26)
+89 of 199 brands doubled (45%).
+| | real ones (doubled) | the rest |
+|---|---|---|
+| n | 89 | 110 |
+| peak ÷ brand price | 2.31 / 2.65 / 3.33 / 5.09 / 8.57 | 1.01 / 1.13 / 1.30 / 1.55 / 1.71 |
+| weeks to peak | 5.1 / 12.0 / 26.4 / 49.6 / 118.4 | 0.2 / 0.4 / 4.1 / 13.3 / 24.6 |
+| weeks to double | 3.0 / 5.4 / 13.0 / 28.4 / 55.7 | — |
+| trough ÷ peak | 0.02 / 0.04 / 0.17 / 0.36 / 0.44 | 0.01 / 0.06 / 0.17 / 0.35 / 0.45 |
+| trough ÷ brand price | 0.05 / 0.19 / 0.51 / 1.18 / 1.93 | 0.02 / 0.08 / 0.21 / 0.44 / 0.60 |
+| later traded below the brand price | 67% | 100% |
+SK Hynix as a real one (brand ₩1,099,000): peak 80% range ₩2.54M–₩9.42M, median ₩3.67M, middle half ₩2.91M–₩5.59M; weeks to peak 5–118, median 26. ACTUAL ₩2.92M (×2.66, percentile 26%) in 15.4 weeks (percentile 31%).
+Odds of doubling, updated as the run proves itself: on brand day 45%; once +25% above the brand 58%; once +50% above the brand 74%; once +75% above the brand 92%.
+Can price data pick the real ones on brand day? Out-of-sample AUC 0.44 (0.50 = coin flip) from volatility, 1/3/6/12-month speed, extension and distance off the low.
+Cone of real ones (n=98): the median now climbs to ×2.00 the brand price by week 39; see cone_6m4x_real_ones.csv.
+
+### From the doubling day (no hindsight): SK Hynix doubled its brand price on 2026-05-27 at ₩2,243,000
+- Peak after that day (n=90): ×1.10 / 1.23 / 1.59 / 2.39 / 4.24 → 80% range ₩2.47M–₩9.50M, median ₩3.56M, middle half ₩2.77M–₩5.36M. ACTUAL ₩2.92M (×1.30, percentile 31%).
+- Weeks from doubling to peak: 0.4 / 2.8 / 8.3 / 24.1 / 47.6. ACTUAL 3.4 (percentile 30%).
+- Trough vs the doubling-day price (n=71): 0.02 / 0.09 / 0.28 / 0.59 / 0.90 → ₩0.05M–₩2.02M, median ₩0.62M; 93% later traded below the doubling-day price; 63% below the original brand price. ACTUAL low so far ₩1.03M.

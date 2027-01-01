@@ -26,7 +26,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: install deps
-        run: pip install -q yfinance pandas numpy requests statsmodels scipy matplotlib
+        run: pip install -q yfinance pandas numpy requests statsmodels scipy matplotlib scikit-learn
       - name: fetch data (only if missing or [refetch])
         env:
           FMP_API_KEY: ${{ secrets.FMP_API_KEY }}

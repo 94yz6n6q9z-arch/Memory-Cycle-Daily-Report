@@ -193,6 +193,17 @@ def ladder(v, t0, levels, stop=0.20, horizon=756, dead=False):
     return float(np.mean(got))
 
 
+def after_multiple(S, r, mult=2.0):
+    """First close at `mult` × the brand price, and what the run did from that day."""
+    v = S[r.ticker][1]
+    hit = np.flatnonzero(v[r.t0:r.pk + 1] >= mult * v[r.t0])
+    if not len(hit):
+        return None
+    t2 = r.t0 + int(hit[0])
+    return dict(bars=int(hit[0]), t2=t2, up_after=float(v[r.pk] / v[t2]), bars_after=int(r.pk - t2),
+                trough_after=float(v[r.tr] / v[t2]))
+
+
 def zigzag(v, down=0.40, up=1.0):
     piv, mode, hi, lo = [], "up", 0, 0
     for i in range(1, len(v)):
@@ -521,13 +532,99 @@ def main():
     h4 = E[(E.ticker == HYNIX) & (E.gate == g4) & (E.gate_year >= 2025)].iloc[0]
     gd4, px4 = h4.gate_date, float(hc.loc[h4.gate_date])
     S4 = as_of(S, gd4)
-    c4 = cone(S4, build(S4, meta), g4, gd4)
+    E4 = build(S4, meta)
+    c4 = cone(S4, E4, g4, gd4)
     p4 = hc.loc[gd4:]
     c4["hynix"] = [float(p4.iloc[5 * w] / px4) if 5 * w < len(p4) else np.nan for w in c4.week]
     c4.round(4).to_csv(OUT / "cone_6m4x.csv", index=False)
     in4 = c4.dropna(subset=["hynix"])
     say(f"- Week-by-week cone after {g4} (n={int(c4.n.iloc[0])}): Hynix inside the 80% band in "
         f"{((in4.hynix >= in4.p10) & (in4.hynix <= in4.p90)).mean():.0%} of {len(in4)} weeks (see cone_6m4x.csv).")
+
+    # ---------------------------------------------------------------- 9. real ones only
+    # "Parabolic" = at least doubled after the brand. This is known only afterwards, so the
+    # class table describes real ones; the doubling day is the point where it becomes knowable.
+    say(f"\n## 9. Real ones only: runs that at least doubled after the {g4} brand (data cut at {gd4.date()})")
+    a9 = peak_side(E4, g4, gd4).copy()
+    info = [after_multiple(S4, r) for r in a9.itertuples()]
+    a9["wk_to_double"] = [i["bars"] / 5 if i else np.nan for i in info]
+    d9, n9 = a9[a9.up >= 2], a9[a9.up < 2]
+    t9 = trough_side(E4, g4, gd4)
+    d9t, n9t = d9[d9.index.isin(t9.index)], n9[n9.index.isin(t9.index)]
+    hy_up, hy_wk = peak_raw / px4, h4.bars_to_peak / 5
+    uq, wq_, dq9 = lib.wq(d9.up, QS), lib.wq(d9.bars_to_peak / 5, QS), lib.wq(d9.wk_to_double, QS)
+    say(f"{len(d9)} of {len(a9)} brands doubled ({len(d9) / len(a9):.0%}).")
+    say("| | real ones (doubled) | the rest |")
+    say("|---|---|---|")
+    say(f"| n | {len(d9)} | {len(n9)} |")
+    say(f"| peak ÷ brand price | {fq(d9.up)} | {fq(n9.up)} |")
+    say(f"| weeks to peak | {fq(d9.bars_to_peak / 5, '{:.1f}')} | {fq(n9.bars_to_peak / 5, '{:.1f}')} |")
+    say(f"| weeks to double | {fq(d9.wk_to_double, '{:.1f}')} | — |")
+    say(f"| trough ÷ peak | {fq(1 - d9t.dd)} | {fq(1 - n9t.dd)} |")
+    say(f"| trough ÷ brand price | {fq(d9t.trough_vs_gate)} | {fq(n9t.trough_vs_gate)} |")
+    say(f"| later traded below the brand price | {(d9t.trough_vs_gate < 1).mean():.0%} | {(n9t.trough_vs_gate < 1).mean():.0%} |")
+    say(f"SK Hynix as a real one (brand ₩{px4:,.0f}): peak 80% range ₩{px4 * uq[0] / 1e6:.2f}M–₩{px4 * uq[4] / 1e6:.2f}M, median "
+        f"₩{px4 * uq[2] / 1e6:.2f}M, middle half ₩{px4 * uq[1] / 1e6:.2f}M–₩{px4 * uq[3] / 1e6:.2f}M; weeks to peak "
+        f"{wq_[0]:.0f}–{wq_[4]:.0f}, median {wq_[2]:.0f}. ACTUAL ₩{peak_raw / 1e6:.2f}M (×{hy_up:.2f}, percentile "
+        f"{(d9.up < hy_up).mean():.0%}) in {hy_wk:.1f} weeks (percentile {(d9.bars_to_peak / 5 < hy_wk).mean():.0%}).")
+    ladder_odds = {x: float((a9.up >= 2).sum() / max(1, (a9.up >= x).sum())) for x in (1.0, 1.25, 1.5, 1.75)}
+    say("Odds of doubling, updated as the run proves itself: " + "; ".join(
+        f"once +{(x - 1):.0%} above the brand {v:.0%}" if x > 1 else f"on brand day {v:.0%}" for x, v in ladder_odds.items()) + ".")
+    auc = np.nan
+    try:
+        from sklearn.linear_model import LogisticRegression
+        from sklearn.metrics import roc_auc_score
+        from sklearn.model_selection import GroupKFold
+        from sklearn.pipeline import make_pipeline
+        from sklearn.preprocessing import StandardScaler
+        feats = ["vol250", "ln_r21", "ln_r63", "ln_r126", "ln_r252", "ln_ext200", "ln_off_lo2y"]
+        X = a9[feats].fillna(a9[feats].median()).values
+        yb = (a9.up >= 2).astype(int).values
+        pr = np.full(len(a9), np.nan)
+        for tr_i, te_i in GroupKFold(n_splits=5).split(X, yb, a9.gate_year.values):
+            m = make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000)).fit(X[tr_i], yb[tr_i])
+            pr[te_i] = m.predict_proba(X[te_i])[:, 1]
+        auc = float(roc_auc_score(yb, pr))
+        say(f"Can price data pick the real ones on brand day? Out-of-sample AUC {auc:.2f} (0.50 = coin flip) from volatility, "
+            f"1/3/6/12-month speed, extension and distance off the low.")
+    except Exception as e:  # noqa: BLE001
+        say(f"(classifier skipped: {e})")
+    c9 = cone(S4, E4, g4, gd4, sub=lambda d: d.up >= 2)
+    c9["hynix"] = c4["hynix"]
+    c9.round(4).to_csv(OUT / "cone_6m4x_real_ones.csv", index=False)
+    pk9 = int(c9.p50.idxmax())
+    say(f"Cone of real ones (n={int(c9.n.iloc[0])}): the median now climbs to ×{c9.p50.max():.2f} the brand price by week {pk9}; "
+        f"see cone_6m4x_real_ones.csv.")
+    # the doubling day = the day a run is known to be a real one
+    t2 = after_multiple(S, h4)
+    d2 = S[HYNIX][0][t2["t2"]]
+    px2 = float(hc.loc[d2])
+    S5 = as_of(S, d2)
+    E5 = build(S5, meta)
+    a5 = peak_side(E5, g4, d2)
+    a5 = a5[a5.up >= 2].copy()
+    i5 = [after_multiple(S5, r) for r in a5.itertuples()]
+    a5["up_after"], a5["wk_after"], a5["tr_after"] = [i["up_after"] for i in i5], [i["bars_after"] / 5 for i in i5], [i["trough_after"] for i in i5]
+    a5t = a5[a5.index.isin(trough_side(E5, g4, d2).index)]
+    ua, wa, ta = lib.wq(a5.up_after, QS), lib.wq(a5.wk_after, QS), lib.wq(a5t.tr_after, QS)
+    hy_after, hy_wk_after = peak_raw / px2, t2["bars_after"] / 5
+    say(f"\n### From the doubling day (no hindsight): SK Hynix doubled its brand price on {d2.date()} at ₩{px2:,.0f}")
+    say(f"- Peak after that day (n={len(a5)}): ×{fq(a5.up_after)} → 80% range ₩{px2 * ua[0] / 1e6:.2f}M–₩{px2 * ua[4] / 1e6:.2f}M, "
+        f"median ₩{px2 * ua[2] / 1e6:.2f}M, middle half ₩{px2 * ua[1] / 1e6:.2f}M–₩{px2 * ua[3] / 1e6:.2f}M. "
+        f"ACTUAL ₩{peak_raw / 1e6:.2f}M (×{hy_after:.2f}, percentile {(a5.up_after < hy_after).mean():.0%}).")
+    say(f"- Weeks from doubling to peak: {fq(a5.wk_after, '{:.1f}')}. ACTUAL {hy_wk_after:.1f} (percentile {(a5.wk_after < hy_wk_after).mean():.0%}).")
+    say(f"- Trough vs the doubling-day price (n={len(a5t)}): {fq(a5t.tr_after)} → ₩{px2 * ta[0] / 1e6:.2f}M–₩{px2 * ta[4] / 1e6:.2f}M, "
+        f"median ₩{px2 * ta[2] / 1e6:.2f}M; {(a5t.tr_after < 1).mean():.0%} later traded below the doubling-day price; "
+        f"{(a5t.trough_vs_gate < 1).mean():.0%} below the original brand price. ACTUAL low so far ₩{low_raw / 1e6:.2f}M.")
+    res["real_ones"] = dict(brand=g4, n=len(a9), n_doubled=len(d9), share=float(len(d9) / len(a9)), up=uq, weeks=wq_,
+                            weeks_to_double=dq9, trough_vs_peak=lib.wq(1 - d9t.dd, QS),
+                            trough_vs_brand=lib.wq(d9t.trough_vs_gate, QS),
+                            p_below_brand=float((d9t.trough_vs_gate < 1).mean()), rest_up=lib.wq(n9.up, QS),
+                            rest_weeks=lib.wq(n9.bars_to_peak / 5, QS), hynix_pct_up=float((d9.up < hy_up).mean()),
+                            hynix_pct_weeks=float((d9.bars_to_peak / 5 < hy_wk).mean()), odds=ladder_odds, auc=auc,
+                            doubling=dict(date=str(d2.date()), px=px2, n=len(a5), up_after=ua, weeks_after=wa,
+                                          trough_after=ta, p_below_doubling_px=float((a5t.tr_after < 1).mean()),
+                                          hynix_up_after=hy_after, hynix_weeks_after=float(hy_wk_after)))
 
     E.drop(columns=["y_up", "y_wk", "y_tp", "y_tg"]).to_csv(OUT / "episodes.csv", index=False)
     (OUT / "summary.md").write_text("\n".join(L) + "\n")
