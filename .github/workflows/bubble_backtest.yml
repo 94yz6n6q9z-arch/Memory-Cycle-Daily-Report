@@ -4,7 +4,7 @@ on:
   push:
     branches: [claude/bubble-backtest]
     paths:
-      - 'bubble_backtest/run.py'
+      - 'bubble_backtest/*.py'
       - '.github/workflows/bubble_backtest.yml'
 
 permissions:
@@ -17,7 +17,7 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -25,21 +25,34 @@ jobs:
           python-version: '3.12'
       - name: install deps
         run: pip install -q yfinance pandas numpy requests
-      - name: run backtest
+      - name: probe growth-engine price cache (lookup only)
+        id: gecache
+        uses: actions/cache/restore@v4
+        with:
+          path: backtest/ge-cache
+          key: growth-engine-cache-v3-probe-${{ github.run_id }}
+          restore-keys: growth-engine-cache-v3-
+          lookup-only: true
+      - name: fetch data
         env:
           FMP_API_KEY: ${{ secrets.FMP_API_KEY }}
           PYTHONUNBUFFERED: '1'
-        run: mkdir -p bubble_backtest/results && python bubble_backtest/run.py 2>&1 | tee bubble_backtest/results/run.log
-      - name: commit results to branch
+        run: |
+          mkdir -p bubble_backtest/data bubble_backtest/results
+          echo "ge-cache matched key: '${{ steps.gecache.outputs.cache-matched-key }}' hit='${{ steps.gecache.outputs.cache-hit }}'" | tee bubble_backtest/data/fetch.log
+          python bubble_backtest/fetch_data.py 2>&1 | grep -v Pandas4Warning | grep -v "s = s\[s.index" | tee -a bubble_backtest/data/fetch.log
+      - name: analyze
+        env:
+          PYTHONUNBUFFERED: '1'
+        run: |
+          if [ -f bubble_backtest/analyze.py ]; then
+            python bubble_backtest/analyze.py 2>&1 | tee bubble_backtest/results/analyze.log
+          fi
+      - name: commit data + results to branch
         if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f bubble_backtest/results
-          git commit -m "bubble backtest results [skip ci]" || echo "nothing to commit"
+          git add -f bubble_backtest/data bubble_backtest/results
+          git commit -q -m "bubble backtest: data snapshot + results [skip ci]" || echo "nothing to commit"
           git push
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: bubble-backtest-${{ github.run_id }}
-          path: bubble_backtest/results/
