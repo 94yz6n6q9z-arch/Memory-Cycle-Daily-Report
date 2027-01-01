@@ -1,0 +1,5986 @@
+{"report": {
+ "period": {
+  "after": "2026-12-25",
+  "end": "2027-01-01",
+  "cadence": "weekly"
+ },
+ "signals": [
+  {
+   "id": "t1_demand_destruction",
+   "status": "Fired",
+   "before": "Fired",
+   "since": "2026-04-15",
+   "reading": "",
+   "fresh": "",
+   "stand": "IDC forecasts PC shipments −13.9% and smartphones −14.0% in 2026. TrendForce cut 2027 AI server growth to 28–29%."
+  },
+  {
+   "id": "t1_efficiency_shock",
+   "status": "Fired",
+   "before": "Fired",
+   "since": null,
+   "reading": "",
+   "fresh": "",
+   "stand": "Google TurboQuant (24 Mar 2026): 6× KV-cache compression, 8× H100 speedup — a permanent published record."
+  },
+  {
+   "id": "t1_lead_times",
+   "status": "Not fired",
+   "before": "Not fired",
+   "since": null,
+   "reading": "",
+   "fresh": "",
+   "stand": "LPDDR5X lead times above 26 weeks."
+  },
+  {
+   "id": "t1_oem_inventory",
+   "status": "Fired",
+   "before": "Fired",
+   "since": null,
+   "reading": "",
+   "fresh": "",
+   "stand": "TrendForce Q3 2025: supplier inventory ~2–3 weeks, OEM inventory ~10 weeks — a gap above 7 weeks satisfying both sides of the trigger."
+  },
+  {
+   "id": "t1_price_cuts_no_demand",
+   "status": "Fired",
+   "before": "Fired",
+   "since": null,
+   "reading": "",
+   "fresh": "",
+   "stand": "TrendForce (28 Apr 2026): DDR5 price cuts failed to revive purchasing. Chinese hyperscalers reportedly seeking contract cuts."
+  },
+  {
+   "id": "t1_spot_decline",
+   "status": "Fired",
+   "before": "Fired",
+   "since": "2026-12-01",
+   "reading": "Weekly spot average −19.9% from its 12-week high, contract price −4.2% in three months (December)",
+   "fresh": "Spot −2.9% to $47.73. Last report: −17.7% from the high, contract price +9.7% in three months (November)",
+   "stand": "Weekly spot average −17.7% from its 12-week high, contract price +9.7% in three months (November) (report of 25 Dec)"
+  },
+  {
+   "id": "t2_capex_parabolic",
+   "status": "Fired",
+   "before": "Fired",
+   "since": "2026-08-08",
+   "reading": "",
+   "fresh": "",
+   "stand": "Aggregate 2026 hyperscaler CapEx above $725B confirmed. Samsung and SK Hynix ordering new fab equipment; SK Hynix approved a $10B AI fund."
+  },
+  {
+   "id": "t2_eps_revisions",
+   "status": "Fired",
+   "before": "Fired",
+   "since": "2026-07-30",
+   "reading": "41 of 64 analyst houses have turned, among them Morgan Stanley (warned investors, target −38%) and Goldman Sachs (target −43%)",
+   "fresh": "",
+   "stand": ""
+  },
+  {
+   "id": "t2_hyperscaler_capex_revenue",
+   "status": "Fired",
+   "before": "Fired",
+   "since": null,
+   "reading": "The four spend 115% of their operating cash flow, average of the last two quarters",
+   "fresh": "",
+   "stand": "The four spend 115% of their operating cash flow, average of the last two quarters (report of 25 Dec)"
+  },
+  {
+   "id": "t2_insider_sales",
+   "status": "Fired",
+   "before": "Fired",
+   "since": null,
+   "reading": "Last sale above $1M at Micron: MaryAnn Wright, $1.2M on 23 Dec",
+   "fresh": "",
+   "stand": "Last sale above $1M at Micron: MaryAnn Wright, $1.2M on 23 Dec"
+  },
+  {
+   "id": "t2_ltas_signed",
+   "status": "Fired",
+   "before": "Fired",
+   "since": null,
+   "reading": "",
+   "fresh": "",
+   "stand": "SK Hynix DRAM and HBM booked through 2029; Samsung and SK Hynix extended LTAs to 7 years, locking volume through 2033."
+  },
+  {
+   "id": "t2_pe_compressed",
+   "status": "Fired",
+   "before": "Fired",
+   "since": "2026-07-29",
+   "reading": "P/E on next year's profit: SK Hynix 2.1, Micron 3.3, Samsung 2.4",
+   "fresh": "Last report: SK Hynix 2.1, Micron 3.6, Samsung 2.4",
+   "stand": "P/E on next year's profit: SK Hynix 2.1, Micron 3.6, Samsung 2.4 (report of 25 Dec)"
+  },
+  {
+   "id": "t2_spot_contract_spread",
+   "status": "Not fired",
+   "before": "Fired",
+   "since": "2027-01-01",
+   "reading": "DDR5 spot price $47.73, contract price $46.00 (December): spot is 3.8% higher, since 21 Dec",
+   "fresh": "Last report: 3.6% lower",
+   "stand": ""
+  },
+  {
+   "id": "t3_capex_plateau",
+   "status": "Partially fired",
+   "before": "Partially fired",
+   "since": "2026-08-10",
+   "reading": "2 of 4 cloud companies hold or cut their spending plans: Microsoft and Meta",
+   "fresh": "",
+   "stand": "2 of 4 cloud companies hold or cut their spending plans: Microsoft and Meta (report of 25 Dec)"
+  },
+  {
+   "id": "t3_contract_decline",
+   "status": "Fired",
+   "before": "Not fired",
+   "since": "2026-12-31",
+   "reading": "DDR5 contract price of December: $46.00, −9.8% in a month, −4.2% in three",
+   "fresh": "The price of December is new. Last report: $51.00 in November",
+   "stand": ""
+  },
+  {
+   "id": "t3_eps_miss_guidance",
+   "status": "Fired",
+   "before": "Fired",
+   "since": "2026-08-27",
+   "reading": "Profit per share against estimates: Micron +1.1% (17 Dec)",
+   "fresh": "",
+   "stand": "Profit per share against estimates: Micron +1.1% (17 Dec) (report of 25 Dec)"
+  },
+  {
+   "id": "t3_relative_strength",
+   "status": "Partially fired",
+   "before": "Not fired",
+   "since": "2026-12-29",
+   "reading": "Against the S&P 500 over 5 and 20 days: SK Hynix −5.1 and −9.8, Micron −10.3 and −3.6 points",
+   "fresh": "Last report: SK Hynix −7.0 and +13.1, Micron −14.8 and +23.0",
+   "stand": ""
+  },
+  {
+   "id": "t3_supplier_inventory_rebuild",
+   "status": "Not fired",
+   "before": "Not fired",
+   "since": null,
+   "reading": "",
+   "fresh": "",
+   "stand": "SK Hynix and Micron inventory at 2–3 weeks per last TrendForce print; Micron sold out through 2027 and H1 2028."
+  },
+  {
+   "id": "t3_wfe_orders_crack",
+   "status": "Not fired",
+   "before": "Not fired",
+   "since": null,
+   "reading": "",
+   "fresh": "",
+   "stand": "No ASML or Applied Materials bookings down 10% in a quarter; no book-to-bill below 1.0 reported."
+  },
+  {
+   "id": "t4_capex_slashed",
+   "status": "Partially fired",
+   "before": "Partially fired",
+   "since": "2026-11-16",
+   "reading": "",
+   "fresh": "",
+   "stand": "Partially fired on Micron Taiwan HBM plant pause (16 Nov 2026). Micron trimmed H1 FY2027 CapEx to ~$24B, below the >20% cut needed to fully fire."
+  },
+  {
+   "id": "t4_guidance_cuts",
+   "status": "Not fired",
+   "before": "Not fired",
+   "since": null,
+   "reading": "",
+   "fresh": "",
+   "stand": "Micron Q1 FY2027 beat on revenue and gross margin; guidance maintained, not cut. No pre-announcement from SK Hynix or Samsung."
+  },
+  {
+   "id": "t4_layoffs",
+   "status": "Not fired",
+   "before": "Not fired",
+   "since": "2026-07-24",
+   "reading": "",
+   "fresh": "",
+   "stand": "No layoff or fab-idling reports at Samsung, SK Hynix or Micron. Samsung raised its Texas commitment to $133B."
+  },
+  {
+   "id": "t4_yoy_asp_negative",
+   "status": "Not fired",
+   "before": "Not fired",
+   "since": null,
+   "reading": "DDR5 contract price of December: +121% against a year ago",
+   "fresh": "",
+   "stand": "DDR5 contract price of November: +162% against a year ago (report of 25 Dec)"
+  },
+  {
+   "id": "t1_decode_hbm_captive_ratio",
+   "status": "Not fired",
+   "before": "Not fired",
+   "since": null,
+   "reading": "52 of 100",
+   "fresh": "",
+   "stand": "52 of 100 (report of 25 Dec)"
+  },
+  {
+   "id": "t1_competitor_dynamics",
+   "status": "Fired",
+   "before": "Fired",
+   "since": "2026-07-14",
+   "reading": "Rivals would cost SK Hynix about 32.5% of its profit (CXMT 22.0, Samsung 10.0, Micron 0.5)",
+   "fresh": "",
+   "stand": "Rivals would cost SK Hynix about 32.5% of its profit (CXMT 22.0, Samsung 10.0, Micron 0.5) (report of 25 Dec)"
+  }
+ ],
+ "moves": [
+  {
+   "id": "t3_relative_strength",
+   "before": "Not fired",
+   "after": "Partially fired",
+   "day": "2026-12-29",
+   "reason": "Against the S&P 500 over 5 and 20 days: SK Hynix −7.8 and −7.1, Micron −11.5 and +2.5 points",
+   "reversal": "",
+   "undone": false,
+   "news": []
+  },
+  {
+   "id": "t3_contract_decline",
+   "before": "Not fired",
+   "after": "Fired",
+   "day": "2026-12-31",
+   "reason": "On 31 Dec 2026, TrendForce's official price table showed DDR5 16Gb contract fell from $51 in November to $46 in December, a 9.8% MoM drop and the first-ever sequential decline.",
+   "reversal": "",
+   "undone": false,
+   "news": [
+    13
+   ]
+  },
+  {
+   "id": "t2_spot_contract_spread",
+   "before": "Fired",
+   "after": "Not fired",
+   "day": "2027-01-01",
+   "reason": "DDR5 16Gb costs $47.73 on the spot market, more than $46.00, the contract price of December",
+   "reversal": "",
+   "undone": false,
+   "news": []
+  }
+ ],
+ "phase": 5,
+ "phase_since": "2026-07-03",
+ "phase_before": 5,
+ "alarm_level": 3,
+ "alarm_since": "2026-07-02",
+ "alarm_before": 3,
+ "prices": [
+  {
+   "name": "SK Hynix",
+   "close": 1124000.0,
+   "currency": "₩",
+   "day": "2026-12-30",
+   "session": -2.8522039757994833,
+   "week": -4.584040747028862,
+   "month": -10.793650793650789,
+   "quarter": -37.49253153231372,
+   "half": -55.233971202778356,
+   "year": 76.39275636240943,
+   "note": "",
+   "ticker": "000660.KS"
+  },
+  {
+   "name": "Micron",
+   "close": 680.030029296875,
+   "currency": "$",
+   "day": "2026-12-31",
+   "session": -2.605187787443586,
+   "week": -10.52707826607614,
+   "month": -7.028046598077642,
+   "quarter": -38.01007296282667,
+   "half": -34.089993776724,
+   "year": 138.48560009032886,
+   "note": "",
+   "ticker": "MU"
+  },
+  {
+   "name": "Samsung",
+   "close": 176100.0,
+   "currency": "₩",
+   "day": "2026-12-30",
+   "session": -2.76090557702926,
+   "week": -4.137180185084377,
+   "month": -8.850931677018636,
+   "quarter": -36.19565217391304,
+   "half": -43.0356445720203,
+   "year": 49.89299057689331,
+   "note": "",
+   "ticker": "005930.KS"
+  },
+  {
+   "name": "ASML",
+   "close": 1354.2900390625,
+   "currency": "$",
+   "day": "2026-12-31",
+   "session": -0.9783064959305032,
+   "week": 0.7251550505553039,
+   "month": 1.6352749765478514,
+   "quarter": -25.016080760597504,
+   "half": -26.326589930669854,
+   "year": 27.361642007328978,
+   "note": "",
+   "ticker": "ASML"
+  },
+  {
+   "name": "Applied Materials",
+   "close": 286.239990234375,
+   "currency": "$",
+   "day": "2026-12-31",
+   "session": -1.6796670100719613,
+   "week": -3.7913414882448593,
+   "month": -17.166340937411405,
+   "quarter": -45.83955084908716,
+   "half": -55.91128776761314,
+   "year": 11.947135287274513,
+   "note": "",
+   "ticker": "AMAT"
+  },
+  {
+   "name": "NVIDIA",
+   "close": 134.85000610351562,
+   "currency": "$",
+   "day": "2026-12-31",
+   "session": -1.3316690493987537,
+   "week": -4.9213816804807635,
+   "month": -13.7897917900066,
+   "quarter": -41.494613418240164,
+   "half": -31.56358195964065,
+   "year": -27.40933651989179,
+   "note": "",
+   "ticker": "NVDA"
+  },
+  {
+   "name": "Broadcom",
+   "close": 386.8500061035156,
+   "currency": "$",
+   "day": "2026-12-31",
+   "session": -1.7374066639928576,
+   "week": -2.8942212555794655,
+   "month": 13.369097351746095,
+   "quarter": 12.781860096695063,
+   "half": 5.1251785907987735,
+   "year": 12.597381187090729,
+   "note": "",
+   "ticker": "AVGO"
+  },
+  {
+   "name": "TSMC",
+   "close": 339.0899963378906,
+   "currency": "$",
+   "day": "2026-12-31",
+   "session": -0.6708092191011539,
+   "week": -2.5911319391089593,
+   "month": -10.090398333816541,
+   "quarter": -25.926393322396258,
+   "half": -23.224793318533788,
+   "year": 12.810732557477245,
+   "note": "",
+   "ticker": "TSM"
+  },
+  {
+   "name": "AMD",
+   "close": 466.3699951171875,
+   "currency": "$",
+   "day": "2026-12-31",
+   "session": -1.4121113726156098,
+   "week": -3.061735772075369,
+   "month": 0.5757996204158289,
+   "quarter": -24.257383932784304,
+   "half": -13.775700542261383,
+   "year": 117.76708402237519,
+   "note": "",
+   "ticker": "AMD"
+  },
+  {
+   "name": "Intel",
+   "close": 55.52000045776367,
+   "currency": "$",
+   "day": "2026-12-31",
+   "session": -1.8561061388102096,
+   "week": -2.7159615303119056,
+   "month": -11.22481668531725,
+   "quarter": -53.7333329518636,
+   "half": -56.29034646113391,
+   "year": 50.46069962578752,
+   "note": "",
+   "ticker": "INTC"
+  },
+  {
+   "name": "Cerebras",
+   "close": 111.16000366210938,
+   "currency": "$",
+   "day": "2026-12-31",
+   "session": -2.6449436284766814,
+   "week": -15.345361565095573,
+   "month": -4.804310304217296,
+   "quarter": -34.426615820839935,
+   "half": -49.76273262722387,
+   "year": null,
+   "note": "",
+   "ticker": "CBRS"
+  },
+  {
+   "name": "S&P 500",
+   "close": 7265.60986328125,
+   "currency": "",
+   "day": "2026-12-31",
+   "session": -0.8979147159510537,
+   "week": -2.224759331460402,
+   "month": -1.8717799137709656,
+   "quarter": -5.22849978568094,
+   "half": -2.9081040908202627,
+   "year": 6.137022325341457,
+   "note": "",
+   "ticker": "^GSPC"
+  },
+  {
+   "name": "Nasdaq 100",
+   "close": 27264.359375,
+   "currency": "",
+   "day": "2026-12-31",
+   "session": -1.0554106915583894,
+   "week": -2.6394919665831518,
+   "month": -0.9424950167362445,
+   "quarter": -10.613231303034631,
+   "half": -8.536885883657586,
+   "year": 7.9783040168169395,
+   "note": "",
+   "ticker": "^NDX"
+  },
+  {
+   "name": "SOX",
+   "close": 9339.919921875,
+   "currency": "",
+   "day": "2026-12-31",
+   "session": -1.5954494748610548,
+   "week": -4.139584616272806,
+   "month": -5.496914297842559,
+   "quarter": -27.19682031432692,
+   "half": -30.055239382235712,
+   "year": 31.86148039638088,
+   "note": "",
+   "ticker": "^SOX"
+  }
+ ],
+ "big_days": [
+  {
+   "name": "Cerebras",
+   "day": "2026-12-28",
+   "pct": -5.1481186752893375
+  },
+  {
+   "name": "Micron",
+   "day": "2026-12-29",
+   "pct": -4.543997230983543
+  },
+  {
+   "name": "Cerebras",
+   "day": "2026-12-29",
+   "pct": -4.488160441844535
+  },
+  {
+   "name": "ASML",
+   "day": "2026-12-28",
+   "pct": 4.281757672996034
+  },
+  {
+   "name": "Cerebras",
+   "day": "2026-12-30",
+   "pct": -4.018156368598014
+  }
+ ],
+ "main_closes": [
+  [
+   "2026-01-02",
+   662663.75
+  ],
+  [
+   "2026-01-05",
+   681261.375
+  ],
+  [
+   "2026-01-06",
+   710626.125
+  ],
+  [
+   "2026-01-07",
+   726287.25
+  ],
+  [
+   "2026-01-08",
+   739990.8125
+  ],
+  [
+   "2026-01-09",
+   728244.9375
+  ],
+  [
+   "2026-01-12",
+   733139.0
+  ],
+  [
+   "2026-01-13",
+   722371.9375
+  ],
+  [
+   "2026-01-14",
+   726287.25
+  ],
+  [
+   "2026-01-15",
+   733139.0
+  ],
+  [
+   "2026-01-16",
+   739990.8125
+  ],
+  [
+   "2026-01-19",
+   747821.375
+  ],
+  [
+   "2026-01-20",
+   727266.0625
+  ],
+  [
+   "2026-01-21",
+   724329.5625
+  ],
+  [
+   "2026-01-22",
+   739012.0
+  ],
+  [
+   "2026-01-23",
+   750757.875
+  ],
+  [
+   "2026-01-26",
+   720414.3125
+  ],
+  [
+   "2026-01-27",
+   783059.0625
+  ],
+  [
+   "2026-01-28",
+   823190.8125
+  ],
+  [
+   "2026-01-29",
+   842767.3125
+  ],
+  [
+   "2026-01-30",
+   889750.8125
+  ],
+  [
+   "2026-02-02",
+   812423.75
+  ],
+  [
+   "2026-02-03",
+   887793.1875
+  ],
+  [
+   "2026-02-04",
+   880941.4375
+  ],
+  [
+   "2026-02-05",
+   824169.6875
+  ],
+  [
+   "2026-02-06",
+   821233.1875
+  ],
+  [
+   "2026-02-09",
+   868216.75
+  ],
+  [
+   "2026-02-10",
+   857449.6875
+  ],
+  [
+   "2026-02-11",
+   841788.4375
+  ],
+  [
+   "2026-02-12",
+   869195.5625
+  ],
+  [
+   "2026-02-13",
+   861364.9375
+  ],
+  [
+   "2026-02-19",
+   875068.4375
+  ],
+  [
+   "2026-02-20",
+   928903.75
+  ],
+  [
+   "2026-02-23",
+   930861.4375
+  ],
+  [
+   "2026-02-24",
+   983717.9375
+  ],
+  [
+   "2026-02-25",
+   996442.625
+  ],
+  [
+   "2026-02-26",
+   1077712.25
+  ],
+  [
+   "2026-02-27",
+   1040448.375
+  ],
+  [
+   "2026-03-03",
+   920811.5625
+  ],
+  [
+   "2026-03-04",
+   832554.875
+  ],
+  [
+   "2026-03-05",
+   922772.8125
+  ],
+  [
+   "2026-03-06",
+   906102.125
+  ],
+  [
+   "2026-03-09",
+   819806.6875
+  ],
+  [
+   "2026-03-10",
+   919830.9375
+  ],
+  [
+   "2026-03-11",
+   936501.625
+  ],
+  [
+   "2026-03-12",
+   911985.875
+  ],
+  [
+   "2026-03-13",
+   892373.3125
+  ],
+  [
+   "2026-03-16",
+   955133.5625
+  ],
+  [
+   "2026-03-17",
+   951211.0625
+  ],
+  [
+   "2026-03-18",
+   1035545.3125
+  ],
+  [
+   "2026-03-19",
+   993378.1875
+  ],
+  [
+   "2026-03-20",
+   987494.375
+  ],
+  [
+   "2026-03-23",
+   914927.75
+  ],
+  [
+   "2026-03-24",
+   966901.1875
+  ],
+  [
+   "2026-03-25",
+   975726.8125
+  ],
+  [
+   "2026-03-26",
+   914927.75
+  ],
+  [
+   "2026-03-27",
+   914927.75
+  ],
+  [
+   "2026-03-30",
+   856089.9375
+  ],
+  [
+   "2026-03-31",
+   791368.375
+  ],
+  [
+   "2026-04-01",
+   879625.0625
+  ],
+  [
+   "2026-04-02",
+   813922.9375
+  ],
+  [
+   "2026-04-03",
+   859031.875
+  ],
+  [
+   "2026-04-06",
+   868838.125
+  ],
+  [
+   "2026-04-07",
+   898257.0625
+  ],
+  [
+   "2026-04-08",
+   1012990.8125
+  ],
+  [
+   "2026-04-09",
+   978668.6875
+  ],
+  [
+   "2026-04-10",
+   1007107.0
+  ],
+  [
+   "2026-04-13",
+   1019855.1875
+  ],
+  [
+   "2026-04-14",
+   1081634.875
+  ],
+  [
+   "2026-04-15",
+   1113995.625
+  ],
+  [
+   "2026-04-16",
+   1132627.625
+  ],
+  [
+   "2026-04-17",
+   1106150.625
+  ],
+  [
+   "2026-04-20",
+   1143414.5
+  ],
+  [
+   "2026-04-21",
+   1200291.125
+  ],
+  [
+   "2026-04-22",
+   1199310.375
+  ],
+  [
+   "2026-04-23",
+   1201271.75
+  ],
+  [
+   "2026-04-24",
+   1198329.875
+  ],
+  [
+   "2026-04-27",
+   1266974.0
+  ],
+  [
+   "2026-04-28",
+   1274819.0
+  ],
+  [
+   "2026-04-29",
+   1267954.625
+  ],
+  [
+   "2026-04-30",
+   1261090.125
+  ],
+  [
+   "2026-05-04",
+   1418971.625
+  ],
+  [
+   "2026-05-06",
+   1569988.625
+  ],
+  [
+   "2026-05-07",
+   1621962.0
+  ],
+  [
+   "2026-05-08",
+   1653342.25
+  ],
+  [
+   "2026-05-11",
+   1843584.25
+  ],
+  [
+   "2026-05-12",
+   1799456.0
+  ],
+  [
+   "2026-05-13",
+   1937724.875
+  ],
+  [
+   "2026-05-14",
+   1931841.0
+  ],
+  [
+   "2026-05-15",
+   1783765.875
+  ],
+  [
+   "2026-05-18",
+   1804359.25
+  ],
+  [
+   "2026-05-19",
+   1711199.25
+  ],
+  [
+   "2026-05-20",
+   1711199.25
+  ],
+  [
+   "2026-05-21",
+   1902422.125
+  ],
+  [
+   "2026-05-22",
+   1903402.75
+  ],
+  [
+   "2026-05-26",
+   2012252.625
+  ],
+  [
+   "2026-05-27",
+   2199553.0
+  ],
+  [
+   "2026-05-28",
+   2245037.25
+  ],
+  [
+   "2026-05-29",
+   2288192.25
+  ],
+  [
+   "2026-06-01",
+   2317616.25
+  ],
+  [
+   "2026-06-02",
+   2314673.75
+  ],
+  [
+   "2026-06-04",
+   2253864.5
+  ],
+  [
+   "2026-06-05",
+   2030243.5
+  ],
+  [
+   "2026-06-08",
+   1874297.25
+  ],
+  [
+   "2026-06-09",
+   2172458.5
+  ],
+  [
+   "2026-06-10",
+   2008666.0
+  ],
+  [
+   "2026-06-11",
+   2060648.125
+  ],
+  [
+   "2026-06-12",
+   2108707.0
+  ],
+  [
+   "2026-06-15",
+   2244056.5
+  ],
+  [
+   "2026-06-16",
+   2336251.25
+  ],
+  [
+   "2026-06-17",
+   2472581.5
+  ],
+  [
+   "2026-06-18",
+   2633431.75
+  ],
+  [
+   "2026-06-19",
+   2710914.5
+  ],
+  [
+   "2026-06-22",
+   2862937.5
+  ],
+  [
+   "2026-06-23",
+   2505928.5
+  ],
+  [
+   "2026-06-24",
+   2570661.0
+  ],
+  [
+   "2026-06-25",
+   2860976.0
+  ],
+  [
+   "2026-06-26",
+   2621662.25
+  ],
+  [
+   "2026-06-29",
+   2577526.5
+  ],
+  [
+   "2026-06-30",
+   2599104.0
+  ],
+  [
+   "2026-07-01",
+   2510832.5
+  ],
+  [
+   "2026-07-02",
+   2144996.5
+  ],
+  [
+   "2026-07-03",
+   2378425.25
+  ],
+  [
+   "2026-07-06",
+   2298000.25
+  ],
+  [
+   "2026-07-07",
+   2158727.5
+  ],
+  [
+   "2026-07-08",
+   2036128.25
+  ],
+  [
+   "2026-07-09",
+   2144015.5
+  ],
+  [
+   "2026-07-10",
+   2138131.0
+  ],
+  [
+   "2026-07-13",
+   1809564.875
+  ],
+  [
+   "2026-07-14",
+   1876258.75
+  ],
+  [
+   "2026-07-15",
+   2042013.0
+  ],
+  [
+   "2026-07-16",
+   1806622.375
+  ],
+  [
+   "2026-07-20",
+   1730120.625
+  ],
+  [
+   "2026-07-21",
+   1800737.75
+  ],
+  [
+   "2026-07-22",
+   1794852.875
+  ],
+  [
+   "2026-07-23",
+   1882143.625
+  ],
+  [
+   "2026-07-24",
+   1725216.5
+  ],
+  [
+   "2026-07-27",
+   1781121.875
+  ],
+  [
+   "2026-07-28",
+   1520230.625
+  ],
+  [
+   "2026-07-29",
+   1374092.25
+  ],
+  [
+   "2026-07-30",
+   1296609.625
+  ],
+  [
+   "2026-07-31",
+   1685004.125
+  ],
+  [
+   "2026-08-03",
+   1536904.125
+  ],
+  [
+   "2026-08-04",
+   1546712.0
+  ],
+  [
+   "2026-08-05",
+   1635964.25
+  ],
+  [
+   "2026-08-06",
+   1466286.875
+  ],
+  [
+   "2026-08-07",
+   1394689.0
+  ],
+  [
+   "2026-08-10",
+   1392727.375
+  ],
+  [
+   "2026-08-11",
+   1397631.375
+  ],
+  [
+   "2026-08-12",
+   1475114.125
+  ],
+  [
+   "2026-08-13",
+   1562404.75
+  ],
+  [
+   "2026-08-14",
+   1613406.0
+  ],
+  [
+   "2026-08-18",
+   1630079.625
+  ],
+  [
+   "2026-08-19",
+   1471191.0
+  ],
+  [
+   "2026-08-20",
+   1658522.5
+  ],
+  [
+   "2026-08-21",
+   1696773.625
+  ],
+  [
+   "2026-08-24",
+   1638906.75
+  ],
+  [
+   "2026-08-25",
+   1645772.25
+  ],
+  [
+   "2026-08-26",
+   1655580.25
+  ],
+  [
+   "2026-08-27",
+   1696773.625
+  ],
+  [
+   "2026-08-28",
+   1621604.0
+  ],
+  [
+   "2026-08-31",
+   1642205.125
+  ],
+  [
+   "2026-09-01",
+   1660844.25
+  ],
+  [
+   "2026-09-02",
+   1582363.625
+  ],
+  [
+   "2026-09-03",
+   1565686.625
+  ],
+  [
+   "2026-09-04",
+   1615717.875
+  ],
+  [
+   "2026-09-07",
+   1749134.75
+  ],
+  [
+   "2026-09-08",
+   1758944.875
+  ],
+  [
+   "2026-09-09",
+   1820748.25
+  ],
+  [
+   "2026-09-10",
+   1817805.25
+  ],
+  [
+   "2026-09-11",
+   1777584.0
+  ],
+  [
+   "2026-09-14",
+   1664768.25
+  ],
+  [
+   "2026-09-15",
+   1657901.25
+  ],
+  [
+   "2026-09-16",
+   1725590.625
+  ],
+  [
+   "2026-09-17",
+   1711856.5
+  ],
+  [
+   "2026-09-18",
+   1821729.25
+  ],
+  [
+   "2026-09-21",
+   1832520.375
+  ],
+  [
+   "2026-09-22",
+   1805052.125
+  ],
+  [
+   "2026-09-23",
+   1826634.375
+  ],
+  [
+   "2026-09-28",
+   1734419.75
+  ],
+  [
+   "2026-09-29",
+   1731476.75
+  ],
+  [
+   "2026-09-30",
+   1742267.75
+  ],
+  [
+   "2026-10-01",
+   1798185.125
+  ],
+  [
+   "2026-10-02",
+   1806033.25
+  ],
+  [
+   "2026-10-06",
+   1739324.75
+  ],
+  [
+   "2026-10-07",
+   1690274.375
+  ],
+  [
+   "2026-10-08",
+   1649072.125
+  ],
+  [
+   "2026-10-12",
+   1574515.625
+  ],
+  [
+   "2026-10-13",
+   1415592.5
+  ],
+  [
+   "2026-10-14",
+   1392048.375
+  ],
+  [
+   "2026-10-15",
+   1238030.375
+  ],
+  [
+   "2026-10-16",
+   1247840.375
+  ],
+  [
+   "2026-10-19",
+   1252745.5
+  ],
+  [
+   "2026-10-20",
+   1199771.125
+  ],
+  [
+   "2026-10-21",
+   1269422.625
+  ],
+  [
+   "2026-10-22",
+   1199771.125
+  ],
+  [
+   "2026-10-23",
+   1252745.5
+  ],
+  [
+   "2026-10-26",
+   1250783.5
+  ],
+  [
+   "2026-10-27",
+   1315529.875
+  ],
+  [
+   "2026-10-28",
+   1458756.875
+  ],
+  [
+   "2026-10-29",
+   1497016.125
+  ],
+  [
+   "2026-10-30",
+   1391067.375
+  ],
+  [
+   "2026-11-02",
+   1444041.75
+  ],
+  [
+   "2026-11-03",
+   1371447.25
+  ],
+  [
+   "2026-11-04",
+   1369485.25
+  ],
+  [
+   "2026-11-05",
+   1239992.375
+  ],
+  [
+   "2026-11-06",
+   1110499.5
+  ],
+  [
+   "2026-11-09",
+   1114423.5
+  ],
+  [
+   "2026-11-10",
+   1188980.0
+  ],
+  [
+   "2026-11-11",
+   1252745.5
+  ],
+  [
+   "2026-11-12",
+   1230182.25
+  ],
+  [
+   "2026-11-13",
+   1192904.0
+  ],
+  [
+   "2026-11-16",
+   1098727.375
+  ],
+  [
+   "2026-11-17",
+   1077145.25
+  ],
+  [
+   "2026-11-18",
+   1122271.625
+  ],
+  [
+   "2026-11-19",
+   1160530.875
+  ],
+  [
+   "2026-11-20",
+   1091860.375
+  ],
+  [
+   "2026-11-23",
+   1064392.125
+  ],
+  [
+   "2026-11-24",
+   1136005.625
+  ],
+  [
+   "2026-11-25",
+   1010436.8125
+  ],
+  [
+   "2026-11-26",
+   1033000.0
+  ],
+  [
+   "2026-11-27",
+   1110000.0
+  ],
+  [
+   "2026-11-30",
+   1237000.0
+  ],
+  [
+   "2026-12-01",
+   1260000.0
+  ],
+  [
+   "2026-12-02",
+   1291000.0
+  ],
+  [
+   "2026-12-03",
+   1337000.0
+  ],
+  [
+   "2026-12-04",
+   1253000.0
+  ],
+  [
+   "2026-12-07",
+   1234000.0
+  ],
+  [
+   "2026-12-08",
+   1270000.0
+  ],
+  [
+   "2026-12-09",
+   1229000.0
+  ],
+  [
+   "2026-12-10",
+   1268000.0
+  ],
+  [
+   "2026-12-11",
+   1165000.0
+  ],
+  [
+   "2026-12-14",
+   1191000.0
+  ],
+  [
+   "2026-12-15",
+   1155000.0
+  ],
+  [
+   "2026-12-16",
+   1176000.0
+  ],
+  [
+   "2026-12-17",
+   1224000.0
+  ],
+  [
+   "2026-12-18",
+   1225000.0
+  ],
+  [
+   "2026-12-21",
+   1247000.0
+  ],
+  [
+   "2026-12-22",
+   1182000.0
+  ],
+  [
+   "2026-12-23",
+   1177000.0
+  ],
+  [
+   "2026-12-24",
+   1178000.0
+  ],
+  [
+   "2026-12-28",
+   1134000.0
+  ],
+  [
+   "2026-12-29",
+   1157000.0
+  ],
+  [
+   "2026-12-30",
+   1124000.0
+  ]
+ ],
+ "high": 2862937.5,
+ "high_day": "2026-06-22",
+ "dram": {
+  "spot": 47.729,
+  "spot_day": "2026-12-31",
+  "spot_before": 49.167,
+  "average": 48.60875,
+  "high": 60.67999999999999,
+  "high_week": "2026-11-29",
+  "fall": -19.89329268292682,
+  "fall_before": -17.737722478576128,
+  "contract": {
+   "usd": 46.0,
+   "month": "2026-12-31",
+   "known": "2027-01-01",
+   "growth": -4.2,
+   "in_a_month": -9.8,
+   "in_a_year": 121.2,
+   "above_spot_since": "2026-12-21"
+  },
+  "contract_before": {
+   "usd": 51.0,
+   "month": "2026-11-30",
+   "known": "2026-12-01",
+   "growth": 9.7,
+   "in_a_month": 2.0,
+   "in_a_year": 161.5,
+   "above_spot_since": "2026-12-21"
+  },
+  "cell": [
+   5,
+   4
+  ],
+  "cell_before": [
+   4,
+   4
+  ],
+  "note": ""
+ },
+ "dram_days": [
+  [
+   "2025-07-07",
+   8.0
+  ],
+  [
+   "2025-07-14",
+   8.0
+  ],
+  [
+   "2025-07-21",
+   8.19
+  ],
+  [
+   "2025-07-28",
+   8.42
+  ],
+  [
+   "2025-08-04",
+   8.65
+  ],
+  [
+   "2025-08-11",
+   8.87
+  ],
+  [
+   "2025-08-18",
+   9.24
+  ],
+  [
+   "2025-08-25",
+   9.81
+  ],
+  [
+   "2025-09-01",
+   10.37
+  ],
+  [
+   "2025-09-08",
+   10.94
+  ],
+  [
+   "2025-09-15",
+   11.5
+  ],
+  [
+   "2025-09-22",
+   12.55
+  ],
+  [
+   "2025-09-29",
+   13.6
+  ],
+  [
+   "2025-10-06",
+   14.65
+  ],
+  [
+   "2025-10-13",
+   15.7
+  ],
+  [
+   "2025-10-20",
+   17.45
+  ],
+  [
+   "2025-10-27",
+   19.48
+  ],
+  [
+   "2025-11-03",
+   21.52
+  ],
+  [
+   "2025-11-10",
+   23.55
+  ],
+  [
+   "2025-11-17",
+   25.6
+  ],
+  [
+   "2025-11-24",
+   27.7
+  ],
+  [
+   "2025-12-01",
+   29.8
+  ],
+  [
+   "2025-12-08",
+   31.9
+  ],
+  [
+   "2025-12-15",
+   34.0
+  ],
+  [
+   "2025-12-22",
+   35.58
+  ],
+  [
+   "2025-12-29",
+   37.16
+  ],
+  [
+   "2026-01-05",
+   38.74
+  ],
+  [
+   "2026-01-12",
+   40.32
+  ],
+  [
+   "2026-01-19",
+   41.76
+  ],
+  [
+   "2026-01-26",
+   43.1
+  ],
+  [
+   "2026-02-02",
+   44.43
+  ],
+  [
+   "2026-02-09",
+   44.57
+  ],
+  [
+   "2026-02-16",
+   43.8
+  ],
+  [
+   "2026-02-23",
+   43.04
+  ],
+  [
+   "2026-03-02",
+   41.98
+  ],
+  [
+   "2026-03-09",
+   40.17
+  ],
+  [
+   "2026-03-12",
+   39.4
+  ],
+  [
+   "2026-03-16",
+   39.0
+  ],
+  [
+   "2026-03-23",
+   38.3
+  ],
+  [
+   "2026-03-30",
+   37.6
+  ],
+  [
+   "2026-04-02",
+   36.83
+  ],
+  [
+   "2026-04-06",
+   36.92
+  ],
+  [
+   "2026-04-08",
+   37.0
+  ],
+  [
+   "2026-04-09",
+   36.99
+  ],
+  [
+   "2026-04-10",
+   37.03
+  ],
+  [
+   "2026-04-13",
+   37.08
+  ],
+  [
+   "2026-04-14",
+   37.1
+  ],
+  [
+   "2026-04-20",
+   38.5
+  ],
+  [
+   "2026-04-24",
+   38.67
+  ],
+  [
+   "2026-04-27",
+   38.5
+  ],
+  [
+   "2026-04-28",
+   38.67
+  ],
+  [
+   "2026-04-30",
+   38.87
+  ],
+  [
+   "2026-05-04",
+   38.81
+  ],
+  [
+   "2026-05-05",
+   38.83
+  ],
+  [
+   "2026-05-06",
+   38.83
+  ],
+  [
+   "2026-05-08",
+   39.0
+  ],
+  [
+   "2026-05-11",
+   39.83
+  ],
+  [
+   "2026-05-12",
+   40.27
+  ],
+  [
+   "2026-05-13",
+   40.37
+  ],
+  [
+   "2026-05-14",
+   40.37
+  ],
+  [
+   "2026-05-15",
+   41.17
+  ],
+  [
+   "2026-05-18",
+   41.12
+  ],
+  [
+   "2026-05-19",
+   41.1
+  ],
+  [
+   "2026-05-25",
+   41.667
+  ],
+  [
+   "2026-05-26",
+   41.667
+  ],
+  [
+   "2026-05-27",
+   41.667
+  ],
+  [
+   "2026-05-28",
+   41.833
+  ],
+  [
+   "2026-05-29",
+   41.9
+  ],
+  [
+   "2026-06-01",
+   42.267
+  ],
+  [
+   "2026-06-02",
+   42.567
+  ],
+  [
+   "2026-06-03",
+   42.833
+  ],
+  [
+   "2026-06-04",
+   43.233
+  ],
+  [
+   "2026-06-05",
+   43.4
+  ],
+  [
+   "2026-06-08",
+   43.567
+  ],
+  [
+   "2026-06-09",
+   44.0
+  ],
+  [
+   "2026-06-10",
+   44.5
+  ],
+  [
+   "2026-06-11",
+   44.667
+  ],
+  [
+   "2026-06-12",
+   44.833
+  ],
+  [
+   "2026-06-16",
+   45.233
+  ],
+  [
+   "2026-06-17",
+   45.4
+  ],
+  [
+   "2026-06-18",
+   46.0
+  ],
+  [
+   "2026-06-22",
+   46.167
+  ],
+  [
+   "2026-06-23",
+   46.5
+  ],
+  [
+   "2026-06-24",
+   46.667
+  ],
+  [
+   "2026-06-25",
+   46.733
+  ],
+  [
+   "2026-06-26",
+   46.733
+  ],
+  [
+   "2026-06-29",
+   46.733
+  ],
+  [
+   "2026-06-30",
+   46.833
+  ],
+  [
+   "2026-07-01",
+   46.833
+  ],
+  [
+   "2026-07-02",
+   46.667
+  ],
+  [
+   "2026-07-03",
+   46.667
+  ],
+  [
+   "2026-07-06",
+   47.0
+  ],
+  [
+   "2026-07-07",
+   47.067
+  ],
+  [
+   "2026-07-08",
+   47.067
+  ],
+  [
+   "2026-07-09",
+   47.767
+  ],
+  [
+   "2026-07-10",
+   47.8
+  ],
+  [
+   "2026-07-13",
+   48.333
+  ],
+  [
+   "2026-07-14",
+   48.5
+  ],
+  [
+   "2026-07-15",
+   48.567
+  ],
+  [
+   "2026-07-16",
+   49.333
+  ],
+  [
+   "2026-07-17",
+   49.667
+  ],
+  [
+   "2026-07-20",
+   49.767
+  ],
+  [
+   "2026-07-21",
+   50.0
+  ],
+  [
+   "2026-07-22",
+   50.333
+  ],
+  [
+   "2026-07-23",
+   50.5
+  ],
+  [
+   "2026-07-24",
+   50.833
+  ],
+  [
+   "2026-07-27",
+   50.833
+  ],
+  [
+   "2026-07-28",
+   50.933
+  ],
+  [
+   "2026-07-29",
+   50.933
+  ],
+  [
+   "2026-07-30",
+   50.967
+  ],
+  [
+   "2026-07-31",
+   50.967
+  ],
+  [
+   "2026-08-03",
+   51.333
+  ],
+  [
+   "2026-08-04",
+   51.333
+  ],
+  [
+   "2026-08-05",
+   51.333
+  ],
+  [
+   "2026-08-06",
+   51.5
+  ],
+  [
+   "2026-08-07",
+   51.6
+  ],
+  [
+   "2026-08-10",
+   51.767
+  ],
+  [
+   "2026-08-11",
+   51.933
+  ],
+  [
+   "2026-08-12",
+   52.467
+  ],
+  [
+   "2026-08-13",
+   52.7
+  ],
+  [
+   "2026-08-14",
+   52.733
+  ],
+  [
+   "2026-08-17",
+   52.733
+  ],
+  [
+   "2026-08-18",
+   52.733
+  ],
+  [
+   "2026-08-19",
+   53.267
+  ],
+  [
+   "2026-08-20",
+   53.6
+  ],
+  [
+   "2026-08-21",
+   54.1
+  ],
+  [
+   "2026-08-24",
+   54.167
+  ],
+  [
+   "2026-08-25",
+   54.167
+  ],
+  [
+   "2026-08-26",
+   54.167
+  ],
+  [
+   "2026-08-27",
+   53.933
+  ],
+  [
+   "2026-08-28",
+   53.933
+  ],
+  [
+   "2026-08-31",
+   53.917
+  ],
+  [
+   "2026-09-01",
+   54.083
+  ],
+  [
+   "2026-09-02",
+   54.25
+  ],
+  [
+   "2026-09-03",
+   54.0
+  ],
+  [
+   "2026-09-04",
+   54.067
+  ],
+  [
+   "2026-09-07",
+   54.3
+  ],
+  [
+   "2026-09-08",
+   54.333
+  ],
+  [
+   "2026-09-09",
+   54.5
+  ],
+  [
+   "2026-09-10",
+   54.333
+  ],
+  [
+   "2026-09-11",
+   54.333
+  ],
+  [
+   "2026-09-14",
+   54.333
+  ],
+  [
+   "2026-09-15",
+   54.4
+  ],
+  [
+   "2026-09-16",
+   54.833
+  ],
+  [
+   "2026-09-17",
+   55.233
+  ],
+  [
+   "2026-09-18",
+   56.0
+  ],
+  [
+   "2026-09-21",
+   56.933
+  ],
+  [
+   "2026-09-22",
+   57.167
+  ],
+  [
+   "2026-09-23",
+   57.5
+  ],
+  [
+   "2026-09-24",
+   57.667
+  ],
+  [
+   "2026-09-28",
+   57.833
+  ],
+  [
+   "2026-09-29",
+   57.833
+  ],
+  [
+   "2026-09-30",
+   57.9
+  ],
+  [
+   "2026-10-01",
+   57.933
+  ],
+  [
+   "2026-10-02",
+   58.0
+  ],
+  [
+   "2026-10-05",
+   58.067
+  ],
+  [
+   "2026-10-06",
+   58.167
+  ],
+  [
+   "2026-10-07",
+   58.4
+  ],
+  [
+   "2026-11-13",
+   60.267
+  ],
+  [
+   "2026-11-16",
+   60.333
+  ],
+  [
+   "2026-11-17",
+   60.333
+  ],
+  [
+   "2026-11-19",
+   60.667
+  ],
+  [
+   "2026-11-20",
+   60.667
+  ],
+  [
+   "2026-11-23",
+   60.7
+  ],
+  [
+   "2026-11-24",
+   60.833
+  ],
+  [
+   "2026-11-25",
+   60.767
+  ],
+  [
+   "2026-11-26",
+   60.767
+  ],
+  [
+   "2026-11-27",
+   60.333
+  ],
+  [
+   "2026-11-30",
+   60.0
+  ],
+  [
+   "2026-12-02",
+   59.333
+  ],
+  [
+   "2026-12-03",
+   58.3
+  ],
+  [
+   "2026-12-04",
+   57.833
+  ],
+  [
+   "2026-12-07",
+   57.1
+  ],
+  [
+   "2026-12-08",
+   56.5
+  ],
+  [
+   "2026-12-09",
+   56.167
+  ],
+  [
+   "2026-12-10",
+   55.833
+  ],
+  [
+   "2026-12-11",
+   54.833
+  ],
+  [
+   "2026-12-14",
+   54.0
+  ],
+  [
+   "2026-12-15",
+   53.2
+  ],
+  [
+   "2026-12-17",
+   52.0
+  ],
+  [
+   "2026-12-18",
+   51.333
+  ],
+  [
+   "2026-12-21",
+   50.833
+  ],
+  [
+   "2026-12-22",
+   50.167
+  ],
+  [
+   "2026-12-23",
+   49.5
+  ],
+  [
+   "2026-12-24",
+   49.167
+  ],
+  [
+   "2026-12-28",
+   49.167
+  ],
+  [
+   "2026-12-29",
+   49.141
+  ],
+  [
+   "2026-12-30",
+   48.398
+  ],
+  [
+   "2026-12-31",
+   47.729
+  ]
+ ],
+ "contracts": [
+  [
+   "2025-10-31",
+   8.7
+  ],
+  [
+   "2025-11-30",
+   19.5
+  ],
+  [
+   "2025-12-31",
+   20.8
+  ],
+  [
+   "2026-01-31",
+   28.5
+  ],
+  [
+   "2026-02-28",
+   30.0
+  ],
+  [
+   "2026-03-31",
+   31.0
+  ],
+  [
+   "2026-04-30",
+   35.0
+  ],
+  [
+   "2026-05-31",
+   37.5
+  ],
+  [
+   "2026-06-30",
+   40.0
+  ],
+  [
+   "2026-07-31",
+   45.0
+  ],
+  [
+   "2026-08-31",
+   46.5
+  ],
+  [
+   "2026-09-30",
+   48.0
+  ],
+  [
+   "2026-10-31",
+   50.0
+  ],
+  [
+   "2026-11-30",
+   51.0
+  ],
+  [
+   "2026-12-31",
+   46.0
+  ]
+ ],
+ "growths": [
+  [
+   "2026-01-31",
+   227.6
+  ],
+  [
+   "2026-02-28",
+   53.8
+  ],
+  [
+   "2026-03-31",
+   49.0
+  ],
+  [
+   "2026-04-30",
+   22.8
+  ],
+  [
+   "2026-05-31",
+   25.0
+  ],
+  [
+   "2026-06-30",
+   29.0
+  ],
+  [
+   "2026-07-31",
+   28.6
+  ],
+  [
+   "2026-08-31",
+   24.0
+  ],
+  [
+   "2026-09-30",
+   20.0
+  ],
+  [
+   "2026-10-31",
+   11.1
+  ],
+  [
+   "2026-11-30",
+   9.7
+  ],
+  [
+   "2026-12-31",
+   -4.2
+  ]
+ ],
+ "news": [
+  {
+   "number": 1,
+   "title": "Four NVIDIA GPUs From 2017 Run DeepSeek V4.1 Flash At Up To 284 Tokens Per Second Without CUDA, Support 10.5 Million-Token Context",
+   "source": "Wccftech",
+   "url": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxNdUtUcUVoSXFsbUx2bmo0NFc1cHl1Y2VxQ1QtaVZvVHMzUjF4MGZIVWxTd0tram1NWWY5Z1UycHNYeUY0bTQzT29IMXAxbUpsSVJfZnA5eEVXNmtkb3pxcUNzTDdvNFZhSzFERjhxbnRaVFhOZk1xQmVITEFoalVUYzhFM3JPcWFOTDFNVjFQLUhTdk1IN09kcDBMLXRWNGxjUkJrRjdPd2FhRHU1d1Z3Q3hHM1hra210MENxY2dXNm5VS1lOWU85cUx2YUVQTUFyMzdZNkdKREE5aFctS01jSmdGNmk1UdIB6wFBVV95cUxPMkR3NktNZVMzS3plazY5a3VhVWpRWkhoYjdwQXlBWjJXRVAwdGdaTDdjRkY1eHk5dnNTYV9KbC1oaHBvenJTZDlTQnJSYmEtZHJ4Z0dnSmRRS1IyRm5MeVp6N2NkRnNncklXTkJlcFBCNU5CV0k4WmlxbkZoRzNQMS1hamwwZFZvZW9HM0R5T2R6eVdiVUpMVWlSWlk2ZFJ2NFVkMTVScWxmanVCQm9WcS1WYmxHSVBOR0puajV5Vm5nV2RCOUl1cVhHQ2kxQnNTU3ZjdGt6OGNEN1FabV85WjdCODU1S2xKY3g4?oc=5",
+   "day": "2027-01-01",
+   "signals": [
+    "t1_efficiency_shock"
+   ],
+   "why": "DeepSeek V4.1 runs on older NVIDIA GPUs with KV cache compression; efficiency breakthrough."
+  },
+  {
+   "number": 2,
+   "title": "Micron’s $250 Billion US Build “Will Create 90,000 Plus Jobs,” Says Its CEO. Washington Has Reason to Protect Its Margins",
+   "source": "TIKR.com",
+   "url": "https://news.google.com/rss/articles/CBMi2AFBVV95cUxQRnNmc1hDcTFyT0FhZTBCd1IzUXhCeHp2Y0FwOVlvR3Z2SlBzSkp0Nm1hdzJqYWlDU1hmbEg4R2R6YTFjWGdTVHRGVHo4cGtjdjNpTnp3M3BBTnFkU0lzNzhWUV9oclFjTzdoY3RHYWdDNFhVZjgxN2szenVmSHQ2aXB1Q0hacVZnVG5ZS3pxeDBiZUYwVGQ2Vm9SaGUwbk1DaGp2Z2FlUnBBal9saExQTVY0bTEwYW9obzNIaTFxOGZBTk5CakVpNk5XNGhuRktyRzEwU1p0cGY?oc=5",
+   "day": "2027-01-01",
+   "signals": [
+    "t2_capex_parabolic"
+   ],
+   "why": "Micron CEO: $250B US build creates 90K+ jobs; margin protection."
+  },
+  {
+   "number": 3,
+   "title": "Wall Street Is “Forecasting a 70% Rise” in Hyperscaler Spending for 2027. Microsoft and Meta Holders Foot the Bill",
+   "source": "TIKR.com",
+   "url": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxOdlNTaUk1UTVXd0NsQ1R6X2JxeVAwR0Q5RVlIZ1JWUGZkbTdIZjNaeEl4aU9ha0VwRGo2SnJYZGNaejloRzZCNzh2TEgxT3ZxSWJpR3cxYVB6SEN6eEtkUW1oN3RyakRqaHRqQzBWOFF0aWdSWFlMYXpmYkdQM2JUQkdiSm9UVUcxMEl5bHRXeF9qQy1KYXVJekxYcVNjMlBsNHQ4MlpkYktYWlpBNWhQdFB0dmVxZ1VseTN2N3VKOGN3SkNGeVJjaUlSWFJoblRJOWc?oc=5",
+   "day": "2027-01-01",
+   "signals": [
+    "t2_capex_parabolic"
+   ],
+   "why": "Wall Street forecasts 70% rise in hyperscaler spending for 2027; CapEx acceleration continues."
+  },
+  {
+   "number": 4,
+   "title": "Memory Orders Booked Through 2029, Yet Data Centers Stalled at the County Level — The Real Bottleneck of the 2026 AI Race",
+   "source": "BigGo Finance",
+   "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE9sYjhiemFIMldGT0ZZM2dZQllyX05fRXdvS1JNNkVOb3ZxbmtCYTYxdEc4bGlKLWoybXY0UGtZdHdlNTBfVzZRai1GcGxVV21vb0NjMlhRV1VQb28?oc=5",
+   "day": "2027-01-01",
+   "signals": [
+    "t2_ltas_signed"
+   ],
+   "why": "Memory orders booked through 2029; data centers stalled at county level."
+  },
+  {
+   "number": 5,
+   "title": "Micron Surged 139% in 2026 as AI Demand Delivered Record Revenue and Sold Out Its High-Bandwidth Memory for 2027",
+   "source": "24/7 Wall St.",
+   "url": "https://news.google.com/rss/articles/CBMi6wFBVV95cUxNbXdmMi1zQzhnZGswbWw3QmdScWdfSm9jbWE0R0RPV0paOVUtNXJCTmhYYmY2TFZCcGY3Wk1KZEV0OEo2SHdsbGF6VVM5YmdTNGJSUWVmTkRmUE53NldVcTJsTEw4X2FXUEU3dldDekZodHV1R1JFdEwyVTdqdjI4ZU1ZSVlwU1ZzYkFlSi16YWhRZTd1R0FFRW5rR2d6T3BqVnEwdURYWWtuLUVROHZmVUpMWlJzX0FkUDM5T25qa3pXX0Y4MnVWQ1RBTGQtZ1pmb2pfRVF3Q191YXM4RTJEYi1DeVY1NzZJQjQw?oc=5",
+   "day": "2027-01-01",
+   "signals": [
+    "t2_ltas_signed",
+    "t2_capex_parabolic"
+   ],
+   "why": "Micron surged 139% in 2026; AI demand delivered record revenue, HBM sold out through 2027."
+  },
+  {
+   "number": 6,
+   "title": "SK hynix Inc. (NASDAQ:SKHY) Stock Has Consensus Price Target of $247.80 According to Analysts",
+   "source": "MarketBeat",
+   "url": "https://news.google.com/rss/articles/CBMi5wFBVV95cUxNcVp0Y1A2N25GZWI4WjFzLWVEcS1NSU9veldCdmpDa3NTRTgwMTlTMUlnMVVtMm9VZVVVVGR4Z3Q4Z0pMVXFOSWZkaEZ2ZWw1ak9mSmtkQXV1dDc5bmV4d2RjZndobjBvTTVYaDQxQlMzWVVqTEg1S3dSbEhXcmVQR3hLZm15LWo3VlNKajZXWkNTcDltZjcyNV9DRDIxNm1JODU2TXVIWGlLU3JscHNYb0FrZ2hSTnNxRnJUS0N4MUxXb0xZZmtna2FFSjBnRGVHdU50UFQ3cU02N0NpbTNBUUZ5cHlPUXc?oc=5",
+   "day": "2027-01-01",
+   "signals": [
+    "t2_pe_compressed"
+   ],
+   "why": "SK Hynix consensus price target $247.80 from analysts; valuation compression evident."
+  },
+  {
+   "number": 7,
+   "title": "Micron Stock (MU) Forecast – Analysts Stay Bullish Despite Recent Volatility",
+   "source": "TipRanks",
+   "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxOQkI2MWdPSm1xOWJOeXRGaVN3ZDB3cjFPbEtrenltZmVocEZyUTd3SFVIWGRfMVpQWFZVdnp4RTFjbkw1MGZUZ3psUnFmWnA4TzdOMnI3SVl3dG9sRUpiRHI1T2MteTExR3FQUVI2MS1uN2ZaenpsRTNMR0hRNGJTeFRuTk1lTGFFeWw1bnJhbnVxUWVPSXpxSGM5MEMyS3pjUGdzcA?oc=5",
+   "day": "2027-01-01",
+   "signals": [],
+   "why": "Micron stock forecast: analysts stay bullish despite recent volatility."
+  },
+  {
+   "number": 8,
+   "title": "A Major Research Firm Says Memory Prices Are Cooling: Does That Make Micron a Sell?",
+   "source": "The Motley Fool",
+   "url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxPRFZJLWdwd0ZIYXpzUzZ5aWVsWDdENHlkVV9wMFVMTGxpSVItTUZHcGVpV093WmpRSnR3NEY3eWZSMkdxR3RkVkN4WXlZSEhMRTFfZGVRUzhCRGNCV3k3MUZxLWNzOFZkQmFPdWJhbDJvWWFCVmRvbHUwM0Q0RlBNei1TNDBCcHktb2tBemRtUDNlemhVOGl4MDh6MFJzZVJCeU9scmptMl9nRGdoVnVRQ01Ba3hEcHJ3SF9tX3pVUm8ydw?oc=5",
+   "day": "2027-01-01",
+   "signals": [
+    "t3_contract_decline",
+    "t4_yoy_asp_negative"
+   ],
+   "why": "Major research firm signals memory prices cooling; cycle peak concerns for Micron."
+  },
+  {
+   "number": 9,
+   "title": "Memory Makers’ Gains “Exceed the Total Market Cap Creation of Anthropic,” per Chamath Palihapitiya. Micron’s Profits Back Him Up",
+   "source": "TIKR.com",
+   "url": "https://news.google.com/rss/articles/CBMimAJBVV95cUxQTGowdjRqWnpoNVFqOXRNeGdoRjAwYzlXRnFOWG1MVjI1WUhybXoxc1VaMFU2LVVPT3NOZ3ZHNVNPd3p2bXA2eTNzMXhKVTlqWGhnWGlrNFZpQ3JHaGVRczg3cUNMeWRNdHRaMjFqaVJDelRTSi1SVHhDVGZudVdkLWFZOW04eHFJaHdpaGJ4SzkwNVBjUlB6RzNVeXVlX25hVGcyWTZxVkJjSlk5cS03cXRRaGU3cUZ0ZFpNRmxvbklhemF0TDhZeXVUWlhQNHNtUllnRDNkTnowNnk1YTEtOHJndFdJYmFRTUN5X2FSNElGTWRXMkRjaDc0eVktTG9Oejl1bjh5UGxYUUFoWUl3ZHhiSHVyVjZX?oc=5",
+   "day": "2027-01-01",
+   "signals": [],
+   "why": "Memory makers' gains exceed Anthropic total market cap; Micron profits surge."
+  },
+  {
+   "number": 10,
+   "title": "Even DDR5 Prices Fall 10%; NAND Drops 21% in Two Months",
+   "source": "Seoul Economic Daily",
+   "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxPcWhGaGpoS2xTamZIcmcwZmZ6UDF0MDgyUm1KeHItMXA0Zzd3Z2FucmMtcDA3bVBpNHcxQUowdkZrMjdfTEhiVTV1MXFmQTdldHUybDhTRHRaSjdWdGpjbGMwbVgwbjFtQUxzeVZiRnpCQjNLRjBhN09Jb0d2dFZvUEt1dWtkeEZKbWxjNTA5a2stQnA2ODFRdmphc2lYdkZORFE?oc=5",
+   "day": "2027-01-01",
+   "signals": [
+    "t1_price_cuts_no_demand",
+    "t4_yoy_asp_negative"
+   ],
+   "why": "DDR5 down 10%, NAND down 21% in two months; demand destruction evident."
+  },
+  {
+   "number": 11,
+   "title": "Robots Will Have “10 Times the Memory” of Today’s Self-Driving Cars, Says Micron’s CEO. That’s Micron’s Next Wave",
+   "source": "TIKR.com",
+   "url": "https://news.google.com/rss/articles/CBMijwJBVV95cUxOaWl0RUhvTm9JQWlUc1Y3YlhrUGhMQ3pYZzVFTkZsa01CU1VsYmMxZW8yamtoaFI0bFdzU1lRcjFRY1k1N1hvaHk4NWlKbnBMbTlYX2FKZXBPV3F2Ul9keXN6RklhR2szdldIMTYtVlMwMUx0VDhod3JPM193QThCcUM1UU9MVDg3SUw3WktfZVRSbno3bG8tMVVlZjhqQ1kwNDhONjJvUFlvaGJlNGJHWHRiR2ppOHFiUXhwZV9zNWY1bHNJQnJiTUxNQi10d0MtNDlhUDR1NnRfN2owVEN3dnhpM002RkVhOVJYVDRPZEJZRXNiVFhfNU9QMkwzQmVvazdaWFV0VmM1dTVEc0tj?oc=5",
+   "day": "2027-01-01",
+   "signals": [
+    "t1_demand_destruction"
+   ],
+   "why": "Micron CEO: robots need 10x memory of self-driving cars."
+  },
+  {
+   "number": 12,
+   "title": "AI Capex Is Now “More Dependent on External Financing.” Micron’s Biggest Buyers Are Leaning on Credit Markets",
+   "source": "TIKR.com",
+   "url": "https://news.google.com/rss/articles/CBMiywFBVV95cUxQYm0zYzJ1WXRWdU1UYjREQzZFa1drV0lod2VoVmszUFZEeUtzbmh4UWswVnloQVdYM3Y4Y2kwTHZyWHpLUHkyRElkcVIxSWw1LURsRG9uZHFwVUVibDF3b05DdXRkcmZhNEY4Y2V6aUtVSVl0ZU5WMXk3RmdaZlBla2o0aXFnR3dJYkFQakplaWNEbjRUM0VrTzBSajdTcUtITnI1Z0ZINDdVcldMd25sRXdTaWVNb3pOWTFEaXF6U0ZTZ2JtdXMwMVpsOA?oc=5",
+   "day": "2027-01-01",
+   "signals": [
+    "t2_hyperscaler_capex_revenue"
+   ],
+   "why": "Micron buyers lean on credit markets; AI CapEx increasingly dependent on external financing."
+  },
+  {
+   "number": 13,
+   "title": "TrendForce DRAM spot and contract prices, Thu 31 Dec 2026",
+   "source": "TrendForce DRAM Spot (price table)",
+   "url": "https://www.trendforce.com/price/dram/dram_spot",
+   "day": "2026-12-31",
+   "signals": [
+    "t1_price_cuts_no_demand",
+    "t2_spot_contract_spread",
+    "t3_contract_decline",
+    "t4_yoy_asp_negative"
+   ],
+   "why": ""
+  },
+  {
+   "number": 14,
+   "title": "MU, SKHY, SNDK In Focus As TrendForce Says Soaring Memory Costs Dent Gadget Sales — Flags January 2027 Demand Risks",
+   "source": "TradingView",
+   "url": "https://news.google.com/rss/articles/CBMiggJBVV95cUxPaGhSNG5XVXdPZWd2Z2x1bjlNVXRLQ0d5al8tSE40TXM3SEo5aDVndTN6Um56WWN4VkcxendvZURoR3JTbmpCNnN0azhaa0RjenFWTWhLR1U1M3BuUnlTMmhIZ1ZGM2Y3UElTaXJzWm9MYjAxN2NsQ2dYdzM3REktaGlfTDUzbHFSZnVnYXhDUUlrSVVZWjg3TXp5TVVYYkpjd3FndzRRSUFQeTZiVmw4VVZsUDZfdGpLbVlqRWdzZXRrX2o5STB6T2dGY1dUZzQ0M25OdFpjTW82alFtdjZtamFPbHlNMUoxSFdmckllWjdjTmt5blE0MkxfYVR2REh5VlE?oc=5",
+   "day": "2026-12-31",
+   "signals": [
+    "t1_price_cuts_no_demand"
+   ],
+   "why": "TrendForce flags soaring memory costs denting gadget sales; January 2027 demand risks emerge."
+  },
+  {
+   "number": 15,
+   "title": "SK Hynix Just Ordered Another $6.9 Billion of ASML Machines",
+   "source": "24/7 Wall St.",
+   "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxPX2FETWx5bzNoVkhEV1d6eUpBckxLXzctT0ZYaXA2UDhMSkt5anFJSWxyTkNsZVBycFJ5WEU4ZzlsLWtXTUtlc1FYalFSNGlfTHR4RVptZmcwaTR5UjJQYzVtUkxoMGMwS0JWMkZyZEJDbXdrX3ZiZGlXcndVS2pldzBVM3JRYnZveDdJUUVnb18wc3hVZFc4bTNkNVhYQWpiaVc4Vw?oc=5",
+   "day": "2026-12-31",
+   "signals": [
+    "t2_capex_parabolic"
+   ],
+   "why": "SK Hynix orders $6.9B ASML equipment; aggressive CapEx deployment continues."
+  },
+  {
+   "number": 16,
+   "title": "SK hynix's $15 Billion ASML Bet Signals AI Memory Demand Running Past 2028",
+   "source": "BigGo Finance",
+   "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE1XSkQxalAzV01rcWJURUV3S3RTVUduRXpHZlJfMEhodDlWcnFSb1pDcHVnSEhuM1JRcWpKSWhrZl9GVlFCNVRLbFdOWkRZSGxid3RnWmxlUGZ2MXBkTW04Tzc4T2N0Y25UVEpaemtaTi1nV3VOOGc?oc=5",
+   "day": "2026-12-31",
+   "signals": [
+    "t2_ltas_signed",
+    "t2_capex_parabolic"
+   ],
+   "why": "SK Hynix $15B ASML orders signal AI memory demand extending past 2028."
+  },
+  {
+   "number": 17,
+   "title": "Wall Street Fears The Memory Cycle, But Micron Just Locked In $172 Billion (NASDAQ:MU)",
+   "source": "Seeking Alpha",
+   "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxQbWlDVEkyb3d4OGRHeUtJblNzRFQxMTVwTW0ydmRhY1dzOG9kUFhKX0xHSDhNZm5UdkZYR1hwX0pEWnNRMmdobHR4c0g4bjlNNWJPYlNILUljOHAzM2FOXzY0ajJzYUt5X3AtOHZvSDdvS0xYRHdMcFc3OUZOZmRQOW05WWtFdmVYMWQzMUZvNHV6MkZoT01XNzh6aXpyNl9hSlZPSW51YUY4elBlYXRUNDRTdw?oc=5",
+   "day": "2026-12-31",
+   "signals": [
+    "t2_ltas_signed"
+   ],
+   "why": "Micron locked in $172B in long-term contracts; tight-supply story faces pressure from capacity."
+  },
+  {
+   "number": 18,
+   "title": "Samsung and SK hynix Filled the Coffers; Now This Place Will Lose Government Grants Starting Next Year",
+   "source": "Maeil Business",
+   "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE5ZLWN0NVM2dFp0LTRRUlhPZDBJaGJaX1p4LWo2YmVVN0ZLZEwtNC1MVm1aUVVBSmdaTGkzVHZvWHE5WXduaTBjTFB5Z0dOSGtUTmg4?oc=5",
+   "day": "2026-12-31",
+   "signals": [
+    "t4_guidance_cuts"
+   ],
+   "why": "Samsung, SK Hynix lose government grants starting next year post-windfall."
+  },
+  {
+   "number": 19,
+   "title": "Meta’s Capex Should Hit About 68 Cents of Every Revenue Dollar Next Year, vs. 20 Cents in 2023",
+   "source": "TIKR.com",
+   "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxOQThzM2FPaVJWakNHWl9ZVnFBWDhnNi1Pc19SamJMWWJadGVTMDQ5ekdGZUc1WVgwZ1YtSThrUm5Ja19ZYnFNbU9wVjNJeEhxQUtOdXVWVm5obTBiV3F1U1hzN0NZdUJaZXBvQTk0XzltQnNGZUd2bGgwREZPZTdjd1d2QWdiTEFvZ0pLbS1MaTRVRmI1ank3djYwVnJQTlRoQ2gxbWpLVUplb1o2ellaZGQzbXRnV2VSanc?oc=5",
+   "day": "2026-12-31",
+   "signals": [
+    "t2_hyperscaler_capex_revenue"
+   ],
+   "why": "Meta CapEx hits 68 cents per revenue dollar in 2027 vs. 20 cents in 2023; strain evident."
+  },
+  {
+   "number": 20,
+   "title": "Micron, SK Hynix in focus as report says DRAM contract prices flatlined in December (MU)",
+   "source": "Seeking Alpha",
+   "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxPeXNKSnplZm9KU2ltMXEyd1duaUZjZ3plNVJ0OGVuRVdvUllGNjBPZF9iWkFDM011QnRyVUF3a0RNVHJVYW5zZnNJakpaSzk2ckx2ajBoR0ZxMEt1d0sweldxWXhYYXhpUU1DdzhMaHFrUVpOTVNCdzhTVWxoZWViWlBSRWdPTUhfWXpaLWVXZkYxTUVtenlpUVQ2VlNaV2RwS05DeEFtM0VnVkVNX2lZc0F0RzBTWkJLakJSOQ?oc=5",
+   "day": "2026-12-31",
+   "signals": [
+    "t3_contract_decline"
+   ],
+   "why": "DRAM contract prices flatlined December; momentum shift after months of gains."
+  },
+  {
+   "number": 21,
+   "title": "DDR5 Contract Price Drops By 9.8%, The First-Ever Drop In Months While NAND Drops 20.8% In Two Months After 21 Months Of Consecutive Hikes",
+   "source": "Wccftech",
+   "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxQaS1FbmVySEFVdXFPeW9KcWNLZFZmLWtBSWlaaWxOQ3RaRXlHOUhmTUdXR3JiM0ZCcHVrS1lOVVZrWmNza0M3azBwYnhwOF9qWlRwYUpLZlUxVV8xQW01ak5nRmU0dF9RV2dZakF4Rkw4M3BHTl90dnBIZTNrMG1LU2g2X3ZOTUcySmNOUNIBkgFBVV95cUxQN204UlpTMGRUTkFHTWxFdmtQbjVRZnR2d0NCZ0FOeDc2azlXd3RfQ0MyRm1oRndCU0J1aXJReGFyV2Ryek82bDJrTnFhM0tJRy1taWRETHl3ZDRaZkFsVVFhQ09uS3J3TlBLcGpUNWkzbmNQbEJkTmRlOUxBR0xqTmswbGZZWU94cjYzal9qX2xvZw?oc=5",
+   "day": "2026-12-31",
+   "signals": [
+    "t3_contract_decline",
+    "t4_yoy_asp_negative"
+   ],
+   "why": "DDR5 contract down 9.8% first-ever drop in months; NAND down 20.8% in two months."
+  },
+  {
+   "number": 22,
+   "title": "My 2027 Semiconductor Equipment Forecast: The $59 Billion Surge Before the Memory Slowdown",
+   "source": "24/7 Wall St.",
+   "url": "https://news.google.com/rss/articles/CBMizAFBVV95cUxPTUc0UnZ1THdFOVNWMlJUZ293M2R0UHFCS0I1d2RwclhNOTktVEZGc2M4VHk0SmJ2TFNrY043aFZ2MHRnZmdSSFk3VTlaU3lfZ3ByQnF6UWpGNjBMTHZOcVRJcWQ0LUdWNXRLdGtrSTZIaWdqMmEyMU94NmdlQnVoS2JObDBPQmhaaDFEMXF2QVcwUDlTMll3SGF3bXNmMHZIalBiRHhLaTY4djJ0c1Y0Tjg0dUtXcTI1Vk9zM0xGajhLNTNGRXRQQmZZMlI?oc=5",
+   "day": "2026-12-31",
+   "signals": [
+    "t2_capex_parabolic",
+    "t3_wfe_orders_crack"
+   ],
+   "why": "Forecast: $59B equipment surge before memory slowdown."
+  },
+  {
+   "number": 23,
+   "title": "94% Upside for SK hynix? Bank of America Thinks So, and Here’s How",
+   "source": "TIKR.com",
+   "url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxQSGtRTVh1U2hBeHdSUDZYQktvMk80RHR0RWFiaHpuSkNxdHdsNnZsOEhYOTJ2Qkw2SlVocGZqZFB6ZlJEZU9mOHJRemJlcThUb1BLVWVGRGlKc3dxbmJvY2szWk9aVThfRUpEU2lGeElBd1pFeG9DRk9hUXRQa2dqR1E3ZFFSSWZkeUUzNjNXTlpmTVE?oc=5",
+   "day": "2026-12-31",
+   "signals": [
+    "t2_pe_compressed"
+   ],
+   "why": "BofA sees 94% upside for SK Hynix; analyst conviction on memory cycle persistence."
+  },
+  {
+   "number": 24,
+   "title": "Anthropic at $2 Trillion: SemiAnalysis's Joey Sees a Double in 2027 as Cyber Deals and Memory Margins Balloon",
+   "source": "BigGo Finance",
+   "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE9JOTJDVXhOclJtaDF1RVljSUE5R2JHaUU5LV80WnJYVUFhZ19wYmo1YTFYOFpYTWxscU5wb1B4SWNob0I1MEJ0eG9Hd2FDOGFvbVF2SGZSMTlWNUE?oc=5",
+   "day": "2026-12-31",
+   "signals": [
+    "t2_capex_parabolic",
+    "t2_hyperscaler_capex_revenue"
+   ],
+   "why": "Anthropic $2T valuation; memory margins balloon 2027."
+  },
+  {
+   "number": 25,
+   "title": "Micron Falls for Eighth Straight Session as SK Hynix's ₩10 Trillion Equipment Investment Stokes Memory Oversupply Fears",
+   "source": "BigGo Finance",
+   "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE5VT19uUzJtVXdxT3hUSzdWMXRSaEVSZldkM0lFLUx5RWIyNjlwTDRENi03SmV3clc4ZmhYVXd0SHZKVm5OdkUycEVEd2xZWlNOX3JxeURsLUFNcnpLZkpkeUo2ZHRNTjc5VzVpY1o5SVJsdHJsaEE?oc=5",
+   "day": "2026-12-31",
+   "signals": [
+    "t2_capex_parabolic",
+    "t3_relative_strength"
+   ],
+   "why": "Micron falls; SK Hynix ₩10T equipment investment stokes oversupply fears."
+  },
+  {
+   "number": 26,
+   "title": "Warning for Micron: Apple’s Inventory Just Hit a Record $14.5 Billion. Memory Buyers May Have Bought Ahead",
+   "source": "TIKR.com",
+   "url": "https://news.google.com/rss/articles/CBMixwFBVV95cUxPbXZvMmNMSThDejY0a2JadUI4aWdRSlhqUmVVeHNBOUIyWnh1MnEtdlAxTURwM1hpNDlISnhIZDhRcEVlb0VIQU1xOGNXLUJFcFdETi1QVFJGQk5XSXY5UnFlYjlya0g0VjdWVjZBRlgyVHE0aFAtTzQzcDJ1alZMTVVoV1VLMmUyak5FWWQzd3EzM0p2aDcyQ3h6SUpRWlJSb3pIV3NBQWpIMjNXc0ZJUDJNdDZiRGR1S3FsMEJXaG96dElYaW1Z?oc=5",
+   "day": "2026-12-31",
+   "signals": [
+    "t1_oem_inventory"
+   ],
+   "why": "Apple inventory hits record $14.5B; memory buyers may have bought ahead."
+  },
+  {
+   "number": 27,
+   "title": "SK Hynix Orders Another $7 Billion of ASML Machines, $15 Billion This Year. Micron’s Tight-Supply Story Just Got Harder",
+   "source": "TIKR.com",
+   "url": "https://news.google.com/rss/articles/CBMi6AFBVV95cUxOX0xXTXJ3SHplU3JrUF91Yk1uQ0RFeUtKU2ZRZ09GTWlPb3M2VVlUU0ZrdzVYUzNQMXpIZmdQUnlFOEIycmcyTkxac3pNM2gwOFFNRzY4N2oxY290WjhSb3VFbm9EZExKNnVWSjl3dEVrWHFaeUppdU5tQ0JRUFB4emZ4X2FWTzNZWVVralRqcU1wNzkxNnRMY1RHQWhYNkFxa3ljZldYSW9xc3F2eHFPdEgwZXJqbklyVzhYOVkxVElrZks0Z25GY0l0b0ktQU4zMGZ6YWJ5ekNwTmJJTmxLMG9MWHJMS0ty?oc=5",
+   "day": "2026-12-31",
+   "signals": [
+    "t2_capex_parabolic",
+    "t2_ltas_signed"
+   ],
+   "why": "SK Hynix orders $7B more ASML equipment; $15B total this year signals sustained AI memory demand."
+  },
+  {
+   "number": 28,
+   "title": "General-Purpose NAND Plunges 14% in December; PC DRAM Also Ends 8-Month Rally",
+   "source": "BigGo Finance",
+   "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE5KZTJFZmNqdmxQelZucWhlTHBXNXhSWEMxbmhkV1Uxamc4N3NHd0p0cWNKZFhtSGpELXBTcXlJbXpoWGU4OEw3c1poYXJETlZRUWM1S3NFWEhKWW5nOER3bnJCVll1TjVFQVBuV2ZxMmpvNmtsMHc?oc=5",
+   "day": "2026-12-31",
+   "signals": [
+    "t3_contract_decline"
+   ],
+   "why": "PC DRAM ends 8-month rally with 8% decline; general NAND plunges 14% in December."
+  },
+  {
+   "number": 29,
+   "title": "Apple is reportedly accepting a 30% price increase for mobile memory chips and aggressively stockpiling inventory. Will the 2018 peak-in-memory-prices scenario repeat itself?",
+   "source": "Futu",
+   "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxQbkFHMTBaZElwb0pTTmc0dkJCUVpSTXpNUXJ4RFJGRENvdkRsbmpwVi1tcUg1NTQwNDg5bXNMUkhIRzU2eUowY0lLOEVYRFpKelY2QTJyZEFLQzBkM3VlallHR0ctZmRUemJIZ1c3akNvckRtbUVOMjZmak81aTlYaVNjQmU3OXdRSHRsTkdBWUtyNW9mMFZrTUhZLXpjYXJHbmNmN1Vn?oc=5",
+   "day": "2026-12-31",
+   "signals": [
+    "t1_oem_inventory",
+    "t2_ltas_signed"
+   ],
+   "why": "Apple accepts 30% mobile memory price increase, aggressively stockpiles inventory."
+  },
+  {
+   "number": 30,
+   "title": "Super-cycle earnings look sustainable for this memory stock: BofA",
+   "source": "Investing.com South Africa",
+   "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxOeDdCcGhobWpkTzJWOVN6ekpyNThJTUxDRFJ2UHlpcl9MbVR3UjZWaVF5MERBbkZOQ0pWYzIxNElQSldMT25XeXY2eXlVeVBUa3dXQkJLQ3FoQ3gtcnFmUHNoYUtCZlBIZnliQnZPTXNsYVhfMGpta2hyVmZWbGE5bEh3UXhlWUdiVmlIcm9VWGdDaktmeDlrcWVnckhQaEVWc3lPTU9vYmtqdktaRDVRUQ?oc=5",
+   "day": "2026-12-31",
+   "signals": [],
+   "why": "Super-cycle earnings look sustainable for memory stock: BofA."
+  },
+  {
+   "number": 31,
+   "title": "Opinion: “Too Much Is Priced Into the Downside” on Micron and Nvidia Earnings, per Jim Lebenthal. Time to Buy?",
+   "source": "TIKR.com",
+   "url": "https://news.google.com/rss/articles/CBMiygFBVV95cUxQRVBpeGEtRE9acUVobmRCbVU2TnNjblNfWFRTdy15VGpnalNMUkU5WnY2Qjl4bTI3Z0VRWVg2SUk1NkhNSUxwUDk4TzZiNzVUNEw4ZWNOMWVoYnF0UmdhWXhmOTlDbWt1aXhSaGlDbnoxRnJyZVpoZnFtNW9KU1FiTDh0TlFUZThVTXhaY1ltYUp2RFJBN21NV3I4b0Vtd3Q0WVg5aUVWR0k2eWhsMlpqbDVuX1BKT2VHcWRjQ2dxa2hTRENmMnJscFN3?oc=5",
+   "day": "2026-12-31",
+   "signals": [
+    "t2_pe_compressed",
+    "t3_eps_miss_guidance"
+   ],
+   "why": "Jim Lebenthal: too much priced into downside on MU/NVDA."
+  },
+  {
+   "number": 32,
+   "title": "SK Hynix to buy $7 billion worth of DUV chipmaking equipment from ASML",
+   "source": "KED Global",
+   "url": "https://news.google.com/rss/articles/CBMid0FVX3lxTE1BN3ZQaEVuYnk4c2NYVWJtSWlhTUhDTUszaWlva1phYVR0VEtNaWxGM1dfQXZ1Q0l1NW1CeVV4MS1memhGUW8ydHZ6VVJPUzVKVE9OUGxYWENPRGZMSXZJYXpFM2RZYlhFOWZQb0RjT052QzVzQ0Z3?oc=5",
+   "day": "2026-12-31",
+   "signals": [
+    "t2_capex_parabolic"
+   ],
+   "why": "SK Hynix buys $7B DUV equipment from ASML; capacity race accelerates."
+  },
+  {
+   "number": 33,
+   "title": "DRAM Contract Price Dec. 2026",
+   "source": "TrendForce",
+   "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE9LcWRVaUlvMXd2OTFmY1g0eFlXcHl2Y19KYUdWRDNvSTduQmFYSlZGMVlpSDN6U2RNZTUxcjlYaGJHelpralpIWFM3aGZMLVRiT2Y4U0l6LS1XaG1oMWU1Zk82NGxmUQ?oc=5",
+   "day": "2026-12-31",
+   "signals": [
+    "t3_contract_decline"
+   ],
+   "why": "DRAM contract prices December 2026; pricing pressure mounting."
+  },
+  {
+   "number": 34,
+   "title": "SanDisk: Memory Chip Windfall Profits Peaked – Will Another 50% Plunge Hit After Prices Already Halve?",
+   "source": "36Kr",
+   "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE5UTjVKeWdtc2ZhTkJyRDM1THh0NHo0X3lvTjAxd1UzamhDcU5tTV9fWVM5cFkxU09xS3ZTY1JBMjhnQU1DX0haZnhUWkFicExKV1VJ?oc=5",
+   "day": "2026-12-31",
+   "signals": [
+    "t3_contract_decline",
+    "t4_yoy_asp_negative"
+   ],
+   "why": "SanDisk signals memory windfall profits peaked; another 50% plunge possible."
+  },
+  {
+   "number": 35,
+   "title": "Chamath Palihapitiya Crowns Micron, Samsung And SK Hynix 2026’s Big Winners — Says MU CEO Made Investors Nearly $600B",
+   "source": "TradingView",
+   "url": "https://news.google.com/rss/articles/CBMinAJBVV95cUxOeG1ReUVGcldBR3g2TnlXb29zRGJrRTVGYjV6dkhqN3VDQXBXQjlzdF9MclNjQzYwZmJJWGJKaWRBQ1lZWWxUVGozNm10RDZGLS1KSm5TN1Z2Y0E5WGotZGFvZVdqb1ZSNlNzOUwwdjRTRmJpU2U1MnY5NnBreGIyTktrcHRIdzBSVFFDd09yZmtlVm5ObXByMnlqSGdvdzNoeWZ1Z19IZmhSandhd05BX0pTVDNJNkg3MkE1UzYwOFdfZ3Y0VFhIVGo3SXZRci1nMEE2dmhGQU5oZkxvYnZZRnJ2NmlXY185M25zdW1DcjJhM1kway1pV203RUZ1Mjc5eDdtY0c4Q3k5SEV2dk91Tmo2SWJIcHlRb0tVLQ?oc=5",
+   "day": "2026-12-31",
+   "signals": [],
+   "why": "Chamath: MU, Samsung, SKHX 2026 winners; MU CEO created $600B investor value."
+  },
+  {
+   "number": 36,
+   "title": "“Memory Prices Have Risen Too Much—Not Buying”; NAND Faces Headwinds as Industry Favors ‘Lower Specs’",
+   "source": "Maeil Business",
+   "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE9TSzIwMGhHalpsME5SS3JLZDh3VGUyb3VsYTBRdnh1V2k1czY4blJLT042N2hrekEzXzBhQmJhd1JXOVlnMUtIMURFenFSczZpb004?oc=5",
+   "day": "2026-12-30",
+   "signals": [
+    "t1_price_cuts_no_demand",
+    "t1_demand_destruction"
+   ],
+   "why": "Memory prices too high; industry favors lower specs; NAND headwinds mount."
+  },
+  {
+   "number": 37,
+   "title": "“Too Expensive, Not Buying”: IT Industry’s Low-Spec Strategy; NAND Prices to Reverse Course, Falling 3–8% in Q1 Next Year",
+   "source": "Maeil Business",
+   "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE1nbUV5WkszU0JKQzljQnlGZTJ1REtTM0I0VTRfSWhJOUJQY0pHRVRfQm0zaDlKMmlfVjZPR01mc0Y1NmFYcFg3c25IRm1UbU5JQXhB?oc=5",
+   "day": "2026-12-30",
+   "signals": [
+    "t1_price_cuts_no_demand",
+    "t1_demand_destruction",
+    "t3_contract_decline"
+   ],
+   "why": "Industry rejects high specs; NAND prices expected down 3-8% Q1 next year."
+  },
+  {
+   "number": 38,
+   "title": "AI researcher claims to have ‘completely solved’ the KV cache problem with 10x savings",
+   "source": "Tom's Hardware RAM",
+   "url": "https://www.tomshardware.com/tech-industry/artificial-intelligence/ai-researcher-claims-to-have-completely-solved-the-kv-cache-problem-with-10x-savings-lastkvs-memory-cut-is-conditionally-valid-but-the-post-follows-a-trend-of-hype",
+   "day": "2026-12-30",
+   "signals": [
+    "t1_efficiency_shock"
+   ],
+   "why": "LastKV cuts KV cache 10x (36GB→3.75GB); AI inference efficiency breakthrough."
+  },
+  {
+   "number": 39,
+   "title": "Growing Doubts About AI Prospects: Samsung Electronics Shares Fall 34% in Q4, Marking Worst Quarter Since 2000",
+   "source": "Longbridge",
+   "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTFBLN0dCZzR1dDJKbkQxdS1qWEt0NmFWbmhHakxxM09UVEpSejlCZks0VlgzajFXTHF3RlVIUi1Qb3VFUkNOdUowOFpheVFpV0VBWmc?oc=5",
+   "day": "2026-12-30",
+   "signals": [
+    "t3_relative_strength",
+    "t1_demand_destruction"
+   ],
+   "why": "Samsung shares fall 34% Q4, worst quarter since 2000; AI doubts."
+  },
+  {
+   "number": 40,
+   "title": "SK Hynix (SKHY) Cuts Estimates on China Demand, Keeps Buy",
+   "source": "GuruFocus",
+   "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPY3I1TVJFZVdBNUNKaVppaXdfRVhQdFlnWGJqdlB3LWdyNUI5YUxtVGxEMXQwekg5V2FJZTg1a3JqUGkxdDlHbEVVYzNJeU1TaDJRNEdZZ0hqeWRJVGZtTXhvR25tWlY1eU10bFQ5VUxIWXlkeHlfUm5Ocmx6MERITkZEOTM1WnI2bFBIUm1XTlNnQXByMGoxWQ?oc=5",
+   "day": "2026-12-30",
+   "signals": [
+    "t2_eps_revisions",
+    "t1_demand_destruction"
+   ],
+   "why": "SK Hynix cuts estimates on China demand; maintains Buy rating."
+  },
+  {
+   "number": 41,
+   "title": "Samsung Shares Poised for Worst Quarter in 26 Years on AI Doubts",
+   "source": "Bloomberg.com",
+   "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxNamwyMnhkZW9CYTJkZkJua1RqVm0waWowdDRQTFN0WWtxNmNOT1EwUFBzOXdPVHJtMVpjNUxHM1VWQmVMd1FJZkZYaUQ2dFNBSWJnTGJ6TkptbFFqUm9tYmRobHluRXhmcUpHRDN2Yi1tdU1DMFI4NHBfSVRfYy02WDJqWGh5YlY5Wm9FTnlBenkwcUh4MVJOWldwWVZUWWdSOG50QXRZaHVaQ2RhOU01WDVTcWRTQQ?oc=5",
+   "day": "2026-12-30",
+   "signals": [
+    "t2_eps_revisions",
+    "t4_guidance_cuts"
+   ],
+   "why": "Samsung shares poised for worst quarter in 26 years on AI doubts."
+  },
+  {
+   "number": 42,
+   "title": "Pentagon removes CXMT from military blacklist amid US-China technology tensions",
+   "source": "New Electronics",
+   "url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxPeUZvelRKalpzdkJSSm93M1ppUkx6MDNJOGx3YVFhLVg2eFJfeTJSY3lIRnhPcWNnS0VVWUc1SnM2TmZ0YzVHVEt4YXJSb3R6aXJhYm9UWnB3MUJMY1lxRjdIdlhXX1hCSVBKYm5aMlpJOER0Z3B5ZWM2emktekNpUTBaLWFHeW93VGNKa2lGMTF3QTNVM1plM0lCV2pVYldTNFgwV1cydkgtbDUwUUhKdjZHMnJrVll4M0d3XzJSd0NVbkk?oc=5",
+   "day": "2026-12-30",
+   "signals": [
+    "t1_competitor_dynamics"
+   ],
+   "why": "Pentagon removes CXMT from military blacklist; geopolitical shift impacts memory supply dynamics."
+  },
+  {
+   "number": 43,
+   "title": "China's Innosilicon demos shipping DRAM-on-Logic chip with 32 TB/s of bandwidth, matches 16 stacks of HBM4",
+   "source": "Tom's Hardware RAM",
+   "url": "https://www.tomshardware.com/pc-components/dram/chinas-innosilicon-demos-shipping-dram-on-logic-chip-with-32-tb-s-of-bandwidth-matches-16-stacks-of-hbm4-mystery-client-and-application-kept-under-wraps",
+   "day": "2026-12-30",
+   "signals": [
+    "t1_efficiency_shock"
+   ],
+   "why": "Innosilicon demos DRAM-on-Logic with 32 TB/s bandwidth matching 16 HBM4 stacks; architecture shift."
+  },
+  {
+   "number": 44,
+   "title": "South Korea's Samsung Electronics Plunges 51.6% From Peak as Brokerages Slash Price Targets",
+   "source": "finance.biggo.com",
+   "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE9kZHg4amZrdTRQU2E0T2FkM3JsMTVuaWw5VzNqTVQ2SDczWUdNSjBCalpWaWZHdmRRN3hSN0JtV3dfZUNpaGdFYVlKQUVpSVJiU1lVUUpJQ1pOQjZUcWx6cGFEdXV0Z0R5Q0VnU3FlLUtUc2p3YWc?oc=5",
+   "day": "2026-12-30",
+   "signals": [
+    "t2_pe_compressed",
+    "t3_relative_strength"
+   ],
+   "why": "Samsung Electronics plunges 51.6% from peak; brokerages slash price targets."
+  },
+  {
+   "number": 45,
+   "title": "Nvidia, Google to Absorb 75% of Global HBM Demand Next Year; Micron's 2027 Capacity Fully Sold Out",
+   "source": "BigGo Finance",
+   "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE4yeUxid2VFbHJ1VjhXeXlLU2thNjJkWWxocElxZzlmSnRYSjhJRXhlSVV1bFo5X2tCdWRVVDhVLUF5NUlOcFlycTNJbmI5RGxtX3lTVjBjSzF5VnVjbjdFQ2p4OGJqQWFSMmpwNTBjZDU3dXZiZFE?oc=5",
+   "day": "2026-12-30",
+   "signals": [
+    "t1_decode_hbm_captive_ratio",
+    "t2_ltas_signed"
+   ],
+   "why": "Nvidia, Google absorb 75% global HBM demand 2027; Micron 2027 HBM fully sold out."
+  },
+  {
+   "number": 46,
+   "title": "Memory Market Boom Hits Inflection Point! Institutions Forecast: DRAM Contract Price Increases to Moderate in Q1 Next Year, While NAND Prices Turn Downward",
+   "source": "Futu",
+   "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxQRWIzTGp2ZEJkSHkxdjFXUFZTT3RNamNzUGZaejVQWGs1YXR2QmpScm9xZ0FWMzNwdG5QR0xBdkQ2bmdkd0Yxa2pkUS1DTEV2cURrWUVpZ0hzVzNXeE1ZRXlGY2p2QXNhazZPdkZEVkhVcUdPMVFFZ09hc25wTTNyMjhEUUkxZ1pVVFF2NncyMWU4MnpoYTNTZ00wTmdSME5YRDViakxzdmxTUi1uWUsxSjdOUXQteHhQaWhZ?oc=5",
+   "day": "2026-12-30",
+   "signals": [
+    "t1_spot_decline",
+    "t3_contract_decline"
+   ],
+   "why": "TrendForce: DRAM contract gains moderate Q1 2027; NAND turns downward."
+  },
+  {
+   "number": 47,
+   "title": "SK Hynix in spotlight as BofA cuts estimates on weak China demand (SKHY)",
+   "source": "Seeking Alpha",
+   "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxNVjFMdVdTUlg0bEFBcWhiSWdFN0x0UkhUMkJlV0pOeUgtb0toQm5lWFc0R0djRXpsVEtlZHBUbFBGTUxzV3EwTXlOaFZsTVQ2d212czl4QU9TdXZ4WV9oOTNnamFLelJhRmtSV3pSamdlTFpVODZTb2VpMTUxU1RtaVRmRWRieVRQNUIyTzAwVGxXcXhDMVpqMEVKUUFjZjVwb210Sk1n?oc=5",
+   "day": "2026-12-30",
+   "signals": [
+    "t2_eps_revisions",
+    "t1_price_cuts_no_demand"
+   ],
+   "why": "BofA cuts SKHX estimates on weak China demand."
+  },
+  {
+   "number": 48,
+   "title": "AI Server Demand Diverts Capacity: Mobile DRAM Prices Surge 21% While NAND Falls 8%, Memory Market Polarizes",
+   "source": "BigGo Finance",
+   "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTFBkbGhIMzNIMTBZRjk0ZG1UUjhSM0R5X2pUaEs2a3V2RDFQTU5YS3VONDFzMXA4ZUdZX0QtVGhVSEl3b21ZQ1d5Y19aWG9YR1ZIRU80bDVIWUY1eEdSUTM1NUNQTVg5aHd6NWg1NWFDbzBuaEFpM3c?oc=5",
+   "day": "2026-12-30",
+   "signals": [
+    "t1_spot_decline",
+    "t1_oem_inventory"
+   ],
+   "why": "Mobile DRAM +21%, NAND -8%; AI server diverts capacity, market polarizes."
+  },
+  {
+   "number": 49,
+   "title": "Key facts: SK hynix reports 104.6T won revenue, 83.3T won profit; starts HBM4E production",
+   "source": "TradingView",
+   "url": "https://news.google.com/rss/articles/CBMi4gFBVV95cUxOSllrZFRPejZJaVZDZHg1cHRnX1htbkR6WnNzU1pEMlNFN1lZZ1NheHNRMDNUMWNkN3c2bzhwUkpkaDBHcEV6U3kyNlRSVmZuSHZ1Tmg4bmNKeUkxT3AtVzdxSlNjMkNGaE1GbWh2WUgzanNGbWVCWlNGU01hNGUtX3Atc1JKWVlzRmJLSFhSTmUyRWV3R19UUHFLVEpEMTNuOXVLMEVZSF9kdzk2YUNXVjBSODlveV9MSl9xMmxTZ0M0UkJWSzhKWVZ0bTh3ZEd3cW9EOHBqcXRkSHZ6M1lDMER3?oc=5",
+   "day": "2026-12-30",
+   "signals": [
+    "t2_ltas_signed",
+    "t1_decode_hbm_captive_ratio"
+   ],
+   "why": "SK Hynix reports 104.6T won revenue, 83.3T won profit; starts HBM4E production."
+  },
+  {
+   "number": 50,
+   "title": "SK Hynix in spotlight as BofA cuts estimates on weak China demand",
+   "source": "TradingView",
+   "url": "https://news.google.com/rss/articles/CBMixwFBVV95cUxPZ1J1NFZubjZpM1dEdllmUVJIeW5sV0s3Wk5yRUlCM2wyVzlRcWE0aG9OYnZDOFhHRjdaZ25rbHpxWERIY1JkS0Fqc3lzRXVfRXpQTXRiVmN6dVBwZ1VEV09zNUhUOS1mcFgzLUlFMFVjb1NMMjNKR25HQ09ESzE1MEs3Y1dNdGx4djBDY0RMSTVwVkN0UGVKeldLcHp0bUF0S1piajhsM3lIVkxWVVA5dkV4eTJQdElaSklva2h2X0lPaVc1RXQ0?oc=5",
+   "day": "2026-12-30",
+   "signals": [
+    "t2_eps_revisions",
+    "t1_price_cuts_no_demand"
+   ],
+   "why": "BofA cuts SKHX estimates; weak China demand cited."
+  },
+  {
+   "number": 51,
+   "title": "SK Hynix price target lowered to $225 from $268 at BofA",
+   "source": "TipRanks",
+   "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxNTVdOWi1vZERmYlg0Z04tT01weDRzMlBKV3F6UkpFUEZQLXc2TDVWRXFMb25JS0V0VnFyVm00V2NJYklNTkJCR0lZeWJZQktoOUZELUxhZ2lnUXo0Sk9iMXZOTEJoV1ZnT3BTZm93ZVhSaUFLdzd6bVRxWFcwbzR4S3d0eFlaVGFQSGdqV1pmb25QWlRKU3FEdXhXV1F3eXZHVlIyX1B3?oc=5",
+   "day": "2026-12-30",
+   "signals": [
+    "t2_pe_compressed"
+   ],
+   "why": "BofA cuts SK Hynix target from $268 to $225; valuation compression accelerates."
+  },
+  {
+   "number": 52,
+   "title": "Samsung, SK Hynix Stocks Sink 34% and 37% in Fourth Quarter as Analysts Forecast Memory Price Peak",
+   "source": "Tech Times",
+   "url": "https://news.google.com/rss/articles/CBMi1wFBVV95cUxPYkIwSE5NQXVveVp6RjVJTnVFa3JsMERxRjRjRmp0cmdIdlpCTmgwZC10SGNORGFCQXVSVHZRX0pTYVdtS0E4NjV1dkRyaXhTZlRvd0d5bmZkWE4wWUlqTzU0QUFzRVpNS3hKTFN2d3R0VGVzN2FPRmloQWpxQ3RaQ054a0VpSEFhT1hiQ1oxOTFqWnNZbnE4amRMWGlqMGFzWnRKenhJaFVoV0h6ME1KZHJHWWk1a0hXblhNMEN0dzBiNW1Pb2RSejdRTGFGX3VXOHBpdkFKbw?oc=5",
+   "day": "2026-12-30",
+   "signals": [
+    "t3_relative_strength"
+   ],
+   "why": "Samsung, SKHX stocks sink 34%, 37% Q4; analysts forecast memory price peak."
+  },
+  {
+   "number": 53,
+   "title": "Samsung Electronics, SK Hynix Shed $38 Billion in Value on Final Trading Day as 2028 Estimates Are Cut",
+   "source": "bloomingbit",
+   "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE43R3Q4ano2RVczRnh0YU05TWdzcGJSQjA1dER6MnJVb3ZqeFZqTHJPMHlUMk84Q2lQQ2llN3BuQmE2QWdKekJjaE9TdzVIZmtuWHNjNQ?oc=5",
+   "day": "2026-12-30",
+   "signals": [
+    "t2_eps_revisions",
+    "t3_relative_strength"
+   ],
+   "why": "Samsung, SKHX shed $38B value; 2028 estimates cut."
+  },
+  {
+   "number": 54,
+   "title": "Samsung, SK hynix Face Steep Target Price Cuts as Memory Market Outlook Deteriorates",
+   "source": "Businesskorea",
+   "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE4zSW5QVloyR2MtcjNVdFNxcU50elRFOUQwZm5pUzdsZEpLNVpUNzhSZlFEcjRvZ1NCelBablE2UjQwd1BSXzJMYzVsNlBpSzhrRTlLSFJCRW1SSXFicVFJNWh6TjlINWFHUWJGZW9XM25FZm8w?oc=5",
+   "day": "2026-12-30",
+   "signals": [
+    "t2_pe_compressed"
+   ],
+   "why": "Samsung, SK Hynix face steep target price cuts as memory market outlook deteriorates."
+  },
+  {
+   "number": 55,
+   "title": "Key facts: Micron reports $63.61B revenue; Apple production expected in 2028; analysts cut targets",
+   "source": "TradingView",
+   "url": "https://news.google.com/rss/articles/CBMi7AFBVV95cUxPeTRQZDNycUlBUHFrTDQ3RGpiRUtzdmEtZktwVG5YY2k5eFVEWGVNQUxId24wOWQ0TFVsSDE3cTIySC0zOFVrTTJVclBXc28xRDBGQnFBWVh5cHVhbWFRZzVFWXlpVkNZeG1FZmJIOWZ4WHpPdWpNZmlXbTllOUJBbFRFRldUMVVEenFPcVdHREtidlhFbXJ3YmREZkpBMlRXOHZmZmpjemlLYVhmdEZtdHQzUGRZRlQ0d2k3NGpzV05DSGlwZGNWNkVLNE9tWEZUWHJ2UVV4YzAzZGctVXN6SUNRNEVicFRpSlNGWA?oc=5",
+   "day": "2026-12-30",
+   "signals": [
+    "t2_eps_revisions"
+   ],
+   "why": "MU reports $63.61B revenue; Apple production 2028; analysts cut targets."
+  },
+  {
+   "number": 56,
+   "title": "“Samsung Electronics’ Target Price Plunges from 450,000 to 320,000 Won; SK hynix’s from 3 Million to 1.9 Million Won” ... Both Forecast to Post Operating Profit in the 100 Trillion Won Range in Q4 [Stocktopia]",
+   "source": "Financial News",
+   "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE9ncnhZVU15TEhkWDZnVGhseE9ERlJQVDFzbXVZbUNRUUxTM2NyemlKR3JNOUJDdjNjalhlRWpNQThLRU5YUHBfMlU2RnllNlVhU0l4NzBpaWM?oc=5",
+   "day": "2026-12-30",
+   "signals": [
+    "t2_pe_compressed"
+   ],
+   "why": "Samsung target cut 450K to 320K won; SK Hynix cut 3M to 1.9M won; valuation reset."
+  },
+  {
+   "number": 57,
+   "title": "SK Hynix is shelling out $6.9 billion to secure lithography equipment! The memory supercycle is reaching a turning point—DRAM on the rise, NAND on the decline?",
+   "source": "Futu",
+   "url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxNX0lCLWZPMEpUYnVDdE1hUnlSZ3JwTzF5RlNOMENjQUZha0xvZXRiVElGWTZTLXNEN01mcjc0ellRRU1meWVQOHZsRzBiTTVBaUNET0dRbFU3d09DcHA2eHdLUzA3aHBVb0hTWlF6bGxFUnJmeUx5am5vSW02RDNBblJ1bmI3SWtqODZnWWRYbkxtOGM?oc=5",
+   "day": "2026-12-30",
+   "signals": [
+    "t2_capex_parabolic",
+    "t3_contract_decline"
+   ],
+   "why": "SK Hynix $6.9B ASML spend signals turning point; DRAM rising, NAND declining divergence."
+  },
+  {
+   "number": 58,
+   "title": "Smartphone Memory Splits: Mobile DRAM Up 21%, NAND Down 8%",
+   "source": "Seoul Economic Daily",
+   "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxOLWlWRHNCOGZwbXJjVjdGS2JpZHlsMFg5NnI3UWtYOENlWGRXUnBaanJGRTltSjhydGtxX3oybndxZHhVUFk5VXIyUnhmVG1rTjJTUXppbG9NQUlSNm1zLWlpTEpwZGVRT21FRWR0Z3FKTHNZNTFNNjRJUUYzSEhiaHVXVEJQME5iVElvQ3FuRWhkMnJyY0JVdFI2U2lPNVk?oc=5",
+   "day": "2026-12-30",
+   "signals": [
+    "t1_spot_decline",
+    "t4_yoy_asp_negative"
+   ],
+   "why": "Mobile DRAM +21%, NAND -8%; divergent pricing signals demand split."
+  },
+  {
+   "number": 59,
+   "title": "DRAM Contract Price Increases to Moderate in 1Q27; NAND Flash Prices Turn Downward Amid Tighter U.S. Export Controls and Weak Consumer Demand, Says TrendForce",
+   "source": "DRAMeXchange Weekly Research",
+   "url": "/WeeklyResearch/Post/2/12939.html",
+   "day": "2026-12-29",
+   "signals": [
+    "t1_spot_decline",
+    "t1_price_cuts_no_demand",
+    "t3_contract_decline"
+   ],
+   "why": "TrendForce: DRAM contract gains moderate 1Q27; NAND down amid weak consumer demand."
+  },
+  {
+   "number": 60,
+   "title": "MU, SNDK, WDC, SKHY In Focus: AI Memory Holds Firm, Consumer Demand Weakens — TrendForce Flags NAND Oversupply in 2027",
+   "source": "TradingView",
+   "url": "https://news.google.com/rss/articles/CBMiggJBVV95cUxQV1VRX3ZIalphUU5Qd2ZZTHhBS3RRQkwtY0Z3U1p0RWFDMm5Vd29aSDFqaDdMbU1RdVMtaEdkUFo5V0RwYUxiUGx2WXpIOG1haDJSVk1fcWpVSGVvVXRyRldneWdVQXN3bFl1UnhvUV9ZMkkxN2ZXTXNjc2FUaGM5UXB3NFVvbzRtdHExOUVWMEN3M085UlpZRGVHVWNDV1k3ZzVuQUQ2M0ZjME0wZk02bFZQSmFCNmhJeHdEY0hTcDJDZEZYd055ajhYU0pRR1hiU1NQMzh5TGg0X0gzeWJMYWlqVjE2ZFo0ckJnN0JRWmthRmdCNGF0NHh2U3lRMHFqZlE?oc=5",
+   "day": "2026-12-29",
+   "signals": [
+    "t1_decode_hbm_captive_ratio",
+    "t1_price_cuts_no_demand"
+   ],
+   "why": "AI memory holds firm; consumer demand weakens; NAND oversupply flagged 2027."
+  },
+  {
+   "number": 61,
+   "title": "Goldman Sachs Sees U.S. AI Spending at $1.4 Trillion Next Year — The Real Test Is 2028",
+   "source": "BigGo Finance",
+   "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTFBBeWc5Wl9BWjZ2ZGQ2RGdibmowbmlKdEgxd0g1SkROSjh3UVpGR3o3aEYwSURJblBVWTAteU83NDA4ZTJ2WFdqcWFwZ3QycWQ0M2VxaVk2TUdDVjc3NFJmM1FQcGNZb0hxNFhzX0g3UUd4WnFhYWc?oc=5",
+   "day": "2026-12-29",
+   "signals": [
+    "t2_capex_parabolic",
+    "t2_hyperscaler_capex_revenue"
+   ],
+   "why": "Goldman Sachs: US AI spending $1.4T 2027; real test 2028."
+  },
+  {
+   "number": 62,
+   "title": "Micron Sells Out of 2027 HBM as Nvidia, Google Drive Demand - Alphabet (NASDAQ:GOOGL), Alphabet (NASDAQ:G",
+   "source": "Benzinga",
+   "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxPcHYwZVVuSFVkQUZIX1hObkxHdV9yS3NNTUJiY0ZMbFcwSWI4WWdNMEQ3cGhLZ3FGYVlZcFJFMlFEcF83Sl9uNzcxQkcxZHowM1V0bWczN2lHRkFVaDVneHFvRWkzcnp5aWRPNEpaWlZmRUtDU3JlSWlYdmFFczhKMlp0Z05tdVVuak41cFFCTG1RR3dSSVRubk1Yakc?oc=5",
+   "day": "2026-12-29",
+   "signals": [
+    "t2_ltas_signed",
+    "t1_decode_hbm_captive_ratio"
+   ],
+   "why": "Micron sells out 2027 HBM as Nvidia, Google drive demand."
+  },
+  {
+   "number": 63,
+   "title": "Micron's Next Downturn Could Be Its Biggest Valuation Catalyst (MU)",
+   "source": "Seeking Alpha",
+   "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxPczZkbU1ZWXZYeVhkUmVldnlWUURIMzUtb0RrYlRMU3NaRVBTT3Zyc09CWDFLTllxaV9iT2o5bUtxVUdaRDlTYVBuWUktbWJZSndCeVRzbVEycG04SXQwamFRVTZUTEVkNmtkZkxMdmtrNV9tNUg3WmxPZGV5bDNvalp4N3pVVDRleTUtQ1M0Y0stME40ZC01cVpQRTQ0NlFYQl9CVw?oc=5",
+   "day": "2026-12-29",
+   "signals": [
+    "t3_contract_decline",
+    "t4_guidance_cuts"
+   ],
+   "why": "Micron's next downturn could be biggest valuation catalyst."
+  },
+  {
+   "number": 64,
+   "title": "SK Hynix Slides 4% Alongside Micron as China's CXMT Comes Off a Pentagon Blacklist, Despite Starting HBM4E Production Ahead of Schedule",
+   "source": "24/7 Wall St.",
+   "url": "https://news.google.com/rss/articles/CBMihwJBVV95cUxQdzZjRjdWMmRJa0ZUcmFhbGJmVllsX29aUDNhdUtSVG01ZGZfZ2h0UGxLX1BOc2pwcVVKWm1nN3ZUOHhvekN4N2NaMU43ekJPUUo5QXVERmRFRnh1eXlkWW95QkhETHVkUGVSZFQzbXhyX05vM0dwMVVrbGNabFZESXhXUDJNZG50WGs1ZWRLVV9jelNpTmVWMXQxTXBLeUNsa2w5OGlyU3NYMkRTallOLUFPX21aZjJucEw5WFhpeXlzQW1oeVROaFc0ekt5d1Y0b0NqNTl3bXk2OGstTWtTYVJscmFMNXlhdHhPYkZBZEJmQ3NRVGFucXItT0xSRHQ1NmtkVHlRRQ?oc=5",
+   "day": "2026-12-29",
+   "signals": [
+    "t1_competitor_dynamics",
+    "t2_ltas_signed"
+   ],
+   "why": "SK Hynix, Micron slide as CXMT delisting opens Chinese memory competition; HBM4E ahead of schedule."
+  },
+  {
+   "number": 65,
+   "title": "Amazon: Wall Street Wants Spending Cuts-I Don't (NASDAQ:AMZN)",
+   "source": "Seeking Alpha",
+   "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxOT1hrUVFjbFpCT3pYaFNDTnZmYjZpS0hSOWk2aE5VbWY5RFI0emlDSVpaSGhiMTFHSXV1akZZal96Y3kzNi1jN2xtMzc4N0d1WmN1ZUcyXzNPZVRfTnZPRDk3RjdvamJEcW9Ic0xlelhLYlQxajloanJLZWM3NWZROXNjUUFGRDFtWVlhVkdxQQ?oc=5",
+   "day": "2026-12-29",
+   "signals": [
+    "t3_capex_plateau",
+    "t2_hyperscaler_capex_revenue"
+   ],
+   "why": "Amazon CapEx spending cuts debate; hyperscaler capex plateau signals."
+  },
+  {
+   "number": 66,
+   "title": "Micron Stock Has Rallied 136% in 2026. Is There Another Big Year Ahead in 2027?",
+   "source": "24/7 Wall St.",
+   "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxQc0hkM1M3OVhRSnhSeWtNcmJQSFQ5MUk4QVowQVB1dDNzUUpRR0diaEVFZ1M0ZXl6OVRmSTNnS0UyVUZnY1VuMHJhU1JES0hKeWZiT1gwSVBuWWg1MldBOEgteXREVGcyVDFrTHNIMGtYMUx3LU5FelFzT3pZN0FfVGdpZ1BIeXlDMzRMLW5uZ09OR2hCeWxnTlU5cjE4WTFMV1A0SXVRMDQ4SmpOZUhpRVVqVDhPYVpVMU5zcw?oc=5",
+   "day": "2026-12-29",
+   "signals": [
+    "t3_relative_strength",
+    "t3_eps_miss_guidance"
+   ],
+   "why": "Micron rallied 136% in 2026; cycle peak debate for 2027."
+  },
+  {
+   "number": 67,
+   "title": "Google Could Match Nvidia in AI Chip Shipments by 2027, Fueling a High-Bandwidth Memory Crunch",
+   "source": "BigGo Finance",
+   "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE9pa1lKODl5UXJ6WUp3ZFhsb0RrMk9oLWtEWDhqQTZ1dzNHMWRFU0tTWXVtUy1TV2pjWEw4enE5M3NkVmF3eEx0M01DcGxEQ3ZhU3dkcEhoUEZxTkZ4LWxvSXFmTXhNazZ3U2hRbDBYcHJSak9DcGc?oc=5",
+   "day": "2026-12-29",
+   "signals": [
+    "t1_decode_hbm_captive_ratio",
+    "t1_efficiency_shock"
+   ],
+   "why": "Google could match Nvidia AI chip shipments by 2027, fueling HBM crunch."
+  },
+  {
+   "number": 68,
+   "title": "Opinion: AI Guidance Gets “Reined In” When Earnings Season Starts, per Dan Niles. Nvidia Has the Most to Lose",
+   "source": "TIKR.com",
+   "url": "https://news.google.com/rss/articles/CBMiywFBVV95cUxNRWt3LTNBRFF4UmFSSlZnV2xOT05JZ0ZtMm1MTW5yRjNMU2ZkQzlwMzhGODBtRHRqN09nLVVoUDlha09uR2lTX1lXUHdpTmRDbFN0dzBDTXdCSThqODhqV2ZIR3JYeXlzaTNpNjh4dk1JTWpCb2xWbGRTWmc1cWgxeXJGQzd3aFo1MDJKTDVQS2k1VWIxUlBXMnM0eVdIdjNvMW5NeWxzbzlwdmxLTTh2UmJYSGVSWXBIN0FfeDA2LUdmdjkyWFJoYnZrZw?oc=5",
+   "day": "2026-12-29",
+   "signals": [
+    "t2_capex_parabolic",
+    "t3_capex_plateau"
+   ],
+   "why": "AI guidance reined in at earnings season; Nvidia most exposed."
+  },
+  {
+   "number": 69,
+   "title": "Apple Wants CXMT Chips, and The Pentagon Just Took It Off the China Military List",
+   "source": "24/7 Wall St.",
+   "url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxNRllCbXAwYmh6SUJ2enpsSUdQSDVQTGVYbEF1SldWRWRLTWQwX0RpWGp5WGhPWEY3c0FQT01OSWtRd09jZ3Zoc1I0ZVUzRVppZmxreGExREl6SmN3cUY3TDhIVS1fSWNVMVJ1cmFyclpNR1NsUzFzeGNDLVVQRmREanpkYW02VGhlSmo4djJzVVRqdE9nX0NVSGxtd2xjQjltUFlqS1pMakVDOHhWR1VFdE14bkR0U21kSUpFdkR0Y2ExZw?oc=5",
+   "day": "2026-12-29",
+   "signals": [
+    "t1_competitor_dynamics"
+   ],
+   "why": "Apple seeks CXMT chips post-Pentagon delisting; supply chain diversification accelerates."
+  },
+  {
+   "number": 70,
+   "title": "Beth Kindig Sees Google Rivaling Nvidia In 2027 AI Chip Race — But Sees A Bigger Threat Putting Micron In Focus",
+   "source": "TradingView",
+   "url": "https://news.google.com/rss/articles/CBMi_gFBVV95cUxOZXZsNU5uRGRYc0oyVkhTUFM2TXZ1VXhRMGtpenc0WU4zRlJSb1k0bnJxUFI1Q2RnRGNhQktLNTRTNnBxbENYeXdhbE1Tem9SQ0VNa1ptUlhMempwbW9PSlRPQkhiVHRnR2RTTkF1eXJ5SHlmeFFYekdKTDZnQWctTE8xT2lsOTlRRnZDSTU2UFpjU1I3SUl4TVJ5b3JTWFpteXRsUWZPWTFKZzJJVERPYzVDN2p5dUtZZnE2N1A0OHF6TGdfbG9QTVZtOUh1N2NwTi04RWFHZTc1enZLaUZNQm1DQXpzSURmSXZZNkdkbUVDbDl4VXcyS2Y2QVU5Zw?oc=5",
+   "day": "2026-12-29",
+   "signals": [
+    "t1_efficiency_shock",
+    "t1_decode_hbm_captive_ratio"
+   ],
+   "why": "Beth Kindig: Google rivals Nvidia 2027 AI chips; Micron in focus."
+  },
+  {
+   "number": 71,
+   "title": "Memory Market Outlook Splits: BNP Paribas Sees NAND Plunging as Much as 70%, While TrendForce Expects DRAM Prices to Keep Rising",
+   "source": "BigGo Finance",
+   "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE9XRGpDMWNVeEJpalI4VGItNW10b2k1b1BPai1kRWpLUjl6UmlvTXJ3dEFGQjRqQk4yOWxrZXpISm44eEdXSU5pUjF4SUJYZUVxZ3IyMl9BLWRVTmJTMENuZWhVeUhzeUVrMmVjeFViUDEtcW56Ync?oc=5",
+   "day": "2026-12-29",
+   "signals": [
+    "t1_spot_decline",
+    "t3_contract_decline"
+   ],
+   "why": "BNP Paribas sees NAND plunge 70%; TrendForce expects DRAM prices keep rising."
+  },
+  {
+   "number": 72,
+   "title": "[News] CXMT’s Surprise Pentagon Delisting: Implications for Apple, Global Memory Sourcing, and Its Growth Prospects",
+   "source": "TrendForce",
+   "url": "https://www.trendforce.com/news/2026/12/29/news-cxmts-surprise-pentagon-delisting-implications-for-apple-global-memory-sourcing-and-its-growth-prospects/",
+   "day": "2026-12-29",
+   "signals": [
+    "t1_competitor_dynamics"
+   ],
+   "why": "CXMT Pentagon delisting implications for Apple, global memory sourcing, growth prospects analyzed."
+  },
+  {
+   "number": 73,
+   "title": "AI Inference Reshapes HBM Landscape: ASIC Demand Up 35-Fold in Four Years, Samsung Electronics Seen Reclaiming No. 1 Spot in 2027",
+   "source": "BigGo Finance",
+   "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTFBKYlR0S19fS1Z5cDFQN2dXVzFhdUgwdXZJalVuSjRjUVdDYXl2NkwwalpneWhRNVViSXp2ZERKQS1oSzF5ejhodmNpaGlVU2twNUZqWDN0cllnZHFfT3VfQnZXTERZdVkyLXY5cTV3WGxpcDYzMHc?oc=5",
+   "day": "2026-12-29",
+   "signals": [
+    "t1_efficiency_shock",
+    "t1_competitor_dynamics",
+    "t1_decode_hbm_captive_ratio"
+   ],
+   "why": "AI inference reshapes HBM: ASIC demand up 35-fold; Samsung reclaims #1 in 2027."
+  },
+  {
+   "number": 74,
+   "title": "TrendForce Sees DRAM Prices Rising Up to 8%. What It Means for Micron Stock",
+   "source": "TradingView",
+   "url": "https://news.google.com/rss/articles/CBMizgFBVV95cUxONlU3bXAzLTI2YjdyczFuYU5iVnBKRlFXNUE2d2ZESEZmRmZWckhsSUpXdE5ZeHhJNWFINmhsVWx4S09TY1RlUkdoMU5EZDRBNzZuNmN5UGI1Y2VlRVJOeTNKVE9CYWRnLUZVelQ5SHJhdkVjd3pqRG1rdzlOOVlaYzNjR05mRFhBOVl6NTNQZ21lVU95d3pxYmF0NXVVcEhzSmxPa0Y1QlZQZHZyNThJX3RQTlp2ZzZNbk1DWUJwM20yQUM5czRHVjlzTnBMZw?oc=5",
+   "day": "2026-12-29",
+   "signals": [
+    "t1_spot_decline"
+   ],
+   "why": "TrendForce sees DRAM prices rising up to 8% in 1Q27."
+  },
+  {
+   "number": 75,
+   "title": "China's YMTC Pursues $4.9 Billion IPO to Cement No. 3 NAND Position",
+   "source": "BigGo Finance",
+   "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE5xRHVSWGxKRkZBNzEya0VVbU9FZVVITTdHeS1sS18tOWFMNlYxS1FyTXBualQ2YVptUDRTQm1yRzJqQWpLd0lucENYWGk1Z3BxZm94bXE0TmVLNnJmNUJoNEVHOTBkaHdLUENMUy05SHJlY1QzX1E?oc=5",
+   "day": "2026-12-29",
+   "signals": [
+    "t1_competitor_dynamics"
+   ],
+   "why": "YMTC pursues $4.9B IPO to cement No. 3 NAND position; Chinese memory consolidation underway."
+  },
+  {
+   "number": 76,
+   "title": "Micron Is Down 37% From Its June High. Morgan Stanley Still Sees $1,000",
+   "source": "TIKR.com",
+   "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPUWdJUHRidEJEYUE3RnFuRnprczBSWHcyMlBFYmZSUkk0SWgwZXNJVFN3ZEU0eEFxbkhObl9ucEkya0tRdkhVTk1YbjJ1Wk9hRld2VTAyMWhOQXRMSS1aN1h2a01Nam01SFhQTVRsN0NXOEhMUW9OdzltSkhuNU9ncXZleFMwNVpSSU1mNU05Z1dGQnBSOXNHMQ?oc=5",
+   "day": "2026-12-28",
+   "signals": [
+    "t2_pe_compressed",
+    "t3_eps_miss_guidance"
+   ],
+   "why": "Morgan Stanley holds $1,000 MU target despite 37% decline."
+  },
+  {
+   "number": 77,
+   "title": "Data Center Backlash Threatens AI Build-Out, but Hyperscalers Stand to Gain Most",
+   "source": "BigGo Finance",
+   "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE5hVGxnNjVINkhVSVlXZGhLZDE0R21Mb3hOaVZ5MnkxanNpU3MxMUwxcjRWVFlPWjdxczJlTTlhU2pvV1Jra0VjbFFDZ2VOY3NZQWl2ZTNrX0RQTml5YTZMNk1RODNHQ3dCbS14UE9zZ2lxeHFXN0E?oc=5",
+   "day": "2026-12-28",
+   "signals": [
+    "t2_capex_parabolic",
+    "t3_capex_plateau"
+   ],
+   "why": "Data center backlash threatens AI build-out; hyperscalers gain most."
+  },
+  {
+   "number": 78,
+   "title": "Burn $33.5B in Cash or Bank $18.6B? Amazon vs. Microsoft Just Exposed Who’s Actually Paying for AI",
+   "source": "24/7 Wall St.",
+   "url": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxOTGQ2ZHZZdVdQRTl5SEZzdnN6ZjJSc2RqV1VMNkVGcllOQ2UtQ2l2Ml96Zl9JZXlRV2ZLN1FvSXRXLVRnaG44QUpSckgyazdrWG53N0VUWUdQZUh3ZjBIY2xLUDFCM0xSSVBKbDFaaHpBdUV4RW16VnFlVXVHNEZUcGJuUDhSMTdvWFdkN09UeHlHLWQwTEp1Y3FVVl8wZmJ1aXBHYkFQSmhscW5SZGtRWkpIWmtOQjlINmVoM184ZWVDcUY4QzhiWVF3c0oya1Jock5v?oc=5",
+   "day": "2026-12-28",
+   "signals": [
+    "t2_capex_parabolic",
+    "t2_hyperscaler_capex_revenue"
+   ],
+   "why": "Amazon vs Microsoft hyperscaler CapEx burn rates diverge on AI spending."
+  },
+  {
+   "number": 79,
+   "title": "'Deceleration not decline:’ Bank of America reveals its top chip-stock picks for 2027",
+   "source": "Business Insider",
+   "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxNZFo0bDdSbGhxc0VhcS1EQzlJOGlGZjZVdXVzRkp4a1VMeTRvd21UMDhlTTk5M3p4aEVfOUxGVVlYMzd1ckx3TTlGSHRWNGlUQ19BVUlJTHE4STF5MEI0VHRCNVB2OGE2OHpYY2xwNlVNU212cGdMM0xyRFZRQjNVeElfMGhaNE9ScVl5THYtNA?oc=5",
+   "day": "2026-12-28",
+   "signals": [
+    "t2_capex_parabolic",
+    "t3_capex_plateau"
+   ],
+   "why": "BofA: 'Deceleration not decline' in chip CapEx for 2027."
+  },
+  {
+   "number": 80,
+   "title": "Nvidia’s Grip on AI Memory Is Set to Slip From 71% to 43%",
+   "source": "24/7 Wall St.",
+   "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxQbi1TelkzVVRQSXppN3BBcGNaV3dFRFNvZXM0VnF1dWgtUGQtYldmZWQ0aVc4M0ladldwR3RyM19zY1VUZy1tVkJRT3AzTW44czdEZXdlTUJRY0MxMWNqZHB2RkJVSVhzcGw0ZXBvdWxOLTNvMWxEOW90OFk1SEtYV0F5MUNrc2hHQ1NJVGcwMnc5THl5R1U0TGZmVkdIMjA?oc=5",
+   "day": "2026-12-28",
+   "signals": [
+    "t1_efficiency_shock",
+    "t1_decode_hbm_captive_ratio"
+   ],
+   "why": "Nvidia's AI memory grip slips from 71% to 43% market share."
+  }
+ ],
+ "crowds": [
+  {
+   "stock": "",
+   "status": "Fired",
+   "turned": [
+    "Goldman Sachs",
+    "Morgan Stanley",
+    "Argus",
+    "Bank of America",
+    "Bernstein",
+    "BNK",
+    "BNP Paribas Exane",
+    "Cantor Fitzgerald",
+    "Citi",
+    "CLSA",
+    "Daishin",
+    "Daol",
+    "Deutsche Bank",
+    "DS Investment",
+    "Freedom Broker",
+    "Hana",
+    "Hanwha",
+    "HSBC",
+    "IBK",
+    "iM Securities",
+    "JPMorgan",
+    "KB Securities",
+    "Kiwoom",
+    "Korea Investment",
+    "LS Securities",
+    "Melius Research",
+    "Mirae Asset",
+    "Mizuho",
+    "Needham",
+    "NH Investment",
+    "Nomura",
+    "Raymond James",
+    "RBC Capital",
+    "Samsung Securities",
+    "Shinhan",
+    "Stifel",
+    "Susquehanna",
+    "TD Cowen",
+    "UBS",
+    "Wedbush",
+    "Wells Fargo"
+   ],
+   "known": 64,
+   "leaders": {
+    "Morgan Stanley": "warned investors, target −38%",
+    "Goldman Sachs": "target −43%"
+   },
+   "average": ""
+  },
+  {
+   "stock": "SK Hynix",
+   "status": "Fired",
+   "turned": [
+    "Goldman Sachs",
+    "Morgan Stanley",
+    "Bank of America",
+    "Bernstein",
+    "BNK",
+    "Cantor Fitzgerald",
+    "CLSA",
+    "Daishin",
+    "Daol",
+    "DS Investment",
+    "Hana",
+    "Hanwha",
+    "HSBC",
+    "IBK",
+    "iM Securities",
+    "JPMorgan",
+    "KB Securities",
+    "Kiwoom",
+    "Korea Investment",
+    "LS Securities",
+    "Mirae Asset",
+    "NH Investment",
+    "Nomura",
+    "Samsung Securities",
+    "Shinhan"
+   ],
+   "known": 45,
+   "leaders": {
+    "Morgan Stanley": "warned investors, target −38%",
+    "Goldman Sachs": "target −43%"
+   },
+   "average": ""
+  },
+  {
+   "stock": "Micron",
+   "status": "Fired",
+   "turned": [
+    "Goldman Sachs",
+    "Morgan Stanley",
+    "Argus",
+    "Bank of America",
+    "Bernstein",
+    "BNP Paribas Exane",
+    "Cantor Fitzgerald",
+    "Citi",
+    "Deutsche Bank",
+    "Freedom Broker",
+    "HSBC",
+    "JPMorgan",
+    "Melius Research",
+    "Mizuho",
+    "Needham",
+    "Raymond James",
+    "RBC Capital",
+    "Stifel",
+    "Susquehanna",
+    "TD Cowen",
+    "UBS",
+    "Wedbush",
+    "Wells Fargo"
+   ],
+   "known": 37,
+   "leaders": {
+    "Morgan Stanley": "warned investors, target −17%",
+    "Goldman Sachs": "target −12%"
+   },
+   "average": ""
+  },
+  {
+   "stock": "Samsung",
+   "status": "Fired",
+   "turned": [
+    "Goldman Sachs",
+    "Morgan Stanley",
+    "Bernstein",
+    "BNK",
+    "Citi",
+    "Daishin",
+    "Daol",
+    "Hana",
+    "HSBC",
+    "IBK",
+    "iM Securities",
+    "JPMorgan",
+    "Kiwoom",
+    "Korea Investment",
+    "Mirae Asset",
+    "Nomura",
+    "Samsung Securities",
+    "Shinhan"
+   ],
+   "known": 33,
+   "leaders": {
+    "Morgan Stanley": "warned investors, target −19%",
+    "Goldman Sachs": "target −30%"
+   },
+   "average": ""
+  }
+ ],
+ "crowd_days": [
+  [
+   "2026-01-01",
+   2,
+   27
+  ],
+  [
+   "2026-01-12",
+   2,
+   28
+  ],
+  [
+   "2026-01-15",
+   2,
+   29
+  ],
+  [
+   "2026-01-22",
+   2,
+   30
+  ],
+  [
+   "2026-03-18",
+   2,
+   31
+  ],
+  [
+   "2026-03-27",
+   1,
+   30
+  ],
+  [
+   "2026-03-31",
+   2,
+   30
+  ],
+  [
+   "2026-04-07",
+   2,
+   31
+  ],
+  [
+   "2026-04-08",
+   2,
+   32
+  ],
+  [
+   "2026-04-23",
+   2,
+   35
+  ],
+  [
+   "2026-04-24",
+   2,
+   43
+  ],
+  [
+   "2026-04-27",
+   2,
+   45
+  ],
+  [
+   "2026-04-28",
+   3,
+   46
+  ],
+  [
+   "2026-04-29",
+   3,
+   47
+  ],
+  [
+   "2026-04-30",
+   3,
+   48
+  ],
+  [
+   "2026-05-04",
+   3,
+   49
+  ],
+  [
+   "2026-05-07",
+   3,
+   50
+  ],
+  [
+   "2026-05-11",
+   3,
+   54
+  ],
+  [
+   "2026-05-13",
+   3,
+   55
+  ],
+  [
+   "2026-05-15",
+   3,
+   58
+  ],
+  [
+   "2026-05-18",
+   3,
+   59
+  ],
+  [
+   "2026-05-19",
+   2,
+   59
+  ],
+  [
+   "2026-06-15",
+   2,
+   60
+  ],
+  [
+   "2026-06-16",
+   2,
+   61
+  ],
+  [
+   "2026-06-28",
+   2,
+   60
+  ],
+  [
+   "2026-06-29",
+   3,
+   61
+  ],
+  [
+   "2026-07-16",
+   4,
+   61
+  ],
+  [
+   "2026-07-30",
+   10,
+   61
+  ],
+  [
+   "2026-08-07",
+   11,
+   61
+  ],
+  [
+   "2026-08-14",
+   10,
+   61
+  ],
+  [
+   "2026-08-31",
+   11,
+   61
+  ],
+  [
+   "2026-09-23",
+   10,
+   61
+  ],
+  [
+   "2026-09-28",
+   10,
+   62
+  ],
+  [
+   "2026-09-29",
+   12,
+   62
+  ],
+  [
+   "2026-10-08",
+   12,
+   61
+  ],
+  [
+   "2026-10-26",
+   13,
+   61
+  ],
+  [
+   "2026-10-29",
+   14,
+   61
+  ],
+  [
+   "2026-11-02",
+   15,
+   61
+  ],
+  [
+   "2026-11-04",
+   16,
+   61
+  ],
+  [
+   "2026-11-11",
+   17,
+   61
+  ],
+  [
+   "2026-11-12",
+   18,
+   61
+  ],
+  [
+   "2026-11-23",
+   19,
+   61
+  ],
+  [
+   "2026-11-24",
+   21,
+   62
+  ],
+  [
+   "2026-11-25",
+   22,
+   62
+  ],
+  [
+   "2026-12-07",
+   24,
+   62
+  ],
+  [
+   "2026-12-08",
+   27,
+   62
+  ],
+  [
+   "2026-12-09",
+   28,
+   62
+  ],
+  [
+   "2026-12-10",
+   29,
+   62
+  ],
+  [
+   "2026-12-11",
+   31,
+   62
+  ],
+  [
+   "2026-12-14",
+   34,
+   62
+  ],
+  [
+   "2026-12-17",
+   35,
+   62
+  ],
+  [
+   "2026-12-18",
+   40,
+   63
+  ],
+  [
+   "2026-12-21",
+   41,
+   64
+  ],
+  [
+   "2027-01-01",
+   41,
+   64
+  ]
+ ],
+ "leader_days": {
+  "Morgan Stanley": "2026-06-29",
+  "Goldman Sachs": "2026-11-23"
+ },
+ "steps": [
+  [
+   "Shinhan",
+   "2026-12-30",
+   "cut its SK Hynix target from ₩3M to ₩1.9M (−37%)"
+  ],
+  [
+   "Shinhan",
+   "2026-12-30",
+   "cut its Samsung target from ₩450K to ₩320K (−29%)"
+  ],
+  [
+   "iM Securities",
+   "2026-12-28",
+   "cut its Samsung target from ₩370K to ₩290K (−22%)"
+  ],
+  [
+   "Bank of America",
+   "2026-12-30",
+   "cut its SK Hynix target from $268 to $225 (−16%)"
+  ]
+ ],
+ "steps_count": "SK Hynix: 2 targets cut; Samsung: 2 targets cut",
+ "events": [
+  {
+   "day": "2027-01-02",
+   "title": "US chip export act becomes law at the latest",
+   "why": "China has warned it will respond; Samsung and SK Hynix run large fabs there",
+   "exact": true,
+   "kind": "Macro",
+   "signals": [
+    "t3_wfe_orders_crack"
+   ]
+  },
+  {
+   "day": "2027-01-06",
+   "title": "CES in Las Vegas, until 9 January",
+   "why": "Samsung and SK Hynix show new memory chips",
+   "exact": true,
+   "kind": "Conference",
+   "signals": [
+    "t1_competitor_dynamics"
+   ]
+  },
+  {
+   "day": "2027-01-08",
+   "title": "Samsung: first figures for the fourth quarter",
+   "why": "The first hint at profit and prices",
+   "exact": false,
+   "kind": "Earnings",
+   "signals": [
+    "t4_guidance_cuts",
+    "t3_eps_miss_guidance"
+   ]
+  },
+  {
+   "day": "2027-01-14",
+   "title": "TSMC: fourth-quarter results",
+   "why": "Its spending plan is a first hint at the demand for AI chips",
+   "exact": true,
+   "kind": "Earnings",
+   "signals": [
+    "t2_capex_parabolic"
+   ]
+  },
+  {
+   "day": "2027-01-26",
+   "title": "Meta: results",
+   "why": "Spending plans for the coming quarters",
+   "exact": true,
+   "kind": "Earnings",
+   "signals": [
+    "t3_capex_plateau",
+    "t2_hyperscaler_capex_revenue"
+   ]
+  },
+  {
+   "day": "2027-01-26",
+   "title": "Microsoft: results",
+   "why": "Spending plans for the coming quarters",
+   "exact": true,
+   "kind": "Earnings",
+   "signals": [
+    "t3_capex_plateau",
+    "t2_hyperscaler_capex_revenue"
+   ]
+  },
+  {
+   "day": "2027-01-27",
+   "title": "ASML: fourth-quarter results",
+   "why": "Orders for chip machines",
+   "exact": true,
+   "kind": "Earnings",
+   "signals": [
+    "t3_wfe_orders_crack"
+   ]
+  },
+  {
+   "day": "2027-01-28",
+   "title": "SK Hynix: fourth-quarter results",
+   "why": "Outlook, prices and stocks of a memory maker",
+   "exact": false,
+   "kind": "Earnings",
+   "signals": [
+    "t4_guidance_cuts",
+    "t3_eps_miss_guidance"
+   ]
+  },
+  {
+   "day": "2027-01-29",
+   "title": "Samsung: full fourth-quarter results",
+   "why": "Outlook, prices and stocks of a memory maker",
+   "exact": false,
+   "kind": "Earnings",
+   "signals": [
+    "t4_guidance_cuts",
+    "t3_eps_miss_guidance"
+   ]
+  },
+  {
+   "day": "2027-02-01",
+   "title": "Korean exports and the DDR5 contract price of January",
+   "why": "The first hard figures on volume and price; the DRAM matrix follows this price",
+   "exact": true,
+   "kind": "Industry data",
+   "signals": [
+    "t1_spot_decline",
+    "t2_spot_contract_spread",
+    "t3_contract_decline",
+    "t4_yoy_asp_negative"
+   ]
+  },
+  {
+   "day": "2027-02-02",
+   "title": "Alphabet: results",
+   "why": "Spending plans for the coming quarters",
+   "exact": true,
+   "kind": "Earnings",
+   "signals": [
+    "t3_capex_plateau",
+    "t2_hyperscaler_capex_revenue"
+   ]
+  },
+  {
+   "day": "2027-02-03",
+   "title": "Amazon: results",
+   "why": "Spending plans for the coming quarters",
+   "exact": true,
+   "kind": "Earnings",
+   "signals": [
+    "t3_capex_plateau",
+    "t2_hyperscaler_capex_revenue"
+   ]
+  }
+ ],
+ "warned": "2026-06-29",
+ "phase_called": "The warning came on 29 Jun (10% below it), the call to get out on 3 Jul (17% below it).",
+ "phase_next": "Phase 5 ends when SK Hynix closes above ₩2,577,000 on two days, which is 10% below its record, with the tape alarm off SELL (now SELL), “Analyst sentiment” not fully fired (now: Fired) and fewer than 2 signals of Tier 3 on (now 2).",
+ "down": [],
+ "health": [
+  "New rules since this report, played back over the past. Analyst sentiment: Fired since 30 Jul (Partially fired by the old points). Phase 5: called on 3 Jul, by the old rule on 8 Aug. The tape alarm would have stood at this level since 2 Jul.",
+  "DRAM spot prices: no data for 4 of the last 12 weeks (from 12 Oct, 19 Oct, 26 Oct, 2 Nov). The 12-week high rests on the others.",
+  "Text check: 3 sentences left out, because no source said so or because they told something twice."
+ ],
+ "cost_usd": 0.29138749999999997,
+ "cost_month": 1.9895874999999998,
+ "alarm_reason": "",
+ "phase_reason": "",
+ "sample": "Trial. This report runs beside the daily one and changes nothing in it.",
+ "alarm_until": "Steps down after 10 closes in a row above the 50-day average (₩1,215,000) and a price above ₩2,433,000.",
+ "results": [
+  "Micron, Thu 17 Dec 2026: earned 39.93 per share, analysts had expected 39.49. Revenue 63.6 billion, expected 64.0 billion. For the quarter that is running analysts expect revenue of 70.2 billion.",
+  "SK Hynix: third-quarter results came on Wed 28 Oct 2026. What they said is known, not news.",
+  "Samsung: full third-quarter results came about Thu 29 Oct 2026. What they said is known, not news."
+ ],
+ "weeks": [
+  [
+   "2024-01-05",
+   132585.640625
+  ],
+  [
+   "2024-01-12",
+   129307.1640625
+  ],
+  [
+   "2024-01-19",
+   136249.828125
+  ],
+  [
+   "2024-01-26",
+   131139.25
+  ],
+  [
+   "2024-02-02",
+   130078.578125
+  ],
+  [
+   "2024-02-08",
+   137696.203125
+  ],
+  [
+   "2024-02-16",
+   141553.25
+  ],
+  [
+   "2024-02-23",
+   155631.421875
+  ],
+  [
+   "2024-02-29",
+   150617.296875
+  ],
+  [
+   "2024-03-08",
+   165756.15625
+  ],
+  [
+   "2024-03-15",
+   155438.578125
+  ],
+  [
+   "2024-03-22",
+   163731.21875
+  ],
+  [
+   "2024-03-29",
+   176752.0625
+  ],
+  [
+   "2024-04-05",
+   176558.875
+  ],
+  [
+   "2024-04-12",
+   181001.859375
+  ],
+  [
+   "2024-04-19",
+   167383.25
+  ],
+  [
+   "2024-04-26",
+   171729.59375
+  ],
+  [
+   "2024-05-03",
+   167286.65625
+  ],
+  [
+   "2024-05-10",
+   173757.921875
+  ],
+  [
+   "2024-05-17",
+   183416.484375
+  ],
+  [
+   "2024-05-24",
+   191819.46875
+  ],
+  [
+   "2024-05-31",
+   182740.390625
+  ],
+  [
+   "2024-06-07",
+   200415.625
+  ],
+  [
+   "2024-06-14",
+   213454.671875
+  ],
+  [
+   "2024-06-21",
+   226010.828125
+  ],
+  [
+   "2024-06-28",
+   228715.0
+  ],
+  [
+   "2024-07-05",
+   228231.4375
+  ],
+  [
+   "2024-07-12",
+   225330.203125
+  ],
+  [
+   "2024-07-19",
+   202603.8125
+  ],
+  [
+   "2024-07-26",
+   185486.40625
+  ],
+  [
+   "2024-08-02",
+   167498.6875
+  ],
+  [
+   "2024-08-09",
+   165854.65625
+  ],
+  [
+   "2024-08-16",
+   193126.359375
+  ],
+  [
+   "2024-08-23",
+   179393.8125
+  ],
+  [
+   "2024-08-30",
+   167982.21875
+  ],
+  [
+   "2024-09-06",
+   151251.71875
+  ],
+  [
+   "2024-09-13",
+   157441.046875
+  ],
+  [
+   "2024-09-20",
+   151928.65625
+  ],
+  [
+   "2024-09-27",
+   178045.03125
+  ],
+  [
+   "2024-10-04",
+   168648.734375
+  ],
+  [
+   "2024-10-11",
+   180176.15625
+  ],
+  [
+   "2024-10-18",
+   181435.421875
+  ],
+  [
+   "2024-10-25",
+   194706.46875
+  ],
+  [
+   "2024-11-01",
+   176495.125
+  ],
+  [
+   "2024-11-08",
+   194222.15625
+  ],
+  [
+   "2024-11-15",
+   172620.390625
+  ],
+  [
+   "2024-11-22",
+   171167.328125
+  ],
+  [
+   "2024-11-29",
+   154893.375
+  ],
+  [
+   "2024-12-06",
+   161867.890625
+  ],
+  [
+   "2024-12-13",
+   170004.921875
+  ],
+  [
+   "2024-12-20",
+   163224.078125
+  ],
+  [
+   "2024-12-27",
+   169036.234375
+  ],
+  [
+   "2025-01-03",
+   176204.5
+  ],
+  [
+   "2025-01-10",
+   197128.171875
+  ],
+  [
+   "2025-01-17",
+   207783.75
+  ],
+  [
+   "2025-01-24",
+   214080.25
+  ],
+  [
+   "2025-01-31",
+   192962.828125
+  ],
+  [
+   "2025-02-07",
+   196643.84375
+  ],
+  [
+   "2025-02-14",
+   203424.671875
+  ],
+  [
+   "2025-02-21",
+   202940.34375
+  ],
+  [
+   "2025-02-28",
+   185435.796875
+  ],
+  [
+   "2025-03-07",
+   187580.703125
+  ],
+  [
+   "2025-03-14",
+   199377.640625
+  ],
+  [
+   "2025-03-21",
+   210102.09375
+  ],
+  [
+   "2025-03-28",
+   194307.875
+  ],
+  [
+   "2025-04-04",
+   177636.203125
+  ],
+  [
+   "2025-04-11",
+   176271.28125
+  ],
+  [
+   "2025-04-18",
+   170616.515625
+  ],
+  [
+   "2025-04-25",
+   179781.078125
+  ],
+  [
+   "2025-05-02",
+   181341.03125
+  ],
+  [
+   "2025-05-09",
+   185338.28125
+  ],
+  [
+   "2025-05-16",
+   199377.640625
+  ],
+  [
+   "2025-05-23",
+   194990.34375
+  ],
+  [
+   "2025-05-30",
+   199737.734375
+  ],
+  [
+   "2025-06-05",
+   219271.96875
+  ],
+  [
+   "2025-06-13",
+   230015.796875
+  ],
+  [
+   "2025-06-20",
+   251015.125
+  ],
+  [
+   "2025-06-27",
+   277386.34375
+  ],
+  [
+   "2025-07-04",
+   264200.71875
+  ],
+  [
+   "2025-07-11",
+   287641.875
+  ],
+  [
+   "2025-07-18",
+   262735.6875
+  ],
+  [
+   "2025-07-25",
+   259805.53125
+  ],
+  [
+   "2025-08-01",
+   251991.828125
+  ],
+  [
+   "2025-08-08",
+   250526.765625
+  ],
+  [
+   "2025-08-14",
+   270061.0
+  ],
+  [
+   "2025-08-22",
+   245154.84375
+  ],
+  [
+   "2025-08-29",
+   263115.15625
+  ],
+  [
+   "2025-09-05",
+   267516.71875
+  ],
+  [
+   "2025-09-12",
+   321313.5
+  ],
+  [
+   "2025-09-18",
+   347722.84375
+  ],
+  [
+   "2025-09-26",
+   329138.5
+  ],
+  [
+   "2025-10-02",
+   386847.75
+  ],
+  [
+   "2025-10-10",
+   418636.75
+  ],
+  [
+   "2025-10-17",
+   455316.375
+  ],
+  [
+   "2025-10-24",
+   498842.875
+  ],
+  [
+   "2025-10-31",
+   546770.9375
+  ],
+  [
+   "2025-11-07",
+   567311.5625
+  ],
+  [
+   "2025-11-14",
+   547749.125
+  ],
+  [
+   "2025-11-21",
+   509602.25
+  ],
+  [
+   "2025-11-28",
+   518776.59375
+  ],
+  [
+   "2025-12-05",
+   532480.125
+  ],
+  [
+   "2025-12-12",
+   558908.4375
+  ],
+  [
+   "2025-12-19",
+   535416.6875
+  ],
+  [
+   "2025-12-26",
+   586315.5
+  ],
+  [
+   "2026-01-02",
+   662663.75
+  ],
+  [
+   "2026-01-09",
+   728244.9375
+  ],
+  [
+   "2026-01-16",
+   739990.8125
+  ],
+  [
+   "2026-01-23",
+   750757.875
+  ],
+  [
+   "2026-01-30",
+   889750.8125
+  ],
+  [
+   "2026-02-06",
+   821233.1875
+  ],
+  [
+   "2026-02-13",
+   861364.9375
+  ],
+  [
+   "2026-02-20",
+   928903.75
+  ],
+  [
+   "2026-02-27",
+   1040448.375
+  ],
+  [
+   "2026-03-06",
+   906102.125
+  ],
+  [
+   "2026-03-13",
+   892373.3125
+  ],
+  [
+   "2026-03-20",
+   987494.375
+  ],
+  [
+   "2026-03-27",
+   914927.75
+  ],
+  [
+   "2026-04-03",
+   859031.875
+  ],
+  [
+   "2026-04-10",
+   1007107.0
+  ],
+  [
+   "2026-04-17",
+   1106150.625
+  ],
+  [
+   "2026-04-24",
+   1198329.875
+  ],
+  [
+   "2026-04-30",
+   1261090.125
+  ],
+  [
+   "2026-05-08",
+   1653342.25
+  ],
+  [
+   "2026-05-15",
+   1783765.875
+  ],
+  [
+   "2026-05-22",
+   1903402.75
+  ],
+  [
+   "2026-05-29",
+   2288192.25
+  ],
+  [
+   "2026-06-05",
+   2030243.5
+  ],
+  [
+   "2026-06-12",
+   2108707.0
+  ],
+  [
+   "2026-06-19",
+   2710914.5
+  ],
+  [
+   "2026-06-26",
+   2621662.25
+  ],
+  [
+   "2026-07-03",
+   2378425.25
+  ],
+  [
+   "2026-07-10",
+   2138131.0
+  ],
+  [
+   "2026-07-16",
+   1806622.375
+  ],
+  [
+   "2026-07-24",
+   1725216.5
+  ],
+  [
+   "2026-07-31",
+   1685004.125
+  ],
+  [
+   "2026-08-07",
+   1394689.0
+  ],
+  [
+   "2026-08-14",
+   1613406.0
+  ],
+  [
+   "2026-08-21",
+   1696773.625
+  ],
+  [
+   "2026-08-28",
+   1621604.0
+  ],
+  [
+   "2026-09-04",
+   1615717.875
+  ],
+  [
+   "2026-09-11",
+   1777584.0
+  ],
+  [
+   "2026-09-18",
+   1821729.25
+  ],
+  [
+   "2026-09-23",
+   1826634.375
+  ],
+  [
+   "2026-10-02",
+   1806033.25
+  ],
+  [
+   "2026-10-08",
+   1649072.125
+  ],
+  [
+   "2026-10-16",
+   1247840.375
+  ],
+  [
+   "2026-10-23",
+   1252745.5
+  ],
+  [
+   "2026-10-30",
+   1391067.375
+  ],
+  [
+   "2026-11-06",
+   1110499.5
+  ],
+  [
+   "2026-11-13",
+   1192904.0
+  ],
+  [
+   "2026-11-20",
+   1091860.375
+  ],
+  [
+   "2026-11-27",
+   1110000.0
+  ],
+  [
+   "2026-12-04",
+   1253000.0
+  ],
+  [
+   "2026-12-11",
+   1165000.0
+  ],
+  [
+   "2026-12-18",
+   1225000.0
+  ],
+  [
+   "2026-12-24",
+   1178000.0
+  ],
+  [
+   "2026-12-30",
+   1124000.0
+  ]
+ ],
+ "captive": {
+  "score": 52,
+  "before": 52,
+  "cell": [
+   4,
+   2
+  ],
+  "needed": [
+   3,
+   2
+  ],
+  "memory": 4.62,
+  "model": "DeepSeek V4 Flash",
+  "context": 48820,
+  "sales": 121.0,
+  "growth": 231.19,
+  "quarter": "2026-Q1",
+  "others": [
+   [
+    "Cerebras WSE-3",
+    "<1%"
+   ],
+   [
+    "Groq LPU v2",
+    "<1%"
+   ],
+   [
+    "Etched Sohu",
+    "<0.5%"
+   ]
+  ],
+  "trend": "falling",
+  "ahead": "Requests of 200K tokens on average would lift the score to 65; a model that needs less than 4 GB would take it to 40",
+  "research": {
+   "day": "2026-10-01",
+   "next": "2027-04-01",
+   "uses": [
+    {
+     "name": "Consumer chat",
+     "share": 20,
+     "share_before": 32,
+     "length": 8500,
+     "length_before": 11000,
+     "found": 3517
+    },
+    {
+     "name": "Coding agents",
+     "share": 4,
+     "share_before": 8,
+     "length": 200000,
+     "length_before": 100000,
+     "found": null
+    },
+    {
+     "name": "Company agents",
+     "share": 50,
+     "share_before": 51,
+     "length": 65000,
+     "length_before": 65000,
+     "found": 15667
+    },
+    {
+     "name": "Developers (API)",
+     "share": 14,
+     "share_before": 7,
+     "length": 40000,
+     "length_before": 40000,
+     "found": 10000
+    },
+    {
+     "name": "Other",
+     "share": 12,
+     "share_before": 2,
+     "length": 8500,
+     "length_before": 11000,
+     "found": 5833
+    }
+   ],
+   "average": 48820,
+   "average_before": 47690,
+   "average_found": 18636,
+   "score_found": 42,
+   "memory": 4.62,
+   "memory_before": 6.6,
+   "model": "DeepSeek V4 Flash",
+   "model_before": "DeepSeek V4-Pro"
+  }
+ },
+ "sources": [
+  {
+   "name": "Yahoo Finance / yfinance batch",
+   "kind": "yfinance",
+   "health": "ok",
+   "items": 21,
+   "milliseconds": 1521,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "KRX staleness repair",
+   "kind": "internal",
+   "health": "warn",
+   "items": 0,
+   "milliseconds": 0,
+   "detail": "0/2 KRX tickers repaired. 000660.KS: failed (all fallbacks exhausted) | 005930.KS: failed (all fallbacks exhausted)",
+   "since": "2026-12-25"
+  },
+  {
+   "name": "Korea Times Business",
+   "kind": "rss",
+   "health": "warn",
+   "items": 0,
+   "milliseconds": 1203,
+   "detail": "",
+   "since": "2026-12-25"
+  },
+  {
+   "name": "KED Global (Korea Economic Daily English)",
+   "kind": "rss",
+   "health": "warn",
+   "items": 0,
+   "milliseconds": 1269,
+   "detail": "",
+   "since": "2026-12-25"
+  },
+  {
+   "name": "Korea Herald Business",
+   "kind": "rss",
+   "health": "ok",
+   "items": 50,
+   "milliseconds": 974,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Korea Herald National",
+   "kind": "rss",
+   "health": "ok",
+   "items": 50,
+   "milliseconds": 761,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "DRAMeXchange Weekly Research",
+   "kind": "rss",
+   "health": "ok",
+   "items": 3,
+   "milliseconds": 486,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Tom's Hardware RAM",
+   "kind": "rss",
+   "health": "ok",
+   "items": 50,
+   "milliseconds": 518,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google Research Blog",
+   "kind": "rss",
+   "health": "warn",
+   "items": 0,
+   "milliseconds": 930,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "OpenAI Blog",
+   "kind": "rss",
+   "health": "warn",
+   "items": 0,
+   "milliseconds": 749,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Benzinga Analyst Ratings",
+   "kind": "rss",
+   "health": "ok",
+   "items": 25,
+   "milliseconds": 326,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "CNBC Technology",
+   "kind": "rss",
+   "health": "ok",
+   "items": 23,
+   "milliseconds": 1333,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Investing.com Asia Equities",
+   "kind": "rss",
+   "health": "ok",
+   "items": 10,
+   "milliseconds": 143,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "HuggingFace Blog",
+   "kind": "rss",
+   "health": "ok",
+   "items": 1,
+   "milliseconds": 147,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Astera Labs Newsroom",
+   "kind": "rss",
+   "health": "ok",
+   "items": 1,
+   "milliseconds": 499,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "arxiv cs.LG (filtered)",
+   "kind": "rss",
+   "health": "ok",
+   "items": 415,
+   "milliseconds": 370,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "arxiv cs.CL (filtered)",
+   "kind": "rss",
+   "health": "ok",
+   "items": 210,
+   "milliseconds": 237,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "ChosunBiz English (scraper)",
+   "kind": "scraper",
+   "health": "warn",
+   "items": 0,
+   "milliseconds": 1320,
+   "detail": "",
+   "since": "2026-12-25"
+  },
+  {
+   "name": "TrendForce DRAM (scraper)",
+   "kind": "scraper",
+   "health": "ok",
+   "items": 6,
+   "milliseconds": 568,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "TrendForce Press Center",
+   "kind": "scraper",
+   "health": "ok",
+   "items": 5,
+   "milliseconds": 729,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Anthropic News (scraper)",
+   "kind": "scraper",
+   "health": "warn",
+   "items": 0,
+   "milliseconds": 185,
+   "detail": "",
+   "since": "2026-12-25"
+  },
+  {
+   "name": "Meta AI Blog (scraper)",
+   "kind": "scraper",
+   "health": "warn",
+   "items": 0,
+   "milliseconds": 1496,
+   "detail": "",
+   "since": "2026-12-25"
+  },
+  {
+   "name": "Google DeepMind Blog (scraper)",
+   "kind": "scraper",
+   "health": "warn",
+   "items": 0,
+   "milliseconds": 173,
+   "detail": "",
+   "since": "2026-12-25"
+  },
+  {
+   "name": "Google News: SK Hynix earnings",
+   "kind": "google_news",
+   "health": "ok",
+   "items": 41,
+   "milliseconds": 576,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: SK Hynix target price",
+   "kind": "google_news",
+   "health": "ok",
+   "items": 45,
+   "milliseconds": 485,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: Micron memory CapEx",
+   "kind": "google_news",
+   "health": "ok",
+   "items": 43,
+   "milliseconds": 484,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: Samsung memory HBM",
+   "kind": "google_news",
+   "health": "ok",
+   "items": 38,
+   "milliseconds": 501,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: DDR5 spot price",
+   "kind": "google_news",
+   "health": "ok",
+   "items": 20,
+   "milliseconds": 410,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: TrendForce DRAM contract",
+   "kind": "google_news",
+   "health": "ok",
+   "items": 36,
+   "milliseconds": 436,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: hyperscaler 2027 CapEx",
+   "kind": "google_news",
+   "health": "ok",
+   "items": 46,
+   "milliseconds": 509,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: HBM4 yield",
+   "kind": "google_news",
+   "health": "ok",
+   "items": 3,
+   "milliseconds": 378,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: memory cycle peak",
+   "kind": "google_news",
+   "health": "ok",
+   "items": 40,
+   "milliseconds": 552,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: CXMT DDR5",
+   "kind": "google_news",
+   "health": "ok",
+   "items": 15,
+   "milliseconds": 383,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: ChangXin Memory production",
+   "kind": "google_news",
+   "health": "ok",
+   "items": 37,
+   "milliseconds": 450,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: Chinese DRAM OEM",
+   "kind": "google_news",
+   "health": "ok",
+   "items": 3,
+   "milliseconds": 366,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: KV cache compression",
+   "kind": "google_news",
+   "health": "ok",
+   "items": 9,
+   "milliseconds": 386,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: inference efficiency breakthrough",
+   "kind": "google_news",
+   "health": "ok",
+   "items": 26,
+   "milliseconds": 394,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: Morgan Stanley memory semiconductor",
+   "kind": "google_news",
+   "health": "ok",
+   "items": 28,
+   "milliseconds": 442,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: Goldman Sachs SK Hynix Micron",
+   "kind": "google_news",
+   "health": "ok",
+   "items": 17,
+   "milliseconds": 460,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: Bernstein semiconductor Rasgon",
+   "kind": "google_news",
+   "health": "quiet",
+   "items": 0,
+   "milliseconds": 330,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: JPMorgan memory DRAM analyst",
+   "kind": "google_news",
+   "health": "ok",
+   "items": 2,
+   "milliseconds": 347,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: Samsung union strike",
+   "kind": "google_news",
+   "health": "ok",
+   "items": 32,
+   "milliseconds": 619,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: Samsung Electronics labor dispute",
+   "kind": "google_news",
+   "health": "ok",
+   "items": 17,
+   "milliseconds": 414,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: SK Hynix labor union",
+   "kind": "google_news",
+   "health": "ok",
+   "items": 43,
+   "milliseconds": 504,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: Samsung Electronics chip workers",
+   "kind": "google_news",
+   "health": "ok",
+   "items": 20,
+   "milliseconds": 475,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: Korea memory chip industry",
+   "kind": "google_news",
+   "health": "ok",
+   "items": 44,
+   "milliseconds": 553,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: Mizuho semiconductor memory",
+   "kind": "google_news",
+   "health": "ok",
+   "items": 2,
+   "milliseconds": 341,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: Mirae Asset memory analyst",
+   "kind": "google_news",
+   "health": "ok",
+   "items": 2,
+   "milliseconds": 369,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: memory supercycle 2026",
+   "kind": "google_news",
+   "health": "ok",
+   "items": 31,
+   "milliseconds": 435,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: HBM AI bottleneck",
+   "kind": "google_news",
+   "health": "ok",
+   "items": 20,
+   "milliseconds": 361,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: memory analyst upgrade downgrade",
+   "kind": "google_news",
+   "health": "ok",
+   "items": 14,
+   "milliseconds": 408,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: vLLM release inference",
+   "kind": "google_news",
+   "health": "ok",
+   "items": 5,
+   "milliseconds": 362,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: SGLang serving framework",
+   "kind": "google_news",
+   "health": "ok",
+   "items": 2,
+   "milliseconds": 310,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: TensorRT-LLM release",
+   "kind": "google_news",
+   "health": "ok",
+   "items": 1,
+   "milliseconds": 353,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: INT4 quantization LLM inference",
+   "kind": "google_news",
+   "health": "ok",
+   "items": 3,
+   "milliseconds": 360,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: INT2 quantization research",
+   "kind": "google_news",
+   "health": "quiet",
+   "items": 0,
+   "milliseconds": 326,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: MoE Mixture of Experts efficiency",
+   "kind": "google_news",
+   "health": "ok",
+   "items": 19,
+   "milliseconds": 387,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: speculative decoding deployment",
+   "kind": "google_news",
+   "health": "ok",
+   "items": 10,
+   "milliseconds": 312,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: KV cache compression inference",
+   "kind": "google_news",
+   "health": "ok",
+   "items": 9,
+   "milliseconds": 363,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: MLA multi-latent attention",
+   "kind": "google_news",
+   "health": "ok",
+   "items": 6,
+   "milliseconds": 307,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: disaggregated serving inference",
+   "kind": "google_news",
+   "health": "quiet",
+   "items": 0,
+   "milliseconds": 313,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: CXL 3.0 memory pooling production",
+   "kind": "google_news",
+   "health": "quiet",
+   "items": 0,
+   "milliseconds": 343,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: Astera Labs CXL revenue",
+   "kind": "google_news",
+   "health": "ok",
+   "items": 2,
+   "milliseconds": 325,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: Samsung CMM-D CXL DRAM",
+   "kind": "google_news",
+   "health": "quiet",
+   "items": 0,
+   "milliseconds": 291,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: LPDDR datacenter design win",
+   "kind": "google_news",
+   "health": "quiet",
+   "items": 0,
+   "milliseconds": 293,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: LPDDR5X server",
+   "kind": "google_news",
+   "health": "ok",
+   "items": 8,
+   "milliseconds": 394,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: NVIDIA Grace LPDDR datacenter",
+   "kind": "google_news",
+   "health": "quiet",
+   "items": 0,
+   "milliseconds": 324,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: Samsung LPDDR datacenter Hynix Micron",
+   "kind": "google_news",
+   "health": "ok",
+   "items": 1,
+   "milliseconds": 302,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: TPU v7 memory architecture",
+   "kind": "google_news",
+   "health": "quiet",
+   "items": 0,
+   "milliseconds": 323,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: Trainium 2 memory HBM LPDDR",
+   "kind": "google_news",
+   "health": "quiet",
+   "items": 0,
+   "milliseconds": 277,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: MTIA Meta memory architecture",
+   "kind": "google_news",
+   "health": "ok",
+   "items": 1,
+   "milliseconds": 339,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: Maia Microsoft memory",
+   "kind": "google_news",
+   "health": "ok",
+   "items": 4,
+   "milliseconds": 403,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: Artificial Analysis tokens per dollar",
+   "kind": "google_news",
+   "health": "ok",
+   "items": 45,
+   "milliseconds": 459,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: inference cost reduction hyperscaler",
+   "kind": "google_news",
+   "health": "ok",
+   "items": 3,
+   "milliseconds": 326,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: Etched Sohu Tenstorrent inference accelerator",
+   "kind": "google_news",
+   "health": "quiet",
+   "items": 0,
+   "milliseconds": 334,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: GDDR7 inference accelerator",
+   "kind": "google_news",
+   "health": "quiet",
+   "items": 0,
+   "milliseconds": 359,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: HBF High Bandwidth Flash SanDisk",
+   "kind": "google_news",
+   "health": "ok",
+   "items": 4,
+   "milliseconds": 319,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: HotChips memory architecture",
+   "kind": "google_news",
+   "health": "quiet",
+   "items": 0,
+   "milliseconds": 306,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: MICRO ISCA semiconductor memory",
+   "kind": "google_news",
+   "health": "quiet",
+   "items": 0,
+   "milliseconds": 322,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: wafer allocation HBM DDR5",
+   "kind": "google_news",
+   "health": "quiet",
+   "items": 0,
+   "milliseconds": 258,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: memory CapEx mix HBM",
+   "kind": "google_news",
+   "health": "quiet",
+   "items": 0,
+   "milliseconds": 471,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: OpenAI IPO filing",
+   "kind": "google_news",
+   "health": "ok",
+   "items": 40,
+   "milliseconds": 448,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: OpenAI public listing",
+   "kind": "google_news",
+   "health": "ok",
+   "items": 41,
+   "milliseconds": 567,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: Anthropic IPO",
+   "kind": "google_news",
+   "health": "ok",
+   "items": 49,
+   "milliseconds": 734,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: Anthropic public listing",
+   "kind": "google_news",
+   "health": "ok",
+   "items": 48,
+   "milliseconds": 501,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: Apple raises prices memory chip cost",
+   "kind": "google_news",
+   "health": "ok",
+   "items": 48,
+   "milliseconds": 533,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: PC laptop price increase memory shortage",
+   "kind": "google_news",
+   "health": "ok",
+   "items": 28,
+   "milliseconds": 457,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: smartphone price hike memory cost",
+   "kind": "google_news",
+   "health": "ok",
+   "items": 48,
+   "milliseconds": 515,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: memory shortage consumer electronics prices",
+   "kind": "google_news",
+   "health": "ok",
+   "items": 32,
+   "milliseconds": 568,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: DRAM NAND price increase device makers",
+   "kind": "google_news",
+   "health": "ok",
+   "items": 41,
+   "milliseconds": 403,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: OEM memory content reduction",
+   "kind": "google_news",
+   "health": "warn",
+   "items": 0,
+   "milliseconds": 311,
+   "detail": "",
+   "since": "2026-12-25"
+  },
+  {
+   "name": "Google News: IDC PC shipment forecast revised",
+   "kind": "google_news",
+   "health": "ok",
+   "items": 3,
+   "milliseconds": 347,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: Counterpoint smartphone shipment forecast",
+   "kind": "google_news",
+   "health": "ok",
+   "items": 8,
+   "milliseconds": 332,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: Gartner PC server shipment forecast",
+   "kind": "google_news",
+   "health": "warn",
+   "items": 0,
+   "milliseconds": 336,
+   "detail": "",
+   "since": "2026-12-25"
+  },
+  {
+   "name": "Google News: Canalys PC smartphone shipments",
+   "kind": "google_news",
+   "health": "warn",
+   "items": 0,
+   "milliseconds": 256,
+   "detail": "",
+   "since": "2026-12-25"
+  },
+  {
+   "name": "Google News: SK Hynix earnings estimate revision",
+   "kind": "google_news",
+   "health": "ok",
+   "items": 41,
+   "milliseconds": 439,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: Micron revenue EPS estimate cut",
+   "kind": "google_news",
+   "health": "ok",
+   "items": 32,
+   "milliseconds": 483,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: memory maker margin demand destruction",
+   "kind": "google_news",
+   "health": "warn",
+   "items": 0,
+   "milliseconds": 289,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: Micron price target",
+   "kind": "google_news",
+   "health": "ok",
+   "items": 58,
+   "milliseconds": 433,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: Micron price target cut",
+   "kind": "google_news",
+   "health": "ok",
+   "items": 32,
+   "milliseconds": 399,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: Samsung Electronics price target",
+   "kind": "google_news",
+   "health": "ok",
+   "items": 49,
+   "milliseconds": 563,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: SK하이닉스 목표주가 하향",
+   "kind": "google_news",
+   "health": "ok",
+   "items": 62,
+   "milliseconds": 360,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: SK하이닉스 목표주가",
+   "kind": "google_news",
+   "health": "ok",
+   "items": 100,
+   "milliseconds": 502,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: 마이크론 목표주가",
+   "kind": "google_news",
+   "health": "ok",
+   "items": 42,
+   "milliseconds": 339,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: 모건스탠리 SK하이닉스 목표주가",
+   "kind": "google_news",
+   "health": "ok",
+   "items": 27,
+   "milliseconds": 346,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Google News: 골드만삭스 SK하이닉스 목표주가",
+   "kind": "google_news",
+   "health": "ok",
+   "items": 26,
+   "milliseconds": 323,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Earnings calls",
+   "kind": "transcript",
+   "health": "ok",
+   "items": 33,
+   "milliseconds": 0,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Broker notes of Mirae Asset",
+   "kind": "broker_pdf",
+   "health": "warn",
+   "items": 0,
+   "milliseconds": 0,
+   "detail": "",
+   "since": "2026-12-25"
+  },
+  {
+   "name": "Korean filings (DART)",
+   "kind": "api",
+   "health": "ok",
+   "items": 10,
+   "milliseconds": 0,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Finnhub, share sales at Micron",
+   "kind": "api",
+   "health": "ok",
+   "items": 219,
+   "milliseconds": 0,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Naver Finance, analyst targets",
+   "kind": "scraper",
+   "health": "ok",
+   "items": 54,
+   "milliseconds": 0,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Finnhub, analyst ratings",
+   "kind": "api",
+   "health": "ok",
+   "items": 11,
+   "milliseconds": 0,
+   "detail": "",
+   "since": null
+  },
+  {
+   "name": "Yahoo Finance, averages of all analysts",
+   "kind": "yfinance",
+   "health": "warn",
+   "items": 3,
+   "milliseconds": 0,
+   "detail": "no answer for SK Hynix, Micron, Samsung",
+   "since": null
+  },
+  {
+   "name": "Yahoo Finance / estimates batch",
+   "kind": "yfinance",
+   "health": "ok",
+   "items": 3,
+   "milliseconds": 930,
+   "detail": "3/3 tickers resolved",
+   "since": null
+  },
+  {
+   "name": "FMP / estimate augmentation",
+   "kind": "fmp",
+   "health": "ok",
+   "items": 1,
+   "milliseconds": 1055,
+   "detail": "1/3 tickers augmented",
+   "since": null
+  },
+  {
+   "name": "yfinance / hyperscaler capex+OCF+revenue",
+   "kind": "yfinance",
+   "health": "ok",
+   "items": 16,
+   "milliseconds": 1473,
+   "detail": "3/4 hyperscalers showing severe single-company strain (capex/OCF >100%) in any of the last 4Q",
+   "since": null
+  },
+  {
+   "name": "TrendForce LPDDR contract",
+   "kind": "scraper",
+   "health": "warn",
+   "items": 0,
+   "milliseconds": 4697,
+   "detail": "no LPDDR direction this run (6/75 since last extraction): 2/6 recent pages mention LPDDR without a price direction — normal between TrendForce's ~quarterly outl",
+   "since": "2026-12-25"
+  },
+  {
+   "name": "DDR5 contract price (Korean press)",
+   "kind": "scraper",
+   "health": "ok",
+   "items": 3,
+   "milliseconds": 3494,
+   "detail": "",
+   "since": null
+  }
+ ],
+ "rules": 2,
+ "parabola": null
+},
+"words": {
+ "headline": "3 signals changed: Pure-plays vs S&P 500, Contract first decline, Spot/contract inverted.",
+ "points": [
+  {
+   "text": "Analyst cuts: Shinhan cut SK Hynix's target 37% and Samsung's 29%; Bank of America cut SK Hynix's target 16%, all on Wednesday.",
+   "news": [
+    51,
+    56,
+    47,
+    50
+   ]
+  }
+ ],
+ "next": {
+  "text": "Samsung's first Q4 figures around 8 Jan could move \"Guidance cuts\" and \"EPS miss\"; the January DDR5 contract price on 1 Feb will test whether December's drop continues.",
+  "news": []
+ },
+ "moves": {
+  "t3_relative_strength": {
+   "text": "SK Hynix lagged by 7.8 points over 5 days and 7.1 over 20; Micron lagged by 11.5 over 5 days.",
+   "news": [
+    25,
+    39,
+    52,
+    53
+   ]
+  },
+  "t3_contract_decline": {
+   "text": "TrendForce's official table published Thursday shows DDR5 16Gb contract fell from $51 in November to $46 in December, a 9.8% drop and the first-ever sequential decline after 21 months of consecutive rises.",
+   "news": [
+    13,
+    21,
+    33
+   ]
+  },
+  "t2_spot_contract_spread": {
+   "text": "DDR5 spot at $47.73 is now above the December contract price of $46.00, so the inversion that fired this signal is gone and the signal turns off.",
+   "news": [
+    13
+   ]
+  }
+ },
+ "stands": {
+  "t1_demand_destruction": {
+   "text": "OEMs raising device prices to offset memory costs; consumers rejecting high specs; SK Hynix cutting China demand estimates; Samsung's worst quarter since 2000.",
+   "news": []
+  },
+  "t1_efficiency_shock": {
+   "text": "Google TurboQuant (24 Mar 2026): 6× KV-cache compression, 8× H100 speedup — a permanent published record that cannot be withdrawn.",
+   "news": []
+  },
+  "t1_oem_inventory": {
+   "text": "TrendForce Q3 2025: supplier inventory ~2–3 weeks, OEM inventory ~10 weeks — a gap above 7 weeks satisfying both sides of the trigger.",
+   "news": []
+  },
+  "t1_price_cuts_no_demand": {
+   "text": "TrendForce (28 Apr 2026): DDR5 price cuts failed to revive purchasing; Chinese hyperscalers reportedly seeking contract cuts.",
+   "news": []
+  },
+  "t2_capex_parabolic": {
+   "text": "Aggregate 2026 hyperscaler CapEx above $725B confirmed; Samsung and SK Hynix ordering new fab equipment; SK Hynix approved a $10B AI fund.",
+   "news": []
+  },
+  "t2_ltas_signed": {
+   "text": "SK Hynix DRAM and HBM booked through 2029; Samsung and SK Hynix extended LTAs to 7 years, locking volume through 2033.",
+   "news": []
+  },
+  "t3_wfe_orders_crack": {
+   "text": "No ASML or Applied Materials bookings down 10% in a quarter; no book-to-bill below 1.0 reported.",
+   "news": []
+  },
+  "t4_guidance_cuts": {
+   "text": "No guidance cut, pre-announcement or forward revision from Micron, SK Hynix or Samsung in the period.",
+   "news": []
+  }
+ },
+ "lines": {
+  "t1_demand_destruction": {
+   "text": "Maeil and TrendForce report buyers choosing lower-spec products and delaying purchases; NAND prices expected down 3–8% in Q1.",
+   "news": [
+    36,
+    37,
+    14,
+    59
+   ]
+  },
+  "t1_efficiency_shock": {
+   "text": "LastKV claims 10× KV-cache savings; DeepSeek runs on 2017 GPUs using KV-cache compression.",
+   "news": [
+    38,
+    1
+   ]
+  },
+  "t1_oem_inventory": {
+   "text": "Apple reportedly accepting a 30% mobile memory price rise and aggressively stockpiling; Apple inventory hits a record $14.5B.",
+   "news": [
+    29,
+    26
+   ]
+  },
+  "t1_price_cuts_no_demand": {
+   "text": "DDR5 is down 10% and NAND down 21% in two months, yet demand remains weak.",
+   "news": [
+    10,
+    14
+   ]
+  },
+  "t1_spot_decline": {
+   "text": "",
+   "news": []
+  },
+  "t2_capex_parabolic": {
+   "text": "SK Hynix ordered $6.9B of ASML equipment, bringing its 2026 total to $15B.",
+   "news": [
+    15,
+    27,
+    32
+   ]
+  },
+  "t2_eps_revisions": {
+   "text": "Bank of America cut its SK Hynix target to $225; Shinhan cut SK Hynix to ₩1.9M and Samsung to ₩320K.",
+   "news": [
+    51,
+    56,
+    47,
+    50,
+    53,
+    54
+   ]
+  },
+  "t2_hyperscaler_capex_revenue": {
+   "text": "Meta's CapEx is heading toward 68 cents of every revenue dollar in 2027, versus 20 cents in 2023.",
+   "news": [
+    19
+   ]
+  },
+  "t2_ltas_signed": {
+   "text": "Micron locked in $172B in long-term contracts; memory orders reported booked through 2029.",
+   "news": [
+    17,
+    4,
+    62
+   ]
+  },
+  "t2_spot_contract_spread": {
+   "text": "Spot recovered above contract on Thursday, ending the inversion; signal turned off Friday.",
+   "news": [
+    13
+   ]
+  },
+  "t3_capex_plateau": {
+   "text": "A Seeking Alpha piece debates Amazon CapEx cuts.",
+   "news": [
+    65
+   ]
+  },
+  "t3_contract_decline": {
+   "text": "",
+   "news": []
+  },
+  "t3_eps_miss_guidance": {
+   "text": "",
+   "news": []
+  },
+  "t3_relative_strength": {
+   "text": "Micron fell 4.5% on Tuesday; SK Hynix and Samsung shed 37% and 34% in Q4.",
+   "news": [
+    25,
+    39,
+    52,
+    53,
+    44
+   ]
+  },
+  "t3_wfe_orders_crack": {
+   "text": "A forecast piece projects a $59B equipment surge before a memory slowdown in 2027, but no current bookings data changed.",
+   "news": [
+    22
+   ]
+  },
+  "t4_guidance_cuts": {
+   "text": "",
+   "news": []
+  },
+  "t4_yoy_asp_negative": {
+   "text": "",
+   "news": []
+  },
+  "t1_decode_hbm_captive_ratio": {
+   "text": "Nvidia and Google together set to absorb 75% of global HBM demand in 2027; Micron's 2027 HBM fully sold out.",
+   "news": [
+    45,
+    62
+   ]
+  },
+  "t1_competitor_dynamics": {
+   "text": "Pentagon removed CXMT from its military blacklist; Apple is reportedly seeking CXMT chips, opening a new supply-chain path for Chinese DRAM.",
+   "news": [
+    42,
+    69,
+    72,
+    64
+   ]
+  }
+ },
+ "news": [
+  {
+   "text": "YMTC pursues a $4.9B IPO to cement its position as the world's third-largest NAND maker.",
+   "news": [
+    75
+   ]
+  },
+  {
+   "text": "Innosilicon demos a DRAM-on-Logic chip with 32 TB/s bandwidth, claiming to match 16 stacks of HBM4.",
+   "news": [
+    43
+   ]
+  },
+  {
+   "text": "Samsung and SK Hynix will lose government grants starting next year after their record windfall profits.",
+   "news": [
+    18
+   ]
+  },
+  {
+   "text": "BNP Paribas forecasts NAND prices could fall as much as 70%; TrendForce still expects DRAM prices to keep rising.",
+   "news": [
+    71
+   ]
+  }
+ ]
+},
+"carry": {
+ "collected_at": "2027-01-01T22:16:06.522567+00:00",
+ "alarm": {
+  "level": 3,
+  "level_since": "2026-07-02",
+  "through": "2026-12-30"
+ },
+ "phase": {
+  "current_phase": 5,
+  "current_phase_label": "Decline",
+  "phase_5_detected_date_iso": "2026-07-03",
+  "cycle_peak_price_at_detection": 2862937.5,
+  "anti_flicker_pending_condition": null,
+  "anti_flicker_pending_first_seen_iso": null,
+  "condition_a_first_seen_iso": null,
+  "last_summary_line": "Phase 4 → 5 on 2026-07-03 by the rules of the weekly report",
+  "way_back_seen_iso": null,
+  "through": "2026-12-30",
+  "warned_iso": "2026-06-29",
+  "seen_iso": null,
+  "ripe_iso": "2026-12-30"
+ },
+ "notes": {
+  "t1_lead_times": "Assessment of Fri 25 Dec 2026: No lead-time shrinkage detected. No earnings call or broker PDF citing LPDDR5X lead times below 26 weeks. Micron CEO (Dec 19) states market 'totally undersupplied through 2028'—opposite of shrinking lead times. TrendForce (Dec 22, 26) discusses shortage easing in 2027–2028, not current lead-time contraction. No HBM3E delivery slot opening reported.",
+  "t1_price_cuts_no_demand": "Assessment of Fri 1 Jan 2027: Demand destruction confirmed: weak consumer demand, buyers rejecting high prices, NAND oversupply, price cuts failing to stimulate purchasing. Item 2: TrendForce flags weak consumer demand amid price pressure. Item 3: Consumer demand weakens despite AI memory firmness. Item 9: Industry states 'Not Buying' due to high memory prices; favors lower specs. Item 10: IT industry rejects high specs; NAND prices falling 3-8% Q1 2027. Item 11: TrendForce reports soaring memory costs denting gadget sales; January 2027 demand risks. Item 14: DDR5 down 10%, NAND down 21% in two months; demand destruction e",
+  "t1_oem_inventory": "Assessment of Fri 25 Dec 2026: Ambiguous — stockpiling mentioned but no quantified inventory weeks from supplier or OEM.",
+  "t1_efficiency_shock": "Assessment of Fri 1 Jan 2027: Efficiency breakthroughs confirmed across multiple independent AI labs and research groups. Google TurboQuant (March 24, 2026): 6x KV-cache compression, 8x H100 speedup — permanent published record. LastKV (December 30, 2026): 10x KV cache savings (36GB→3.75GB) — new independent efficiency breakthrough. DeepSeek V4.1 (January 1, 2027): KV cache compression enabling older GPUs to run at 284 tokens/sec — third independent confirmation.",
+  "t1_demand_destruction": "Assessment of Fri 1 Jan 2027: Demand destruction intensifying: OEMs raising prices to offset memory costs; consumers rejecting high specs and delaying upgrades; Samsung worst quarter since 2000; SK Hynix cutting China demand estimates. OEMs raising end-device prices to offset memory costs (Samsung Galaxy S27 price hike, smartphone/laptop/TV/AC price climbs 2027). Consumers cutting memory content per device and delaying refresh cycles ('Not buying', 'low-spec strategy', 'put off upgrade plans'). SK Hynix cutting estimates on China demand (Dec 30). Samsung Electronics worst quarter since 2000 with AI demand doubts (Dec 30). ",
+  "t2_capex_parabolic": "Assessment of Fri 1 Jan 2027: Parabolic CapEx trajectory confirmed; hyperscaler 2027 spending accelerating; memory makers (SK Hynix, Micron, Samsung) deploying record equipment orders. SK Hynix $6.9B–$7B ASML equipment orders (Dec 30–31) confirm sustained AI memory CapEx momentum. Micron HBM sold out through 2027; CEO announces $250B US build creating 90K+ jobs (Jan 1). Wall Street forecasts 70% hyperscaler spending rise for 2027 (Jan 1); Morgan Stanley EUV orders doubling 2027 (Dec 29). Goldman Sachs projects US AI spending at $1.4T in 2027 (Dec 29); memory margins balloon per SemiAnalysis (Dec 31). SK Hynix $15B total AS",
+  "t2_ltas_signed": "Assessment of Fri 1 Jan 2027: LTAs remain locked in; capacity sold out through 2027–2029; multi-year commitments structurally intact. Micron sells out 2027 HBM as Nvidia, Google drive demand. Micron locked in $172B in long-term contracts. Memory orders booked through 2029. Micron HBM sold out through 2027. SK Hynix DRAM and HBM booked through 2029; Samsung/SK Hynix extended LTAs to 7 years, locking volume through 2033 (prior evidence store).",
+  "t2_insider_sales": "Assessment of Fri 1 Jan 2027: Insider sales and ownership disclosures across all three memory makers during the period. MaryAnn Wright (Micron officer) sold $1.2M on 22 Dec, $1.2M on 23 Dec, $1.6M on 21 Dec — three Form 4 filings each >$1M threshold. SK Hynix DART ownership change filing 30 Dec. Samsung DART ownership filings 28–31 Dec.",
+  "t3_contract_decline": "Assessment of Fri 1 Jan 2027: On 31 Dec 2026, TrendForce's official price table showed DDR5 16Gb contract fell from $51 in November to $46 in December, a 9.8% MoM drop and the first-ever sequential decline. The source says: “Contract price of a DDR5 16Gb chip by month: July 45 USD, August 46.5 USD, September 48 USD, October 50 USD, November 51 USD, December 46 USD.”.",
+  "t3_supplier_inventory_rebuild": "Assessment of Fri 25 Dec 2026: No inventory rebuild signal; supply improving. TrendForce Dec 23 forecasts improving DRAM supply in 2027, contradicting rebuild to 4-5 weeks.",
+  "t3_capex_plateau": "Assessment of Fri 1 Jan 2027: Microsoft held its plan: $175B for FY27 after $190B (call of 7 Aug). Alphabet raised its plan (call of 22 Jul). Amazon raised its plan: $220B for CY2026 after $200B (call of 11 Aug). Meta held its plan: $130–145B for CY2026 after $135B (call of 7 Aug).",
+  "t3_wfe_orders_crack": "Assessment of Fri 1 Jan 2027: No bookings decline or book-to-bill deterioration reported. No ASML or AMAT quarterly bookings down ≥10% QoQ reported in period. No book-to-bill ratio below 1.0 reported. No SEMI monthly WFE billings decline reported. Single forecast item mentions memory slowdown ahead but does not cite current-quarter order book weakness or billings decline.",
+  "t3_eps_miss_guidance": "Assessment of Fri 1 Jan 2027: Beat maintained but magnitude compressed. Micron Q4 FY26 beat of +1.1% vs consensus (39.93 vs 39.49 EPS) falls well below the 30-40% historical beat pattern and the 10% fire threshold, satisfying Scenario A compression condition.",
+  "t4_yoy_asp_negative": "Assessment of Fri 25 Dec 2026: Negative YoY ASP not yet confirmed by earnings. TrendForce spot prices show week-over-week declines (DDR5 16Gb −4.2%, DDR4 variants −2.3% to −5.0%) but these are intra-period moves, not YoY comparisons. No memory maker earnings (Samsung, SK Hynix, Micron) published in the 18–28 Dec 2026 period. Reversal condition requires first quarter with negative YoY ASP print from any major; spot volatility alone does not satisfy this.",
+  "t4_guidance_cuts": "Assessment of Fri 1 Jan 2027: No guidance cut announced. No pre-announcement or guidance cut from Micron, SK Hynix, or Samsung in the period 25 Dec 2026–1 Jan 2027. is analyst speculation ('could be'), not company guidance. is market commentary on share performance, not a guidance revision. addresses government grants, not earnings guidance.",
+  "t4_capex_slashed": "Daily report of Sat 19 Dec: Partially fired since 2026-11-16 (Micron Taiwan HBM plant pause). Today: Micron trimmed first-half FY2027 capex plan to ~$24B. Original FY2026 guidance was >$25B; the ~$24B trim represents approximately a 4% reduction from the most recent quarterly guidance — below the >20% threshold required for full Fired status. Samsung's 130 trillion…",
+  "t4_layoffs": "Daily report of Sat 19 Dec: No layoff or fab-idling reports in memory operations of Samsung, SK Hynix, or Micron today. Samsung's Texas investment raised to $133B — expansion, not contraction. Micron's $25B NY HBM packaging plant announced. No memory-division workforce reduction reported. Not fired."
+ },
+ "pe": {
+  "SK Hynix": 2.11,
+  "Micron": 3.27,
+  "Samsung": 2.35
+ },
+ "pe_day": "2027-01-01",
+ "cash": 114.85624999999999,
+ "captive": 52,
+ "analysts": 591
+}}
