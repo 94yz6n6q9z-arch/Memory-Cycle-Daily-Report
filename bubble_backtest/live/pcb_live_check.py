@@ -4,7 +4,8 @@ Usage:  python pcb_live_check.py <checkout of the production code> <results dir>
 
 Runs what the daily run does for the breakers, in the same order and through the
 names the daily run imports:  Tape Circuit Breaker -> Parabola Circuit Breaker ->
-arbitration, on live prices. No email, no AI calls, no secrets. State files are
+arbitration, on live prices. Then the weekly report's path of the same circuit
+breaker: the sessions of this week and the year it plays back. No email, no AI calls, no secrets. State files are
 written inside the throwaway checkout only and are never committed.
 """
 import json
@@ -124,10 +125,64 @@ def s_email():
             "same_email_as_tcb_alone": html == render(ctx["tcb"]), "html_chars": len(html)}
 
 
+def s_weekly():
+    """The weekly report's path of the circuit breaker on live prices: the sessions of this week, and the year that the
+    first report with new rules plays back. Each is run with the parabola mode and with it switched off."""
+    import types
+    from datetime import timedelta
+    from src.weekly import collect, handover, layout, replay, store
+    from src.weekly.model import Carry
+    P = ctx["P"]
+    today = datetime.now(timezone.utc).date()
+    end = today - timedelta(days=(today.weekday() - 4) % 7)                 # the last Friday, today if it is one
+    frame, bench = collect.tape(end)
+    long = collect.long_closes(end)
+    report, words, carry = store.load(store.reports()[-1])
+    history = long if long is not None else frame["close"]
+    year_ago = {"level": 0, "level_since": None, "through": (report.period.end - timedelta(days=365)).isoformat()}
+
+    def both():
+        return (replay.tape_alarm(frame, bench, carry.alarm, end, closes=long),
+                replay.tape_alarm(frame, bench, year_ago, report.period.end, closes=long))
+    (days, state), (past, past_state) = both()
+    keep, replay.parabola_possible = replay.parabola_possible, lambda *a: False
+    try:
+        (days0, state0), (past0, past_state0) = both()
+    finally:
+        replay.parabola_possible = keep
+    told = lambda rows: [(str(d["day"]), d["level"], d["level_since"], d["action"]) for d in rows]      # noqa: E731
+    assert told(days) == told(days0) and state == state0, "this week differs with the parabola mode"
+    assert told(past) == told(past0) and past_state == past_state0, "the year played back differs with the parabola mode"
+    assert not any("pcb" in d or "parabola_failed" in d for d in days + past), "a session of the past in parabola mode"
+    steps, level = [], None
+    for d in past:
+        if d["level"] != level:
+            steps.append([str(d["day"]), d["level"]])
+            level = d["level"]
+    page = layout.page(report, words, {n: f"cid:{n}" for n in ("cycle", "matrix", "spot", "captive", "spectrum", "analysts")})
+    handover._alarm(Carry(datetime.now(timezone.utc), state, {}), types.SimpleNamespace(tape=frame, benchmark=bench))
+    saved = json.loads(Path("state/tcb_state.json").read_text())
+    assert (saved["level"], saved["level_since"]) == (state["level"], state["level_since"])
+    return {"week_to": str(end), "tape_rows": int(len(frame)), "long_rows": None if long is None else int(len(long)),
+            "long_from": None if long is None else str(long.index[0].date()), "benchmark_rows": int(len(bench)),
+            "last_report": str(report.period.end), "carried_alarm": carry.alarm,
+            "a_brand_is_possible": bool(replay.parabola_possible(history, end)),
+            "this_week": told(days), "state_after": state, "same_without_the_mode": True,
+            "year_played_back": {"sessions": len(past), "level_steps": steps, "state": past_state},
+            "the_rule_itself_on_the_past": [{k: e[k] for k in ("brand_date", "status", "exit_date", "run_end_date",
+                                                               "excused", "parabola_confirmed")}
+                                            for e in P.episodes(history, bench)],
+            "page_of_the_last_report": {"chars": len(page), "title": layout.title(report),
+                                        "tape_box": "TAPE CIRCUIT BREAKER" in page, "parabola_box": "PARABOLA" in page},
+            "file_for_the_daily_report": {k: saved[k] for k in ("level", "level_since")}}
+
+
 def s_tests():
+    import glob
     r = subprocess.run([sys.executable, "-m", "pytest", "-q", "--no-header", "-p", "no:cacheprovider",
                         "tests/test_v3_50_0_parabola_circuit_breaker.py", "tests/test_v3_42_0_tcb_and_truth.py",
-                        "tests/test_v3_46_0_tcb_breaking_distv2.py"], capture_output=True, text=True)
+                        "tests/test_v3_46_0_tcb_breaking_distv2.py", *sorted(glob.glob("tests/test_weekly_*.py"))],
+                       capture_output=True, text=True)
     tail = (r.stdout or "").strip().splitlines()[-1:] or [""]
     assert r.returncode == 0, (r.stdout or "")[-1500:]
     return {"returncode": r.returncode, "summary": tail[0]}
@@ -135,7 +190,7 @@ def s_tests():
 
 for name, fn in (("ref", s_ref), ("import", s_import), ("state_before", s_state_before), ("tcb", s_tcb),
                  ("pcb", s_pcb), ("arbitrate", s_arbitrate), ("replay", s_replay), ("email", s_email),
-                 ("tests", s_tests)):
+                 ("weekly", s_weekly), ("tests", s_tests)):
     step(name, fn)
 
 res["ok"], res["failed_steps"] = not failed, failed
