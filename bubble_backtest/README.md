@@ -21,3 +21,11 @@ only if the snapshot is missing or the commit message contains `[refetch]`.
 
 Gate = first day a run has multiplied K-fold in 12 months while within 5% of its 3-year high.
 Nothing here is wired into fast_tier / deep_tier.
+
+## Live dry run of the production breakers (`live/`, added 1 Jan 2027)
+`live/pcb_live_check.py` runs the production Tape Circuit Breaker, then the Parabola Circuit Breaker, then the
+hand-over between them, on live prices, for the ref named in `live/REF` (a branch or `main`). It uses the names
+`src/fast_tier.py` imports. No secrets, no email, no AI calls; state files are written in a throwaway checkout and
+never committed. Workflow: `.github/workflows/pcb_live_check.yml`, started by a push that changes `live/`.
+Result: `results/pcb_live_check.json`, `.log`, `.status`.
+Last run: 1 Jan 2027 against `main` at c81e1b2 (v3.50.0), all steps passed.
