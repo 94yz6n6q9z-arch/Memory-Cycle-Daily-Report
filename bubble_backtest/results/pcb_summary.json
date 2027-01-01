@@ -1,0 +1,70 @@
+{
+ "config": {
+  "brand_gain": 4.0,
+  "brand_window": 126,
+  "near_high": 0.95,
+  "high_window": 756,
+  "first_stop": 0.3,
+  "start_speed": 0.015,
+  "step": 0.001,
+  "max_speed": 0.075,
+  "doubled_multiple": 2.0,
+  "doubled_speed": 0.1,
+  "excuse_market_shock": true,
+  "floor_from_high": 0.35,
+  "lapse_sessions": 126,
+  "run_end_fall": 0.5,
+  "sp_vol_win": 60,
+  "sp_dd_sigma": -4.0,
+  "sp_day_sigma": -2.0,
+  "sp_peak_window": 250
+ },
+ "rules": {
+  "plain SAR 0.002 / 0.001 / 0.05": {
+   "all_chips": 0.5961039362365423,
+   "now_mean": 0.6285933216527914,
+   "now_median": 0.6660533891600527,
+   "earlier": 0.5450491877252939,
+   "all_sectors": 0.5537861329187719,
+   "lose": 0.5789473684210527,
+   "typical_loss": -0.28481027242195733,
+   "worst_loss": -0.3551431453408016,
+   "median_result": 0.8799511777847238,
+   "mean_result": 1.5506240847917436,
+   "before_peak_now": 0.2727272727272727
+  },
+  "faster start 0.015, shock days excused": {
+   "all_chips": 0.619119472552081,
+   "now_mean": 0.6268105760117281,
+   "now_median": 0.7112024799703102,
+   "earlier": 0.6070334528297783,
+   "all_sectors": 0.5570164651833457,
+   "lose": 0.49122807017543857,
+   "typical_loss": -0.22792357297854848,
+   "worst_loss": -0.34177239091376344,
+   "median_result": 1.0035715977968485,
+   "mean_result": 1.4542705251436319,
+   "before_peak_now": 0.36363636363636365
+  },
+  "Parabola Circuit Breaker (adds speed 0.10 once doubled)": {
+   "all_chips": 0.6452790584473557,
+   "now_mean": 0.635084975337169,
+   "now_median": 0.7473233404710921,
+   "earlier": 0.6612983319062202,
+   "all_sectors": 0.5747757620824487,
+   "lose": 0.49122807017543857,
+   "typical_loss": -0.22792357297854848,
+   "worst_loss": -0.34177239091376344,
+   "median_result": 1.0035715977968485,
+   "mean_result": 1.4748711129784784,
+   "before_peak_now": 0.5454545454545454
+  }
+ },
+ "hynix": {
+  "brand": "2026-02-26",
+  "entry": 1099000.0,
+  "exit": "2026-07-01",
+  "price": 2560000.0,
+  "kept": 0.8770126755738267
+ }
+}
