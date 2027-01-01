@@ -12,7 +12,8 @@ Method
   samples    cohort rules, no selection on outcome: a gate counts on the peak side only once it
              is old enough for ~95% of such gates to have resolved; a peak counts on the trough
              side only once its 5-year trough window has closed (or the stock is delisted)
-  ex-ante    every SK Hynix range is fitted only on outcomes knowable on the gate day
+  ex-ante    every SK Hynix range is fitted on the data cut at the gate day: all series are
+             truncated there before any episode, cohort or quantile is computed
 """
 import json
 import warnings
@@ -208,14 +209,29 @@ def zigzag(v, down=0.40, up=1.0):
     return piv
 
 
-def main():
-    S, meta = lib.load()
+def build(S, meta):
     E = lib.extract(S, meta)
     E = E[(E.vol250 <= MAX_VOL) | E.vol250.isna()].copy()
     E["y_up"] = np.log(E.up)
     E["y_wk"] = np.log1p(E.bars_to_peak)
     E["y_tp"] = np.log((1 - E.dd).clip(lower=1e-3))
     E["y_tg"] = np.log(E.trough_vs_gate.clip(lower=1e-3))
+    return E
+
+
+def as_of(S, day):
+    """The world as it looked at the close of `day`: every series cut there."""
+    out = {}
+    for t, (idx, v) in S.items():
+        k = int(np.searchsorted(idx.values, np.datetime64(day), side="right"))
+        if k >= 320:
+            out[t] = (idx[:k], v[:k])
+    return out
+
+
+def main():
+    S, meta = lib.load()
+    E = build(S, meta)
     today = max(idx[-1] for idx, _ in S.values())
     H = pd.read_csv(lib.DATA / "hynix_raw.csv", index_col=0, parse_dates=True)
     hc = H["Close"]
@@ -257,7 +273,9 @@ def main():
         h = E[(E.ticker == HYNIX) & (E.gate == g) & (E.gate_year >= 2025)].iloc[0]
         gd = h.gate_date
         px = float(hc.loc[gd])
-        r = ranges_for(E, g, gd, h)
+        S_gd = as_of(S, gd)
+        E_gd = build(S_gd, meta)
+        r = ranges_for(E_gd, g, gd, h)
         r_now = ranges_for(E, g, today, h)
         act_up = peak_raw / px
         act_wk = h.bars_to_peak / 5
@@ -289,8 +307,10 @@ def main():
     g10 = "12m>=10x"
     h10 = E[(E.ticker == HYNIX) & (E.gate == g10) & (E.gate_year >= 2025)].iloc[0]
     gd10, px10 = h10.gate_date, float(hc.loc[h10.gate_date])
-    c = cone(S, E, g10, gd10)
-    cl = cone(S, E, g10, gd10, sub=lambda d: d.vol250 <= 0.8)
+    S10 = as_of(S, gd10)
+    E10 = build(S10, meta)
+    c = cone(S10, E10, g10, gd10)
+    cl = cone(S10, E10, g10, gd10, sub=lambda d: d.vol250 <= 0.8)
     path = hc.loc[gd10:]
     c["hynix"] = [float(path.iloc[5 * w] / px10) if 5 * w < len(path) else np.nan for w in c.week]
     c["lowvol_p10"], c["lowvol_p50"], c["lowvol_p90"], c["lowvol_n"] = cl.p10, cl.p50, cl.p90, cl.n
@@ -308,8 +328,8 @@ def main():
     res["cone"] = dict(n=int(c.n.iloc[0]), hynix_share_inside=share_in)
 
     # ---------------------------------------------------------------- 4. exit rules (10x gate)
-    a = E[(E.gate == g10) & (E.gate_date <= gd10 - years(3))]
-    R = pd.DataFrame([exit_rules(S[r.ticker][1], r.t0, r.dead) for r in a.itertuples()])
+    a = E10[(E10.gate == g10) & (E10.gate_date <= gd10 - years(3))]
+    R = pd.DataFrame([exit_rules(S10[r.ticker][1], r.t0, r.dead) for r in a.itertuples()])
     hv = path.values
     hr = {"sell at gate": px10}
     for w in (4, 6, 13, 26):
@@ -336,11 +356,11 @@ def main():
                                  mean=float(x.mean()), hynix=hr.get(col))
     # quantile ladder: thirds at the 25th/50th/75th percentile of the peak range, rest at a -20% trail.
     # Levels for each case come from the other years only (no peeking).
-    coh = peak_side(E, g10, gd10)
+    coh = peak_side(E10, g10, gd10)
     lad = []
     for r in a.itertuples():
         oth = coh[coh.gate_year != r.gate_year].up
-        lad.append(ladder(S[r.ticker][1], r.t0, [oth.quantile(q) for q in (0.25, 0.5, 0.75)], dead=r.dead))
+        lad.append(ladder(S10[r.ticker][1], r.t0, [oth.quantile(q) for q in (0.25, 0.5, 0.75)], dead=r.dead))
     lad = pd.Series(lad).dropna()
     hq = res["hynix_gates"][g10]["ex_ante"]["up"]["q"]
     h_lad = ladder(hv, 0, [hq[1], hq[2], hq[3]])
