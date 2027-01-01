@@ -17,7 +17,8 @@
   "sp_vol_win": 60,
   "sp_dd_sigma": -4.0,
   "sp_day_sigma": -2.0,
-  "sp_peak_window": 250
+  "sp_peak_window": 250,
+  "sp_lag_days": 1
  },
  "rules": {
   "plain SAR 0.002 / 0.001 / 0.05": {
@@ -34,29 +35,29 @@
    "before_peak_now": 0.2727272727272727
   },
   "faster start 0.015, shock days excused": {
-   "all_chips": 0.619119472552081,
-   "now_mean": 0.6268105760117281,
+   "all_chips": 0.6165738001950878,
+   "now_mean": 0.6226449303366485,
    "now_median": 0.7112024799703102,
    "earlier": 0.6070334528297783,
-   "all_sectors": 0.5570164651833457,
+   "all_sectors": 0.5631294367463557,
    "lose": 0.49122807017543857,
    "typical_loss": -0.22792357297854848,
    "worst_loss": -0.34177239091376344,
    "median_result": 1.0035715977968485,
-   "mean_result": 1.4542705251436319,
-   "before_peak_now": 0.36363636363636365
+   "mean_result": 1.4545539107572782,
+   "before_peak_now": 0.45454545454545453
   },
   "Parabola Circuit Breaker (adds speed 0.10 once doubled)": {
-   "all_chips": 0.6452790584473557,
+   "all_chips": 0.6433586210686104,
    "now_mean": 0.635084975337169,
    "now_median": 0.7473233404710921,
-   "earlier": 0.6612983319062202,
-   "all_sectors": 0.5747757620824487,
+   "earlier": 0.6563600643608755,
+   "all_sectors": 0.5799967662151335,
    "lose": 0.49122807017543857,
    "typical_loss": -0.22792357297854848,
    "worst_loss": -0.34177239091376344,
    "median_result": 1.0035715977968485,
-   "mean_result": 1.4748711129784784,
+   "mean_result": 1.4751412053145962,
    "before_peak_now": 0.5454545454545454
   }
  },
