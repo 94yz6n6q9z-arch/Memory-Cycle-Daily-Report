@@ -45,6 +45,7 @@ jobs:
         run: |
           python bubble_backtest/analyze.py 2>&1 | tee bubble_backtest/results/analyze.log
           cd bubble_backtest && python breaker.py 2>&1 | tee results/breaker.log
+          python pcb.py 2>&1 | tee results/pcb.log
       - name: commit results to branch
         if: always()
         run: |
