@@ -12,7 +12,8 @@ Question: once a stock goes parabolic, what are the 80% ranges for (a) how high 
   Tape Circuit Breaker is not touched.
 - `parabola_circuit_breaker.py` — the Parabola Circuit Breaker (PCB), the exit rule chosen on
   1 Jan 2027 for parabola candidates in chips. Self-contained (pandas / numpy only): brand
-  detection, the stop, the excused market-shock days, lapse and re-arm. Not wired into the brief.
+  detection, the stop, the excused market-shock days, lapse and re-arm. Reference version; the one
+  in the daily brief is `src/analysis/parabola_circuit_breaker.py` on `main` (v3.50.0, 1 Jan 2027).
 - `pcb.py` — backtest of the PCB on the study's candidates → `results/pcb_summary.md`,
   `results/pcb_hynix_trace.csv`.
 
@@ -20,7 +21,7 @@ Runs on push to this branch only (`.github/workflows/bubble_backtest.yml`). Pric
 only if the snapshot is missing or the commit message contains `[refetch]`.
 
 Gate = first day a run has multiplied K-fold in 12 months while within 5% of its 3-year high.
-Nothing here is wired into fast_tier / deep_tier.
+Nothing in this folder is imported by fast_tier / deep_tier.
 
 ## Live dry run of the production breakers (`live/`, added 1 Jan 2027)
 `live/pcb_live_check.py` runs the production Tape Circuit Breaker, then the Parabola Circuit Breaker, then the
