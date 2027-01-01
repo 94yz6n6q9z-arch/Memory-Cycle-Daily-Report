@@ -1,5 +1,7 @@
 name: bubble-backtest
 # Research only. Lives on the claude/bubble-backtest branch; never runs from main.
+# Prices are a committed snapshot (bubble_backtest/data). They are re-fetched only when the
+# snapshot is missing or the commit message contains [refetch], so results stay reproducible.
 on:
   push:
     branches: [claude/bubble-backtest]
@@ -24,35 +26,28 @@ jobs:
         with:
           python-version: '3.12'
       - name: install deps
-        run: pip install -q yfinance pandas numpy requests
-      - name: probe growth-engine price cache (lookup only)
-        id: gecache
-        uses: actions/cache/restore@v4
-        with:
-          path: backtest/ge-cache
-          key: growth-engine-cache-v3-probe-${{ github.run_id }}
-          restore-keys: growth-engine-cache-v3-
-          lookup-only: true
-      - name: fetch data
+        run: pip install -q yfinance pandas numpy requests statsmodels scipy matplotlib
+      - name: fetch data (only if missing or [refetch])
         env:
           FMP_API_KEY: ${{ secrets.FMP_API_KEY }}
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
           PYTHONUNBUFFERED: '1'
         run: |
           mkdir -p bubble_backtest/data bubble_backtest/results
-          echo "ge-cache matched key: '${{ steps.gecache.outputs.cache-matched-key }}' hit='${{ steps.gecache.outputs.cache-hit }}'" | tee bubble_backtest/data/fetch.log
-          python bubble_backtest/fetch_data.py 2>&1 | grep -v Pandas4Warning | grep -v "s = s\[s.index" | tee -a bubble_backtest/data/fetch.log
+          if [ ! -f bubble_backtest/data/prices.npz ] || echo "$COMMIT_MSG" | grep -q "\[refetch\]"; then
+            python bubble_backtest/fetch_data.py 2>&1 | grep -v Pandas4Warning | grep -v "s = s\[s.index" | tee bubble_backtest/data/fetch.log
+          else
+            echo "using committed price snapshot"
+          fi
       - name: analyze
         env:
           PYTHONUNBUFFERED: '1'
-        run: |
-          if [ -f bubble_backtest/analyze.py ]; then
-            python bubble_backtest/analyze.py 2>&1 | tee bubble_backtest/results/analyze.log
-          fi
-      - name: commit data + results to branch
+        run: python bubble_backtest/analyze.py 2>&1 | tee bubble_backtest/results/analyze.log
+      - name: commit results to branch
         if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -f bubble_backtest/data bubble_backtest/results
-          git commit -q -m "bubble backtest: data snapshot + results [skip ci]" || echo "nothing to commit"
+          git commit -q -m "bubble backtest: results [skip ci]" || echo "nothing to commit"
           git push

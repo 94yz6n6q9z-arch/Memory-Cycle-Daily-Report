@@ -1,0 +1,97 @@
+# Parabolic-run study — data through 2027-01-01, 741 series (77 delisted fetched)
+All ranges are 10th-90th percentile (80%) unless stated; quantile lists are p10 / p25 / p50 / p75 / p90.
+SK Hynix (raw closes): peak ₩2,919,000 on 2026-06-22, low since ₩1,030,000 on 2026-11-25 (-64.7%), last ₩1,124,000 on 2026-12-30 (-61.5%).
+
+## 1. What happens after each gate (all assets, unconditional)
+| gate | n | peak ÷ gate price | weeks to peak | trough ÷ peak | trough ÷ gate price | P(trough < gate px) | P(≥ -50% from peak) |
+|---|---|---|---|---|---|---|---|
+| 12m>=3x | 775/707 | 1.08 / 1.27 / 1.88 / 3.35 / 6.54 | 1.0 / 5.9 / 28.6 / 75.2 / 174.0 | 0.04 / 0.12 / 0.25 / 0.38 / 0.46 | 0.08 / 0.22 / 0.44 / 0.79 / 1.55 | 81% | 99% |
+| 12m>=5x | 314/294 | 1.02 / 1.17 / 1.77 / 2.98 / 5.26 | 0.2 / 2.0 / 12.7 / 37.9 / 83.8 | 0.03 / 0.07 / 0.20 / 0.35 / 0.45 | 0.04 / 0.14 / 0.34 / 0.68 / 1.30 | 85% | 100% |
+| 12m>=10x | 100/97 | 1.02 / 1.19 / 1.52 / 2.56 / 3.92 | 0.2 / 1.9 / 5.7 / 14.7 / 39.0 | 0.02 / 0.05 / 0.19 / 0.34 / 0.43 | 0.02 / 0.10 / 0.27 / 0.61 / 0.99 | 90% | 100% |
+| px>=3x200d | 131/126 | 1.04 / 1.27 / 1.68 / 2.93 / 5.75 | 0.2 / 1.1 / 5.2 / 16.9 / 36.0 | 0.01 / 0.04 / 0.17 / 0.35 / 0.45 | 0.02 / 0.09 / 0.29 / 0.65 / 1.25 | 86% | 100% |
+| 12m>=20x | 34/33 | 1.00 / 1.04 / 1.52 / 2.48 / 3.32 | 0.0 / 0.2 / 3.0 / 8.4 / 18.8 | 0.04 / 0.05 / 0.17 / 0.35 / 0.43 | 0.06 / 0.10 / 0.21 / 0.52 / 1.15 | 88% | 100% |
+
+## 2. SK Hynix — what the ranges said on each gate day (fitted only on outcomes known that day)
+
+### Gate 12m>=3x: 2025-10-29 at ₩558,000  (250-day vol 51%, last month +55%)
+- Peak level: 80% range ×1.08–×6.63 → ₩0.60M–₩3.70M; median ×1.96 = ₩1.09M; middle half ₩0.71M–₩1.90M. ACTUAL ₩2.92M (×5.23). [n=615, held-out coverage 80%]
+- Time to peak: 80% range 0.9–140.6 weeks; median 23.1; middle half 5.0–66.6. ACTUAL 31.4 weeks. [n=615, held-out coverage 80%]
+- Fall, as share of the peak: 80% range 6%–48% of peak (i.e. -52% to -94%); median 27% (-73%). With the actual peak: ₩0.17M–₩1.39M, median ₩0.79M. ACTUAL low so far ₩1.03M (35%). [n=551, held-out coverage 80%]
+- Trough vs the gate price (peak unknown): 80% range 11%–160% of gate → ₩0.06M–₩0.89M; median ₩0.28M; 75% odds below ₩0.46M. ACTUAL low so far 185% of gate. [n=551]
+- One-sided: 80% of peaks were in within 78 weeks and below ×3.97 (₩2.22M); 90% of troughs ended below 47% of the peak (with the actual peak: below ₩1.37M).
+- Same ranges refitted with everything known today: peak ×1.09–×6.57 (median ×1.92); weeks 0.9–140.8 (median 22.5); trough 6%–47% of peak (median 27%).
+
+### Gate 12m>=5x: 2026-02-24 at ₩1,005,000  (250-day vol 55%, last month +36%)
+- Peak level: 80% range ×1.03–×5.37 → ₩1.04M–₩5.39M; median ×1.87 = ₩1.88M; middle half ₩1.25M–₩2.81M. ACTUAL ₩2.92M (×2.90). [n=313, held-out coverage 80%]
+- Time to peak: 80% range 0.6–128.4 weeks; median 18.5; middle half 5.5–46.9. ACTUAL 15.8 weeks. [n=313, held-out coverage 80%]
+- Fall, as share of the peak: 80% range 4%–48% of peak (i.e. -52% to -96%); median 24% (-76%). With the actual peak: ₩0.13M–₩1.41M, median ₩0.71M. ACTUAL low so far ₩1.03M (35%). [n=238, held-out coverage 80%]
+- Trough vs the gate price (peak unknown): 80% range 6%–117% of gate → ₩0.07M–₩1.18M; median ₩0.41M; 75% odds below ₩0.69M. ACTUAL low so far 102% of gate. [n=238]
+- One-sided: 80% of peaks were in within 54 weeks and below ×3.53 (₩3.54M); 90% of troughs ended below 47% of the peak (with the actual peak: below ₩1.36M).
+- Same ranges refitted with everything known today: peak ×1.03–×5.36 (median ×1.87); weeks 0.6–127.0 (median 18.5); trough 5%–46% of peak (median 26%).
+
+### Gate 12m>=10x: 2026-05-11 at ₩1,880,000  (250-day vol 65%, last month +82%)
+- Peak level: 80% range ×1.07–×3.77 → ₩2.01M–₩7.09M; median ×1.54 = ₩2.89M; middle half ₩2.24M–₩4.09M. ACTUAL ₩2.92M (×1.55). [n=99, held-out coverage 81%]
+- Time to peak: 80% range 0.3–53.4 weeks; median 4.8; middle half 2.2–21.6. ACTUAL 5.6 weeks. [n=99, held-out coverage 81%]
+- Fall, as share of the peak: 80% range 2%–50% of peak (i.e. -50% to -98%); median 20% (-80%). With the actual peak: ₩0.06M–₩1.46M, median ₩0.59M. ACTUAL low so far ₩1.03M (35%). [n=80, held-out coverage 80%]
+- Trough vs the gate price (peak unknown): 80% range 4%–109% of gate → ₩0.08M–₩2.06M; median ₩0.65M; 75% odds below ₩0.85M. ACTUAL low so far 55% of gate. [n=80]
+- One-sided: 80% of peaks were in within 26 weeks and below ×2.76 (₩5.19M); 90% of troughs ended below 45% of the peak (with the actual peak: below ₩1.33M).
+- Same ranges refitted with everything known today: peak ×1.07–×3.77 (median ×1.65); weeks 0.4–52.5 (median 4.7); trough 2%–47% of peak (median 29%).
+
+## 3. Week-by-week 80% cone after the 10x gate (n=105 earlier gates), price ÷ gate price
+| week | p10 | p50 | p90 | P(below gate px) | Hynix |
+|---|---|---|---|---|---|
+| 2 | 0.74 | 1.01 | 1.43 | 50% | 1.09 |
+| 4 | 0.68 | 1.03 | 1.70 | 46% | 1.09 |
+| 6 | 0.54 | 1.02 | 2.07 | 49% | 1.39 |
+| 8 | 0.51 | 0.95 | 1.96 | 53% | 1.10 |
+| 13 | 0.39 | 0.92 | 2.41 | 57% | 0.85 |
+| 17 | 0.44 | 0.91 | 2.08 | 61% | 0.96 |
+| 21 | 0.44 | 0.92 | 2.11 | 58% | 0.67 |
+| 26 | 0.43 | 0.99 | 2.35 | 52% | 0.63 |
+| 33 | 0.37 | 0.95 | 2.47 | 52% | — |
+| 39 | 0.31 | 0.87 | 2.77 | 53% | — |
+| 52 | 0.24 | 0.80 | 2.56 | 62% | — |
+| 60 | 0.21 | 0.77 | 2.65 | 62% | — |
+Hynix sat inside the 80% cone in 100% of the 32 weeks observed so far.
+
+## 4. Exit rules after the 10x gate — exit price ÷ gate price across 99 earlier cases
+| rule | p10 | p50 | p90 | mean | share > gate px | Hynix actual |
+|---|---|---|---|---|---|---|
+| sell at gate | 1.00 | 1.00 | 1.00 | 1.00 | 0% | ₩1.88M (1.00×) |
+| hold 4w | 0.68 | 1.03 | 1.74 | 1.11 | 56% | ₩2.05M (1.09×) |
+| hold 6w | 0.52 | 1.02 | 2.09 | 1.17 | 52% | ₩2.62M (1.39×) |
+| hold 13w | 0.39 | 0.93 | 2.47 | 1.22 | 44% | ₩1.59M (0.85×) |
+| hold 26w | 0.41 | 1.00 | 2.40 | 1.34 | 49% | ₩1.18M (0.63×) |
+| hold 52w | 0.24 | 0.82 | 2.60 | 1.21 | 38% | — |
+| hold 104w | 0.10 | 0.57 | 2.42 | 1.12 | 32% | — |
+| trail -20% | 0.74 | 0.93 | 1.98 | 1.17 | 43% | ₩2.19M (1.16×) on 2026-07-02 |
+| trail -30% | 0.65 | 0.84 | 2.07 | 1.11 | 36% | ₩1.84M (0.98×) on 2026-07-13 |
+| thirds at p25/p50/p75 of the peak range, rest trail -20% | 0.75 | 1.01 | 1.73 | 1.07 | 51% | ₩2.44M (1.30×) |
+Hynix ladder levels set on the gate day: ₩2.24M / ₩2.89M / ₩4.09M (first closes above: 2026-05-28, 2026-06-22, never).
+A -20% trailing stop fired at the final top (not a shake-out) in 38% of cases.
+A -30% trailing stop fired at the final top (not a shake-out) in 49% of cases.
+Hynix today ₩1.12M = 0.60× the 10x-gate price.
+
+## 5. From here: 130 trading days after the peak, low so far 35% of peak
+Past cases in the same state (low within ±10 points, 3x-gate sample): n=260
+| sample | n | final trough ÷ low so far (p10/p25/p50/p75/p90) | P(low already in, within 10%) | P(final ≤ half the current low) | → ₩ range (p10–p90), median |
+|---|---|---|---|---|---|
+| all | 260 | 0.09 / 0.26 / 0.61 / 1.00 / 1.00 | 32% | 42% | ₩0.09M–₩1.03M, ₩0.62M |
+| vol ≤ 80% | 167 | 0.12 / 0.34 / 0.70 / 1.00 / 1.00 | 36% | 35% | ₩0.12M–₩1.03M, ₩0.72M |
+| semis + memory | 64 | 0.19 / 0.34 / 0.60 / 0.93 / 1.00 | 28% | 42% | ₩0.20M–₩1.03M, ₩0.62M |
+Months from peak to final trough in these cases: 2 / 6 / 17 / 36 / 57.
+
+## 6. Memory's own cycles (zigzag: -40% confirms a peak, +100% confirms a trough)
+Prior up-legs (Hynix + Micron, n=24): trough→peak multiple 2.3 / 2.7 / 3.7 / 5.7 / 7.1; max 42.6×.
+Applied to Hynix's cycle low (₩75,000, 2022-12-29): 80% range ₩0.17M–₩0.53M, median ₩0.28M. Actual ₩2.92M = 40× the low.
+Prior falls (n=25): peak→trough 42% / 49% / 59% / 78% / 84% → from ₩2.92M: ₩0.47M–₩1.69M, median ₩1.19M.
+Up-legs of 7× or more and what followed: 000660.KS 2007-07-20 10.1× → -85%; 000660.KS 2011-04-21 7.1× → -58%; MU 1995-09-11 42.6× → -82%; MU 2014-12-05 7.1× → -74%
+
+## 7. Validation
+- 12m>=3x — leave-one-year-out coverage of the 10–90 band: up: plain 80% (width 1.81) / conditioned 80% (width 1.81); weeks: plain 79% (width 5.06) / conditioned 79% (width 4.42); trough_vs_peak: plain 79% (width 2.51) / conditioned 79% (width 2.33); trough_vs_gate: plain 79% (width 2.93) / conditioned 79% (width 2.89)
+- 12m>=5x — leave-one-year-out coverage of the 10–90 band: up: plain 80% (width 1.66) / conditioned 78% (width 1.65); weeks: plain 78% (width 5.39) / conditioned 80% (width 4.90); trough_vs_peak: plain 79% (width 2.82) / conditioned 80% (width 2.74); trough_vs_gate: plain 80% (width 3.39) / conditioned 80% (width 3.38)
+- 12m>=10x — leave-one-year-out coverage of the 10–90 band: up: plain 80% (width 1.34) / conditioned 80% (width 1.35); weeks: plain 79% (width 4.73) / conditioned 81% (width 4.27); trough_vs_peak: plain 78% (width 3.28) / conditioned 77% (width 3.11); trough_vs_gate: plain 76% (width 3.79) / conditioned 79% (width 3.65)
+- Widths are in log units: 1.4 means the top of the range is 4× the bottom.
+- Remaining upside is not explained by speed, extension or volatility (rank correlations within ±0.16); time-to-peak is partly explained by volatility and last-month speed (about -0.3 to -0.4).
+- Not used for calibration: the 15 assets that hit the 10x gate in H1 2026 (same event as Hynix).
+- Bias: delisted names before 2003 are mostly missing (FMP history starts 2003 for many), so single-stock worst cases from the dot-com bust are under-represented.
