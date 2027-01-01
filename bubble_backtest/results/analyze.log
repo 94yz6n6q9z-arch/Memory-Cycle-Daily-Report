@@ -140,3 +140,49 @@ Cone of real ones (n=98): the median now climbs to ×2.00 the brand price by wee
 - Peak after that day (n=90): ×1.10 / 1.23 / 1.59 / 2.39 / 4.24 → 80% range ₩2.47M–₩9.50M, median ₩3.56M, middle half ₩2.77M–₩5.36M. ACTUAL ₩2.92M (×1.30, percentile 31%).
 - Weeks from doubling to peak: 0.4 / 2.8 / 8.3 / 24.1 / 47.6. ACTUAL 3.4 (percentile 30%).
 - Trough vs the doubling-day price (n=71): 0.02 / 0.09 / 0.28 / 0.59 / 0.90 → ₩0.05M–₩2.02M, median ₩0.62M; 93% later traded below the doubling-day price; 63% below the original brand price. ACTUAL low so far ₩1.03M.
+
+## 10. Real parabolas, strict shape rules (6m>=4x brand)
+A run ends at the first fall of 35% from its high (50% for cyclicals: commodity, cyclical, memory, semis) or after 6 months without a new high. Real parabola = at least doubled before that, then fell at least that much. All drops are % below the peak. Quantiles p10 / p25 / p50 / p75 / p90.
+Candidates 219: real parabolas 72 (33%), fizzled before doubling 143 (65%), doubled but never fell enough 4.
+| | all real parabolas | cyclical real parabolas | fizzled candidates |
+|---|---|---|---|
+| n | 72 | 14 | 143 |
+| peak ÷ brand price | 2.18 / 2.41 / 2.94 / 4.03 / 6.18 | 2.26 / 2.33 / 3.06 / 4.73 / 7.03 | 1.01 / 1.13 / 1.30 / 1.50 / 1.71 |
+| weeks brand → peak | 4 / 8 / 15 / 27 / 45 | 9 / 13 / 25 / 36 / 52 | 0 / 0 / 2 / 9 / 19 |
+| deepest setback on the way up | 12% / 18% / 25% / 29% / 33% | 19% / 21% / 25% / 27% / 34% | 0% / 0% / 10% / 22% / 29% |
+| weeks peak → -35% | 1 / 2 / 3 / 6 / 12 | 2 / 3 / 4 / 8 / 13 | 1 / 2 / 4 / 8 / 12 |
+| weeks peak → -50% | 2 / 4 / 8 / 18 / 33 | 10 / 13 / 20 / 28 / 37 | 2 / 5 / 10 / 18 / 34 |
+| DROP from peak to final low | 48% / 57% / 76% / 94% / 97% (n=65) | 70% / 72% / 82% / 88% / 94% (n=12) | 41% / 51% / 75% / 92% / 98% (n=139) |
+| weeks peak → final low | 5 / 10 / 65 / 138 / 218 | 46 / 65 / 120 / 141 / 237 | 4 / 10 / 59 / 130 / 215 |
+| final low ÷ brand price | 0.06 / 0.22 / 0.69 / 1.31 / 1.74 | 0.19 / 0.33 / 0.60 / 0.81 / 1.45 | 0.03 / 0.10 / 0.33 / 0.63 / 0.77 |
+| later traded below the brand price | 55% | 75% | 98% |
+Cyclical real parabolas: PHM 1983 ×2.3 then -83%; SMTC 1995 ×2.9 then -81%; QCOM 2000 ×8.9 then -87%; SWKS 2000 ×5.3 then -96%; SOI.PA 2000 ×3.0 then -94%; NVEC 2004 ×2.1 then -83%; 3436.T 2007 ×2.3 then -92%; 011200.KS 2021 ×2.3 then -70%; 2615.TW 2021 ×3.5 then -81%; 2603.TW 2021 ×5.0 then -71%; 2609.TW 2021 ×7.8 then -66%; AEHR 2021 ×2.4 then -73%; DAC 2022 ×3.2 then -50%; SMCI 2024 ×3.9 then -85%.
+Check with data cut at the brand day (2026-02-26): 69 real parabolas, peak ÷ brand 2.18 / 2.40 / 2.96 / 4.10 / 6.27, weeks to peak 4 / 8 / 14 / 26 / 46.
+
+SK Hynix against a real parabola (brand ₩1,099,000 on 2026-02-26; deepest setback on the way up 27%; -35% reached 3 weeks after the peak, -50% after 5 weeks):
+- Peak: ×2.18–×6.18 (80%), median ×2.94 → ₩2.40M–₩6.79M, median ₩3.23M, middle half ₩2.65M–₩4.43M. ACTUAL ₩2.92M (×2.66, percentile 38%; among cyclicals 36%).
+- Weeks to peak: 4–45 (80%), median 15, middle half 8–27. ACTUAL 15.4 (percentile 50%; among cyclicals 29%).
+- Drop from peak to final low: all real -48% to -97% (80%), median -76% → ₩0.08M–₩1.53M, median ₩0.71M. Cyclicals -70% to -94%, median -82% → ₩0.17M–₩0.87M, median ₩0.53M. ACTUAL so far -65% (₩1.03M): 68% of real parabolas and 100% of cyclical ones ended lower than that.
+- Weeks from peak to final low: all real median 65 (middle half 10–138); cyclicals median 120 (middle half 65–141). Hynix is 26 weeks past its peak.
+Odds a candidate turns out a real parabola: on brand day 33%; once +25% above the brand 46%; once +50% above the brand 65%; once +75% above the brand 83%; once +100% above the brand 95%.
+
+Shape aligned on the peak — price as % of the peak price:
+| weeks from peak | real parabolas: p10 | median | p90 | cyclical median | SK Hynix |
+|---|---|---|---|---|---|
+| -16 | 7% | 26% | 67% | 26% | 33% |
+| -12 | 10% | 33% | 69% | 33% | 34% |
+| -8 | 15% | 42% | 76% | 41% | 42% |
+| -4 | 29% | 59% | 90% | 67% | 66% |
+| +0 | 100% | 100% | 100% | 100% | 100% |
+| +2 | 55% | 81% | 93% | 84% | 80% |
+| +4 | 48% | 70% | 87% | 75% | 63% |
+| +8 | 42% | 62% | 83% | 76% | 51% |
+| +12 | 35% | 61% | 85% | 68% | 60% |
+| +16 | 36% | 62% | 85% | 58% | 42% |
+| +20 | 39% | 57% | 98% | 54% | 38% |
+| +26 | 31% | 57% | 113% | 51% | 39% |
+| +34 | 26% | 55% | 125% | 51% | — |
+| +52 | 17% | 48% | 119% | 43% | — |
+| +78 | 15% | 36% | 124% | 36% | — |
+| +104 | 10% | 34% | 123% | 37% | — |
+At 26 weeks past the peak Hynix is at 39% of its peak; the median real parabola was at 57% (cyclical median 51%); 21% of real parabolas were lower at that point.
