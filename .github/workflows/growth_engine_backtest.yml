@@ -14,6 +14,10 @@ on:
         description: 'Min scored names per monthly panel'
         required: false
         default: '50'
+      extra_args:
+        description: 'Extra arguments for 02_run_backtest.py (e.g. --three-tests)'
+        required: false
+        default: ''
       run_backtest:
         description: 'Run stage 2 after the cache build'
         type: boolean
@@ -71,7 +75,7 @@ jobs:
         if: ${{ inputs.run_backtest }}
         run: |
           python 02_run_backtest.py --cache ge-cache --out results \
-            --min-universe ${{ inputs.min_universe }}
+            --min-universe ${{ inputs.min_universe }} ${{ inputs.extra_args }}
 
       - name: upload outputs
         if: always()
