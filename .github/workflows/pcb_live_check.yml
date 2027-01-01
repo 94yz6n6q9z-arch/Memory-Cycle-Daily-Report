@@ -1,0 +1,53 @@
+name: pcb-live-check
+# Research branch only; never runs from main. Runs the production breakers (Tape + Parabola) of the ref
+# named in bubble_backtest/live/REF against live prices. Dry run: no secrets, no email, no AI calls.
+# State files are written in a throwaway checkout and never committed.
+on:
+  push:
+    branches: [claude/bubble-backtest]
+    paths:
+      - 'bubble_backtest/live/**'
+      - '.github/workflows/pcb_live_check.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pcb-live-check
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: which ref to test
+        id: ref
+        run: echo "ref=$(head -1 bubble_backtest/live/REF | tr -d '[:space:]')" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.ref.outputs.ref }}
+          path: prod
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: install the production requirements
+        run: pip install -q -r prod/requirements.txt pytest
+      - name: live check
+        env:
+          PYTHONUNBUFFERED: '1'
+        run: |
+          mkdir -p bubble_backtest/results
+          set -o pipefail
+          python bubble_backtest/live/pcb_live_check.py prod bubble_backtest/results 2>&1 | tee bubble_backtest/results/pcb_live_check.log
+      - name: commit results to branch
+        if: always()
+        run: |
+          mkdir -p bubble_backtest/results
+          echo "${{ job.status }} | ref ${{ steps.ref.outputs.ref }} | $(date -u +%FT%TZ) | run ${{ github.run_id }}" > bubble_backtest/results/pcb_live_check.status
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f bubble_backtest/results/pcb_live_check.*
+          git commit -q -m "pcb live check: results [skip ci]" || echo "nothing to commit"
+          git push
