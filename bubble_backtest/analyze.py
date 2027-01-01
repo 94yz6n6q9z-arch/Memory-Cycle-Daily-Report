@@ -30,7 +30,9 @@ OUT = lib.HERE / "results"
 OUT.mkdir(exist_ok=True)
 HYNIX = "000660.KS"
 MAIN = ["12m>=3x", "12m>=5x", "12m>=10x"]
-COHORT_Y = {"12m>=3x": 5.0, "12m>=5x": 4.0, "12m>=10x": 3.0}   # ~95th pct of gate->burst time
+COHORT_Y = {"12m>=3x": 5.0, "12m>=5x": 4.0, "12m>=10x": 3.0,   # ~95th pct of gate->burst time
+            "6m>=3x": 4.0, "6m>=3.5x": 4.0, "6m>=4x": 3.0, "6m>=5x": 3.0}
+SIX = ["6m>=3x", "6m>=3.5x", "6m>=4x", "6m>=5x"]   # speed over the last six months
 TROUGH_Y = 5.0
 QS = (0.10, 0.25, 0.50, 0.75, 0.90)
 MAX_VOL = 2.0     # >200% annualised vol = penny stock / bad data: excluded everywhere
@@ -457,6 +459,75 @@ def main():
     say(f"- Not used for calibration: the {len(cluster)} assets that hit the 10x gate in H1 2026 (same event as Hynix).")
     say("- Bias: delisted names before 2003 are mostly missing (FMP history starts 2003 for many), so single-stock "
         "worst cases from the dot-com bust are under-represented.")
+
+    # ---------------------------------------------------------------- 8. earlier brand (6-month gain)
+    say("\n## 8. Branding it earlier: gain over the last six months (at a 3-year high)")
+    say("| gate | n | peak ÷ gate price | weeks to peak | top already in (peak < +10%) | doubles again | P(trough < gate px) | SK Hynix: date, price → actual |")
+    say("|---|---|---|---|---|---|---|---|")
+    res["six_month"] = {}
+    for g in SIX + ["12m>=5x", "12m>=10x"]:
+        a, b = peak_side(E, g, today), trough_side(E, g, today)
+        h = E[(E.ticker == HYNIX) & (E.gate == g) & (E.gate_year >= 2025)]
+        hs = "—"
+        if len(h):
+            h = h.iloc[0]
+            hs = f"{h.gate_date.date()}, ₩{float(hc.loc[h.gate_date]):,.0f} → ×{peak_raw / float(hc.loc[h.gate_date]):.2f} in {h.bars_to_peak / 5:.1f} weeks"
+        res["six_month"][g] = dict(n=len(a), up=lib.wq(a.up, QS), weeks=lib.wq(a.bars_to_peak / 5, QS),
+                                   p_top_in=float((a.up < 1.1).mean()), p_double=float((a.up >= 2).mean()),
+                                   p_trough_below_gate=float((b.trough_vs_gate < 1).mean()))
+        say(f"| {g} | {len(a)} | {fq(a.up)} | {fq(a.bars_to_peak / 5, '{:.1f}')} | {(a.up < 1.1).mean():.0%} | "
+            f"{(a.up >= 2).mean():.0%} | {(b.trough_vs_gate < 1).mean():.0%} | {hs} |")
+    res["hynix_six"] = {}
+    for g in ("6m>=3x", "6m>=4x"):
+        h = E[(E.ticker == HYNIX) & (E.gate == g) & (E.gate_year >= 2025)].iloc[0]
+        gd = h.gate_date
+        px = float(hc.loc[gd])
+        E_gd = build(as_of(S, gd), meta)
+        r = ranges_for(E_gd, g, gd, h)
+        u, w, tp, tg = r["up"], r["weeks"], r["trough_vs_peak"], r["trough_vs_gate"]
+        say(f"\n### SK Hynix at {g}: {gd.date()}, ₩{px:,.0f} (fitted on data cut that day)")
+        say(f"- Peak level: 80% range ₩{px * u['lo80'] / 1e6:.2f}M–₩{px * u['hi80'] / 1e6:.2f}M (×{u['lo80']:.2f}–×{u['hi80']:.2f}); "
+            f"median ₩{px * u['q'][2] / 1e6:.2f}M; middle half ₩{px * u['q'][1] / 1e6:.2f}M–₩{px * u['q'][3] / 1e6:.2f}M. "
+            f"ACTUAL ₩{peak_raw / 1e6:.2f}M (×{peak_raw / px:.2f}). [n={u['n']}, held-out coverage {u['loyo_cover']:.0%}]")
+        say(f"- Time to peak: 80% range {w['lo80']:.1f}–{w['hi80']:.1f} weeks; median {w['q'][2]:.1f}; middle half "
+            f"{w['q'][1]:.1f}–{w['q'][3]:.1f}; 80% within {w['one_sided']['p80']:.0f}. ACTUAL {h.bars_to_peak / 5:.1f} weeks. [n={w['n']}]")
+        say(f"- Trough vs the gate price: 80% range ₩{px * tg['lo80'] / 1e6:.2f}M–₩{px * tg['hi80'] / 1e6:.2f}M; median "
+            f"₩{px * tg['q'][2] / 1e6:.2f}M. ACTUAL low so far ₩{low_raw / 1e6:.2f}M. [n={tg['n']}]")
+        res["hynix_six"][g] = dict(date=str(gd.date()), px=px, ex_ante=r, actual_up=peak_raw / px,
+                                   actual_weeks=float(h.bars_to_peak / 5))
+    # conversion: after the take-off brand, how often does the run reach a blow-off gate before its peak
+    g4 = "6m>=4x"
+    a4 = peak_side(E, g4, today)
+    for key, nm in (("r252", "10× in 12 months"), ("r126", "5× in six months")):
+        thr = 10 if key == "r252" else 5
+        rows = []
+        for r in a4.itertuples():
+            v = S[r.ticker][1]
+            ar = lib.base_arrays(v)
+            hit = np.flatnonzero(((ar[key] >= thr) & (v >= 0.95 * ar["hi3"]))[r.t0:r.pk + 1])
+            rows.append((hit[0], v[r.t0 + hit[0]] / v[r.t0], r.pk - r.t0 - hit[0]) if len(hit) else (np.nan,) * 3)
+        o = pd.DataFrame(rows, columns=["bars", "mult", "left"])
+        hit = o.dropna()
+        say(f"- After {g4}, {len(hit) / len(o):.0%} of {len(o)} runs went on to {nm} before peaking: median {hit.bars.median() / 5:.1f} weeks later, "
+            f"at ×{hit.mult.median():.2f} the brand price, with a median {hit.left.median() / 5:.1f} weeks then left to the peak.")
+        res["six_month"][f"conversion_{key}"] = dict(share=float(len(hit) / len(o)), weeks_later=float(hit.bars.median() / 5),
+                                                    mult=float(hit.mult.median()), weeks_left=float(hit.left.median() / 5))
+    sh = peak_side(E, "12m>=5x", today).copy()
+    sh["share6"] = sh.ln_r126 / sh.ln_r252
+    hi, lo_ = sh[sh.share6 >= 0.8], sh[sh.share6 < 0.8]
+    say(f"- Share of the 12-month move earned in the last six months (tested at 12m>=5x): when it is 80% or more, the median time to peak is "
+        f"{hi.bars_to_peak.median() / 5:.0f} weeks against {lo_.bars_to_peak.median() / 5:.0f}; remaining upside is the same "
+        f"(median ×{hi.up.median():.2f} against ×{lo_.up.median():.2f}).")
+    h4 = E[(E.ticker == HYNIX) & (E.gate == g4) & (E.gate_year >= 2025)].iloc[0]
+    gd4, px4 = h4.gate_date, float(hc.loc[h4.gate_date])
+    S4 = as_of(S, gd4)
+    c4 = cone(S4, build(S4, meta), g4, gd4)
+    p4 = hc.loc[gd4:]
+    c4["hynix"] = [float(p4.iloc[5 * w] / px4) if 5 * w < len(p4) else np.nan for w in c4.week]
+    c4.round(4).to_csv(OUT / "cone_6m4x.csv", index=False)
+    in4 = c4.dropna(subset=["hynix"])
+    say(f"- Week-by-week cone after {g4} (n={int(c4.n.iloc[0])}): Hynix inside the 80% band in "
+        f"{((in4.hynix >= in4.p10) & (in4.hynix <= in4.p90)).mean():.0%} of {len(in4)} weeks (see cone_6m4x.csv).")
 
     E.drop(columns=["y_up", "y_wk", "y_tp", "y_tg"]).to_csv(OUT / "episodes.csv", index=False)
     (OUT / "summary.md").write_text("\n".join(L) + "\n")

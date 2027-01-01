@@ -106,6 +106,14 @@ def gate_masks(v, a):
         "1m>=2x": (a["r21"] >= 2) & near_hi,
         "12m>=20x": (a["r252"] >= 20) & near_hi,
         "12m>=7x": (a["r252"] >= 7) & near_hi,
+        "12m>=4x": (a["r252"] >= 4) & near_hi,
+        # speed over the last 6 months (the "how much of it happened recently" family)
+        "6m>=2x": (a["r126"] >= 2) & near_hi,
+        "6m>=2.5x": (a["r126"] >= 2.5) & near_hi,
+        "6m>=3x": (a["r126"] >= 3) & near_hi,
+        "6m>=3.5x": (a["r126"] >= 3.5) & near_hi,
+        "6m>=4x": (a["r126"] >= 4) & near_hi,
+        "6m>=5x": (a["r126"] >= 5) & near_hi,
     }
 
 
