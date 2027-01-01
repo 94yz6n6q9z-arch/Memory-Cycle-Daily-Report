@@ -12,8 +12,8 @@ from src.analysis.capex_ledger import company_stance
 from src.analysis.tape_circuit_breaker import DEESC_DD_RECOVERY, DEESC_SESSIONS_ABOVE_MA50
 from src.data.cycle_matrix import MATRIX
 from src.weekly.changes import Step
-from src.weekly.layout import day_text, money, number, signed
-from src.weekly.model import FIRED, PARTIAL, RANK, Contract, Dram
+from src.weekly.layout import alarm_text, day_text, money, number, parabola_until, signed
+from src.weekly.model import FIRED, PARTIAL, RANK, Contract, Dram, Parabola
 
 if TYPE_CHECKING:
     from src.weekly.collect import Beat, Sale
@@ -201,3 +201,38 @@ def alarm_reason(parts: dict) -> str:
         return ""
     text = said[0] if len(said) == 1 else f"{', '.join(said[:-1])}, and {said[-1]}"
     return f"{text[0].upper()}{text[1:]}."
+
+
+# ----------------------------------------------------------- parabola mode
+# The circuit breaker is in parabola mode from the day SK Hynix is branded a parabola candidate until that run is
+# over. The words of its box on top stand in layout.py, beside those of the tape alarm.
+
+def parabola_built(figures: dict, own: dict) -> Parabola:
+    """`figures`: what the replay kept of the run. `own`: level and date of the tape alarm itself."""
+    day = lambda iso: date.fromisoformat(iso) if iso else None          # noqa: E731
+    return Parabola(
+        state=figures["state"], brand=day(figures["brand"]), entry=figures["entry"], high=figures["high"],
+        high_day=day(figures["high_day"]), close=figures["close"], stop=figures.get("stop"),
+        first_stop=figures.get("first_stop"), doubled=day(figures.get("doubled")),
+        excused=[day(d) for d in figures.get("excused") or []], exit_day=day(figures.get("exit_day")),
+        exit_price=figures.get("exit_price"), new_high=bool(figures.get("new_high")), run_high=figures.get("run_high"),
+        alarm=int(own.get("level", 0)), alarm_since=day(own.get("level_since")))
+
+
+def parabola_reason(run: Parabola) -> str:
+    """Why the circuit breaker stands at SELL in parabola mode, and what was kept of the run."""
+    if run.state != "exited":
+        return ""
+    return (f"SK Hynix closed at {money(run.exit_price)} on {day_text(run.exit_day, weekday=False)}, below the stop of "
+            f"{money(run.stop)}. That is {number(run.exit_price / run.high * 100)}% of the highest close of the run and "
+            f"{number(run.exit_price / run.entry, 2)} times the close of the brand day.")
+
+
+def parabola_line(run: Parabola) -> str:
+    """The parabola mode for the writer, in one line of plain text."""
+    if run.state == "exited":
+        return (f"Parabola mode: the run that began on {day_text(run.brand, year=True)} at {money(run.entry)} was stopped "
+                f"out. {parabola_reason(run)} {parabola_until(run)}")
+    return (f"Parabola mode: SK Hynix was branded a parabola candidate on {day_text(run.brand, year=True)} at "
+            f"{money(run.entry)} and the run is live. Highest close {money(run.high)} on {day_text(run.high_day)}. "
+            f"{parabola_until(run)} The tape alarm itself reads {alarm_text(run.alarm)} and does not decide in this mode.")

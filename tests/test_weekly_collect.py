@@ -353,7 +353,8 @@ def sources(monkeypatch):
     days = pd.to_datetime(["2027-01-07", "2027-01-08"])
     closes = pd.DataFrame({"SK Hynix": [1.0, 2.0], "S&P 500": [1.0, 2.0]}, index=days)
     for name, value in dict(
-            closing_prices=closes, tape=(closes, closes["S&P 500"]), direct_feeds=[], google=([], 50), analyst_calls=[],
+            closing_prices=closes, tape=(closes, closes["S&P 500"]), long_closes=None, direct_feeds=[], google=([], 50),
+            analyst_calls=[],
             results_dates={}, missing_calls="", share_sales=[], analyst_steps=[], averages={}, price_earnings={}, cash_flow={},
             read_documents=[], beats=[]).items():
         monkeypatch.setattr(collect, name, lambda *a, value=value, **k: value)

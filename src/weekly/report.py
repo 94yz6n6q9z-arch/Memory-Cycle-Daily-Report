@@ -48,6 +48,8 @@ def build(period: Period, before: Before, harvest: Harvest, outcome: Outcome, fo
     rose = next((d for d in outcome.alarm_days if d["day"].isoformat() == outcome.alarm["level_since"]), None)
     news, moves = _numbered(found, outcome, harvest.now.date())
     parts = compute_tcb_components(harvest.tape, sp_close=harvest.benchmark, phase_late=True)
+    figures = outcome.alarm.get("parabola")             # set while the circuit breaker is in parabola mode
+    run = readings.parabola_built(figures, outcome.alarm.get("own") or {}) if figures else None
     log.say(_old_prices(harvest.closes, period))
     log.say(calendar.gap(period.end))
     since = min(high_day - timedelta(days=30), (pd.Timestamp(period.end) - CHART).date())
@@ -60,8 +62,11 @@ def build(period: Period, before: Before, harvest: Harvest, outcome: Outcome, fo
         phase_called=cycle.called(outcome.phase, main), phase_next=_phase_next(main, outcome, period.end),
         alarm_level=level, alarm_before=before.alarm,
         alarm_since=date.fromisoformat(outcome.alarm["level_since"]) if outcome.alarm["level_since"] else None,
-        alarm_reason=readings.alarm_reason(rose["components"]) if rose and level > before.alarm else "",
-        alarm_until=readings.alarm_release(level, parts["trend_break"].get("ma50"), parts["drawdown"]["peak_price"]),
+        alarm_reason=(readings.parabola_reason(run) if run else readings.alarm_reason(rose["components"]))
+        if rose and level > before.alarm else "",
+        alarm_until=layout.parabola_until(run) if run else readings.alarm_release(
+            level, parts["trend_break"].get("ma50"), parts["drawdown"]["peak_price"]),
+        parabola=run,
         prices=_prices(harvest.closes, period),
         big_days=[{**d, "name": SHOWN.get(d["name"], d["name"])}
                   for d in replay.big_days(harvest.closes, COMPANIES, period.after, period.end)],

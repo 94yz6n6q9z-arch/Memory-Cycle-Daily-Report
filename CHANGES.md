@@ -1,3 +1,41 @@
+# v3.51.0 (2027-01-01) — one circuit breaker, two modes: the parabola mode in the weekly report, and no S&P close from the future
+
+No brand is live, so the daily brief and the weekly report read as before.
+(1) ONE CIRCUIT BREAKER — ruling of 2027-01-01: it is one circuit breaker. Normally the tape alarm decides. From the
+day SK Hynix is branded a parabola candidate until that run is over, the Parabola Circuit Breaker decides: no alarm
+while its stop holds, SELL once a close is below it. v3.50.0 built this into the daily brief. Now the weekly report
+has it too, so it stays when the daily brief is switched off.
+(2) WEEKLY REPORT — every session since the last report is played back as before (src/weekly/replay.py), and on each
+one the hand-over is the function the daily brief uses. A test plays a whole run both ways: both reports say the same
+about every session. The level that decides goes to the phase rule (two days of SELL), the box on top, the subject
+line, the mark in the chart and the writer. The tape alarm goes on counting behind it. Its own level is kept apart,
+and that is what the file for the daily brief gets (state/tcb_state.json), so a way back to daily finds its count.
+(3) THE BOX ON TOP — the headings of the daily email. While the stop holds: the brand day, the highest close, the
+stop for the next session, closes that did not count, what the tape alarm reads on its own. It says: "The stop moves
+every session and this report comes once a week: the daily report follows it day by day." Once stopped out: the close
+and the stop it fell below, what was kept of the highest close, and when the run is over.
+(4) THE PAST STAYS — runs branded before 1 January 2027 stay with the tape alarm (replay.PARABOLA_FROM). The rule was
+chosen on that day with the runs of 2025 and 2026 in view. Played back, those months show what the tape alarm said
+(SELL on 2 July 2026), not the exit of a rule fitted to them (1 July). So the first report with the rules of
+28 December, which plays a year back, reads the same with and without this version.
+(5) CORRECTION OF v3.50.0 — market-wide shock days. v3.50.0 let the S&P close of the same date count for a Korean
+session. Seoul closes 14 hours before New York, so that close is not known at the Korean close. The daily brief could
+have said SELL in the afternoon and taken it back a day later, once New York had fallen. Now only S&P sessions of
+earlier dates count, so what a run says about a day never changes afterwards. For SK Hynix in 2026 nothing changes:
+31 March is still the only close that did not count, and the exit is 1 July at ₩2,560,000. Backtest with the same
+correction for every listing outside the US: 64.3% of the peak kept on 18 chip parabolas (before: 64.5%), this cycle
+63.5% on average and 75% in the middle (unchanged), earlier chips 65.6% (66.1%), all sectors 58.0% (57.5%). The day of
+the exit differs in 9 of 285 candidates.
+(6) PRICES — a brand needs a 3-year high. The weekly report asks for five years of closes from the source of the tape
+alarm, as the daily brief does. Without them it uses the three years of its price table.
+(7) FAILURE — if the parabola mode cannot be computed, the tape alarm decides alone and the report says so among its
+notes on sources. While no day can be a brand, nothing of it is computed at all.
+(8) LIMITS — a weekly report reads a stop late: a close below it on Monday is told on Saturday. The phase of the
+cycle is not touched by the parabola mode.
+(9) TESTS — 21 new for the weekly report (tests/test_weekly_parabola.py), on the real closes of 2023 to 2026 and on
+the same closes moved a year on; 1 new and 1 changed for the rule. Whole suite: 2,464 pass; the 41 failures and one
+file that cannot be imported are the same as before v3.50.0.
+
 # v3.50.0 (2027-01-01) — Parabola Circuit Breaker: the exit rule while the stock is a parabola candidate
 
 Today's brief does not change: no brand is live, so the verdict of the Tape Circuit

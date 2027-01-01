@@ -15,6 +15,7 @@ from datetime import date, timedelta
 from html import escape
 from typing import Optional
 
+from src.analysis import parabola_circuit_breaker as parabola
 from src.analysis.tape_circuit_breaker import ACTION_LABELS
 from src.config import CYCLE_PHASE_DURATIONS_MONTHS
 from src.email_module.template import _CATEGORY_TINTS, TIER_COLORS
@@ -24,7 +25,7 @@ from src.weekly.catalog import (
 )
 from src.weekly.look import badge, banner, table, trigger
 from src.weekly.model import (
-    NOT_FIRED, Captive, Crowd, Event, Move, Price, Report, Research, Signal,
+    NOT_FIRED, Captive, Crowd, Event, Move, Parabola, Price, Report, Research, Signal,
 )
 from src.weekly.words import Said, Words, apart, repeats
 
@@ -102,6 +103,53 @@ def alarm_text(level: int) -> str:
     return ("0 · Clear", "1 · Alert", "2 · De-risk", "3 · SELL")[level]
 
 
+# ----------------------------------------------------------- parabola mode
+# One circuit breaker, two modes. From the day SK Hynix is branded a parabola candidate until that run is over, the
+# Parabola Circuit Breaker decides in place of the tape alarm. Every figure of the rule comes from its module, so a
+# changed rule changes the text. The headings are those of the daily email.
+PARABOLA_LIVE = "📈 PARABOLA CIRCUIT BREAKER — RUN LIVE: holding above the stop"
+PARABOLA_SELL = "🛑 PARABOLA CIRCUIT BREAKER — SELL: parabola stopped out"
+
+
+def parabola_until(run: Parabola) -> str:
+    """What ends this state of the parabola mode."""
+    rule = parabola.CONFIG
+    if run.state == "live":
+        return f"A close below {money(run.stop)} on the next session is the exit. The stop moves every session."
+    over = (run.run_high or run.high) * (1 - rule["run_end_fall"])
+    return (f"The SELL stands until the run is over: a close at or below {money(over)}, "
+            f"{number(rule['run_end_fall'] * 100)}% below its highest close, or {rule['lapse_sessions']} sessions "
+            f"(about {round(rule['lapse_sessions'] / 21)} months) without a new high. Then the tape alarm decides again.")
+
+
+def parabola_box(run: Parabola) -> str:
+    """The text of the box on top while the circuit breaker is in parabola mode. Fixed words, no AI."""
+    rule = parabola.CONFIG
+    if run.state == "exited":
+        again = "The price has made a new high since; the rule does not go back in. " if run.new_high else ""
+        return (f"<strong>SK Hynix closed at {money(run.exit_price)} on {day_text(run.exit_day)}, below the stop of "
+                f"{money(run.stop)}.</strong> That is {number(run.exit_price / run.high * 100)}% of the highest close of "
+                f"the run, {money(run.high)} on {day_text(run.high_day, weekday=False)}, and "
+                f"{number(run.exit_price / run.entry, 2)} times the close of the brand day, {money(run.entry)} on "
+                f"{day_text(run.brand, weekday=False)}. {again}{parabola_until(run)} By itself the tape alarm reads "
+                f"{alarm_text(run.alarm)}.")
+    own = f"The tape alarm itself reads {alarm_text(run.alarm)}; it decides again when the run is over."
+    below = number((1 - run.stop / run.close) * 100, 1)
+    speed = (f"The highest close had doubled the brand close by {day_text(run.doubled, weekday=False)}. Since then the "
+             f"stop closes {number(rule['doubled_speed'] * 100)}% of its gap to the highest close every session. "
+             if run.doubled else
+             f"The first stop was {money(run.first_stop)}, {number(rule['first_stop'] * 100)}% below the brand close. ")
+    excused = ("Closes below the stop that did not count, on market-wide shock days: "
+               f"{', '.join(day_text(d, weekday=False) for d in run.excused)}. " if run.excused else "")
+    return (f"Parabola mode since {day_text(run.brand, weekday=False, year=True)}, when SK Hynix closed at "
+            f"{money(run.entry)}: at least {number(rule['brand_gain'])} times its close of six months before and within "
+            f"{number((1 - rule['near_high']) * 100)}% of its 3-year high. Highest close since: {money(run.high)} on "
+            f"{day_text(run.high_day, weekday=False)}. <strong>Stop for the next session: {money(run.stop)}</strong>, "
+            f"{below}% below the last close of {money(run.close)}. {speed}{excused}A close below the stop is the exit. "
+            "The stop moves every session and this report comes once a week: the daily report follows it day by day. "
+            f"{own}")
+
+
 def title(report: Report) -> str:
     """Also the subject of the email. It begins like that of the daily one."""
     signals = len(report.signal_moves)
@@ -109,6 +157,11 @@ def title(report: Report) -> str:
     what = ("no signal changed" if not signals else f"{signals} signal{'s' if signals > 1 else ''} changed")
     what += f", {watched} watched indicator{'s' if watched > 1 else ''} moved" if watched else ""
     alarm = f", tape alarm now {alarm_text(report.alarm_level)}" if report.alarm_level != report.alarm_before else ""
+    run = report.parabola
+    if run and run.state == "exited" and report.period.contains(run.exit_day):
+        alarm = ", parabola stop hit: SELL"
+    elif run and report.period.contains(run.brand):
+        alarm = ", parabola mode begins"
     phase = f", phase {report.phase} begins" if report.phase != report.phase_before else ""
     return f"Memory Cycle Brief — week to {day_text(report.period.end)}: {what}{phase}{alarm}"
 
@@ -194,12 +247,16 @@ class Page:
                 f"<div class='subtitle'>{'<br/>'.join(escape(line) for line in lines)}</div>")
 
     def banners(self) -> str:
-        """The tape alarm as long as it is on, and a new phase in the week it begins."""
+        """The circuit breaker as long as it is on or in parabola mode, and a new phase in the week it begins."""
         r, level = self.r, self.r.alarm_level
         icon, colors = look.ALARM[level]
         moved = level != r.alarm_before
         out = []
-        if level:
+        if r.parabola:                  # parabola mode: its own box, also while no alarm is on
+            live = r.parabola.state == "live"
+            out.append(banner(look.RUN if live else look.SELL, PARABOLA_LIVE if live else PARABOLA_SELL,
+                              parabola_box(r.parabola)))
+        elif level:
             since = (f"Moved from {alarm_text(r.alarm_before)} on {day_text(r.alarm_since)}." if moved else
                      f"Level held since {day_text(r.alarm_since, weekday=False)}.")
             below = number((1 - self.main.close / r.high) * 100, 1)

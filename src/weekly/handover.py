@@ -62,7 +62,12 @@ def _statuses(report: Report, carry: Carry) -> None:
 
 
 def _alarm(carry: Carry, harvest: Harvest) -> None:
-    """Level and date come from the weekly report. The daily rule adds the figures behind them itself."""
-    TCB_STATE_FILE.write_text(json.dumps({k: carry.alarm[k] for k in ("level", "level_since")}), encoding="utf-8")
+    """Level and date come from the weekly report. The daily rule adds the figures behind them itself.
+
+    In parabola mode the report shows what the Parabola Circuit Breaker says. This file is the memory of the tape
+    alarm alone, so it gets the level of the tape alarm itself. The daily report works out the parabola mode anew
+    from the prices on every run and needs no file for it."""
+    own = carry.alarm.get("own") or carry.alarm
+    TCB_STATE_FILE.write_text(json.dumps({k: own[k] for k in ("level", "level_since")}), encoding="utf-8")
     benchmark = pd.Series(dtype=float) if harvest.benchmark is None else harvest.benchmark
     run_tape_circuit_breaker(harvest.tape, carry.alarm["through"], benchmark, phase_late=True)

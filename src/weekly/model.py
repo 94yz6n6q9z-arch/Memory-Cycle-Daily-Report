@@ -198,6 +198,28 @@ class Source:
 
 
 @dataclass
+class Parabola:
+    """The circuit breaker in parabola mode: the figures of the run, for the box on top and the writer."""
+    state: str                          # "live": the stop holds · "exited": the stop was hit and the run is not over
+    brand: date                         # the day SK Hynix was branded a parabola candidate
+    entry: float                        # its close on that day
+    high: float                         # highest close since, up to the exit
+    high_day: date
+    close: float                        # the last close judged
+    stop: Optional[float] = None        # live: a close below this on the next session is the exit · exited: the stop
+                                        # that the close of the exit day fell below
+    first_stop: Optional[float] = None
+    doubled: Optional[date] = None      # the day the highest close had doubled the entry
+    excused: list[date] = field(default_factory=list)   # closes below the stop on market-wide shock days
+    exit_day: Optional[date] = None
+    exit_price: Optional[float] = None
+    new_high: bool = False              # the price has made a new high since the exit
+    run_high: Optional[float] = None    # highest close of the run, also after the exit
+    alarm: int = 0                      # what the tape alarm reads on its own
+    alarm_since: Optional[date] = None
+
+
+@dataclass
 class Report:
     period: Period
     signals: list[Signal]
@@ -240,6 +262,7 @@ class Report:
     captive: Optional[Captive] = None
     sources: list[Source] = field(default_factory=list)
     rules: int = 1                      # version of the rules behind it (signals.RULES)
+    parabola: Optional[Parabola] = None         # set while the circuit breaker is in parabola mode
 
     def signal(self, signal_id: str) -> Signal:
         return next(s for s in self.signals if s.id == signal_id)
@@ -285,7 +308,8 @@ class Report:
 class Carry:
     """What the next run needs and no page shows. Saved in the same file as the report."""
     collected_at: datetime              # stories up to this moment were seen
-    alarm: dict                         # level, level_since and through (last session judged)
+    alarm: dict                         # level, level_since and through (last session judged); in parabola mode
+                                        # also own (the tape alarm itself) and parabola (the figures of the run)
     phase: dict                         # state of the phase rule, also with through
     notes: dict[str, str] = field(default_factory=dict)         # the last assessment of each signal
     pe: dict[str, float] = field(default_factory=dict)          # the last live P/E values

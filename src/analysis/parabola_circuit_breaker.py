@@ -1,4 +1,4 @@
-"""v3.50.0 — Parabola Circuit Breaker (PCB).
+"""v3.50.0 — Parabola Circuit Breaker (PCB). v3.51.0: market-wide shock days by what New York had closed.
 
 The Tape Circuit Breaker is the general breaker. It was never built to ride a
 parabola: its −30% stop gives back a third of the peak, and any tighter stop
@@ -24,7 +24,11 @@ THE RULE
   6. Excused days.  On a market-wide shock day a close below the stop does not
      count, unless the close is at or below a floor: the first stop, or 35%
      below the highest close. Market-wide shock day = the Tape Circuit
-     Breaker's own test (benchmark_stress: S&P drawdown ≤ −4σ or day ≤ −2σ).
+     Breaker's own test (benchmark_stress: S&P drawdown ≤ −4σ or day ≤ −2σ),
+     on the S&P sessions before that day. Seoul closes 14 hours before New
+     York, so the S&P close of the same date is not known at the Korean close
+     and does not count (v3.51.0). What a run says about a day therefore never
+     changes when New York closes later: a SELL is not taken back overnight.
   7. Lapse.  The brand lapses after 126 sessions without a new closing high.
   8. Next brand.  Only after the old run is over: the close has fallen 50%
      from the run's high, or the run has gone 126 sessions without a new high.
@@ -80,6 +84,7 @@ CONFIG = dict(
     run_end_fall=0.50,       # the run is over once the close is this far below its high
 )
 MIN_ROWS = 260               # a brand needs 252 sessions of history
+SP_KNOWN_BEFORE = pd.Timedelta(days=1)   # S&P sessions that count for a Korean session: those of earlier dates
 
 ACTION_LIVE = "PARABOLA RUN — holding above the stop"
 ACTION_EXITED = "SELL — parabola stopped out"
@@ -89,11 +94,13 @@ ACTION_EXITED = "SELL — parabola stopped out"
 
 def market_shock_days(sp_close: Optional[pd.Series], index) -> np.ndarray:
     """True on sessions where the S&P 500 is in its own stress state. This is
-    the Tape Circuit Breaker's test, not a copy of it. Without a benchmark
-    nothing is excused (fail-safe = the stricter behaviour)."""
+    the Tape Circuit Breaker's test, not a copy of it, asked for the day before
+    each session: only S&P sessions that had closed before the Korean close
+    count (see rule 6). Without a benchmark nothing is excused (fail-safe = the
+    stricter behaviour)."""
     if sp_close is None or len(sp_close) < T.SP_VOL_WIN + 20:
         return np.zeros(len(index), dtype=bool)
-    stress = T.benchmark_stress(sp_close, index)
+    stress = T.benchmark_stress(sp_close, pd.DatetimeIndex(index) - SP_KNOWN_BEFORE)
     return ((stress["dd_sig"] <= T.SP_DD_SIGMA) |
             (stress["day_sig"] <= T.SP_DAY_SIGMA)).fillna(False).values
 

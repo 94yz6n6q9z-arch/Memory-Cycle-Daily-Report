@@ -157,6 +157,8 @@ class Harvest:
     closes: pd.DataFrame                # by name, up to the last day of the period
     tape: pd.DataFrame                  # SK Hynix with high, low and volume
     benchmark: Optional[pd.Series]
+    long: Optional[pd.Series] = None    # five years of SK Hynix closes: the parabola mode of the circuit breaker
+                                        # needs a 3-year high
     news: list[NewsItem] = field(default_factory=list)
     calls: list[NewsItem] = field(default_factory=list)         # more headlines, for the analyst houses only
     searches: tuple[int, int] = (0, 0)  # answered, asked
@@ -393,6 +395,16 @@ def tape(end: date) -> tuple[pd.DataFrame, Optional[pd.Series]]:
         raise NotYet("no SK Hynix prices with volume")
     benchmark = tape_circuit_breaker.fetch_benchmark_closes()
     return up_to(tidy(frame), end), None if benchmark is None else up_to(tidy(benchmark), end)
+
+
+def long_closes(end: date) -> Optional[pd.Series]:
+    """Five years of SK Hynix closes, from the source of the tape alarm, as the daily report asks for them. None if they
+    cannot be had: the parabola mode of the circuit breaker then looks at the three years of the price table."""
+    found = tape_circuit_breaker.fetch_tcb_ohlcv(period="5y")
+    if found is None:
+        logger.warning("no five years of SK Hynix closes for the parabola mode of the circuit breaker")
+        return None
+    return up_to(tidy(found), end)["close"]
 
 
 def price_earnings(log: Log) -> dict[str, float]:
@@ -712,6 +724,7 @@ def collect(period: Period, since: datetime, now: datetime, log: Log,
     log.say(missing_calls(period.end, results))
     return Harvest(
         now=now, since=since, closes=closes, tape=frame, benchmark=benchmark,
+        long=log.attempt("five years of SK Hynix closes", lambda: long_closes(period.end)),
         news=kept, searches=(answered, len(SEARCHES)),
         calls=each_once(calls, begin, now, known | met),
         sales=log.attempt(SALES, lambda: share_sales(now, log), []),

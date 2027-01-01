@@ -114,14 +114,31 @@ def test_without_the_excusal_march_is_the_exit(hynix, sp500):
     assert ep["exit_date"] == "2026-03-31"
 
 
-def test_market_shock_test_is_the_tape_circuit_breakers(hynix, sp500):
+def test_market_shock_test_is_the_tape_circuit_breakers_on_what_new_york_had_closed(hynix, sp500):
     flags = pd.Series(P.market_shock_days(sp500, hynix.index), index=hynix.index)
-    stress = T.benchmark_stress(sp500, hynix.index)
+    stress = T.benchmark_stress(sp500, hynix.index - pd.Timedelta(days=1))      # the test itself, asked for the day before
     own = ((stress["dd_sig"] <= T.SP_DD_SIGMA) | (stress["day_sig"] <= T.SP_DAY_SIGMA)).fillna(False)
     assert (flags.values == own.values).all()
     assert flags.loc["2026-03-31"] and flags.loc["2026-06-08"]          # Iran, early June
     assert not flags.loc["2026-03-04"] and not flags.loc["2026-07-02"]  # day zero; the real crash
     assert not P.market_shock_days(None, hynix.index).any()
+
+
+def test_a_day_is_judged_by_what_was_known_at_the_korean_close(hynix, sp500):
+    """v3.51.0. Seoul closes 14 hours before New York. The S&P close of the same date, or a part of that session, must
+    not change what is said about the day: else a SELL of the afternoon could be taken back overnight."""
+    whole = pd.Series(P.market_shock_days(sp500, hynix.index), index=hynix.index)
+    for day in ("2026-03-09", "2026-03-31", "2026-06-08", "2026-07-01", "2026-07-30"):
+        before = sp500.loc[:pd.Timestamp(day) - pd.Timedelta(days=1)]           # New York has not closed that date yet
+        opens_down = pd.concat([before, pd.Series([before.iloc[-1] * 0.8], index=[pd.Timestamp(day)])])
+        for known in (before, opens_down):
+            assert P.market_shock_days(known, hynix.loc[:day].index)[-1] == whole.loc[day]
+    for day in ("2026-03-31", "2026-06-22", "2026-07-01"):                      # the verdict of a day stays when later closes arrive
+        then = P.evaluate(hynix.loc[:day], sp500.loc[:pd.Timestamp(day) - pd.Timedelta(days=1)])
+        later = P.evaluate(hynix.loc[:day], sp500)
+        for key in ("status", "stop", "next_stop", "excused", "exit_date"):
+            assert then["episode"][key] == later["episode"][key]
+        assert then["regime"] == later["regime"]
 
 
 # ------------------------- the rule on built paths -------------------------

@@ -167,8 +167,8 @@ def material(report: Report, notes: dict[str, Note], last_brief: str = "", news:
         *layout.closed_days(p),
         f"Cycle phase: {layout.phase_text(r.phase)}, last report {layout.phase_text(r.phase_before)}, "
         f"since {day_text(r.phase_since, year=True)}. {r.phase_called}".strip(),
-        f"Tape alarm: {layout.alarm_text(r.alarm_level)}, last report "
-        f"{layout.alarm_text(r.alarm_before)}, since {day_text(r.alarm_since, year=True)}.",
+        f"{'Circuit breaker, in parabola mode' if r.parabola else 'Tape alarm'}: {layout.alarm_text(r.alarm_level)}, "
+        f"last report {layout.alarm_text(r.alarm_before)}, since {day_text(r.alarm_since, year=True)}.",
         f"SK Hynix: {money(main.close)}, {signed(main.week)} since the last report, "
         f"{signed((main.close / r.high - 1) * 100)} from the high of {money(r.high)} on "
         f"{day_text(r.high_day, year=True)}."]
@@ -179,7 +179,10 @@ def material(report: Report, notes: dict[str, Note], last_brief: str = "", news:
     out += [f"{name}: {why}" for name, why, new in (
         ("Why the phase changed", r.phase_reason, r.phase != r.phase_before),
         ("Why the alarm changed", r.alarm_reason, r.alarm_level != r.alarm_before)) if new and why]
-    out += [x for x in (r.phase_next, r.alarm_until and f"Tape alarm: {r.alarm_until}") if x]
+    if r.parabola:      # one circuit breaker: in this mode the Parabola Circuit Breaker decides, not the tape alarm
+        out += [r.phase_next, readings.parabola_line(r.parabola)]
+    else:
+        out += [x for x in (r.phase_next, r.alarm_until and f"Tape alarm: {r.alarm_until}") if x]
 
     out += ["", "SIGNALS THAT CHANGED"]
     for m in r.last_moves:

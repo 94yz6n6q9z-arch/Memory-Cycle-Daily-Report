@@ -96,6 +96,7 @@ CLEAR, ALERT, RISK = (("#EAF4E2", "#4C8B3B", "#2F6B2F", "#244F24"), ("#FFF6E0", 
                       ("#FCEBEB", "#A32D2D", "#B91C1C", "#791F1F"))
 SELL = ("#F6E0E0", "#7A1212", "#7A1212", "#5A0E0E")
 STAGE = ("#EEEBF5", "#5B4B8A", "#5B4B8A", "#3D3260")        # a later stage of the cycle, neither good nor bad
+RUN = ("#E8F1FA", "#1F5A96", "#1F5A96", "#143A61")          # the circuit breaker in parabola mode, while its stop holds
 ALARM = {0: ("✅", CLEAR), 1: ("⚠️", ALERT), 2: ("🚨", RISK), 3: ("🛑", SELL)}
 CHANGE = {FIRED: ("#B91C1C", "#7A1212", "#FFFFFF"), PARTIAL: ("#FAC775", "#B58A1A", "#5A3F00"),
           NOT_FIRED: ("#C0DD97", "#6B8B4A", "#1a3300")}

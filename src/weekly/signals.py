@@ -117,7 +117,12 @@ def judge(period: Period, before: Before, harvest: Harvest, stories: list[Story]
                 if step.day <= day:
                     out[signal_id] = step.status
         return out
-    alarm_days, alarm = replay.tape_alarm(harvest.tape, harvest.benchmark, before.carry.alarm, period.end)
+    alarm_days, alarm = replay.tape_alarm(harvest.tape, harvest.benchmark, before.carry.alarm, period.end,
+                                          closes=_long(harvest))
+    failed = sorted({d["parabola_failed"] for d in alarm_days if d.get("parabola_failed")})
+    if failed:
+        log.say("The parabola mode of the circuit breaker could not be computed this week "
+                f"({', '.join(failed)}). The tape alarm decided alone.")
     phase_days, phase = cycle.phase(harvest.closes[replay.MAIN], before.carry.phase, period.end, on,
                                     _levels(alarm_days, before.alarm))
 
@@ -183,7 +188,8 @@ def _start_rules(before: Before, harvest: Harvest, acts: list[analysts.Act], log
     before.stands.pop(ESTIMATES, None)          # it counts in the old points
 
     days, before.carry.alarm = replay.tape_alarm(
-        harvest.tape, harvest.benchmark, {"level": 0, "level_since": None, "through": begin.isoformat()}, before.end)
+        harvest.tape, harvest.benchmark, {"level": 0, "level_since": None, "through": begin.isoformat()}, before.end,
+        closes=_long(harvest))
     before.alarm = int(before.carry.alarm["level"])
     before.alarm_since = date.fromisoformat(before.carry.alarm["level_since"])
     of_day, called = {step.day: step.status for step in houses}, before.phase_since
@@ -206,8 +212,14 @@ def _start_rules(before: Before, harvest: Harvest, acts: list[analysts.Act], log
 
 
 def _levels(days: list[dict], before: int) -> Callable[[date], int]:
-    """The level of the tape alarm on the evening of any day."""
+    """The level of the circuit breaker on the evening of any day: that of the tape alarm, or in parabola mode that of
+    the Parabola Circuit Breaker."""
     return lambda day: next((d["level"] for d in reversed(days) if d["day"] <= day), before)
+
+
+def _long(harvest: Harvest):
+    """The longest history of SK Hynix closes at hand, for the parabola mode: its brand needs a 3-year high."""
+    return harvest.long if harvest.long is not None else harvest.closes[replay.MAIN].dropna()
 
 
 # ------------------------------------------------------------ read by the model
