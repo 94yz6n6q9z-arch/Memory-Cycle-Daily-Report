@@ -1,6 +1,6 @@
 {
  "ok": true,
- "ran_at_utc": "2027-01-01 19:09",
+ "ran_at_utc": "2027-01-01 19:15",
  "steps": {
   "ref": {
    "commit": "fa8d399",
@@ -110,14 +110,14 @@
     {
      "date": "2025-06-02",
      "regime": "none",
-     "close": 202667.875,
+     "close": 202667.84375,
      "brand": null,
      "exit": null
     },
     {
      "date": "2026-02-26",
      "regime": "live",
-     "close": 1077712.375,
+     "close": 1077712.25,
      "brand": "2026-02-26",
      "exit": null
     },
@@ -139,8 +139,8 @@
    "episodes": [
     {
      "brand_date": "2026-02-26",
-     "entry": 1077712.375,
-     "first_stop": 754398.6625,
+     "entry": 1077712.25,
+     "first_stop": 754398.575,
      "status": "exited",
      "exit_date": "2026-07-01",
      "exit_price": 2510832.5,
@@ -359,7 +359,7 @@
   },
   "tests": {
    "returncode": 0,
-   "summary": "1015 passed, 204 warnings in 258.00s (0:04:18)"
+   "summary": "1015 passed, 204 warnings in 161.98s (0:02:41)"
   }
  },
  "failed_steps": []
