@@ -52,6 +52,7 @@ jobs:
       - name: build data cache (resumable)
         env:
           FMP_API_KEY: ${{ secrets.FMP_API_KEY }}
+          PYTHONUNBUFFERED: '1'   # live progress lines in the step log
         run: |
           ARGS="--cache ge-cache --calls-per-min ${{ inputs.calls_per_min }}"
           if [ -n "${{ inputs.max_tickers }}" ]; then
