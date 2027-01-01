@@ -73,6 +73,7 @@ def run_backtest(w_adj: pd.DataFrame, qqq: pd.Series, scores: dict,
     tax_paid = 0.0
 
     eq_dates, eq_vals, eq_scale = [], [], []
+    eq_expo, eq_npos, snapshots = [], [], {}
     trades = []
     latest_scores = None
 
@@ -169,12 +170,25 @@ def run_backtest(w_adj: pd.DataFrame, qqq: pd.Series, scores: dict,
         q = qqq.at[d]
         q_ok = np.isfinite(q) and np.isfinite(qqq_ma.at[d]) and q >= qqq_ma.at[d]
 
+        if not rulebook:
+            # price bookkeeping only (ablation): keep last price / delisting
+            for t, p in list(positions.items()):
+                px = w_adj.at[d, t] if t in row_has else np.nan
+                if not np.isfinite(px):
+                    p.missing_days += 1
+                    if p.missing_days == 5:
+                        queue(t, "sell", "delisted", frac=1.0)
+                    continue
+                p.missing_days = 0
+                p.last_px = px
+                if not np.isfinite(p.max_px) or px > p.max_px:
+                    p.max_px = px
         if rulebook:
             for t, p in list(positions.items()):
                 px = w_adj.at[d, t] if t in row_has else np.nan
                 if not np.isfinite(px):
                     p.missing_days += 1
-                    if p.missing_days >= 5:
+                    if p.missing_days == 5:
                         queue(t, "sell", "delisted", frac=1.0)
                     continue
                 p.missing_days = 0
@@ -325,14 +339,25 @@ def run_backtest(w_adj: pd.DataFrame, qqq: pd.Series, scores: dict,
             prev_year = d.year
 
         eq_dates.append(d)
-        eq_vals.append(equity_mark(d))
+        ev = equity_mark(d)
+        eq_vals.append(ev)
         eq_scale.append(gate_scale)
+        eq_expo.append(1.0 - cash / ev if ev > 0 else 0.0)
+        eq_npos.append(len(positions))
+        if d in me_set and ev > 0:
+            snapshots[d] = sorted(
+                ((t, p.shares * (p.last_px if np.isfinite(p.last_px) else 0.0)
+                  / ev) for t, p in positions.items()),
+                key=lambda x: -x[1])
 
     equity = pd.Series(eq_vals, index=pd.DatetimeIndex(eq_dates), name=label)
     tr = pd.DataFrame(trades, columns=["date", "symbol", "side", "shares",
                                        "px", "value", "reason", "realized"])
     return dict(equity=equity, trades=tr, tax_paid=tax_paid,
                 gate=pd.Series(eq_scale, index=equity.index),
+                exposure=pd.Series(eq_expo, index=equity.index),
+                npos=pd.Series(eq_npos, index=equity.index),
+                snapshots=snapshots,
                 positions=positions, label=label)
 
 

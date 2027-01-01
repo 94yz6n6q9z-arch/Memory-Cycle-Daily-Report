@@ -143,59 +143,94 @@ def main():
 
     start = args.start or (sd[0] + pd.Timedelta(days=1))
     end = args.end or w_adj.index[-1]
-
-    print("running simulator (rulebook v1.1)...")
-    res = run_backtest(w_adj, qqq, scores, cfg, start, end, "rulebook",
-                       rulebook=not args.no_rulebook)
-    print("running ablation (ranking only, no rules)...")
-    abl = run_backtest(w_adj, qqq, scores, cfg, start, end, "no_rules",
-                       rulebook=False)
-
     os.makedirs(args.out, exist_ok=True)
-    lines = ["GROWTH ENGINE BACKTEST — summary (paste back into chat)",
-             f"period: {res['equity'].index[0].date()} -> "
-             f"{res['equity'].index[-1].date()}   tax={'on' if cfg.tax_enabled else 'off'}"
-             f"  gate={'on' if cfg.gate_enabled else 'off'}"]
 
-    windows = [("FULL", None, None), ("develop", *cfg.develop),
-               ("validate", *cfg.validate), ("final(2023+)", *cfg.final_test)]
-    rows = []
-    for name, a, b in windows:
-        e = res["equity"]
-        if a:
-            e = e[(e.index >= a) & (e.index <= b)]
-        q = qqq
-        m = metrics(e, q, name)
-        if m:
-            rows.append(m)
-    lines.append("\n" + pd.DataFrame(rows).to_string(index=False))
+    # ---- variants: Swiss private investor = no capital-gains tax ----
+    from dataclasses import replace
+    from engine import dissect as D
+    base_cfg = replace(cfg, tax_enabled=False)
+    variants = [
+        ("A rulebook + gate (base)", base_cfg, True),
+        ("B rulebook, no gate", replace(base_cfg, gate_enabled=False), True),
+        ("C ranking only + gate", base_cfg, False),
+        ("D ranking only, no gate", replace(base_cfg, gate_enabled=False), False),
+        ("E base with German tax", replace(base_cfg, tax_enabled=True), True),
+    ]
+    runs = {}
+    for name, c, rb in variants:
+        print(f"running variant: {name} ...")
+        runs[name] = run_backtest(w_adj, qqq, scores, c, start, end, name,
+                                  rulebook=rb)
+    res = runs["A rulebook + gate (base)"]
+    eq = res["equity"]
+    qq = qqq.reindex(eq.index).ffill()
+    w_ff = w_adj.ffill(limit=25)
 
-    m_abl = metrics(abl["equity"], qqq, "ablation_no_rules")
-    if m_abl:
-        lines.append("\nablation (no rulebook): "
-                     + ", ".join(f"{k}={v}" for k, v in m_abl.items()
-                                 if k != "label"))
+    L = ["GROWTH ENGINE — PERFORMANCE DISSECTION",
+         f"period: {eq.index[0].date()} -> {eq.index[-1].date()}  "
+         f"(no capital-gains tax = Swiss private investor; costs "
+         f"{cfg.cost_bps_side:.0f} bps/side)"]
 
-    tr = res["trades"]
-    if len(tr):
-        att = (tr[tr["side"] == "sell"].groupby("reason")
-               .agg(n=("realized", "size"), pnl=("realized", "sum"))
-               .sort_values("pnl"))
-        att["pnl"] = (att["pnl"] / 1e4).round(1)
-        lines.append("\nexit/trim attribution (pnl in % of 1M start):\n"
-                     + att.to_string())
-        lines.append(f"\ntrades: {len(tr)}  tax paid: "
-                     f"{res['tax_paid'] / 1e4:.1f}% of start capital")
-    lines.append("\nyearly (strategy vs QQQ):\n"
-                 + yearly_table(res["equity"], qqq).to_string())
+    rows = [D.basic(r["equity"], qqq, n, r["exposure"]) for n, r in runs.items()]
+    qrow = D.basic(qq, qq, "QQQ buy & hold")
+    qrow["ir_vs_qqq"] = np.nan
+    rows.append(qrow)
+    L.append("\n[1] VARIANTS (what each layer adds or costs)\n"
+             + pd.DataFrame(rows).to_string(index=False))
+    L.append("tax paid in variant E: "
+             f"{runs['E base with German tax']['tax_paid'] / 1e4:.0f}% of start capital")
 
-    txt = "\n".join(lines)
-    print("\n" + "=" * 70 + "\n" + txt)
+    wrows = []
+    for name, a, b in [("develop 2007-2017", *cfg.develop),
+                       ("validate 2018-2022", *cfg.validate),
+                       ("final 2023+", *cfg.final_test)]:
+        e = eq[(eq.index >= a) & (eq.index <= b)]
+        if len(e) > 60:
+            m = D.basic(e, qqq, name)
+            qb = D.basic(qq.loc[e.index], qq.loc[e.index], "q")
+            m["qqq_cagr"], m["qqq_max_dd"] = qb["cagr"], qb["max_dd"]
+            wrows.append(m)
+    L.append("\n[2] BASE VARIANT BY WINDOW\n"
+             + pd.DataFrame(wrows).to_string(index=False))
+
+    L.append("\n[3] DRAWDOWNS vs QQQ (base variant)\n"
+             + D.drawdown_compare(eq, qqq))
+    L.append("\n[4] UP / DOWN CAPTURE (monthly, base variant)\n"
+             + D.capture(eq, qqq))
+    L.append("\n[5] EXPOSURE (base variant)\n"
+             f"average invested share {res['exposure'].mean()*100:.0f}%, "
+             f"average positions {res['npos'].mean():.1f} of {cfg.top_n}, "
+             f"days with a full book {(res['npos'] >= cfg.top_n).mean()*100:.0f}%\n"
+             + D.gate_split(eq, qqq, res["gate"]))
+    yr = res["exposure"].groupby(res["exposure"].index.year).mean() * 100
+    L.append("invested share by year: " + ", ".join(
+        f"{y}:{v:.0f}" for y, v in yr.items()))
+
+    L.append("\n[6] DOES THE RANKING PICK WINNERS? (before any rules)\n"
+             + D.selection_test(scores, w_ff, qqq))
+
+    L.append("\n[7] TRADES (base variant)\n"
+             + D.trade_stats(res["trades"], w_ff, qqq))
+    L.append("\n[7b] TRADES (variant D: ranking only, no gate)\n"
+             + D.trade_stats(runs["D ranking only, no gate"]["trades"],
+                             w_ff, qqq))
+
+    L.append("\n[8] HOLDINGS SNAPSHOTS (base variant)\n"
+             + D.holdings(res["snapshots"],
+                          ["2008-06-30", "2012-12-31", "2017-12-31",
+                           "2020-12-31", "2022-12-31", "2023-06-30",
+                           "2023-12-31", "2024-12-31", "2026-12-31"]))
+
+    L.append("\n[9] YEARLY (base variant vs QQQ)\n"
+             + yearly_table(eq, qqq).to_string())
+
+    txt = "\n".join(L)
+    print("\n" + "=" * 70 + "\n" + txt + "\n" + "=" * 70 + " END")
     with open(os.path.join(args.out, "summary.txt"), "w") as f:
         f.write(txt)
-    res["equity"].to_frame().join(abl["equity"]).to_csv(
-        os.path.join(args.out, "equity_curves.csv"))
-    tr.to_csv(os.path.join(args.out, "trades.csv"), index=False)
+    pd.DataFrame({n: r["equity"] for n, r in runs.items()}).join(
+        qq.rename("QQQ")).to_csv(os.path.join(args.out, "equity_curves.csv"))
+    res["trades"].to_csv(os.path.join(args.out, "trades.csv"), index=False)
     print(f"\nwrote {args.out}/summary.txt, equity_curves.csv, trades.csv")
 
 

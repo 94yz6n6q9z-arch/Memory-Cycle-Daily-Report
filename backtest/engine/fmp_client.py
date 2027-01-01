@@ -119,7 +119,7 @@ class FMP:
         js = self.get("company-screener", exchange=exchange, limit=10000)
         return pd.DataFrame(js) if isinstance(js, list) and js else None
 
-    def delisted(self, max_pages: int = 300, page_size: int = 500,
+    def delisted(self, max_pages: int = 1500, page_size: int = 100,
                  log: list | None = None):
         frames = []
         for page in range(max_pages):

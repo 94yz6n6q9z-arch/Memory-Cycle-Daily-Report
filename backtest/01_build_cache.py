@@ -117,9 +117,8 @@ def read_shards(cache, name):
 def stage_a(fmp, cache, cfg, report, max_tickers=None):
     # -- symbols
     sym_path = os.path.join(cache, "symbols.parquet")
-    if os.path.exists(sym_path):
-        symbols = pd.read_parquet(sym_path)
-    else:
+    prev = pd.read_parquet(sym_path) if os.path.exists(sym_path) else None
+    if True:   # always refresh the list; union with the cached one below
         # actives: company-screener per US exchange (has flags), else
         # stock-list (symbol+name only on /stable) with suffix heuristics
         parts = []
@@ -150,7 +149,19 @@ def stage_a(fmp, cache, cfg, report, max_tickers=None):
         report.extend(dlog)
         if dl is not None and "symbol" in dl.columns:
             report.append(f"delisted-companies: {len(dl)} raw rows")
+            if "exchange" in dl.columns:
+                ex = dl["exchange"].astype(str).str.upper()
+                report.append("delisted by exchange: " + ", ".join(
+                    f"{k}={v}" for k, v in ex.value_counts().head(8).items()))
+                us = ex.str.contains("NYSE|NASDAQ|AMEX|NEW YORK", regex=True)
+                if us.sum() > 0:
+                    dl = dl[us]
+            if "delistedDate" in dl.columns:
+                dd = pd.to_datetime(dl["delistedDate"], errors="coerce")
+                dl = dl[dd.isna() | (dd >= pd.Timestamp(cfg.price_start))]
             dl = dl[dl["symbol"].astype(str).map(looks_us)]
+            report.append(f"delisted kept (US exchange, delisted >= "
+                          f"{cfg.price_start}): {len(dl)}")
             dl = dl[["symbol"]].assign(status="delisted")
             symbols = pd.concat([a, dl], ignore_index=True)
         else:
@@ -158,6 +169,8 @@ def stage_a(fmp, cache, cfg, report, max_tickers=None):
             report.append("WARNING: delisted-companies list unavailable -> "
                           "historical universe is ACTIVE-ONLY (survivorship "
                           "bias; probes below still verify price depth)")
+        if prev is not None:
+            symbols = pd.concat([symbols, prev], ignore_index=True)
         symbols = symbols.drop_duplicates("symbol")
         symbols.to_parquet(sym_path)
     report.append(f"symbols: {len(symbols)} total "
