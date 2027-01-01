@@ -98,6 +98,8 @@ def main():
     ap.add_argument("--start", default=None)
     ap.add_argument("--end", default=None)
     ap.add_argument("--min-universe", type=int, default=None)
+    ap.add_argument("--three-tests", action="store_true",
+                    help="pre-declared tests, judged on 2001-2022 only")
     args = ap.parse_args()
 
     cfg = Config(cache_dir=args.cache)
@@ -145,9 +147,78 @@ def main():
     end = args.end or w_adj.index[-1]
     os.makedirs(args.out, exist_ok=True)
 
-    # ---- variants: Swiss private investor = no capital-gains tax ----
     from dataclasses import replace
     from engine import dissect as D
+
+    if args.three_tests:
+        # Pre-declared tests. Judged on 2001-2022 ONLY (end fixed below);
+        # 2023+ is not computed. No capital-gains tax, no gate.
+        t_end = "2022-12-31"
+        no_growth = {"momentum": 0.25, "revisions": 0.25, "quality": 0.20,
+                     "value": 0.10, "growth": 0.0}
+        off = dict(tax_enabled=False, gate_enabled=False)
+        print("building scores without the growth pillar ...")
+        sc_ng = build_scores(px_full, px_adj, fund, gl, profiles, cfg,
+                             end=t_end, weights=no_growth)
+        cfg300 = replace(cfg, max_universe=300)
+        print("building scores for the 300 most liquid stocks ...")
+        sc_300 = build_scores(px_full, px_adj, fund, gl, profiles, cfg300,
+                              end=t_end, weights=no_growth)
+        stop50 = dict(exit_dd=0.50, excess_exit=1e9, alpha_stop=1e9,
+                      rider_gain=1e9, fastlane_days=-1, trim_weight_gate=9.0)
+        tests = [
+            ("0 reference: ranking only, all five pillars",
+             scores, replace(cfg, **off), False),
+            ("1 ranking only, no growth pillar",
+             sc_ng, replace(cfg, **off), False),
+            ("2 same, 300 most liquid (entry top 10%, hold top 20%)",
+             sc_300, replace(cfg300, entry_percentile=0.10,
+                             hold_percentile=0.20, **off), False),
+            ("3 test 1 + stop at -50% from peak",
+             sc_ng, replace(cfg, **off, **stop50), True),
+        ]
+        w_ff = w_adj.ffill(limit=25)
+        rows, notes = [], []
+        for name, sc, c, rb in tests:
+            print(f"running: {name} ...")
+            r = run_backtest(w_adj, qqq, sc, c, start, t_end, name, rulebook=rb)
+            e = r["equity"]
+            q = qqq.reindex(e.index).ffill()
+            for wn, a, b in [("2001-2022", "2001-01-01", t_end),
+                             ("2001-2011", "2001-01-01", "2011-12-31"),
+                             ("2012-2022", "2012-01-01", t_end)]:
+                es = e[(e.index >= a) & (e.index <= b)]
+                m = D.basic(es, qqq, name)
+                qb = D.basic(q.loc[es.index], q.loc[es.index], "q")
+                rows.append({"test": name[:1], "window": wn,
+                             "cagr": m["cagr"], "qqq_cagr": qb["cagr"],
+                             "gap": round(m["cagr"] - qb["cagr"], 1),
+                             "max_dd": m["max_dd"], "qqq_max_dd": qb["max_dd"],
+                             "vol": m["vol"]})
+            rt = D.round_trips(r["trades"])
+            top = rt.nlargest(10, "pnl") if len(rt) else rt
+            notes.append(
+                f"{name}: avg invested {r['exposure'].mean()*100:.0f}%, avg "
+                f"positions {r['npos'].mean():.1f}, closed trades {len(rt)}, "
+                f"win rate {(rt['ret'] > 0).mean()*100:.0f}%, top-10 trades = "
+                f"{top['pnl'].sum() / max(rt['pnl'].sum(), 1e-9) * 100:.0f}% of "
+                f"closed profit; biggest: " + ", ".join(
+                    f"{x.symbol} {x.ret*100:.0f}%" for x in top.head(5).itertuples())
+                + f"; stop exits: {(rt['reason'] == 'rule1_abs').sum()}")
+        txt = ("GROWTH ENGINE — THREE TESTS (2001-2022 only; no tax, no gate; "
+               f"costs {cfg.cost_bps_side:.0f} bps/side)\n"
+               + pd.DataFrame(rows).to_string(index=False) + "\n\n"
+               + "\n".join(notes) + "\n\nselection check, no-growth scores:\n"
+               + D.selection_test(sc_ng, w_ff, qqq)
+               + "\n\nselection check, 300 most liquid:\n"
+               + D.selection_test(sc_300, w_ff, qqq))
+        print("\n" + "=" * 70 + "\n" + txt + "\n" + "=" * 70 + " END")
+        os.makedirs(args.out, exist_ok=True)
+        with open(os.path.join(args.out, "three_tests.txt"), "w") as f:
+            f.write(txt)
+        return
+
+    # ---- variants: Swiss private investor = no capital-gains tax ----
     base_cfg = replace(cfg, tax_enabled=False)
     variants = [
         ("A rulebook + gate (base)", base_cfg, True),

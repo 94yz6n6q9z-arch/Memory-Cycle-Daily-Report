@@ -287,7 +287,7 @@ def zscore(s: pd.Series, sector: pd.Series, scope: str, cfg: Config) -> pd.Serie
 def build_scores(px_full: pd.DataFrame, px_adj: pd.DataFrame,
                  fund_long: pd.DataFrame, grades_long: pd.DataFrame | None,
                  profiles: pd.DataFrame, cfg: Config,
-                 start=None, end=None) -> dict:
+                 start=None, end=None, weights=None) -> dict:
     """Returns {month_end Timestamp -> DataFrame indexed by symbol} with
     pillar z's, composite score, rank_pct, screens, sector, px, adv."""
     w_adj = wide_closes(px_adj, "adjClose" if "adjClose" in px_adj.columns
@@ -366,7 +366,7 @@ def build_scores(px_full: pd.DataFrame, px_adj: pd.DataFrame,
                            if zs else pd.Series(np.nan, index=df.index))
         pz = pd.DataFrame(pil)
 
-        w = pd.Series(PILLAR_WEIGHTS)
+        w = pd.Series(weights or PILLAR_WEIGHTS).reindex(pz.columns).fillna(0.0)
         avail = pz.notna()
         wm = avail.mul(w, axis=1)
         score = (pz.fillna(0) * wm).sum(axis=1) / wm.sum(axis=1).replace(0, np.nan)
