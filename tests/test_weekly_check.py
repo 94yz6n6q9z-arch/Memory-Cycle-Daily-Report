@@ -7,7 +7,7 @@ import pytest
 from src.weekly import store
 from src.weekly.catalog import DRAM, FIRST_FALL, INSIDERS, LABEL, RIVALS, SPREAD
 from src.weekly.check import LIMITS, POINTS, Problem, pared, problems, tidy, without
-from src.weekly.figures import counts, figures, measured, unknown
+from src.weekly.figures import amounts, counts, figures, measured, unknown
 from src.weekly.model import FIRED, NOT_FIRED, PARTIAL, Contract, Move, News
 from src.weekly.words import Said, Words, sentences
 from src.weekly.writer import RULES, material
@@ -539,3 +539,62 @@ def test_one_paper_is_not_several(december):
     says = lambda *numbers: [p.what for p in problems(report, Words("", [Said("Multiple Korean outlets say that buyers wait.", list(numbers))]), "")
                              if "several report it" in p.what]
     assert says(1, 2) and says(1, 2, 3) and not says(1, 3, 4)
+
+
+# ------------------------------------------------ what the twelfth preview showed
+
+MICRON = "Wall Street Fears The Memory Cycle, But Micron Just Locked In $172 Billion"
+BOOK = "micron s 172 billion order book cuts both ways as wall street splits on the memory cycle"
+
+
+@pytest.mark.parametrize("text, found", [
+    ("Micron locked in $172 billion", {"172 billion"}), ("an order of $6.9–7 billion", {"7 billion"}), ("another 6 9 billion of asml", {"6 9 billion", "9 billion"}),
+    ("$1,250.5M", {"1 250 5 million"}), ("₩3M and 2.2T", {"3 million", "2 2 trillion"}), ("₩3,000 billion", {"3000 billion"}), ("21% of 64 houses in 2027", set())])
+def test_amounts_are_the_same_with_and_without_signs(text, found):
+    assert amounts(text) == found
+
+
+def test_what_an_amount_is_for_needs_a_source(december):
+    """Customers had ordered memory for $172 billion. In a note of the sorting step that had become Micron's own spending."""
+    report = replace(december[0], news=[replace(december[0].news[0], number=1, title=MICRON, why="Micron locked in $172 billion capex commitment.", own="")])
+    wrong = lambda text, *older: [p.what for p in problems(report, Words("", [], news=[Said(text, [1])]), "", proven="", headlines=older)
+                                  if "no source says that the" in p.what]
+    assert wrong("Micron locked in $172 billion in capex commitments.") == ["no source says that the 172 billion are “capex”"]
+    assert BOOK in wrong("Micron locked in $172 billion in capex commitments.", BOOK)[0]
+    for text in ("Micron locked in $172 billion.", "Micron has orders of $172 billion.", "Micron will sell memory for $172 billion."):
+        assert wrong(text, BOOK) == [], text
+    asml = "sk hynix orders another 7 billion of asml machines"
+    assert wrong("SK Hynix invests another $7 billion in machines.", asml) == [] == wrong("SK Hynix spends $8 billion on machines.", asml)
+    assert pared(report, Words("", [], news=[Said("Micron's shares fell again; it locked in $172 billion of capex.", [1])]), "", proven="",
+                 headlines=[BOOK]).news[0].text == "Micron's shares fell again."
+
+
+def test_the_price_of_a_module_is_not_that_of_a_chip(december):
+    """“Citi expects DDR5 to fall to $1,700” stood beside a chip at $46."""
+    wrong = lambda text: [p.what for p in problems(december[0], Words("", [Said(text)]), text) if "larger product" in p.what]
+    assert "$1,700" in wrong("Citi expects DDR5 to fall to $1,700 early in 2027.")[0] and wrong("Citi sees DRAM prices at $1,700.")
+    for text in ("Citi expects DDR5 modules to fall to $1,700.", "DDR5 spot fell to $47.73.", "Micron closed at $680.03.", "Memory prices lift Micron to sales of $64 billion.",
+                 "Memory prices fell. Bank of America cut its target to $225."):
+        assert wrong(text) == [], text
+
+
+def test_what_a_private_person_guesses_is_no_news_of_a_signal(december):
+    news = [replace(december[0].news[0], number=1, title="Micron's Next Downturn Could Be Its Biggest Valuation Catalyst", source="Seeking Alpha")]
+    report = replace(december[0], news=news)
+    words = Words("", [], lines={"t4_guidance_cuts": Said("A Seeking Alpha author speculated on Micron's next downturn.", [1])})
+    assert without(words, problems(report, words, "", proven="")).lines == {"t4_guidance_cuts": Said("", [])}
+
+
+@pytest.mark.parametrize("text, hidden", [
+    ("Bank of America calls this memory stock's earnings sustainable.", True), ("This AI (artificial intelligence) stock beats Micron.", True),
+    ("Now this town loses its grants.", True), ("SK Hynix stays sold out this year.", False), ("This week stocks fell.", False),
+    ("This could lift memory stocks.", False), ("This hits chipmakers.", False), ("This company earns less.", True), ("These stocks fell.", True)])
+def test_the_reader_learns_who_it_is(december, text, hidden):
+    assert any("who it is" in p.what for p in problems(december[0], Words("", [Said(text)]), text)) == hidden
+
+
+def test_the_second_reader_hears_of_a_line_that_says_more_of_the_same(december):
+    lines = {"t1_demand_destruction": Said("TrendForce flagged January 2027 demand risks; makers say prices are too high.", [1]),
+             "t1_price_cuts_no_demand": Said("TrendForce reported soaring memory costs denting gadget sales and flagged January 2027 demand risks.", [1])}
+    found = [(p.place, p.drop) for p in problems(december[0], Words("", [], lines=lines), "January 2027") if "tells more of" in p.what]
+    assert found == [("lines/t1_price_cuts_no_demand", False)]
