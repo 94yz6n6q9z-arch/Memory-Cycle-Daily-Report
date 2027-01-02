@@ -39,7 +39,8 @@ def test_texts_that_rest_on_news_are_looked_at(december):
     words = Words("Head.", [Said("Point.", [1]), Said("No source.")], Said("Next."), moves={"t4_layoffs": Said("Move.", [1])},
                   stands={"t1_oem_inventory": Said("On file.", [1])}, lines={"t2_ltas_signed": Said("Line.", [2]), "t4_layoffs": Said("", [1])},
                   news=[Said("News.", [2])])
-    assert list(proof.resting(words)) == ["headline", "points/1", "news/1", "next", "moves/t4_layoffs", "lines/t2_ltas_signed"]
+    assert list(proof.resting(words)) == ["headline", "points/1", "news/1", "next", "moves/t4_layoffs", "stands/t1_oem_inventory",
+                                          "lines/t2_ltas_signed"]
 
 
 def test_older_headlines_stand_beside_the_sources(december):
@@ -74,9 +75,13 @@ def test_of_a_signal_only_its_figure_is_given():
     ([statement("wrong")], "The Pentagon removed CXMT from its blacklist; SK Hynix began HBM4E production ahead of schedule.",
      "The Pentagon removed CXMT from its blacklist; SK Hynix began HBM4E production ahead of schedule."),
     ([statement("open", text="CXMT began HBM4E production ahead of schedule")], CXMT, "The Pentagon removed CXMT from its blacklist."),   # left in
-    ([statement(proof="CXMT Starts HBM4E", text="CXMT began HBM4E production ahead of schedule")], CXMT,
-     "The Pentagon removed CXMT from its blacklist."),                                                  # no such words in the source
-    ([statement("wrong")], "Micron sells robots to Apple and Tesla.", ""),                              # another story
+    ([statement(proof="$46.00 in December … $51.00 in November")], "", CXMT),                           # a proof from two lines: the verdict counts
+    ([statement("wrong", text="CXMT began HBM4E production ahead of schedule")], "Micron sells robots to Apple and Tesla.",
+     "The Pentagon removed CXMT from its blacklist."),                                                  # another story: only what is wrong goes
+    ([statement("wrong", text="CXMT began HBM4E production ahead of schedule")], "The Pentagon removed CXMT from its blacklist and " + "so on " * 9,
+     "The Pentagon removed CXMT from its blacklist."),                                                  # too long
+    ([statement("wrong")], "Micron sells robots to Apple and Tesla.", ""),                              # and nobody can tell which part is wrong
+    ([statement("open")], "The Pentagon removed CXMT from its blacklist next year (2027).", "The Pentagon removed CXMT from its blacklist in 2027."),
     ([statement("wrong")], "", "")])
 def test_what_no_source_says_goes_and_the_rest_stays(statements, text, left):
     assert look(CXMT, *statements, text=text) == left

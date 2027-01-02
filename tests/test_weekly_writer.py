@@ -63,6 +63,22 @@ def test_the_writer_sees_the_text_it_replaces(december):
     assert f"| {stand.rstrip('.')} | — | — | — |" in rows[calm] and rows[calm].endswith("| nothing")
 
 
+def test_a_new_text_on_where_a_signal_stands_is_about_the_same_matter(december):
+    """ASML signed a deal, and the text on its bookings was gone."""
+    old = "No ASML or Applied Materials bookings down 10% in a quarter; no book-to-bill below 1.0 reported."
+    report = replace(december, signals=[replace(s, stand=old, reading="") if s.id == "t3_wfe_orders_crack" else s for s in december.signals])
+    stays = lambda text: "t3_wfe_orders_crack" not in writer.settled(report, Words("", [], stands={"t3_wfe_orders_crack": Said(text)})).stands
+    assert stays("EUV orders double in 2027 with pricing up 5–10%. ASML and SK Hynix signed a €6.53 billion lithography deal.")
+    assert not stays("ASML bookings fell 12% in the fourth quarter.")
+
+
+def test_a_headline_of_last_december_names_its_year(december):
+    """“Q1 Next Year” of 30 December came into a report of January as it was."""
+    news = [replace(december.news[0], title="NAND to fall in Q1 Next Year; DRAM to rise", why="DRAM rises next year.")]
+    given, proofs = (writer.material(replace(december, news=news), {}, own=own) for own in (False, True))
+    assert "in Q1 Next Year (2027); DRAM to rise | DRAM rises next year (2027). |" in given and "(2027)" not in proofs
+
+
 def test_the_writer_sees_from_which_news_an_assessment_comes(july):
     item, note = july.news[3], "Cuts pile up."
     known = [Story(n.title, n.source, n.url, n.day) for n in (item, july.news[0])]
