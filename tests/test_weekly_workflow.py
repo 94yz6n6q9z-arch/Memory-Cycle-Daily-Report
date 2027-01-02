@@ -61,12 +61,13 @@ def test_the_saver_has_several_starts_on_every_weekday():
 
 
 def test_one_report_at_a_time():
+    """Since 8 January 2027 the weekly one, unless the repository variable says daily."""
     for name, job in (("fast_tier", "fast-tier"), ("deep_tier", "deep-tier")):
         assert workflow(name)[0]["jobs"][job]["if"] == \
-            "vars.REPORT_CADENCE != 'weekly' || github.event_name == 'workflow_dispatch'"
-    assert workflow("weekly")[0]["jobs"]["weekly"]["if"] == (
-        "github.event_name == 'workflow_dispatch' || vars.REPORT_CADENCE == 'weekly' || vars.WEEKLY_TRIAL != 'off'")
-    assert workflow("weekly")[0]["jobs"]["weekly"]["env"]["WEEKLY_TRIAL"] == "${{ vars.WEEKLY_TRIAL || 'on' }}"
+            "vars.REPORT_CADENCE == 'daily' || github.event_name == 'workflow_dispatch'"
+    weekly = workflow("weekly")[0]["jobs"]["weekly"]
+    assert weekly["if"] == "github.event_name == 'workflow_dispatch' || vars.REPORT_CADENCE != 'daily'"
+    assert weekly["env"]["REPORT_CADENCE"] == "${{ vars.REPORT_CADENCE || 'weekly' }}" and "WEEKLY_TRIAL" not in weekly["env"]
 
 
 def test_a_run_is_stopped_before_another_one_takes_over():

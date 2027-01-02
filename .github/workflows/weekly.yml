@@ -1,12 +1,9 @@
-# The weekly report. Since 28 December 2026 it runs as a trial next to the daily one: marked
-# TRIAL, and only to the sender's own mailbox. The trial ends by itself (LAST_TRIAL in
-# src/weekly/start.py). Two repository variables decide more
-# (Settings → Secrets and variables → Actions → Variables):
+# The weekly report. Since 8 January 2027 it replaces the daily one. Before that it ran next to it for two
+# trials, marked TRIAL and only to the sender's own mailbox.
 #
-#   REPORT_CADENCE = weekly   the weekly report replaces the daily one
-#   WEEKLY_TRIAL   = off      ends the trial at once
-#
-# Back to the daily report: set REPORT_CADENCE to daily, or delete it.
+# Back to the daily report: set the repository variable REPORT_CADENCE to daily
+# (Settings → Secrets and variables → Actions → Variables). The next start sends it. To return
+# to the weekly one, set the variable to weekly or delete it.
 #
 # By hand (Actions → Weekly report → Run workflow):
 #   preview   builds last week's report (about 33 cents) and attaches the page to
@@ -71,12 +68,11 @@ concurrency:
 
 jobs:
   weekly:
-    if: github.event_name == 'workflow_dispatch' || vars.REPORT_CADENCE == 'weekly' || vars.WEEKLY_TRIAL != 'off'
+    if: github.event_name == 'workflow_dispatch' || vars.REPORT_CADENCE != 'daily'
     runs-on: ubuntu-latest
     timeout-minutes: 150      # up to 90 of them waiting for half-price answers; see BUSY in start.py
     env:
-      REPORT_CADENCE: ${{ vars.REPORT_CADENCE }}
-      WEEKLY_TRIAL: ${{ vars.WEEKLY_TRIAL || 'on' }}
+      REPORT_CADENCE: ${{ vars.REPORT_CADENCE || 'weekly' }}
       WISH: ${{ inputs.what }}
     steps:
       - name: Checkout, newest state

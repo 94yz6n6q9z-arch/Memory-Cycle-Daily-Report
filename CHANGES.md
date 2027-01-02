@@ -1,3 +1,12 @@
+# v3.53.0 (2027-01-08) — the weekly report replaces the daily one
+
+The daily report and its overnight job no longer start by themselves. The weekly report goes to everybody who got the
+daily one, for the first time with the week to Friday 8 January 2027.
+(1) THE WAY BACK — set the repository variable REPORT_CADENCE to daily (Settings → Secrets and variables → Actions →
+Variables). The next start sends the daily report. Every weekly report keeps the files it starts from up to date.
+(2) THE TRIALS ARE OVER — no email is marked TRIAL any more, and the variable WEEKLY_TRIAL has no effect.
+(3) THE PARABOLA BOX no longer points to the daily report for the days between two weekly ones.
+
 # v3.52.0 (2027-01-02) — weekly report: what the second trial showed
 
 The second trial came by itself on Friday 1 January: started 22:15 UTC, sent 22:34 UTC, $0.29. It caught the first fall of
