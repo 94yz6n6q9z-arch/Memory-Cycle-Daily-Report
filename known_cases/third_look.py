@@ -1,6 +1,6 @@
 """Temporary, on this branch only: does the third look find what is wrong, and does it leave alone what is right?
 
-Asks the real AI, sends no email and saves nothing. Each sentence is asked about twice, with the small and the large model.
+Asks the real AI, sends no email and saves nothing. Second round: new sentences, the large model.
 """
 import json
 import logging
@@ -10,7 +10,7 @@ from pathlib import Path
 
 import anthropic
 
-from src.config import HAIKU_MODEL, SONNET_MODEL
+from src.config import SONNET_MODEL
 from src.weekly import proof, seen
 from src.weekly.cost import Meter, text_of
 from src.weekly.model import News
@@ -18,7 +18,7 @@ from src.weekly.words import Said, plain
 
 HERE = Path(__file__).parent
 CONTRACT = ["DDR5 contract price of December: $46.00, −9.8% in a month, −4.2% in three, the first fall after at least 13 monthly rises"]
-MODELS = {"small": HAIKU_MODEL, "large": SONNET_MODEL}
+MODELS = {"large": SONNET_MODEL}
 
 
 def main():

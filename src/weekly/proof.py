@@ -40,7 +40,9 @@ short: it drops words, names two companies in one line, and its subject can stan
 1. Take the text apart into statements with one subject each: who does what, how much, when, why.
 2. For each statement find out who does it in the sources, as they mean it. In "Shares of X fall as rival Y wins an order, \
 despite a record quarter" the record quarter is X's. In "Bank cuts estimates for X" the bank cuts them, not X. In "X hit by \
-lower target" nobody at X has lowered anything. What a broker forecasts for a company is not what the company forecasts.
+lower target" nobody at X has lowered anything. What a broker forecasts for a company is not what the company forecasts. \
+Words like "this stock" or "this town" hide who it is. Then the source does not say it, and the companies named beside it \
+are not meant.
 3. Judge each statement:
 - said: the sources say it of the same subject, with the same figure for the same thing, and just as sure. A forecast stays a \
 forecast, "wants" is not "has", "up to" is not the figure itself. Other words for the same are fine, and so is less than the \
@@ -100,7 +102,8 @@ def requests(words: Words, report: Report, proven: str, headlines: list[tuple[st
         given = sources(said, report.news, lines)
         titles = {plain(n.title) for n in report.news if n.number in said.news}
         others = [f"{day} | {words}" for day, words in seen.about(said.text, headlines) if words not in titles]
-        out[place] = request(said, given, others), given + others
+        if given:                                       # else there is nothing to compare it with
+            out[place] = request(said, given, others), given + others
     return out
 
 
