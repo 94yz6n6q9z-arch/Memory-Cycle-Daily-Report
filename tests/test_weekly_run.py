@@ -77,7 +77,15 @@ def test_the_report_is_saved_before_it_is_sent_and_sent_once(home):
     assert git(home.folder, "status", "--porcelain") == ""
     page, words, carry = store.load(store.path_of(KEY))
     assert page.cost_usd == page.cost_month == pytest.approx(records.costs()[0]["usd"], abs=1e-4) and page.cost_usd > 0
-    assert carry.collected_at == home.time and page.sample == ""
+    assert carry.collected_at == home.time and page.sample == run.FIRST
+
+
+def test_only_the_first_report_for_everybody_says_that_it_replaces_the_daily_one(home):
+    """The second reader got no trial."""
+    records.mark("2026-12-25", "sent", NOW - timedelta(days=7), trial=True)
+    assert run.make(WEEK, world.AI()) == "sent"
+    page = home.mails[0].get_body(("html",)).get_content()
+    assert run.FIRST in page and run.banner_of("weekly") == "" and "Trial" in run.banner_of("trial")
 
 
 def test_a_trial_saves_only_its_own_files(home):

@@ -6,6 +6,7 @@ daily one, for the first time with the week to Friday 8 January 2027.
 Variables). The next start sends the daily report. Every weekly report keeps the files it starts from up to date.
 (2) THE TRIALS ARE OVER — no email is marked TRIAL any more, and the variable WEEKLY_TRIAL has no effect.
 (3) THE PARABOLA BOX no longer points to the daily report for the days between two weekly ones.
+(4) THE FIRST ONE says under its title that it comes once a week now, in place of the daily report.
 
 # v3.52.0 (2027-01-02) — weekly report: what the second trial showed
 

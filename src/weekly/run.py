@@ -50,6 +50,13 @@ PREVIEW_PAGE = Path("out/weekly_report.html")
 BANNER = {
     PREVIEW: "Preview. Nothing was sent, and no report was saved.",
     "trial": "Trial. This report runs beside the daily one and changes nothing in it."}
+FIRST = "From this week on, this report comes once a week, in place of the daily one."
+
+
+def banner_of(mode: str) -> str:
+    """The line under the title. The first report that goes to everybody says what it is: not all have seen the trials."""
+    went_to_all = any(e["state"] in records.DONE and not e.get("trial") for e in records.sent().values())
+    return BANNER.get(mode, "") if mode != "weekly" or went_to_all else FIRST
 
 
 def now() -> datetime:
@@ -125,7 +132,7 @@ def make(period: Period, client: Any, trial: bool = False, wish: str = "") -> st
 
     meter = Meter(client)
     try:
-        page, words, carry = build(period, now(), meter, BANNER.get(mode, ""))
+        page, words, carry = build(period, now(), meter, banner_of(mode))
         mail.message(page, words, trial)            # a chart that cannot be drawn must show here, not while sending
     except BaseException as error:
         repo.drop(PAID if mode == "weekly" else FOUND)
