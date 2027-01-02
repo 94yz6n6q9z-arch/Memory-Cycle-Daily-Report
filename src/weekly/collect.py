@@ -46,6 +46,10 @@ logger = logging.getLogger(__name__)
 OVERLAP = timedelta(hours=6)            # news feeds deliver some stories late
 RESULTS = 50                            # stories per Google search
 PAUSE, LONG_PAUSE = 2.0, 60.0           # seconds between searches, and before the second round
+# On 2 January 2027, after four builds in one morning, Google refused all searches of the fifth. It asked on for 95 minutes.
+# In 40 daily runs before that at most 41 of 78 were refused. The next start runs on another machine, so an early end helps.
+BLOCKED = 6                             # refusals in a row that end a round
+ENOUGH = 0.5                            # share of the searches without which the report waits for the next start
 SHORT = {"Samsung Electronics": "Samsung"}
 CALL_DAYS = 14                          # a transcript can appear this long after the results
 BROKER = "Mirae Asset Securities"
@@ -241,19 +245,24 @@ def _window(hours: int) -> str:
 
 
 def _rounds(searches: list, ask: Callable, log: Log, sleep: Callable) -> tuple[list[NewsItem], list]:
-    """All stories, and the searches that were refused twice."""
+    """All stories, and the searches that were refused twice. Some refusals in a row stand for all that would follow."""
     items: list[NewsItem] = []
     waiting = list(searches)
     for last_round in (False, True):
-        refused = []
+        refused, row = [], 0
         for n, search in enumerate(waiting):
+            if row == BLOCKED:
+                refused += waiting[n:]
+                logger.warning(f"Google News refused {row} searches in a row, {len(waiting) - n} more were not asked")
+                break
             if n:
                 sleep(PAUSE)
             seen = DiagnosticsCollector()
             items += ask(search, seen)
-            if not all(s.reached for s in seen.all()):
+            row = 0 if all(s.reached for s in seen.all()) else row + 1
+            if row:
                 refused.append(search)
-            if last_round or search not in refused:
+            if last_round or not row:
                 log.seen(seen.all())
         waiting = refused
         if not waiting:
@@ -380,7 +389,9 @@ def not_ready(closes: pd.DataFrame, answered: int, period: Period) -> str:
         last = closes[name].dropna().index[-1].date()
         if last < day:
             return f"the last close of {name} is of {day_text(last)}, not of {day_text(day)}"
-    return "" if answered else "no Google search was answered"
+    if answered >= ENOUGH * len(SEARCHES):
+        return ""
+    return f"only {answered} of {len(SEARCHES)} Google searches were answered" if answered else "no Google search was answered"
 
 
 def tape(end: date) -> tuple[pd.DataFrame, Optional[pd.Series]]:

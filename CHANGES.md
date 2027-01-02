@@ -52,9 +52,14 @@ third look let pass. The price of a module ($1,700) no longer stands beside that
 private author guesses is no news of a signal, and a headline in the first person is not printed: "Amazon: Wall Street
 Wants Spending Cuts-I Don't" had become "Amazon is resisting calls to cut its spending". "Next year" in a headline of
 December carries its number, 2027. "Upgrade limits" are no upgrade by an analyst house.
-(12) THE SAVED REPORT of 1 January has its texts on where the signals stand from the week before, three of them in plainer
+(12) A BLOCKED MACHINE GIVES UP EARLY — on 2 January Google refused all searches of the fifth build of one morning, and the
+run asked on for 95 minutes. Six refusals in a row now end a round, so the next start, on another machine, has its turn
+(src/weekly/collect.py). And the report waits if fewer than half of the searches were answered; one answer used to be
+enough. From Saturday noon UTC it goes out anyway and names the gap, as before. In 40 daily runs since November at most
+41 of 78 searches were refused.
+(13) THE SAVED REPORT of 1 January has its texts on where the signals stand from the week before, three of them in plainer
 words, and the change of (1) is out of state/weekly/statuses.tsv. The email that went out is unchanged.
-(13) TESTS — 121 new ones, most of them with the sentences of this trial and of the silent builds after it.
+(14) TESTS — 123 new ones, most of them with the sentences of this trial and of the silent builds after it.
 
 # v3.51.0 (2027-01-01) — one circuit breaker, two modes: the parabola mode in the weekly report, and no S&P close from the future
 
