@@ -146,7 +146,8 @@ def make(period: Period, client: Any, trial: bool = False, wish: str = "") -> st
         repo.drop(FOUND)
     records.note_cost(meter, key, mode, "built", now())
     if wish == PREVIEW:
-        repo.push(OWN, f"Weekly report {key}: preview")
+        store.save(page, words, carry)              # TEST BRANCH ONLY: to read the page here, never sent
+        repo.push(OWN, f"Weekly report {key}: preview, saved on the test branch")
         PREVIEW_PAGE.parent.mkdir(exist_ok=True)
         PREVIEW_PAGE.write_text(page_with_charts(page, words), encoding="utf-8")
         return PREVIEW
