@@ -22,7 +22,7 @@ import pandas as pd
 from src.analysis import competitor_aggregator
 from src.config import HAIKU_MODEL
 from src.data.news import NewsItem
-from src.weekly import analysts, captive, contracts, dram, editor, houses, report, signals, stories, writer
+from src.weekly import analysts, captive, contracts, dram, editor, houses, proof, report, signals, stories, writer
 from src.weekly.before import Before
 from src.weekly.catalog import CAPTIVE, CATALOG, TIER
 from src.weekly.collect import PRICES, Harvest, Log
@@ -243,14 +243,15 @@ class AI:
     price     the answer to the question about a missing contract price; else none was found
     fails     words of a question that gets no answer
     second    the answer of the second reader, or a function of its question; else every text is right
+    third     piece of a text → the text after the third look; else every text is right
     houses    the steps of analyst houses in the headlines, as the answer has them; else none
     """
     MEMORY = re.compile(r"hynix|micron|samsung|dram|hbm|nand|memory|chip", re.I)
 
     def __init__(self, opinions=None, topics=None, events=None, scores=None, report=None, price=None, fails=(),
-                 checks=None, second=None, houses=()):
+                 checks=None, second=None, houses=(), third=None):
         self.opinions, self.topics, self.checks = opinions or {}, topics or {}, checks or {}
-        self.second, self.houses = second or {"texts": []}, list(houses)
+        self.second, self.houses, self.third = second or {"texts": []}, list(houses), third or {}
         self.events, self.scores, self.report = events or {}, scores or {}, report
         self.price = price or {"prices": {}, "source": ""}
         self.fails, self.asked, self.batches, self.read = fails, [], {}, {}
@@ -285,6 +286,8 @@ class AI:
             return "report", self.report(text) if callable(self.report) else self.report or written(text)
         if system == editor.RULES:
             return "second", self.second(text) if callable(self.second) else self.second
+        if system == proof.RULES:
+            return "proof", self._looked_at(text)
         if system == houses.RULES:
             return "houses", {"steps": self.houses}
         if text.startswith("SIGNAL:"):
@@ -332,6 +335,12 @@ class AI:
         why = text.split("\n</first_reader>")[0].splitlines()[-1].replace("REVERSAL: ", "")
         return {"status": proposed, "item": int(item[1]) if title else 0, "quote": title[1].strip() if title else "",
                 "reason": why, **self.checks.get(name, {})}
+
+    def _looked_at(self, text):
+        said, source = re.search(r"<text>\n(.*)\n</text>\n\n<sources>\n(.*)", text).groups()
+        new = next((new for piece, new in self.third.items() if piece in said), said)
+        return {"statements": [{"statement": said, "who": "it", "source_who": "it", "verdict": "said" if new == said else "wrong",
+                                "proof": source if new == said else ""}], "text": new}
 
     def kinds(self):
         return [kind for kind, _ in self.asked]
