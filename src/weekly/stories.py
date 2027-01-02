@@ -23,8 +23,10 @@ from src.weekly.calendar import COMPANIES
 from src.weekly.catalog import BEATS, CATALOG, INSIDERS
 from src.weekly.collect import Harvest, headline, keys
 from src.weekly.cost import Meter, text_of
+from src.weekly.figures import unpurposed
 from src.weekly.layout import day_text
 from src.weekly.model import News
+from src.weekly.words import HIDDEN, private
 
 logger = logging.getLogger(__name__)
 
@@ -109,11 +111,16 @@ def read_news(harvest: Harvest, meter: Meter) -> list[Story]:
     for n, (item, score) in enumerate(best):
         title, publisher = headline(item)
         row, own, politics = found.get(n), lean._own_summary(item), bool(POLITICS.search(title))
+        note = row["summary"] if row else (item.summary or "")[:200]
+        hides, opinion = bool(HIDDEN.search(title)) and not own, private(title)
+        if HIDDEN.search(title) or opinion or unpurposed(note, [f"{title} {own}"]):     # the note knows more than the headline
+            note = own or title
         out.append(Story(title, publisher, item.url, item.published.date(),
                          score=score + (politics and bool(LAW.search(f"{title} {own}"))),
-                         note=row["summary"] if row else (item.summary or "")[:200], own=own,
+                         note=note, own=own,
                          signals=[i for i in row["indicators"] if i in CATALOG] if row else [],
-                         printable=row is not None or politics))      # the sorting step finds a law “not about memory”
+                         # The sorting step finds a law “not about memory”.
+                         printable=(row is not None or politics) and not hides and not opinion))
     return out
 
 

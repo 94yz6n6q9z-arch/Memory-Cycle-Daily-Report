@@ -19,7 +19,7 @@ from src.weekly.figures import measured
 from src.weekly.layout import day_text, money, signed
 from src.weekly.model import News, Report, Signal
 from src.weekly.stories import Story
-from src.weekly.words import Said, Words
+from src.weekly.words import Said, Words, dated, stems
 
 MAX_TOKENS = 5000
 
@@ -171,11 +171,17 @@ def newer(text: str, old: str) -> bool:
     return bool(measured(text) - measured(old) and names.of(text) & names.of(old))
 
 
+def _same_matter(text: str, old: str) -> bool:
+    """Do they share more than names and figures? In the thirteenth preview a deal of ASML took the place of its bookings."""
+    shared = stems(text) & stems(old) - stems(" ".join(names.of(text) & names.of(old)))
+    return any(not word.isdigit() for word in shared)
+
+
 def settled(report: Report, words: Words) -> Words:
     """Without the texts that are not the writer's: why a signal changed that follows from figures, and a text on where a
     signal stands that is not newer than the last one. The writer and the second reader are told so; this is the rule."""
     def holds(signal: Signal, text: str) -> bool:
-        if not signal.stand or newer(text, signal.stand):
+        if not signal.stand or newer(text, signal.stand) and _same_matter(text, signal.stand):
             return True
         return bool(names.of(text) & names.of(signal.stand)) and any(CALL.search(n.title) for n in _about(report, signal))
     keep = {s.id for s in report.signals if s.id in words.stands and holds(s, words.stands[s.id].text)}
@@ -263,7 +269,8 @@ def material(report: Report, notes: dict[str, Note], last_brief: str = "", news:
 
     if news:
         out += ["", f"NEWS (number | date | source | title | {'its own words' if own else 'what it says'} | signals)"]
-        out += [f"{n.number} | {day_text(n.day)} | {n.source} | {n.title} | {(n.own if own else n.why) or '—'} | "
+        year = lambda n, text: text if own else dated(text, n.day.year)      # a proof is copied letter by letter
+        out += [f"{n.number} | {day_text(n.day)} | {n.source} | {year(n, n.title)} | {year(n, n.own if own else n.why) or '—'} | "
                 f"{', '.join(LABEL[i] for i in n.signals)}" for n in r.news]
     out += ["", "ANALYST HOUSES"]
     if r.crowds:

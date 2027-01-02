@@ -1,8 +1,9 @@
 """Puts the finished figures together, has the sentences written and checks them.
 
 `build` takes everything from the earlier steps and decides nothing. `write` asks
-the writer, has every sentence read a second time against its sources, and leaves
-out what still does not fit the report. `carry` keeps what the next run needs.
+the writer, has the whole text read a second time and then every sentence by itself
+against its sources, and leaves out what still does not fit the report. `carry`
+keeps what the next run needs.
 """
 from __future__ import annotations
 
@@ -11,15 +12,17 @@ from dataclasses import dataclass, replace
 from datetime import date, timedelta
 from typing import Any
 
+import anthropic
 import pandas as pd
 
 from src.analysis.tape_circuit_breaker import compute_tcb_components
 from src.config import CYCLE_TROUGH_DATE, HYPERSCALERS, WIDER_BASKET
-from src.weekly import analysts, calendar, check, contracts, cycle, dram, editor, layout, readings, replay, stories, writer
+from src.weekly import (
+    analysts, calendar, check, contracts, cycle, dram, editor, layout, proof, readings, replay, seen, stories, writer)
 from src.weekly.ask import ASKED
 from src.weekly.before import Before
 from src.weekly.collect import PRICES, Harvest, Log
-from src.weekly.cost import Meter, text_of
+from src.weekly.cost import LimitReached, Meter, text_of
 from src.weekly.layout import day_text
 from src.weekly.model import Carry, Event, Move, News, Price, Report
 from src.weekly.period import Period
@@ -35,6 +38,7 @@ COMPANIES = [*WIDER_BASKET, *HYPERSCALERS]          # single days of 4% or more,
 SHOWN = {"Samsung Electronics": "Samsung", SOX: "SOX"}
 CHART = pd.DateOffset(years=1)
 NOTE = 600              # characters of an assessment kept for the next report
+SPARE = 1               # points more than are printed go through the last check, in case one falls
 
 
 def build(period: Period, before: Before, harvest: Harvest, outcome: Outcome, found: list[Story],
@@ -205,38 +209,69 @@ def write(report: Report, outcome: Outcome, brief: str, meter: Meter, log: Log) 
             wrong = f"{error}. Answer with the complete JSON."
             logger.warning(f"writer: {wrong}")
             continue
-        words = _second_reading(report, words, proven, said, file, meter, log)
+        words = _checked(report, words, proven, said, file, meter, log)
         if words.points:
             return replace(words, headline=words.headline or layout.headline(report)).told_once(check.POINTS, check.NEWS)
         wrong = "nothing is left of the summary after the check. Take every claim from the material."
     raise RuntimeError(f"the writer gave no usable text: {wrong}")
 
 
-def _second_reading(report: Report, words: Words, proven: str, said: str, file: str, meter: Meter, log: Log) -> Words:
-    """The words after the corrections, without the sentences that still do not fit.
+def _checked(report: Report, words: Words, proven: str, said: str, file: str, meter: Meter, log: Log) -> Words:
+    """The words after the second reading and the third look, without the sentences that still do not fit.
 
     `said`: what the sources say. `file`: the same with the notes on file. What the first steps noted about the news is in
     neither, so it proves no claim, no figure and no name.
     """
+    headlines, lost = seen.recent(report.period.end), set()
+    titles = [title for _, title in headlines]
+
+    def held(words: Words) -> Words:
+        """What the checks by code leave of them."""
+        words = writer.settled(report, words)
+        before, words = words, check.pared(report, words, file, proven, titles)
+        for (place, old), (_, new) in zip(before.sentences(), words.sentences()):
+            if old != new:
+                logger.info(f"text check, {place}: “{old.text}” → “{new.text}”")
+        faults = check.problems(report, words, file, proven, titles)
+        if faults:
+            logger.warning("text check: " + " | ".join(map(str, faults)))
+        lost.update((p.place, p.text) for p in faults if p.drop)
+        return check.without(words, faults)
+
     words = check.tidy(report, writer.settled(report, words))
-    faults = check.problems(report, words, file, proven)
-    question = {"custom_id": "second", "params": editor.request(report, words, file, [str(p) for p in faults])}
+    faults = check.problems(report, words, file, proven, titles)
+    words = held(_second_reading(report, words, said, file, [str(p) for p in faults], meter, log))
+    words = words.told_once(check.POINTS + SPARE, check.NEWS)
+    left = _third_look(report, words, proven, file, headlines, meter, log)
+    lost |= {(place, old.text) for place, old in editor.places(words).items() if place not in editor.places(left)}
+    words = held(left)
+    if lost:
+        log.say(f"Text check: {len(lost)} sentence{'s' if len(lost) > 1 else ''} left out, because no source said so or because "
+                f"{'they told' if len(lost) > 1 else 'it told'} something twice.")
+    return words
+
+
+def _second_reading(report: Report, words: Words, said: str, file: str, faults: list[str], meter: Meter, log: Log) -> Words:
+    question = {"custom_id": "second", "params": editor.request(report, words, file, faults)}
     try:
         answer = text_of(meter.ask("writing", [question])["second"])
-        words = check.tidy(report, editor.corrected(report, words, answer, said, file))
-    except ValueError as error:                 # the check by code still holds
+        return check.tidy(report, editor.corrected(report, words, answer, said, file))
+    except ValueError as error:                 # the checks by code still hold
         logger.warning(f"second reading: {error}")
         log.say("The second reading of the texts brought no usable answer.")
-    words = writer.settled(report, words)
-    before, words = words, check.pared(report, words, file, proven)
-    for (place, old), (_, new) in zip(before.sentences(), words.sentences()):
-        if old != new:
-            logger.info(f"text check, {place}: “{old.text}” → “{new.text}”")
-    faults = check.problems(report, words, file, proven)
-    if faults:
-        logger.warning("text check: " + " | ".join(map(str, faults)))
-    lost = len({(p.place, p.text) for p in faults if p.drop})
-    if lost:
-        log.say(f"Text check: {lost} sentence{'s' if lost > 1 else ''} left out, because no source said so or because "
-                f"{'they told' if lost > 1 else 'it told'} something twice.")
-    return check.without(words, faults)
+        return words
+
+
+def _third_look(report: Report, words: Words, proven: str, file: str, headlines: list[tuple[str, str]], meter: Meter,
+                log: Log) -> Words:
+    asked = proof.requests(words, report, proven, headlines, file)
+    names = {f"proof-{n}": place for n, place in enumerate(asked)}      # a name may hold no “/”
+    try:
+        answers = meter.ask("proof", [{"custom_id": n, "params": asked[place][0]} for n, place in names.items()])
+    except (LimitReached, anthropic.APIError) as error:                 # two checks are done, so the report does not wait
+        logger.warning(f"third look: {error!r}")
+        log.say("The last check of each text by itself was not possible this time.")
+        return words
+    old = editor.places(words)
+    return proof.corrected(words, {
+        place: proof.settled(old[place].text, text_of(answers[n]), asked[place][1]) for n, place in names.items()})

@@ -81,6 +81,34 @@ def test_a_law_reaches_the_writer_although_the_sorting_step_throws_it_out(monkey
     assert [n.title for n in stories.printed([wrap, law, prices], D("2027-01-09"), limit=2)] == [prices.title, law.title]
 
 
+def test_a_note_that_says_what_an_amount_is_for_needs_the_headline(monkeypatch):
+    class Sorts(world.AI):
+        def _answer(self, system, text):
+            kind, answer = super()._answer(system, text)
+            if kind == "sort":
+                for row in answer["relevant_news"]:
+                    row["note"] = "Micron locked in $172 billion capex commitment."
+            return kind, answer
+    news = [item("Wall Street fears the cycle, but Micron just locked in $172 billion", "2027-01-05"),
+            item("Micron's capex plan grows to $172 billion for DRAM", "2027-01-05")]
+    open_one, plain_one = (next(s for s in stories.read_news(world.harvest(news=news), Meter(Sorts(), sleep=lambda s: None))
+                                if s.title == n.title) for n in news)
+    assert open_one.note == open_one.title and plain_one.note == "Micron locked in $172 billion capex commitment."
+
+
+def test_a_headline_that_hides_who_it_is_reaches_nobody(monkeypatch):
+    """A town loses grants. The note said “Samsung, SK Hynix lose government grants”, and it came through two checks."""
+    news = [item("Samsung and SK hynix Filled the Coffers; Now This Place Will Lose Government Grants", "2027-01-05"),
+            item("This AI Memory Stock Rose 9%", "2027-01-05", summary="Micron shares rose on orders for HBM."),
+            item("SK hynix says this year brings more HBM", "2027-01-05"),
+            item("Amazon: Wall Street Wants Memory Spending Cuts-I Don't (NASDAQ:AMZN)", "2027-01-05", summary="Amazon keeps its HBM plans."),
+            item("“I don't see a memory bubble,” says Micron's CEO", "2027-01-05")]
+    place, stock, year, author, chief = (next(s for s in stories.read_news(world.harvest(news=news), Meter(world.AI(), sleep=lambda s: None))
+                               if s.title == n.title) for n in news)
+    assert (place.printable, stock.printable, year.printable, author.printable, chief.printable) == (False, True, True, False, True)
+    assert place.note == place.title and stock.note == "Micron shares rose on orders for HBM." and year.note != year.title
+
+
 def test_a_story_carries_the_words_of_its_source(monkeypatch):
     feed = item("DRAM prices slip", source="Korea Herald", summary="Spot prices fell 3 percent on Monday, traders said.")
     google = item("DRAM prices slip again - Reuters", source="Google News (DDR5)", summary="DRAM prices slip again Reuters")
