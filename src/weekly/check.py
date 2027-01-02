@@ -18,9 +18,10 @@ from src.data.naver_finance import KOREAN_TO_ENGLISH_BROKER
 from src.weekly.analysts import short_name
 from src.weekly.calls import on_file, unproven
 from src.weekly.catalog import BY_CODE, CATALOG, DEEP, INSIDERS, LABEL, TOLD_BY_CODE
-from src.weekly.figures import MONTH, exact, figures, unknown
+from src.weekly import publishers
+from src.weekly.figures import MONTH, counts, exact, figures, unknown
 from src.weekly.layout import money
-from src.weekly.model import Report
+from src.weekly.model import Move, Report
 from src.weekly.names import unknown as nameless
 from src.weekly.words import LABEL as HEAD, Said, Words, apart, repeats, sentences, shorter, stems
 from src.weekly.writer import wanted
@@ -33,6 +34,9 @@ JARGON = re.compile(r"\b(?:reversal|fire|firing|trigger|inversion|miss) conditio
                     r"\bscenario [AB]\b|\bsides? of the trigger\b|\bpermanent (?:published )?record\b", re.I)
 LINK = re.compile(r"https?:|www\.|\b[\w-]+\.(?:com|net|org|kr|tw|cn)\b", re.I)
 STATUS = re.compile(r"\b(not fired|partially fired|fully fired|fired)\b", re.I)
+FIRING = re.compile(r"\b(?:partially |fully )?fir(?:es|ing)\b", re.I)
+IN_A_ROW = re.compile(r"\b(?:consecutive|straight|successive|rises?|gains?|increases?|hikes?|falls?|drops?|declines?)\b", re.I)
+SEVERAL = re.compile(r"\b(?:multiple|several|various|many|numerous)(?: \w+){0,2} (?:outlets|reports|papers|media|sources)\b", re.I)
 NOTHING = re.compile(r"\bno (?:signal|status)\w*(?: status)? (?:has |have )?(?:chang|mov)|"
                      r"\bnone of the signals? (?:chang|mov)", re.I)
 PHASE = re.compile(r"\bphase (\d)\b", re.I)
@@ -138,7 +142,7 @@ def _judge(report: Report, words: Words, given: str, proven: Optional[str]) -> C
     known, pool, steps = {n.number for n in report.news}, figures(given), on_file(report)
     order = [s.id for s in report.signals]
     sure = pool if proven is None else figures(proven)
-    above = [m.text for m in words.moves.values()] + [m.reason for m in report.last_moves if m.id not in words.moves]
+    above = [m.text for m in words.moves.values()]
 
     def judge(place: str, said: Said) -> list[Problem]:
         out: list[Problem] = []
@@ -179,8 +183,13 @@ def _judge(report: Report, words: Words, given: str, proven: Optional[str]) -> C
                 add(f"tells again what stands under “{LABEL[earlier]}”", story=False)
             if own not in BY_CODE and not known & set(said.news):
                 add("rests on no news item", story=False)
-        if place == "points" and any(repeats(s, told) for s in sentences(text) for told in above):
+        if place == "points" and (any(repeats(s, told) for s in sentences(text) for told in above)
+                                  or any(_retells(text, m) for m in report.last_moves)):
             add("tells again what stands right above it, among the signals that changed")
+        if place in ("headline", "points", "next", "news") and FIRING.search(text):
+            add("a status word")
+        if SEVERAL.search(text) and len({publishers.one(n.source) for n in report.news if n.number in said.news}) < 3:
+            add("says that several report it, but its news come from fewer than three", drop=False)
         if NOTHING.search(text) and report.signal_moves:
             add("says that no signal changed")
         for hit in PHASE.finditer(text):
@@ -199,13 +208,18 @@ def _judge(report: Report, words: Words, given: str, proven: Optional[str]) -> C
         if place == "headline" or place.startswith("stands/"):
             for shown in nameless(_unquoted(text), given):
                 add(f"name that was not in the material: {shown}")
+            for shown in _uncounted(text, given):
+                add(f"count that was not in the material: {shown}")
         else:
             told = " ".join(f"{n.says} {n.source}" for n in report.news if n.number in said.news)
             for shown in unknown(text, sure + figures(told)):
                 if shown not in lost:
                     add(f"figure that none of its news gives: {shown}")
-            for shown in nameless(_unquoted(text), f"{told} {_printed(given if proven is None else proven, own)}"):
+            printed = _printed(given if proven is None else proven, own)
+            for shown in nameless(_unquoted(text), f"{told} {printed}"):
                 add(f"name that none of its news gives: {shown}", story=False)
+            for shown in _uncounted(text, f"{told} {printed}"):
+                add(f"count that none of its news gives: {shown}")
         longest = _limit(place)
         if len(text.split()) > longest:
             add(f"longer than {longest} words", drop=False)
@@ -287,6 +301,24 @@ def without(words: Words, found: list[Problem]) -> Words:
 
 
 # --------------------------------------------------------------- single rules
+
+def _retells(text: str, move: Move) -> bool:
+    """Is a point about a change that stands right above it? It names the signal, or has one of its figures, or most of
+    the words of its reason."""
+    shared = stems(text) & stems(move.reason)
+    return LABEL[move.id].lower() in text.lower() or 2 * len(shared) >= len(stems(move.reason)) > 2 or (
+        len(shared) > 2 and bool(exact(text) & exact(move.reason)))
+
+
+def _uncounted(text: str, source: str) -> list[str]:
+    """“The first drop after nine rises” stood on the page of the eleventh preview, and nobody had said nine.
+
+    Only what stands in a row is checked. “Two to three weeks of stock” is a figure like others.
+    """
+    known = counts(source)
+    return [shown for part in sentences(text) for n, shown in counts(part).items() if n not in known and (
+        IN_A_ROW.search(shown) or re.search(r"\bfirst\b", part, re.I) and n > 3)]
+
 
 def _wrong_way(report: Report, text: str) -> list[str]:
     """Says a text that the spot or the contract price of DDR5 rose although it fell, or the other way round?"""

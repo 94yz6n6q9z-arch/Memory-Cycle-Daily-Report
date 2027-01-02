@@ -7,7 +7,7 @@ import pytest
 from src.weekly import store
 from src.weekly.catalog import DRAM, FIRST_FALL, INSIDERS, LABEL, RIVALS, SPREAD
 from src.weekly.check import LIMITS, POINTS, Problem, pared, problems, tidy, without
-from src.weekly.figures import figures, measured, unknown
+from src.weekly.figures import counts, figures, measured, unknown
 from src.weekly.model import FIRED, NOT_FIRED, PARTIAL, Contract, Move, News
 from src.weekly.words import Said, Words, sentences
 from src.weekly.writer import RULES, material
@@ -486,3 +486,56 @@ def test_percentages_and_amounts_count_however_small():
     assert measured("IDC cuts its forecast to −8%, after 3–5 percent") == {8, 3, 5}
     assert measured("$6.9 billion, 2 to 3 weeks and ₩1,124,000") == {6.9, 2, 3, 1124000}
     assert measured("Worst quarter since 2000; 1Q27; 41 of 64 houses") == set()
+
+
+# ------------------------------------------------ what the eleventh preview showed
+
+@pytest.mark.parametrize("text, found", [
+    ("the first monthly drop after nine consecutive rises", {9}), ("over 5 and 20 days", {5, 20}), ("in two months", {2}),
+    ("Falls for Eighth Straight Session", {8}), ("PC DRAM Ends 8-Month Rally", {8}), ("PC용 D램값 9개월 만에", {9}),
+    ("three of the four companies hold", set()), ("the fourth quarter of 2026", set()), ("sold out through 2027 and 2028", set())])
+def test_months_and_rises_in_a_row_are_counted(text, found):
+    assert set(counts(text)) == found
+
+
+def test_a_count_that_nobody_gives_goes(december):
+    """“The first monthly drop after nine consecutive rises”: no source had counted them."""
+    report = replace(december[0], news=[replace(december[0].news[0], number=1, own="",
+                                                title="DDR5 Contract Price Drops, The First-Ever Drop In Months; Micron Falls for Eighth Session in a Row")])
+    left = lambda text: pared(report, Words("", [], news=[Said(text, [1])]), "DDR5 Micron", proven="").news[0].text
+    assert left("The DDR5 contract price drops, the first drop after nine consecutive rises.") == "The DDR5 contract price drops."
+    assert left("The DDR5 contract price drops, for the first time in nine months.") == "The DDR5 contract price drops."
+    assert left("Stocks cover two to three weeks, and orders nine months.") == "Stocks cover two to three weeks, and orders nine months."
+    told = replace(report, news=[replace(report.news[0], title="Micron Falls for Eighth Straight Session")])
+    assert [p for p in problems(told, Words("", [], news=[Said("Micron fell for eight straight sessions.", [1])]), "", proven="") if p.text] == []
+
+
+def test_a_point_about_a_change_is_recognised_in_other_words(december):
+    fall = Move(FIRST_FALL, NOT_FIRED, FIRED, D("2026-12-24"), "DDR5 contract price of December: $46.00, −9.8% in a month, −4.2% in three, "
+                "the first fall after at least 13 monthly rises")
+    lag = Move("t3_relative_strength", NOT_FIRED, PARTIAL, D("2026-12-24"),
+               "Against the S&P 500 over 5 and 20 days: SK Hynix −7.8 and −7.1, Micron −11.5 and +2.5 points")
+    report = replace(december[0], moves=[fall, lag])
+    again = lambda text: any("right above it" in w for w in one(report, text, given="9.8% 21 0 5 3 8 6.9 15 months rises days"))
+    for text in ("Contract price: TrendForce's December table shows the DDR5 contract price fell 9.8% in a month, firing a new signal.",
+                 "Contract price: DDR5 fell 9.8% in December, the first monthly drop after 21 months of rises.",
+                 "Relative strength: SK Hynix and Micron each lagged, partially firing the “Pure-plays vs S&P 500” signal."):
+        assert again(text), text
+    for text in ("CXMT delisted: The Pentagon removed CXMT from its military blacklist.", "ASML order: SK Hynix orders $6.9B of machines.",
+                 "Forecasts: TrendForce expects DRAM contract prices to rise 0–5% in the first quarter and NAND to fall 3–8%."):
+        assert not again(text), text
+
+
+def test_no_status_word_hides_as_firing(december):
+    left = lambda text: pared(december[0], Words("", [Said(text)]), "contract").points[0].text
+    assert left("Contracts: prices fall at last, firing a new signal.") == "Contracts: prices fall at last."
+    assert "a status word" in one(december[0], "This fires nothing.") and one(december[0], "Makers stop hiring.") == []
+
+
+def test_one_paper_is_not_several(december):
+    """Two articles of Maeil Business had become “multiple Korean outlets”."""
+    news = [replace(december[0].news[0], number=n, source=s) for n, s in enumerate(("Maeil Business", "Maeil Business", "Yonhap", "Reuters"), 1)]
+    report = replace(december[0], news=news)
+    says = lambda *numbers: [p.what for p in problems(report, Words("", [Said("Multiple Korean outlets say that buyers wait.", list(numbers))]), "")
+                             if "several report it" in p.what]
+    assert says(1, 2) and says(1, 2, 3) and not says(1, 3, 4)

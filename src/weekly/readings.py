@@ -58,7 +58,8 @@ def dram_change(dram: Dram) -> str:
 
 def contract_price(price: Contract) -> str:
     return (f"DDR5 contract price of {price.month:%B}: {money(price.usd, '$')}, {signed(price.in_a_month)} in a month, "
-            f"{signed(price.growth)} in three")
+            f"{signed(price.growth)} in three"
+            + (f", the first fall after {'at least ' if price.at_least else ''}{price.rises} monthly rises" if price.rises > 2 else ""))
 
 
 def contract_change(now: Contract, before: Contract) -> str:

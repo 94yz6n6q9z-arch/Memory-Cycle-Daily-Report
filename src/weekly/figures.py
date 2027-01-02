@@ -56,5 +56,23 @@ def measured(text: str) -> set[float]:
 MEASURED = re.compile(r"[$₩€]\s?\d[\d,.]*\d|[$₩€]\s?\d|\d[\d,.]*(?:\s?(?:[-–—]|to)\s?\d[\d,.]*)?\s?(?:%|percent\b|weeks?\b)")
 
 
+SMALL = "two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen".split()
+ORDER = "second third fourth fifth sixth seventh eighth ninth tenth eleventh twelfth".split()
+WORDS = {word: n for words in (SMALL, ORDER) for n, word in enumerate(words, 2)}
+NUMBER = rf"(?:{'|'.join(SMALL)}|\d{{1,3}})"
+IN_A_ROW = r"(?:consecutive|straight|successive)"
+# “nine consecutive rises”, “5 and 20 days”, “8-month rally”, “9개월”, “eighth straight session”. “The fourth quarter” is none.
+COUNTED = re.compile(
+    rf"\b({NUMBER}(?:\s?(?:and|or|to|,|-|–)\s?{NUMBER})*)(?:[\s-]+(?:{IN_A_ROW}|monthly|weekly|daily|quarterly|trading|more)\b)*"
+    r"(?:[\s-]+(?:rises?|gains?|increases?|hikes?|falls?|drops?|declines?|months?|weeks?|days?|sessions?|quarters?|years?)\b|"
+    rf"개월|거래일|주|년)|\b({'|'.join(ORDER)})[\s-]+{IN_A_ROW}\b", re.I)
+
+
+def counts(text: str) -> dict[int, str]:
+    """How many months, rises or days in a row a text speaks of, in words or figures."""
+    return {WORDS.get(n.lower()) or int(n): hit[0] for hit in COUNTED.finditer(text)
+            for n in (re.findall(NUMBER, hit[1], re.I) if hit[1] else [hit[2]])}
+
+
 def _plain(text: str) -> str:
     return re.sub(r"[−–—~₩$€%×+]", " ", text)

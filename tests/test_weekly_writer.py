@@ -130,6 +130,9 @@ def test_changes_that_follow_from_figures_are_told_by_the_program(december):
     day = december.period.end
     report = replace(december, moves=[Move(i, FIRED, PARTIAL, day, "R") for i in (SPREAD, FIRST_FALL, "t4_layoffs")])
     assert writer.per_signal(report)["moves"] == ["t4_layoffs"]
+    asked = writer.request(report, "x")["messages"][0]["content"]
+    assert asked.endswith("so no point may be about one of these:\n- Spot/contract inverted: R\n- Contract first decline: R\n- Layoffs / fab idling: R")
+    assert "Printed right above" not in writer.request(replace(december, moves=[]), "x")["messages"][0]["content"]
     told = {i: Said("Spot recovered.") for i in (SPREAD, FIRST_FALL, "t4_layoffs")}
     assert list(writer.settled(report, Words("H.", [], moves=told)).moves) == ["t4_layoffs"]
 

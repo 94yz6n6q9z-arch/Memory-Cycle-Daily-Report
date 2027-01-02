@@ -106,7 +106,8 @@ def contract(day: date) -> Contract:
             break
         since = spot.date
     growth, in_a_month, in_a_year = (contracts.change(prices, last.end, n) for n in (contracts.QUARTER, 1, 12))
-    return Contract(last.usd, last.end, last.known, growth, in_a_month, in_a_year, since, bar if bar != last.usd else None)
+    return Contract(last.usd, last.end, last.known, growth, in_a_month, in_a_year, since,
+                    bar if bar != last.usd else None, *contracts.rises_before(day))
 
 
 def cell(spot: SpotState, price: Contract) -> tuple[int, int]:

@@ -47,6 +47,8 @@ POLITICS = re.compile(
     r"\b(?:cxmt|changxin|ymtc|yangtze memory)\b|\bexport[- ](?:control|curb|restriction|rule|bill|act|ban|licen[cs]e)s?\b|"
     r"\bchips?[- ](?:exports?|curbs?|bill|ban)\b|\bcurbs?\b.*\bchips?\b|\bchips?\b.*\bcurbs?\b", re.I)
 OWN = 600                       # characters of a document that the second reading sees
+# Of these the law itself comes first, then what the markets made of it.
+LAW = re.compile(r"\b(?:bill|act|law|legislation|rules?|licen[cs]es?|blacklist|waivers?|(?:military|entity) list)\b", re.I)
 LOG_DAYS = 10                   # an event already logged in these days is not logged again
 CALLS = timedelta(days=100)     # one quarter of earnings calls
 SALES = timedelta(days=30)      # share sales reported in this time are evidence, those since the last report are news
@@ -106,11 +108,12 @@ def read_news(harvest: Harvest, meter: Meter) -> list[Story]:
     out = []
     for n, (item, score) in enumerate(best):
         title, publisher = headline(item)
-        row = found.get(n)
-        out.append(Story(title, publisher, item.url, item.published.date(), score=score,
-                         note=row["summary"] if row else (item.summary or "")[:200], own=lean._own_summary(item),
+        row, own, politics = found.get(n), lean._own_summary(item), bool(POLITICS.search(title))
+        out.append(Story(title, publisher, item.url, item.published.date(),
+                         score=score + (politics and bool(LAW.search(f"{title} {own}"))),
+                         note=row["summary"] if row else (item.summary or "")[:200], own=own,
                          signals=[i for i in row["indicators"] if i in CATALOG] if row else [],
-                         printable=row is not None))
+                         printable=row is not None or politics))      # the sorting step finds a law “not about memory”
     return out
 
 

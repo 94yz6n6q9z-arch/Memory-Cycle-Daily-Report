@@ -226,7 +226,7 @@ YOUR TASKS:
 
 ANSWER:
 - `n` is always the number in square brackets of the news item. Never repeat its title, source or link; the program adds them.
-- `note` is a 1-line takeaway of at most 25 words.
+- `note` is a 1-line takeaway of at most 25 words. It says only what the headline and its summary say: a bank that cuts its estimates for a company is not the company, and a town that loses money is not the company that pays taxes there. What they leave open, such as what an amount is for, the note leaves open too.
 - Use an empty string where the item does not state a field.
 
 Be aggressive about filtering. If an item is not directly about memory/semi cycle, discard it.
