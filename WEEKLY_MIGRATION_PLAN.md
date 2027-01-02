@@ -1,6 +1,6 @@
 # Weekly report plan
 
-*Status 2 January 2027: both trials are done. The second one came by itself on Friday evening, 1 January: started at 22:15 UTC, sent 19 minutes later, $0.29. What it showed is repaired and on `main` since 2 January (v3.52.0, step 5). The silent test of the cheaper news steps is over: no status differs (step 2). The switch is prepared on a branch of its own and waits for your yes (step 6). Until then the daily report runs as before. Since 1 January both reports also have the parabola mode of the circuit breaker (v3.50.0 and v3.51.0, made in another session). It is asleep as long as SK Hynix has not quadrupled within six months. All line numbers refer to `main` at `1a8d299` (v3.47.0). Your answers set the frame: cost comes first, one weekly run, no alerts, research twice a year, no compromise on the assessment, the familiar look, and nothing in the email that no longer helps.*
+*Status 2 January 2027: both trials are done. The second one came by itself on Friday evening, 1 January: started at 22:15 UTC, sent 19 minutes later, $0.29. What it showed is repaired and on `main` since 2 January (v3.52.0, step 5). The silent test of the cheaper news steps is over: no status differs (step 2). **You approved the switch on 2 January.** It is prepared on a branch of its own and takes place on Friday 8 January, after the last daily report (step 6). Until then the daily report runs as before. Since 1 January both reports also have the parabola mode of the circuit breaker (v3.50.0 and v3.51.0, made in another session). It is asleep as long as SK Hynix has not quadrupled within six months. All line numbers refer to `main` at `1a8d299` (v3.47.0). Your answers set the frame: cost comes first, one weekly run, no alerts, research twice a year, no compromise on the assessment, the familiar look, and nothing in the email that no longer helps.*
 
 **Contents:** 1 Summary · 2 Decisions · 3 Where the money goes · 4 Core elements to change · 5 What you lose, what stays · 6 Weekly or daily: one setting · 7 Why the report comes late, and the fix · 8 What happened in October · 9 Faults to repair · 10 Audit of every daily assumption · 11 How the weekly run works · 12 The weekly report · 13 Steps, tests, switch, way back · 14 Risks · 15 Test baseline · 16 Corrections and open points
 
@@ -37,7 +37,7 @@ The schedule alone is not enough. The rest comes from not paying for text nobody
 
 **What you lose:** mostly speed. A signal change reaches you after 2.6 days on average, 5 at most (section 5).
 
-**Timing.** You asked for the change within two weeks. The first trial email, for the week to 25 December, went out on 28 December. The second one came by itself on 1 January. With your yes by Thursday 7 January, the daily report ends on Friday 8 January, and the first weekly report instead of it comes on **Saturday 9 January 2027**.
+**Timing.** You asked for the change within two weeks. The first trial email, for the week to 25 December, went out on 28 December. The second one came by itself on 1 January. With your yes of 2 January, the daily report ends on Friday 8 January, and the first weekly report instead of it comes on **Saturday 9 January 2027**.
 
 **Step 1 is live.** The research round of 1 January, about $10.50, no longer runs. The next one is on 1 April 2027.
 
@@ -47,12 +47,14 @@ The schedule alone is not enough. The rest comes from not paying for text nobody
 
 **Settled by your answers:** step 1 is live · the silent test of step 2 is done, and the leaner news steps stay with the weekly report (step 2) · the weekly report is built · cost first · the email keeps its look and becomes short · no bear, base and bull case · nothing on the US listing · 1D, S&P 500, Nasdaq 100 and SOX in the price table · three short texts for every signal · all graphs every week · contract growth by the month, with your limits · one signal for analyst sentiment, with a memory, early and led by Morgan Stanley and Goldman Sachs · an earlier call at the peak · the trials may run, and the change is made within two weeks · until then the report runs as it is, only faults are repaired · after the switch come the cycle as a whole and the link between the call and the tape alarm (section 11.8) · the peak at the end of Phase 4 · everything weekly · no alerts · research every six months · faults get repaired · report early in the morning · a way back to daily.
 
-| # | Still open | My recommendation | If you choose otherwise |
+**Settled with your yes of 2 January** ("go as per plan"), all as recommended:
+
+| # | Question | Decision | The other way would have meant |
 |---|---|---|---|
 | 2 | Keep today's AI models everywhere? | Yes. In a test, a cheaper model gave other answers on four signals | The newer small model, only for sorting headlines, saves about $0.30 a month more |
 | 3 | Keep the weekday saver? One or two minutes a day, no email, no paid proxy. It is free, except for about a cent when Mirae Asset has a new note, which the report would otherwise pay on Saturday. It stores the DRAM spot price, the headlines of the direct news feeds and the notes of Mirae Asset, whose page is closed to visitors from abroad at the weekend (section 10.6) | Yes | About four of five DRAM prices are lost for good, because the page shows only the latest one. So is about a tenth of the useful news, and Mirae's notes would be missing in every report |
 | 4 | Report on Saturday, covering Friday close to Friday close? | Yes | Another day is a small change |
-| 5 | The switch on Friday 8 January: daily report off, weekly report on, to everybody who gets the daily one today | Yes. The second trial came by itself, in time and within the cost, and every difference is explained (step 5). I need your answer by Thursday 7 January | Each week later costs about $2.30 more: six daily reports instead of one weekly. And the daily report goes on missing what it missed on 1 January, the fall of the contract price |
+| 5 | The switch on Friday 8 January: daily report off, weekly report on, to everybody who gets the daily one today | **Yes** | Each week later costs about $2.30 more: six daily reports instead of one weekly |
 | 6 | Repair the faults of section 9 in the daily report as well? | No. The weekly report has these repairs, and the daily one ends with the switch. The one you would notice: from 31 December the daily card of the HBM captive ratio shows AI sales of $49B instead of $121B (F33). Its status does not change. And its DRAM matrix goes on with the forecast of 31 March, so it says "Partially fired" where the weekly report says "Fired". The same holds for its analyst signal (F35). It also gets no notes of Mirae Asset, because its overnight job runs outside the opening hours | I bring them over one by one, and those marked ◆ only after a before/after for you |
 
 **Defaults I will apply unless you object**
@@ -857,7 +859,7 @@ Tests and trials have cost about $4.40 of AI in total: fourteen test builds $3.0
 - **Still to be seen:** the first daily report with the repaired check, and the first start after Friday 22:00 UTC on 1 January.
 - **Way back:** each change is its own commit and can be undone alone.
 
-### Step 2 — Cheaper news steps, compared on the daily report *(silent test live since 27 December; taking over needs decisions 1 and 2)*
+### Step 2 — Cheaper news steps, compared on the daily report *(silent test from 28 December to 1 January, done)*
 - Leaner news steps (K3) with the same AI model. Cost meter, caps, Finnhub key and no questions without news (K4, K6, K7) are part of the weekly report; the daily one can do without them until the switch.
 - The 38 signal questions and 400 headlines from section 3.3 become a permanent test set.
 - **Silent test.** After each daily report is sent and saved, the same headlines go through the new news steps. Compared: headlines kept and lost, among them those the report used; sorting, analyst moves, price comments, events, all 25 statuses, waiting time and real cost. The results are saved in `state/news_shadow/`, which the report never reads.
@@ -910,7 +912,7 @@ The weekly report uses these steps, so nothing speaks against them. In the daily
 - **Exact in the samples:** signals, phase, tape alarm, DRAM prices, documents, and the stock prices, which come from the daily emails of the same days. The two price signals follow the new monthly rule. **Rebuilt:** the news section, because past news was only partly stored. **Looked up on the web:** the three indices in the December sample, because Yahoo Finance is blocked in the coding environment, and Micron's last share sale. The July sample has only the S&P 500. **Text:** written in the coding session to the weekly rules, because the model key exists only in GitHub.
 - **Your answer of 28 December:** start the trials once contract growth is right. It is now measured every month (section 11.5).
 
-### Step 5 — Preview and two trial emails *(from 28 December)*
+### Step 5 — Preview and two trial emails *(28 December to 2 January, done)*
 - **On `main` since 28 December**, next to the unchanged daily report. Before that, the complete daily report was run offline with the old and the new code: same email, same AI questions, same saved data.
 - **Test builds on GitHub's machines, without an email.** Real sources and the real AI together showed faults that no offline test had found. Each one is repaired and has a test of its own:
 
@@ -965,12 +967,21 @@ The weekly report uses these steps, so nothing speaks against them. In the daily
 | The new US law on chip exports, which sent Seoul down on 28 December, was there only as a date. The first trial was built on that Monday, so its news counted as known | In normal operation this gap does not exist. News of the export rules is now always read |
 | Yahoo's share of Buy ratings could not be read on 1 January | On the first days of a month it goes back two months instead of three |
 
-### Step 6 — Switch *(Friday 8 January, before the US close)*
-**Go only if** the second trial arrived before 06:00 UTC on Saturday without help (yes, on Friday at 22:34 UTC), every status difference is explained (yes, step 5), a run cost less than $0.45 (yes, $0.29, and about $0.37 with the third look), and you say yes (open).
-1. On Friday 8 January, after the last daily report and before 22:00 UTC, I put the prepared branch `claude/weekly-switch` on `main` (v3.53.0). It makes the weekly report the default in the three workflow files. Daily emails and paid weekday runs stop; the weekday saver goes on. Nothing is left for you to set. The way back is one setting in the browser: `REPORT_CADENCE` = `daily`.
-2. The first live email says under its title that it comes once a week now, in place of the daily report. The second reader has not seen the trials.
-3. Saturday 9 January: check arrival, content, the list of sent reports and the cost line.
-4. Make a new release from `main`, so no older release can overwrite the new code.
+### Step 6 — Switch *(Friday 8 January, approved on 2 January)*
+**All conditions are met:** the second trial arrived before 06:00 UTC on Saturday without help (on Friday at 22:34 UTC), every status difference is explained (step 5), a run cost less than $0.45 ($0.29, and about $0.37 with the third look), and you said yes.
+
+On Friday, in this order:
+1. **The last daily report has gone out.** The proof is a commit "Fast tier 2027-01-08T…" on `main`. It usually comes between 13:00 and 17:30 UTC, but in December it was as late as 02:48 UTC on some days. I look at 18:30 UTC and, if need be, again until 21:30 UTC. Then I switch in any case, because the weekly report covers that day.
+2. **The newest `main` goes into the prepared branch** `claude/weekly-switch`. All weekly tests have to pass, and of the daily tests exactly the 41 known ones may fail.
+3. **The branch goes on `main`** (v3.53.0), before 22:00 UTC. It makes the weekly report the default in the three workflow files. Daily emails and paid weekday runs stop, the weekday saver goes on. Nothing is left for you to set.
+4. **Check at once:** the two daily jobs are skipped at their next start, and the weekly one starts in live mode.
+5. **The first live report** is built by the first start after 22:00 UTC and goes to everybody who got the daily one. Under its title it says that it comes once a week now, in place of the daily report, because the second reader has not seen the trials.
+
+If something is wrong before 22:00 UTC, I undo the merge, and the daily report goes on.
+
+On Saturday 9 January I check arrival, content, the list of sent reports and the cost. If all is well, I make a new release from `main`, so that no older one can overwrite the new code.
+
+**The way back** is one setting in the browser: `REPORT_CADENCE` = `daily`.
 
 ### Step 7 — After four weekly reports
 - Compare the cost meter with the real bill.
