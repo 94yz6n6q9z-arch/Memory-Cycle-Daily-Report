@@ -46,7 +46,7 @@ logger = logging.getLogger(__name__)
 OVERLAP = timedelta(hours=6)            # news feeds deliver some stories late
 RESULTS = 50                            # stories per Google search
 PAUSE, LONG_PAUSE = 2.0, 60.0           # seconds between searches, and before the second round
-# On 2 January 2027, after four builds in one morning, Google refused all searches of the fifth. It asked on for 95 minutes.
+# On 2 January 2027, after three builds in one morning, Google refused all searches of the fourth. It asked on for 95 minutes.
 # In 40 daily runs before that at most 41 of 78 were refused. The next start runs on another machine, so an early end helps.
 BLOCKED = 6                             # refusals in a row that end a round
 ENOUGH = 0.5                            # share of the searches without which the report waits for the next start

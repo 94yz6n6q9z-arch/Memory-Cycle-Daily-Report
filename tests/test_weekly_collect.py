@@ -106,7 +106,7 @@ def test_searches_refused_twice_are_named(searches):
 
 
 def test_a_machine_that_google_blocks_gives_up_early(searches, monkeypatch):
-    """Each refusal takes 38 seconds. With 75 searches in two rounds the fifth preview of a morning waited for 95 minutes."""
+    """Each refusal takes 38 seconds. With 75 searches in two rounds the fourth preview of a morning waited for 95 minutes."""
     calls, bad = searches
     names = [f"search {n}" for n in range(20)]
     monkeypatch.setattr(collect, "SEARCHES", names)
