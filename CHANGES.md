@@ -52,7 +52,7 @@ third look let pass. The price of a module ($1,700) no longer stands beside that
 private author guesses is no news of a signal, and a headline in the first person is not printed: "Amazon: Wall Street
 Wants Spending Cuts-I Don't" had become "Amazon is resisting calls to cut its spending". "Next year" in a headline of
 December carries its number, 2027. "Upgrade limits" are no upgrade by an analyst house.
-(12) A BLOCKED MACHINE GIVES UP EARLY — on 2 January Google refused all searches of the fifth build of one morning, and the
+(12) A BLOCKED MACHINE GIVES UP EARLY — on 2 January Google refused all searches of the fourth build of one morning, and the
 run asked on for 95 minutes. Six refusals in a row now end a round, so the next start, on another machine, has its turn
 (src/weekly/collect.py). And the report waits if fewer than half of the searches were answered; one answer used to be
 enough. From Saturday noon UTC it goes out anyway and names the gap, as before. In 40 daily runs since November at most
