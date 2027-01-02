@@ -36,9 +36,21 @@ and the sorting step threw the law itself out as "not about memory". Now it reac
 (8) THE FIRST OF A MONTH — Yahoo then lists the ratings of three months only. They go back two months in that case.
 (9) COUNTED — "the first drop after nine rises" stood in the silent build, and nobody had said nine. Rises and months in a
 row need a source now, and the program gives the number itself: at least 13. "Multiple outlets" need three of them.
-(10) THE SAVED REPORT of 1 January has its texts on where the signals stand from the week before, three of them in plainer
+(10) A THIRD LOOK (src/weekly/proof.py) — two false statements came through the second reading of a second silent build:
+"CXMT began HBM4E production" (SK Hynix had) and "Micron locked in $172 billion in capex commitments" (its customers had
+ordered for that much). So at the end every text is looked at once more by itself, with nothing but its sources: who does
+it in the text, and who in the sources? Beside them stand older headlines on the same thing from the program's own list
+(state/weekly/seen.tsv). It knew both answers: "SK Hynix starts mass production of HBM4E", "Micron's $172 billion order
+book". Tested on 44 sentences with real headlines: of 21 wrong ones the large model puts 20 right, and it leaves all 23
+right ones as they are. The small model misses six of the first eleven, so the large one does it, for about 6 cents a
+report. If it cannot be asked, the report goes out with the other checks and says so.
+(11) THE SAME BY CODE, where code can — what an amount is for needs a source, in the text and in the notes of the sorting
+step. A headline that hides who it is ("this place", "this memory stock") reaches nobody; that was the one sentence the
+third look let pass. The price of a module ($1,700) no longer stands beside that of a chip ($46) without a word. What a
+private author guesses is no news of a signal.
+(12) THE SAVED REPORT of 1 January has its texts on where the signals stand from the week before, three of them in plainer
 words, and the change of (1) is out of state/weekly/statuses.tsv. The email that went out is unchanged.
-(11) TESTS — 82 new ones, most of them with the sentences of this trial and of the silent build after it.
+(13) TESTS — 114 new ones, most of them with the sentences of this trial and of the silent builds after it.
 
 # v3.51.0 (2027-01-01) — one circuit breaker, two modes: the parabola mode in the weekly report, and no S&P close from the future
 

@@ -11,7 +11,7 @@ from __future__ import annotations
 import re
 from collections import Counter
 from dataclasses import dataclass, replace
-from typing import Callable, Optional
+from typing import Callable, Iterable, Optional
 
 from src.config import BROKER_AUTHORITY_TIERS, TRACKED_BROKERS
 from src.data.naver_finance import KOREAN_TO_ENGLISH_BROKER
@@ -19,11 +19,11 @@ from src.weekly.analysts import short_name
 from src.weekly.calls import on_file, unproven
 from src.weekly.catalog import BY_CODE, CATALOG, DEEP, INSIDERS, LABEL, TOLD_BY_CODE
 from src.weekly import publishers
-from src.weekly.figures import MONTH, counts, exact, figures, unknown
+from src.weekly.figures import MONTH, amounts, counts, exact, figures, unknown, unpurposed
 from src.weekly.layout import money
 from src.weekly.model import Move, Report
 from src.weekly.names import unknown as nameless
-from src.weekly.words import LABEL as HEAD, Said, Words, apart, repeats, sentences, shorter, stems
+from src.weekly.words import HIDDEN, LABEL as HEAD, Said, Words, apart, repeats, sentences, shorter, stems
 from src.weekly.writer import wanted
 
 DAY_WORDS = re.compile(r"\b(today|yesterday|tomorrow|tonight|overnight|daily|this morning|"
@@ -60,6 +60,13 @@ FIRMS = {short_name(name).lower() for name in (*TRACKED_BROKERS, *BROKER_AUTHORI
     davidson, dbs, evercore, gartner, idc, jefferies, keybanc, kgi, loop capital, melius, morningstar, needham,
     new street, nomura, omdia, oppenheimer, piper sandler, raymond james, rbc, redburn, rosenblatt, semianalysis, stifel,
     summit insights, techinsights, trendforce, truist, wedbush, wells fargo, william blair, wolfe, yole""".split(",")}
+# A guess of one private person stood there as the news of the week for “Guidance cuts” (twelfth preview).
+PRIVATE = re.compile(r"\b(?:seeking alpha |motley fool )?(?:authors?|columnists?|contributors?|bloggers?|commentators?|"
+                     r"private investors?)\b", re.I)
+# The price of a whole module next to that of one chip: “DDR5 to fall to $1,700”, with the chip at $46.
+CHIP = re.compile(r"\b(?:ddr5|dram|memory)\b.*\bprices?\b|\bprices?\b.*\b(?:ddr5|dram|memory)\b|\bddr5\b", re.I)
+DOLLARS = re.compile(r"\$\s?(\d[\d,]*(?:\.\d+)?)(?![\d.,]*\s?(?:[kmbt]n?|thousand|million|billion|trillion)\b)", re.I)
+DEARER = 5                          # times the contract price of a chip
 ON_THE_NEWS = re.compile(r" (?:on|after) (?:the|this|that) (?:news|announcement|report)\b", re.I)
 NO_NEWS = re.compile(r"\W*(?:there (?:is|are|was|were) )?(?:no|none|nothing)\b", re.I)       # as the first words
 ALARM = re.compile(rf"\balarm\b[^.;]{{0,30}}?\b([0-3])\b(?![.,]?\d| ?%| {MONTH}| (?:sessions?|days?|weeks?)\b)", re.I)
@@ -123,13 +130,14 @@ def _cut(said: Said, limit: int, good: Callable[[str], bool] = lambda s: True) -
 
 # ----------------------------------------------------------- what is not true
 
-def problems(report: Report, words: Words, given: str, proven: Optional[str] = None) -> list[Problem]:
+def problems(report: Report, words: Words, given: str, proven: Optional[str] = None,
+             headlines: Iterable[str] = ()) -> list[Problem]:
     """`given` is the text the writer worked from; every figure must be in it.
 
     `proven` is the part of it that needs no source. An assessment can be wrong, so a sentence about this week has its
-    figures and names from there or from the news it names.
+    figures and names from there or from the news it names. `headlines`: those of the last weeks, in plain words.
     """
-    judge = _judge(report, words, given, proven)
+    judge = _judge(report, words, given, proven, headlines)
     needed = [(f"moves/{m.id}", words.moves.get(m.id)) for m in report.last_moves if m.id not in TOLD_BY_CODE]
     needed += [(f"stands/{s.id}", words.stands.get(s.id)) for s in report.signals     # else the last one stays
                if "stand" in wanted(report, s) and not s.stand]
@@ -137,8 +145,10 @@ def problems(report: Report, words: Words, given: str, proven: Optional[str] = N
         Problem(place, "", "has no text", drop=False) for place, said in needed if not (said and said.text)]
 
 
-def _judge(report: Report, words: Words, given: str, proven: Optional[str]) -> Callable[[str, Said], list[Problem]]:
+def _judge(report: Report, words: Words, given: str, proven: Optional[str],
+           headlines: Iterable[str] = ()) -> Callable[[str, Said], list[Problem]]:
     """What is wrong with a text at its place in these words."""
+    priced = [line for line in [n.says for n in report.news] + (proven or "").splitlines() + list(headlines) if amounts(line)]
     known, pool, steps = {n.number for n in report.news}, figures(given), on_file(report)
     order = [s.id for s in report.signals]
     sure = pool if proven is None else figures(proven)
@@ -167,6 +177,17 @@ def _judge(report: Report, words: Words, given: str, proven: Optional[str]) -> C
             add("says “for the first time”, but none of its news does")
         for wrong in _wrong_way(report, text):
             add(wrong, story=False)
+        for amount, purpose, other in unpurposed(text, priced):
+            add(f"no source says that the {amount} are “{purpose}”" + (f", a headline says: {other}" if other else ""))
+        for shown in _other_price(report, text):
+            add(f"{shown} is not the price of the chip on this page ({money(report.dram.contract.usd, '$')}), but of a larger "
+                "product: name it or leave the figure out")
+        hit = HIDDEN.search(text)
+        if hit:
+            add(f"does not say who it is: “{hit[0]}”")
+        hit = PRIVATE.search(text)
+        if hit:
+            add(f"what a private person thinks is no news: “{hit[0]}”", story=False)
         for call in _nameless(text):
             add(f"does not name the firm: “{call}”", story=False)
         rests_on = [n.title for n in report.news if n.number in said.news or place == "headline" or place.startswith("stands/")]
@@ -181,6 +202,9 @@ def _judge(report: Report, words: Words, given: str, proven: Optional[str]) -> C
                 add("tells the same as the text under “stands”", drop=False)
             if earlier:
                 add(f"tells again what stands under “{LABEL[earlier]}”", story=False)
+            elif own in order and any(repeats(h, text) for i in order[:order.index(own)]
+                                      for h in _halves(words.lines.get(i, Said("")).text)):
+                add("tells more of what stands under a signal further up: what both say, only one should", drop=False)
             if own not in BY_CODE and not known & set(said.news):
                 add("rests on no news item", story=False)
         if place == "points" and (any(repeats(s, told) for s in sentences(text) for told in above)
@@ -239,9 +263,9 @@ def _printed(proven: str, own: str) -> str:
     return "\n".join([head, *(row for row in rows.splitlines() if row.startswith(f"- {own} |")), tail])
 
 
-def pared(report: Report, words: Words, given: str, proven: Optional[str] = None) -> Words:
+def pared(report: Report, words: Words, given: str, proven: Optional[str] = None, headlines: Iterable[str] = ()) -> Words:
     """The same words, where a fault takes only its part of a text along. What is wrong as a whole stays."""
-    judge = _judge(report, words, given, proven)
+    judge = _judge(report, words, given, proven, headlines)
 
     def cut(place: str, said: Said) -> Said:
         def faults(text: str) -> int:
@@ -338,6 +362,12 @@ def _wrong_way(report: Report, text: str) -> list[str]:
     return out
 
 
+def _other_price(report: Report, text: str) -> list[str]:
+    """Prices of DDR5 that no single chip has, without a word on what they are for."""
+    return [f"${usd}" for part in re.split(r"[;.]\s", text) if CHIP.search(part) and not OTHER_CHIP.search(part)
+            for usd in DOLLARS.findall(part) if float(usd.replace(",", "")) > DEARER * report.dram.contract.usd]
+
+
 def _nameless(text: str) -> list[str]:
     """Calls of analysts without the name of a firm. Each half of a sentence stands for itself."""
     out = []
@@ -352,9 +382,12 @@ def _earlier(words: Words, order: list[str], own: str, text: str) -> Optional[st
     """The signal further up whose line tells the same story, be it half of this text."""
     if own not in order:
         return None
-    halves = [h for h in re.split(r"[;.]\s", text) if len(h.split()) > 4]
     return next((i for i in order[:order.index(own)]
-                 if any(repeats(h, words.lines.get(i, Said("")).text) for h in halves)), None)
+                 if any(repeats(h, words.lines.get(i, Said("")).text) for h in _halves(text))), None)
+
+
+def _halves(text: str) -> list[str]:
+    return [h for h in re.split(r"[;.]\s", text) if len(h.split()) > 4]
 
 
 def _statuses(report: Report, place: str, said: Said) -> list[str]:

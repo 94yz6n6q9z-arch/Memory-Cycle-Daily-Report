@@ -16,6 +16,13 @@ SMALL = set("and are but does for from has have its not than that the their this
 TAIL = re.compile(r"(?:also |further |thus )?(?:\w+ing|with|without|as|though|although|but|while|whereas|which|so|because|"
                   r"after|despite|since|consistent|due|amid|for|in|signal\w*|and|the|an?)\b", re.I)
 LABEL = re.compile(r"[^:;.]{1,40}: ")       # “DRAM spot: ”, the first words of a point
+# “Samsung and SK hynix Filled the Coffers; Now This Place Will Lose Government Grants” hides who it is. The writer and two
+# checks took it for the two companies. Of 400 headlines of a week three are like that.
+HIDDEN = re.compile(
+    r"\bth(?:is|ese) (?!(?:weeks?|years?|months?|quarters?|times?|days?|mornings?|decade|is|was|are|has|had|will|would|could|can|may|"
+    r"might|should|means|shows|says|hits|lifts|puts|sends|makes|gives|turns|keeps|leaves|helps|hurts|explains)\b)(?:[\w()-]+ ){0,4}?"
+    r"(?:places?|towns?|city|cities|county|region|stocks?|company|companies|chip ?makers?|firms?|names?|giants?|suppliers?|plays?|"
+    r"etfs?|leaders?|winners?|picks?)\b", re.I)
 
 
 def plain(text: str) -> str:
