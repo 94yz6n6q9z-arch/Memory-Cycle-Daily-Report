@@ -69,7 +69,8 @@ one company.
 - A calm week is a fine result. Then say so and write less.
 
 The parts
-- headline: one sentence of at most 20 words, the week in one line.
+- headline: at most 20 words, the week in one line: what weighs most, with its figure. A second event stands beside it after \
+a semicolon. "As", "after" or "amid" between the two would tell a cause, and mostly no source gives one.
 - points: 6 entries of at most 28 words, 3 in a calm week, the most important first; the first four that hold are \
 printed. Each begins with its subject in one to three words and a colon, for example "Chip exports: ". What happened, and \
 what it means for the cycle or for SK Hynix. Right above them stands every signal that changed, with the reason given \
