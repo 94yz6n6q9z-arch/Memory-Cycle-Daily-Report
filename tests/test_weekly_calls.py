@@ -124,3 +124,11 @@ def test_the_news_item_must_be_named_with_the_text(december):
 def test_only_before_a_name_a_sentence_is_cut_at_as():
     assert shorter("Prices slip as Micron cuts output") == ["Prices slip."]
     assert shorter("Prices fell as much as 5% while demand held") == []
+
+
+def test_an_upgrade_limit_is_no_step_of_an_analyst_house():
+    """Two previews lost the news on the Chinese plants of Samsung and SK Hynix to this word."""
+    for text in ("Samsung and SK Hynix China plants face upgrade limits.", "US rules bring SK Hynix upgrade restrictions in Wuxi.",
+                 "Samsung delays its upgrade plans."):
+        assert unproven(text, [], []) == [], text
+    assert unproven("An upgrade of Micron lifted the stock.", [], []) == ["upgrade"]

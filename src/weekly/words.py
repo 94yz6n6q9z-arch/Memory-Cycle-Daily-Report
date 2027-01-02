@@ -24,6 +24,33 @@ HIDDEN = re.compile(
     r"(?:places?|towns?|city|cities|county|region|stocks?|company|companies|chip ?makers?|firms?|names?|giants?|suppliers?|plays?|"
     r"etfs?|leaders?|winners?|picks?)\b", re.I)
 
+# “Amazon: Wall Street Wants Spending Cuts-I Don't” became “Amazon is resisting calls to cut its spending”. The “I” is a
+# private author. What somebody says between quotation marks has a speaker and stays.
+QUOTED = re.compile(r"[“\"‘'](?:[^”\"’']|(?<=\w)[’'](?=\w))*[”\"’'](?!\w)")
+PERSONAL = re.compile(r"(?<![\w.])(?<!\b[Pp]hase )(?<!\b[Pp]art )(?<!\b[Tt]ype )(?:I|My|my)\b(?!\.)")
+RELATIVE_YEAR = re.compile(r"\b(this|next|last) year\b(?:['’]s)?(?: \((20\d\d)\))?", re.I)
+
+
+def private(title: str) -> bool:
+    """Does a headline tell what its author does or thinks?"""
+    return bool(PERSONAL.search(QUOTED.sub(" ", title)))
+
+
+def dated(title: str, year: int) -> str:
+    """The headline with the year it means: “Q1 Next Year (2027)”. A report of January reads headlines of December."""
+    return RELATIVE_YEAR.sub(lambda hit: f"{hit[0]} ({year + {'this': 0, 'next': 1, 'last': -1}[hit[1].lower()]})", title)
+
+
+def undated(text: str) -> str:
+    """“Demand next year (2027)” as a sentence says it: “demand in 2027”."""
+    def year(hit: re.Match) -> str:
+        if not hit[2]:
+            return hit[0]
+        before = text[:hit.start()].rstrip().rpartition(" ")[2].lower()
+        fits = re.fullmatch(r"q[1-4]|[12]h|h[12]|[12]q|quarter|half|in|for|of|by|since|from|until|through|during|early|late|mid", before)
+        return hit[2] + ("'s" if re.search(r"['’]s", hit[0]) else "") if fits or "’s" in hit[0] or "'s" in hit[0] else f"in {hit[2]}"
+    return RELATIVE_YEAR.sub(year, text)
+
 
 def plain(text: str) -> str:
     """A text in small letters and without signs, to compare it with another one."""

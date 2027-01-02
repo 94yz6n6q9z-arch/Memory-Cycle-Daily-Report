@@ -147,7 +147,7 @@ def parabola_box(run: Parabola) -> str:
             f"{number((1 - rule['near_high']) * 100)}% of its 3-year high. Highest close since: {money(run.high)} on "
             f"{day_text(run.high_day, weekday=False)}. <strong>Stop for the next session: {money(run.stop)}</strong>, "
             f"{below}% below the last close of {money(run.close)}. {speed}{excused}A close below the stop is the exit. "
-            "The stop moves every session and this report comes once a week: the daily report follows it day by day. "
+            "The stop moves every session, and this report comes only once a week. "
             f"{own}")
 
 

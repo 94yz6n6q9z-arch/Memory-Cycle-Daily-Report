@@ -227,8 +227,8 @@ def test_the_box_while_the_stop_holds(live):
                  "Stop for the next session: ₩2,318,423 , 20.6% below the last close of ₩2,919,000.",
                  "The highest close had doubled the brand close by 26 May. Since then the stop closes 10% of its gap",
                  "Closes below the stop that did not count, on market-wide shock days: 30 Mar.",
-                 "A close below the stop is the exit. The stop moves every session and this report comes once a week: the "
-                 "daily report follows it day by day.", "The tape alarm itself reads"):
+                 "A close below the stop is the exit. The stop moves every session, and this report comes only once a week.",
+                 "The tape alarm itself reads"):
         assert part in said, part
     early = top(report, words, parabola=replace(live, doubled=None, excused=[]), alarm_level=0, alarm_before=0)
     assert "The first stop was ₩769,300, 30% below the brand close." in text(early) and "did not count" not in text(early)

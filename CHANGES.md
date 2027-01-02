@@ -1,3 +1,13 @@
+# v3.53.0 (2027-01-08) — the weekly report replaces the daily one
+
+The daily report and its overnight job no longer start by themselves. The weekly report goes to everybody who got the
+daily one, for the first time with the week to Friday 8 January 2027.
+(1) THE WAY BACK — set the repository variable REPORT_CADENCE to daily (Settings → Secrets and variables → Actions →
+Variables). The next start sends the daily report. Every weekly report keeps the files it starts from up to date.
+(2) THE TRIALS ARE OVER — no email is marked TRIAL any more, and the variable WEEKLY_TRIAL has no effect.
+(3) THE PARABOLA BOX no longer points to the daily report for the days between two weekly ones.
+(4) THE FIRST ONE says under its title that it comes once a week now, in place of the daily report.
+
 # v3.52.0 (2027-01-02) — weekly report: what the second trial showed
 
 The second trial came by itself on Friday 1 January: started 22:15 UTC, sent 22:34 UTC, $0.29. It caught the first fall of
@@ -32,15 +42,19 @@ ordered for that much). So at the end every text is looked at once more by itsel
 it in the text, and who in the sources? Beside them stand older headlines on the same thing from the program's own list
 (state/weekly/seen.tsv). It knew both answers: "SK Hynix starts mass production of HBM4E", "Micron's $172 billion order
 book". Tested on 44 sentences with real headlines: of 21 wrong ones the large model puts 20 right, and it leaves all 23
-right ones as they are. The small model misses six of the first eleven, so the large one does it, for about 6 cents a
-report. If it cannot be asked, the report goes out with the other checks and says so.
+right ones as they are. The small model misses six of the first eleven, so the large one does it, for about 8 cents a
+report. If it cannot be asked, the report goes out with the other checks and says so. In a third silent build it cut too
+much, so it was set anew and tried on all 25 texts of that page: the verdict counts and not the letter of a proof, and a
+correction that does not fit takes only the wrong part along. A new text on where a signal stands gets this look as well.
 (11) THE SAME BY CODE, where code can — what an amount is for needs a source, in the text and in the notes of the sorting
 step. A headline that hides who it is ("this place", "this memory stock") reaches nobody; that was the one sentence the
 third look let pass. The price of a module ($1,700) no longer stands beside that of a chip ($46) without a word. What a
-private author guesses is no news of a signal.
+private author guesses is no news of a signal, and a headline in the first person is not printed: "Amazon: Wall Street
+Wants Spending Cuts-I Don't" had become "Amazon is resisting calls to cut its spending". "Next year" in a headline of
+December carries its number, 2027. "Upgrade limits" are no upgrade by an analyst house.
 (12) THE SAVED REPORT of 1 January has its texts on where the signals stand from the week before, three of them in plainer
 words, and the change of (1) is out of state/weekly/statuses.tsv. The email that went out is unchanged.
-(13) TESTS — 114 new ones, most of them with the sentences of this trial and of the silent builds after it.
+(13) TESTS — 121 new ones, most of them with the sentences of this trial and of the silent builds after it.
 
 # v3.51.0 (2027-01-01) — one circuit breaker, two modes: the parabola mode in the weekly report, and no S&P close from the future
 

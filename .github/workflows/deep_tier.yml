@@ -110,8 +110,9 @@ concurrency:
 
 jobs:
   deep-tier:
-    # Off while the weekly report is on (repository variable REPORT_CADENCE). Starting by hand still works.
-    if: vars.REPORT_CADENCE != 'weekly' || github.event_name == 'workflow_dispatch'
+    # Off since the weekly report took over on 8 January 2027. The repository variable REPORT_CADENCE = daily
+    # brings it back. Starting by hand still works.
+    if: vars.REPORT_CADENCE == 'daily' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 40  # PDF parsing + digester is slower than fast tier.
     # v3.40.1: 25 → 40. Layer 1 digesters now use the Message Batches API with

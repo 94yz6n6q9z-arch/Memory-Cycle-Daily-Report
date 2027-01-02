@@ -100,10 +100,12 @@ def test_a_headline_that_hides_who_it_is_reaches_nobody(monkeypatch):
     """A town loses grants. The note said “Samsung, SK Hynix lose government grants”, and it came through two checks."""
     news = [item("Samsung and SK hynix Filled the Coffers; Now This Place Will Lose Government Grants", "2027-01-05"),
             item("This AI Memory Stock Rose 9%", "2027-01-05", summary="Micron shares rose on orders for HBM."),
-            item("SK hynix says this year brings more HBM", "2027-01-05")]
-    place, stock, year = (next(s for s in stories.read_news(world.harvest(news=news), Meter(world.AI(), sleep=lambda s: None))
+            item("SK hynix says this year brings more HBM", "2027-01-05"),
+            item("Amazon: Wall Street Wants Memory Spending Cuts-I Don't (NASDAQ:AMZN)", "2027-01-05", summary="Amazon keeps its HBM plans."),
+            item("“I don't see a memory bubble,” says Micron's CEO", "2027-01-05")]
+    place, stock, year, author, chief = (next(s for s in stories.read_news(world.harvest(news=news), Meter(world.AI(), sleep=lambda s: None))
                                if s.title == n.title) for n in news)
-    assert (place.printable, stock.printable, year.printable) == (False, True, True)
+    assert (place.printable, stock.printable, year.printable, author.printable, chief.printable) == (False, True, True, False, True)
     assert place.note == place.title and stock.note == "Micron shares rose on orders for HBM." and year.note != year.title
 
 
