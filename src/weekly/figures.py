@@ -74,5 +74,46 @@ def counts(text: str) -> dict[int, str]:
             for n in (re.findall(NUMBER, hit[1], re.I) if hit[1] else [hit[2]])}
 
 
+# An amount with its unit, also in a headline without signs: “$6.9 billion”, “6 9 billion”.
+AMOUNT = re.compile(rf"(?<![\w.,])(\d[\d,]*(?:\.\d+)?)\s?({UNIT})\b"), re.compile(rf"(?<![\w.,])(\d+ \d{{1,2}})\s({UNIT})\b")
+LARGE = {"m": "million", "b": "billion", "t": "trillion"}
+# What an amount is for: money that goes out, money that comes in, profit or debt. An order can be both.
+OUT, IN, PROFIT, DEBT = "out", "in", "profit", "debt"
+PURPOSE = {rf"order (?:book|backlog)s?|backlog|bookings?|revenues?|sales|sells?|sold": {IN},
+           r"capex|capital|spend\w*|spent|invest\w*|outlays?|budgets?|expenditures?|buy|buys|buying|bought|purchas\w*": {OUT},
+           r"orders?|ordered|ordering|contracts?|contracted|agreements?|deals?": {OUT, IN},
+           r"profits?|incomes?|earn\w*|loss(?:es)?": {PROFIT}, r"debts?|bonds?|loans?|borrow\w*|financ\w*|fund\w*": {DEBT}}
+PURPOSE_WORD = re.compile("|".join(rf"(?P<p{n}>\b(?:{words})\b)" for n, words in enumerate(PURPOSE)), re.I)
+
+
+def amounts(text: str) -> set[str]:
+    """“$172B” and “172 billion” as one and the same: “172 billion”."""
+    return {f"{re.sub(r'[.,]', ' ' if '.' in n else '', n)} {LARGE[unit[0].lower()]}" for pattern in AMOUNT
+            for n, unit in pattern.findall(re.sub(r"[−–—~₩$€¥%×+]", " ", text)) if unit[0].lower() in LARGE}
+
+
+def purposes(text: str) -> dict[str, set[str]]:
+    """The words of a text that say what an amount is for, each with the ways it can be meant."""
+    senses = list(PURPOSE.values())
+    return {hit[0].lower(): senses[int(hit.lastgroup[1:])] for hit in PURPOSE_WORD.finditer(text)}
+
+
+def unpurposed(text: str, sources: list[str]) -> list[tuple[str, str, str]]:
+    """Amounts of a text with a purpose that none of the sources gives them: amount, purpose, a source that gives another.
+
+    “Micron locked in $172 billion in capex commitments” stood on the page of the twelfth preview. The headline said “Micron
+    Just Locked In $172 Billion” and no more; an older one called it an order book.
+    """
+    out = []
+    for part in re.split(r"[;,.:]\s", text):
+        said = purposes(part)
+        for amount in amounts(part) if said else ():
+            known = [line for line in sources if amount in amounts(line)]
+            meant = [(line, set().union(*purposes(line).values())) for line in known]
+            if known and not any(senses & theirs for senses in said.values() for _, theirs in meant):
+                out.append((amount, next(iter(said)), next((line for line, theirs in meant if theirs), "")))
+    return out
+
+
 def _plain(text: str) -> str:
     return re.sub(r"[−–—~₩$€%×+]", " ", text)
