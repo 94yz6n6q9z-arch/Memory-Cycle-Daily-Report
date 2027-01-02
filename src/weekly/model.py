@@ -91,6 +91,8 @@ class Contract:
     in_a_year: Optional[float] = None
     above_spot_since: Optional[date] = None     # first day of the present time with a lower spot price
     before_fall: Optional[float] = None         # the one from before its fall, if spot has to get above that (dram.to_reach)
+    rises: int = 0                      # in the month of a first fall: how many months in a row it had risen before
+    at_least: bool = False              # the file begins within those months
 
 
 @dataclass

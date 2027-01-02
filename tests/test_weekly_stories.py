@@ -62,6 +62,25 @@ def test_news_of_the_chip_export_rules_are_always_read(title, always):
     assert bool(stories.POLITICS.search(title)) is always
 
 
+def test_a_law_reaches_the_writer_although_the_sorting_step_throws_it_out(monkeypatch):
+    """“If an item is not directly about memory, discard it”: so the chip export law was missing in the eleventh preview."""
+    class Sorts(world.AI):
+        def _answer(self, system, text):
+            kind, answer = super()._answer(system, text)
+            if kind == "sort":
+                answer["relevant_news"] = [r for r in answer["relevant_news"] if "DRAM" in r["note"]]
+            return kind, answer
+    news = [item("Trump says he will let export control bill become law", "2027-01-04", source="CNBC Technology", summary="It bars chip tools."),
+            item("Seoul shares fall on chip curbs", "2027-01-06", source="Korea Herald Business"), item("DRAM prices slip", "2027-01-05"),
+            item("SSD maker sponsors a race", "2027-01-05")]
+    ai = Sorts(scores={"SSD": 9}, topics={"DRAM": ["t1_spot_decline"]})
+    found = {s.title: s for s in stories.read_news(world.harvest(news=news), Meter(ai, sleep=lambda s: None))}
+    law, wrap, prices, race = (found[n.title] for n in news)
+    assert (law.printable, wrap.printable, prices.printable, race.printable) == (True, True, True, False)
+    assert law.score > wrap.score == stories.SURE and law.note == law.own == "It bars chip tools."
+    assert [n.title for n in stories.printed([wrap, law, prices], D("2027-01-09"), limit=2)] == [prices.title, law.title]
+
+
 def test_a_story_carries_the_words_of_its_source(monkeypatch):
     feed = item("DRAM prices slip", source="Korea Herald", summary="Spot prices fell 3 percent on Monday, traders said.")
     google = item("DRAM prices slip again - Reuters", source="Google News (DDR5)", summary="DRAM prices slip again Reuters")
