@@ -105,6 +105,34 @@ def test_searches_refused_twice_are_named(searches):
     assert answered == 1 and log.health == ["News: 2 of 3 Google searches were refused twice (one; three)."]
 
 
+def test_a_machine_that_google_blocks_gives_up_early(searches, monkeypatch):
+    """Each refusal takes 38 seconds. With 75 searches in two rounds the fifth preview of a morning waited for 95 minutes."""
+    calls, bad = searches
+    names = [f"search {n}" for n in range(20)]
+    monkeypatch.setattr(collect, "SEARCHES", names)
+    bad.update(dict.fromkeys(names, 9))
+    log = Log()
+    assert collect.google(SINCE, NOW, log, lambda s: None) == ([], 0)
+    assert [c[0] for c in calls] == 2 * names[:collect.BLOCKED] and "20 of 20" in log.health[0]
+
+    calls.clear(), bad.clear()
+    bad.update(dict.fromkeys(names[5:11], 1))                   # a pause in the middle: the second round brings the rest
+    items, answered = collect.google(SINCE, NOW, Log(), lambda s: None)
+    assert answered == len(items) == 20 and [c[0] for c in calls] == names[:11] + names[5:]
+
+    calls.clear(), bad.clear()
+    bad.update(dict.fromkeys(names[::2], 9))                    # every second one: no block
+    assert collect.google(SINCE, NOW, Log(), lambda s: None)[1] == 10
+
+
+def test_a_report_waits_until_half_of_the_searches_are_answered(monkeypatch):
+    closes = pd.DataFrame({collect.MAIN: 1.0, collect.BENCHMARK: 1.0}, index=[pd.Timestamp("2027-01-08")])
+    monkeypatch.setattr(collect, "SEARCHES", list("abcdefghij"))
+    missing = lambda answered: collect.not_ready(closes, answered, world.WEEK)
+    assert missing(5) == missing(10) == "" and missing(0) == "no Google search was answered"
+    assert missing(4) == "only 4 of 10 Google searches were answered"
+
+
 FEED = """<rss version="2.0"><channel><title>x</title>
 <item><title>모건스탠리, SK하이닉스 목표가 160만원으로 하향 - 매일경제</title><link>https://news.google.com/rss/articles/{0}1</link>
 <pubDate>Tue, 05 Jan 2027 02:00:00 GMT</pubDate><source url="https://www.mk.co.kr">매일경제</source></item>
