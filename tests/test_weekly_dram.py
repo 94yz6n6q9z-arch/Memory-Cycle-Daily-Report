@@ -1,11 +1,12 @@
 """DRAM prices: windows by date, contract growth measured every month, both signals on the day a price comes out."""
 import shutil
+from datetime import timedelta
 from types import SimpleNamespace as NS
 
 import pandas as pd
 import pytest
 
-from src.weekly import contracts, dram
+from src.weekly import contracts, dram, readings
 from src.weekly.collect import Log
 from src.weekly.model import FIRED, NOT_FIRED, PARTIAL
 from src.weekly.period import Period
@@ -124,3 +125,51 @@ def test_a_dead_page_is_named_and_the_others_are_saved(files, monkeypatch):
     log = Log()
     assert dram.fetch_prices(log) == "up"
     assert log.down == ["DRAM spot prices"] and kept == [dram.CONTRACTS, "lpddr"]
+
+
+# ---------------------------------------------- a contract price that comes down to the spot price
+
+def new_year(files, contract=46.0, **spot):
+    """The first days of 2027: spot prices by day, and the contract price of December."""
+    add(contracts.FILE, month="2026-12", usd=contract, known="2027-01-01")
+    for day, usd in {"2026-12-31": 47.73, **{k[1:].replace("_", "-"): v for k, v in spot.items()}}.items():
+        add(dram.SPOT, sku=dram.PRIMARY_SPOT_SKU, date=day, session_avg=usd)
+
+
+def test_a_contract_price_that_comes_down_to_the_spot_price_ends_nothing(files):
+    """The second trial said “Fired → Not fired” on 1 January 2027, although spot had fallen once more."""
+    new_year(files)
+    week = Period(D("2026-12-25"), D("2027-01-01"))
+    last = dram.spread(week)[-1]
+    assert (last.day, last.status) == (week.end, FIRED) and {s.status for s in dram.spread(week)} == {FIRED}
+    assert last.reason == ("The contract price came down to $46.00 in December. The spot price, $47.73, is not back above $51.00, "
+                           "where contracts stood before")
+    price = dram.contract(week.end)
+    assert (price.usd, price.before_fall, price.above_spot_since) == (46.0, 51.0, D("2026-12-21"))
+    assert dram.standing(dram.spread, week.end) == (FIRED, D("2026-12-21"))
+    assert readings.spread(dram.picture(week.end, week.after)) == (
+        "DDR5 spot price $47.73, contract price $46.00 (December): spot is 3.8% higher, because contracts came down. "
+        "Ends when spot is back above $51.00")
+
+
+@pytest.mark.parametrize("spot, february, status", [
+    (52.0, None, NOT_FIRED),            # a real recovery: above the price from before the fall
+    (47.0, None, FIRED), (45.0, None, FIRED),
+    (45.0, 43.0, FIRED),                # the fall goes on: the price from before it still counts
+    (47.0, 47.0, NOT_FIRED)])           # contracts rise again, and spot is not below them
+def test_when_it_ends(files, spot, february, status):
+    new_year(files, **{"_2027_01_15": spot, "_2027_02_02": spot})
+    day = D("2027-01-15")
+    if february:
+        day = D("2027-02-02")
+        add(contracts.FILE, month="2027-01", usd=february, known="2027-02-01")
+    assert dram.spread(Period(day - timedelta(days=1), day))[-1].status == status
+
+
+def test_a_fall_of_contracts_above_which_spot_stood_fires_nothing(files):
+    spot = pd.read_csv(dram.SPOT)
+    spot.loc[(spot["sku"] == dram.PRIMARY_SPOT_SKU) & (spot["date"] >= "2026-12-15"), "session_avg"] = 52.0
+    spot.to_csv(dram.SPOT, index=False)
+    new_year(files, _2026_12_31=52.0, _2027_01_04=50.0)
+    assert dram.contract(D("2027-01-04")).before_fall is None
+    assert dram.spread(Period(D("2027-01-01"), D("2027-01-04")))[-1].status == NOT_FIRED

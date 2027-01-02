@@ -28,6 +28,8 @@ BOOM, PLATEAU = "t2_capex_parabolic", "t3_capex_plateau"        # the spending o
 BEATS = "t3_eps_miss_guidance"
 # The status of these follows from figures. About the others the week's evidence is read (ask.py).
 BY_CODE = (DRAM, SPREAD, ESTIMATES, EARNINGS, "t2_hyperscaler_capex_revenue", "t3_relative_strength", CAPTIVE, RIVALS)
+# The program itself says in full why one of these changed. The writer had made “spot recovered” of a fall (second trial).
+TOLD_BY_CODE = (*BY_CODE, FIRST_FALL, BELOW_LAST_YEAR)
 # “Analyst sentiment” (analysts.py). A house has turned if it stands CUT percent or more below its own best of a year.
 LEADERS = ("Morgan Stanley", "Goldman Sachs")           # the others tend to follow them
 CUT = 10
@@ -73,7 +75,7 @@ CATALOG = {
         "Average of the last two quarters under 40%"),
     "t2_spot_contract_spread": Entry(
         "The open market pays less than contracts do: the DDR5 spot price is under the contract price",
-        "Spot back above the contract price"),
+        "Spot back above the contract price, or above the one from before its fall"),
     "t3_contract_decline": Entry(
         "The clearest sign of the turn: a first monthly fall of the DDR5 contract price, or a lower HBM contract",
         "Contract prices rise again"),

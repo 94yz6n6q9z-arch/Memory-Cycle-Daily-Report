@@ -453,6 +453,17 @@ def test_averages_of_all_analysts(monkeypatch):
     assert collect.averages(log) == {} and log.down == ["averages of all analysts (Yahoo)"]
 
 
+def test_on_the_first_of_a_month_the_ratings_go_back_two_months(monkeypatch):
+    """1 January 2027: Yahoo listed 0m, -1m and -2m only, and the share of Buy ratings was not measured."""
+    rows = pd.DataFrame([["0m", 10, 20, 8, 1, 1], ["-1m", 0, 0, 0, 0, 0], ["-2m", 12, 24, 4, 0, 0]],
+                        columns=["period", "strongBuy", "buy", "hold", "sell", "strongSell"])
+    trend = pd.DataFrame({"current": [95.0], "90daysAgo": [100.0]}, index=["+1y"])
+    monkeypatch.setattr(collect.yfinance, "Ticker", lambda ticker: NS(eps_trend=trend, recommendations=rows))
+    log = Log()
+    found = collect.averages(log)
+    assert found["Micron", "buys"] == -15.0 and len(found) == 6 and log.sources[0].health == "ok"
+
+
 def document(title, day, at, address=None, relevance=("t1_lead_times",), **more):
     return {"title": title, "published_date_iso": day, "digested_at_iso": at, "raw_url": address,
             "signal_relevance": list(relevance), **more}

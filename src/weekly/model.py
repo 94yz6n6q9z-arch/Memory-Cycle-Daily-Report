@@ -6,6 +6,7 @@ or figure on the page can come from the writer.
 """
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from typing import Optional
@@ -16,6 +17,7 @@ from src.weekly.period import Period
 FIRED, PARTIAL, NOT_FIRED = "Fired", "Partially fired", "Not fired"
 RANK = {NOT_FIRED: 0, PARTIAL: 1, FIRED: 2}
 SWING = 0.05            # how much longer than the weekly change a swing must be to be shown
+KOREAN = re.compile(r"[\uac00-\ud7a3]")
 
 
 @dataclass
@@ -88,6 +90,7 @@ class Contract:
     in_a_month: float
     in_a_year: Optional[float] = None
     above_spot_since: Optional[date] = None     # first day of the present time with a lower spot price
+    before_fall: Optional[float] = None         # the one from before its fall, if spot has to get above that (dram.to_reach)
 
 
 @dataclass
@@ -115,7 +118,13 @@ class News:
     url: str
     day: date
     signals: list[str] = field(default_factory=list)
-    why: str = ""
+    why: str = ""                       # what the sorting step noted about it: a help, no source
+    own: str = ""                       # the words of the source itself, as far as there are any besides the title
+
+    @property
+    def says(self) -> str:
+        """What a sentence may rest on. With a Korean title its note as well: the checks by code read English."""
+        return " ".join(x for x in (self.title, self.own, self.why if KOREAN.search(self.title) else "") if x)
 
 
 @dataclass

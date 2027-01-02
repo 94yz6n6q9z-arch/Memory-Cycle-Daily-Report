@@ -538,8 +538,9 @@ def averages(log: Log) -> dict[tuple[str, str], float]:
             counts = yahoo.recommendations.set_index("period")
             share = 100 * (counts["strongBuy"] + counts["buy"]) / counts[
                 ["strongBuy", "buy", "hold", "sell", "strongSell"]].sum(axis=1)
-            if share["0m"] == share["0m"] and share["-3m"] == share["-3m"]:
-                out[stock, analysts.BUYS] = float(share["0m"] - share["-3m"])
+            old = "-3m" if "-3m" in share else "-2m"        # on the first days of a month Yahoo lists only three months
+            if share["0m"] == share["0m"] and share[old] == share[old]:
+                out[stock, analysts.BUYS] = float(share["0m"] - share[old])
         except Exception as error:              # an average nobody can read changes nothing
             logger.warning(f"averages of {stock}: {error!r}")
             failed.append(stock)

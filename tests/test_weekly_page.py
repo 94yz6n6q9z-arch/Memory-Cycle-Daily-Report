@@ -13,7 +13,7 @@ from matplotlib.text import Text
 
 import weekly_world as world
 from src.weekly import charts, layout, store
-from src.weekly.catalog import BOOM, CAPTIVE, CATALOG, DEEP, DRAM, ESTIMATES, INSIDERS, LABEL, PLATEAU, RIVALS
+from src.weekly.catalog import BOOM, CAPTIVE, CATALOG, DEEP, DRAM, ESTIMATES, FIRST_FALL, INSIDERS, LABEL, PLATEAU, RIVALS
 from src.weekly.charts import (
     captive_chart, cycle_chart, drawn, houses_chart, matrix_chart, phase_dates, spectrum_chart, spot_chart,
 )
@@ -131,7 +131,26 @@ def test_the_subject_says_what_changed():
     assert layout.title(replace(report, moves=[move], phase_before=4)).endswith("1 signal changed, phase 5 begins")
     assert layout.title(replace(report, moves=[replace(move, undone=True)])).endswith("no signal changed")
     assert layout.title(load("2026-07-31")[0]).endswith("3 signals changed, tape alarm now 3 · SELL")
-    assert layout.headline(replace(report, moves=[move])) == "1 signal changed: DRAM Price Evolution."
+    assert layout.headline(replace(report, moves=[move])) == "“DRAM Price Evolution” has fired."
+
+
+def test_the_headline_of_the_program_tells_the_change_that_weighs_most():
+    """Second trial: “3 signals changed: Pure-plays vs S&P 500, Contract first decline, Spot/contract inverted.”"""
+    report, _ = load("2026-12-25")
+    day, fall = D("2026-12-23"), "DDR5 contract price of December: $46.00, −9.8% in a month"
+    moves = [Move("t3_relative_strength", NOT_FIRED, PARTIAL, day, "Behind."), Move(FIRST_FALL, NOT_FIRED, FIRED, day, fall),
+             Move("t2_ltas_signed", FIRED, NOT_FIRED, day, "Cancelled.")]
+    assert layout.headline(replace(report, moves=moves)) == (
+        "“Contract first decline” has fired: DDR5 contract price of December: $46.00, −9.8% in a month. 2 other signals changed.")
+    assert layout.headline(replace(report, moves=moves[2:])) == "“LTAs aggressive” is off: Cancelled."
+
+
+def test_a_changed_signal_without_a_text_says_why_it_changed():
+    report, words = load("2026-12-25")
+    signals = [replace(s, status=FIRED, before=NOT_FIRED, stand="") if s.id == "t4_layoffs" else s for s in report.signals]
+    report = replace(report, signals=signals, moves=[Move("t4_layoffs", NOT_FIRED, FIRED, D("2026-12-23"), "Micron idles a line.")])
+    row = text(layout.page(report, replace(words, stands={}), IMAGES)).split("Layoffs / fab idling Fired")[-1][:400]
+    assert "Now: Micron idles a line." in row
 
 
 def test_a_watched_indicator_is_no_signal():

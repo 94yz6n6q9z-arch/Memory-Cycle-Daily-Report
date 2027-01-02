@@ -7,11 +7,11 @@ from types import SimpleNamespace
 import pytest
 
 import weekly_world as world
-from src.weekly import check, store, writer
-from src.weekly.catalog import BY_CODE, CATALOG, DEEP, EARNINGS, RIVALS
+from src.weekly import before, check, layout, store, writer
+from src.weekly.catalog import BY_CODE, CATALOG, DEEP, EARNINGS, FIRST_FALL, RIVALS, SPREAD
 from src.weekly.model import FIRED, PARTIAL, Move
 from src.weekly.stories import Story
-from src.weekly.words import Said
+from src.weekly.words import Said, Words
 from weekly_world import D
 
 SAMPLES = Path(__file__).parent / "weekly_samples"
@@ -53,9 +53,10 @@ def test_the_material_holds_everything_that_is_settled(july):
 def test_the_writer_sees_the_text_it_replaces(december):
     """What a signal rests on would be lost after a week, if only the newest assessment came along."""
     asked, calm = "t2_ltas_signed", "t4_layoffs"
-    stand = "HBM is booked through 2029."
+    stand = "SK Hynix has booked its HBM through 2029."
+    news = [replace(december.news[0], signals=[asked], title="SK Hynix signs $40 billion of contracts")]
     report = replace(december, signals=[replace(s, stand=stand, reading="") if s.id in (asked, calm) else s for s in december.signals],
-                     news=[replace(n, signals=[asked]) for n in december.news[:1]])
+                     news=news)
     rows = {row.split(" | ")[0][2:]: row for row in writer.material(report, {asked: writer.Note("Longer.", file="Of 18 Dec: Long.")}
                                                                     ).splitlines() if " | " in row and row.startswith("- t")}
     assert f"| — | Longer. | — | Of 18 Dec: Long. In the last report: {stand} |" in rows[asked] and rows[asked].endswith("| stand + line")
@@ -79,19 +80,66 @@ def test_the_cases_and_the_listing_are_not_mentioned(december):
 
 
 def test_the_writer_is_asked_only_for_what_no_figure_says(december):
-    """Where a signal stands: its figure, else the last sentence as long as nothing is new, else a new one."""
+    """Where a signal stands: its figure, else the last sentence until there is a newer one."""
     calm = replace(december, signals=[replace(s, stand="" if s.reading else "So it was.") for s in december.signals])
     for s in calm.signals:
         wanted, news = writer.wanted(calm, s), calm.news_on(s)
-        if s.id in DEEP:
-            assert wanted == ["card"]
-        else:                                               # of the P/E the figures are the news
-            assert wanted == ["stand"] * (news and not s.reading and s.id not in BY_CODE) + ["line"] * (
-                news and s.id != EARNINGS), s.id
-    kinds = {tuple(writer.wanted(calm, s)) for s in calm.signals}
-    assert kinds == {(), ("card",), ("line",), ("stand", "line")}
+        assert wanted == (["card"] if s.id in DEEP else ["line"] * (news and s.id not in (EARNINGS, SPREAD))), s.id     # figures
     first = [s for s in december.signals if not s.reading and not s.stand and s.id not in {*BY_CODE, *DEEP}]
     assert first and all("stand" in writer.wanted(december, s) for s in first)        # nothing known yet: always asked
+
+
+CUTS = "t1_demand_destruction"
+IDC = "IDC forecasts PC shipments −13.9% and smartphones −14.0% in 2026. TrendForce cut 2027 AI server growth to 28–29%."
+
+
+def on_cuts(report, *titles, status=FIRED):
+    """The report with these news on “PC/smartphone cuts”, where IDC's forecast is on file."""
+    signals = [replace(s, status=status, before=FIRED, stand=IDC if status == FIRED else "", reading="") if s.id == CUTS else s
+               for s in report.signals]
+    return replace(report, signals=signals, news=[replace(report.news[0], number=n, title=t, signals=[CUTS], own="")
+                                                  for n, t in enumerate(titles, 1)])
+
+
+@pytest.mark.parametrize("title, text, stays", [
+    # the second trial: the forecast behind the status made way for this
+    ("Industry Favors ‘Lower Specs’; NAND Prices to Fall 3–8% in Q1", "OEMs raising device prices to offset memory costs; consumers "
+     "rejecting high specs; SK Hynix cutting China demand estimates; Samsung's worst quarter since 2000.", True),
+    ("TrendForce Says Soaring Memory Costs Dent Gadget Sales", "TrendForce says memory costs dent gadget sales.", True),
+    ("IDC cuts its 2027 PC forecast to −8%", "IDC sees PC shipments down 8% in 2027.", False),
+    ("SK Hynix: earnings call", "TrendForce and SK Hynix see fewer phones.", False),
+    ("SK Hynix: earnings call", "Buyers wait.", True)])
+def test_where_a_signal_stands_changes_only_with_a_newer_figure_of_the_same_source(december, title, text, stays):
+    report = on_cuts(december, title)
+    words = Words("H.", [], stands={CUTS: Said(text)})
+    assert (CUTS in writer.settled(report, words).stands) is not stays
+    assert stays is False or "stand" not in writer.wanted(report, report.signal(CUTS)) or "call" in title
+    changed = on_cuts(december, title, status=PARTIAL)          # with another status the old text says nothing any more
+    assert CUTS in writer.settled(changed, words).stands and "stand" in writer.wanted(changed, changed.signal(CUTS))
+
+
+def test_an_old_text_comes_back_on_the_page_and_in_the_next_report(december):
+    words = Words("H.", [], stands={CUTS: Said("Consumers reject high specs.")})
+    report = on_cuts(december, "Too expensive, not buying")
+    kept = writer.settled(report, words)
+    assert IDC.split(".")[0] in layout.page(report, kept, {})
+    assert before.from_weekly(report, kept, world.before().carry).stands[CUTS] == IDC
+
+
+def test_changes_that_follow_from_figures_are_told_by_the_program(december):
+    day = december.period.end
+    report = replace(december, moves=[Move(i, FIRED, PARTIAL, day, "R") for i in (SPREAD, FIRST_FALL, "t4_layoffs")])
+    assert writer.per_signal(report)["moves"] == ["t4_layoffs"]
+    told = {i: Said("Spot recovered.") for i in (SPREAD, FIRST_FALL, "t4_layoffs")}
+    assert list(writer.settled(report, Words("H.", [], moves=told)).moves) == ["t4_layoffs"]
+
+
+def test_an_empty_text_where_an_old_one_stands_is_no_fault(december):
+    """The writer may leave it empty if the week brought nothing newer. Only a signal without any text needs one."""
+    report = on_cuts(december, "IDC cuts its 2027 PC forecast to −8%")
+    missing = lambda r: [p.place for p in check.problems(r, Words("", []), "") if p.what == "has no text" and CUTS in p.place]
+    assert "stand" in writer.wanted(report, report.signal(CUTS)) and missing(report) == []
+    assert missing(on_cuts(december, "IDC cuts its forecast", status=PARTIAL)) == [f"stands/{CUTS}"]
 
 
 def test_the_writer_is_told_less_than_the_check_allows():
@@ -101,7 +149,8 @@ def test_the_writer_is_told_less_than_the_check_allows():
     assert set(told) == set(check.LIMITS)
     for place, most in told.items():
         assert f"at most {most} words" in parts and most < check.LIMITS[place] <= most * 1.35, place
-    assert f"points: 3 or {check.POINTS} entries" in parts and f"news: at most {check.NEWS} entries" in parts
+    assert "points: 6 entries" in parts and "the first four that hold" in parts and check.POINTS == 4
+    assert f"news: at most {check.NEWS} entries" in parts
 
 
 def test_the_writer_sees_which_changes_are_only_watched(december):
@@ -139,11 +188,12 @@ def test_the_answer_becomes_words():
 
 def test_the_question_names_every_text_the_page_needs(december, july):
     """The form lets only these signals through. The check finds one that was forgotten."""
-    for report in (december, july):
+    read = [Move(i, FIRED, PARTIAL, D("2026-12-23"), "R") for i in ("t4_layoffs", SPREAD)]
+    for report in (replace(december, moves=read), replace(july, moves=read)):
         question = writer.request(report, "x")
         form, asked = question["output_config"]["format"]["schema"], question["messages"][0]["content"]
         assert form == writer.schema(report) and form["required"] == list(json.loads(answer()))
-        for part, ids in (("moves", [m.id for m in report.last_moves]),
+        for part, ids in (("moves", ["t4_layoffs"]),
                           ("stands", [s.id for s in report.signals if "stand" in writer.wanted(report, s)]),
                           ("lines", [s.id for s in report.signals if {"line", "card"} & set(writer.wanted(report, s))])):
             assert ids and form["properties"][part]["items"]["properties"]["signal"]["enum"] == ids
@@ -159,8 +209,9 @@ def test_the_form_of_the_answer_does_not_grow_with_the_news(december):
     news = [replace(december.news[0], number=n, signals=[s.id]) for n, s in enumerate(december.signals, 1)]
     busy = replace(december, news=news, moves=[Move(s.id, FIRED, PARTIAL, december.period.end, "R", "E")
                                                for s in december.signals])
-    assert len(writer.per_signal(busy)["lines"]) == len(december.signals) - 1 > len(writer.per_signal(december)["lines"])
-    assert parts(writer.schema(busy)) == parts(writer.schema(december)) == 32
+    assert len(writer.per_signal(busy)["lines"]) == len(december.signals) - 2 > len(writer.per_signal(december)["lines"])
+    few = replace(december, moves=[Move("t4_layoffs", FIRED, PARTIAL, december.period.end, "R", "E")])
+    assert parts(writer.schema(busy)) == parts(writer.schema(few)) == 32
 
 
 def test_a_late_report_says_until_when_its_news_go(december):
@@ -292,3 +343,9 @@ def test_a_change_is_told_with_its_reason(monkeypatch, tmp_path):
     given = [t for kind, t in ai.asked if kind == "report"][0]
     assert f"Micron stops a second plant. | decided by news {move.news[0]}" in given
     assert words.moves["t4_capex_slashed"].text == "The news of the week decided this."
+
+
+def test_a_wrong_note_of_the_first_steps_reaches_the_writer_but_not_the_second_reader(monkeypatch, tmp_path):
+    _, _, asked = writing(monkeypatch, tmp_path, {})
+    assert "Says: SK Hynix raises HBM output" in asked["report"][0] and "SK Hynix raises HBM output" in asked["second"][0]
+    assert "Says: " not in asked["second"][0] and "Assessment of t" not in asked["second"][0]

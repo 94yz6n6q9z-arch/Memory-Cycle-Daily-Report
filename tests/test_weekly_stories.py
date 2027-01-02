@@ -47,8 +47,37 @@ def test_a_story_about_a_chinese_rival_is_always_read(monkeypatch):
     assert [(s.source, s.score) for s in found] == [("Reuters", stories.SURE), ("Reuters", 9)]
     assert "US removes CXMT" not in next(text for kind, text in asked.asked if kind == "score")    # nothing to ask about
     for name in ("ChangXin", "YMTC", "Yangtze Memory's", "cxmt"):
-        assert stories.RIVALS.search(f"{name} doubles output")
-    assert not stories.RIVALS.search("Changxing prices rise")
+        assert stories.POLITICS.search(f"{name} doubles output")
+    assert not stories.POLITICS.search("Changxing prices rise")
+
+
+@pytest.mark.parametrize("title, always", [
+    ("Trump says he will let export control bill become law without his signature", True),
+    ("Seoul shares fall over 2% on chip export curb woes", True), ("SK Hynix Stocks Slide on Trump’s Chip-Bill Flip", True),
+    ("Kospi sinks 2.1% as US chip bill weighs on Asian stocks", True), ("How will US curbs hit the chips of Nvidia?", True),
+    ("US grants SK Hynix an export licence for Wuxi", True), ("Korean exports of ships rise", False),
+    ("Chip makers build in Texas", False), ("The act ends after three hours", False)])
+def test_news_of_the_chip_export_rules_are_always_read(title, always):
+    """They got scores of 3 to 7. The second trial had only the date on which the law of December 2026 comes into force."""
+    assert bool(stories.POLITICS.search(title)) is always
+
+
+def test_a_story_carries_the_words_of_its_source(monkeypatch):
+    feed = item("DRAM prices slip", source="Korea Herald", summary="Spot prices fell 3 percent on Monday, traders said.")
+    google = item("DRAM prices slip again - Reuters", source="Google News (DDR5)", summary="DRAM prices slip again Reuters")
+    found = {s.title: s for s in stories.read_news(world.harvest(news=[feed, google]), Meter(world.AI(), sleep=lambda s: None))}
+    assert found["DRAM prices slip"].own == feed.summary and found["DRAM prices slip again"].own == ""
+    assert found["DRAM prices slip"].note == "Says: DRAM prices slip"                   # of the sorting step
+    printed = stories.printed(list(found.values()), D("2027-01-09"))
+    assert {n.title: n.own for n in printed} == {t: s.own for t, s in found.items()}
+
+
+def test_a_call_carries_its_figures_and_quotes():
+    call = {"source_type": "earnings_transcript", "source_id": "Yahoo Finance / SK Hynix / 2027-01-28", "raw_url": "https://y.example",
+            "published_date_iso": "2027-01-28", "key_metrics": {"revenue": "₩97.5T"}, "key_quotes": ["We keep our plan."],
+            "signal_relevance": ["t4_guidance_cuts"]}
+    story = stories.from_document(call, {})
+    assert "₩97.5T" in story.own and "We keep our plan." in story.own and len(story.own) <= stories.OWN
 
 
 def test_events_are_logged_once_with_the_day_of_the_article():

@@ -79,16 +79,34 @@ def spot_state(day: date) -> SpotState:
     return evaluate_spot_state(rows[rows["date"] >= first_day(day)], MatrixConfig())
 
 
+def to_reach(day: date) -> Optional[float]:
+    """The price at which the spot market stands above the contracts. Normally the newest contract price.
+
+    On 1 January 2027 that one came down from $51 to $46, below a spot price that had fallen as well, and “Spot/contract
+    inverted” went off although nothing had got better. So while the contract price falls, month after month, the last one
+    before the fall counts, if the spot price was below it when the fall came out. A step back needs a real reversal.
+    """
+    months = list(contracts.on_file(day).values())
+    first = len(months) - 1
+    while first > 0 and months[first].usd < months[first - 1].usd:
+        first -= 1
+    if first + 1 < len(months):
+        spot = spot_rows(months[first + 1].known - timedelta(days=1))
+        if len(spot) and float(spot["session_avg"].iloc[-1]) < months[first].usd:
+            return months[first].usd
+    return months[-1].usd if months else None
+
+
 def contract(day: date) -> Contract:
     """The newest contract price on `day`, how it moved, and since when the spot price has been below it."""
-    prices, last, since = contracts.on_file(day), contracts.newest(day), None
+    prices, last, since, bar = contracts.on_file(day), contracts.newest(day), None, to_reach(day)
     for spot in spot_rows(day).iloc[::-1].itertuples():
-        price = contracts.newest(spot.date)
-        if price is None or spot.session_avg >= price.usd:
+        price = to_reach(spot.date)
+        if price is None or spot.session_avg >= price:
             break
         since = spot.date
     growth, in_a_month, in_a_year = (contracts.change(prices, last.end, n) for n in (contracts.QUARTER, 1, 12))
-    return Contract(last.usd, last.end, last.known, growth, in_a_month, in_a_year, since)
+    return Contract(last.usd, last.end, last.known, growth, in_a_month, in_a_year, since, bar if bar != last.usd else None)
 
 
 def cell(spot: SpotState, price: Contract) -> tuple[int, int]:
@@ -132,14 +150,16 @@ def spread(period: Period) -> list[Step]:
     """The status of “Spot/contract inverted” on every day that brought a price.
 
     The limits are the owner's: fired once DDR5 costs less on the spot market than its contract price, half way as
-    long as it only gets cheaper there while contract prices still rise.
+    long as it only gets cheaper there while contract prices still rise. A contract price that comes down to the spot
+    price ends nothing (to_reach).
     """
     out = []
     for day in days(period):
         rows, price = spot_rows(day), contract(day)
         spot, old = float(rows["session_avg"].iloc[-1]), rows[rows["date"] <= rows["date"].iloc[-1] - FOUR_WEEKS]
         fall = (spot / float(old["session_avg"].iloc[-1]) - 1) * 100 if len(old) else 0.0
-        status = FIRED if spot < price.usd else PARTIAL if fall <= FALLING and price.in_a_month > 0 else NOT_FIRED
+        status = (FIRED if spot < (price.before_fall or price.usd) else
+                  PARTIAL if fall <= FALLING and price.in_a_month > 0 else NOT_FIRED)
         out.append(Step(day, status, readings.spread_reason(status, spot, price, fall)))
     return out
 

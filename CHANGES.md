@@ -1,3 +1,30 @@
+# v3.52.0 (2027-01-02) — weekly report: what the second trial showed
+
+The second trial came by itself on Friday 1 January: started 22:15 UTC, sent 22:34 UTC, $0.29. It caught the first fall of
+the DDR5 contract price, from $51 to $46, which the daily report of the same day had called flat. Read sentence by
+sentence against its sources it had faults. They are repaired here. The daily report is not touched.
+(1) SPOT/CONTRACT INVERTED — it went off on 1 January although spot had fallen once more: the contract price had come down
+to it. That is no reversal. While the contract price falls, spot now has to get back above the price from before the fall
+($51). src/weekly/dram.py, to_reach. The next report judges the last one by this rule once and says so (signals.RULES = 3).
+(2) THE HEADLINE WAS LOST — "for the first time" needed a source, but a headline names none, so the check could never pass.
+It now looks at all news of the week. Without "in 21 months" or "since 2025" the words are taken out, and "first-ever" is
+"first". If a headline fails all the same, the program writes one: the change that weighs most, with its figure.
+(3) ONE POINT LEFT IN THE SUMMARY — two of four told again what stands right above them. The writer now gives six, is told
+what stands above, and the first four that hold are printed.
+(4) THE PROGRAM TELLS WHAT IT HAS MEASURED — why a signal changed that follows from figures is no longer written by the AI.
+It had made "spot recovered" of a fall. And the check knows which way the spot and the contract price of DDR5 went.
+(5) WHERE A SIGNAL STANDS — the text stays until the status changes or the week brings a newer figure from the same source.
+IDC's forecast behind "PC/smartphone cuts" had made way for "SK Hynix cutting China demand estimates". It was Bank of
+America that had cut its estimates.
+(6) NO PROOF FROM A NOTE — "Samsung and SK Hynix will lose government grants" came from a note of the sorting step. The
+headline speaks of a town. The second reading and the check now see the title and the words of the source itself, not
+that note. For Korean titles the check by code keeps it, because it reads English.
+(7) POLITICS — news of the US chip export rules is always read, like news of CXMT and YMTC. Such stories scored 3 to 7.
+(8) THE FIRST OF A MONTH — Yahoo then lists the ratings of three months only. They go back two months in that case.
+(9) THE SAVED REPORT of 1 January has its texts on where the signals stand from the week before, three of them in plainer
+words, and the change of (1) is out of state/weekly/statuses.tsv. The email that went out is unchanged.
+(10) TESTS — 54 new ones, most of them with the sentences of this trial.
+
 # v3.51.0 (2027-01-01) — one circuit breaker, two modes: the parabola mode in the weekly report, and no S&P close from the future
 
 No brand is live, so the daily brief and the weekly report read as before.

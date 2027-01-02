@@ -47,5 +47,14 @@ def exact(text: str) -> set[float]:
     return {v for digits, v in values.items() if "." in digits or v >= 100 and not 2015 <= v <= 2040}
 
 
+def measured(text: str) -> set[float]:
+    """Amounts of money, percentages and weeks, however small."""
+    return {float(a.replace(",", "")) for hit in MEASURED.finditer(text) for a in re.findall(r"\d[\d,]*(?:\.\d+)?", hit[0])}
+
+
+# “$6.9 billion”, “−13.9%”, “3–8%”, “2 to 3 weeks”
+MEASURED = re.compile(r"[$₩€]\s?\d[\d,.]*\d|[$₩€]\s?\d|\d[\d,.]*(?:\s?(?:[-–—]|to)\s?\d[\d,.]*)?\s?(?:%|percent\b|weeks?\b)")
+
+
 def _plain(text: str) -> str:
     return re.sub(r"[−–—~₩$€%×+]", " ", text)

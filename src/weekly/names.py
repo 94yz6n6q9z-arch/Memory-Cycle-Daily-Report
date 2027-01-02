@@ -24,6 +24,12 @@ SAME = {"bofa": "bank of america", "tsmc": "taiwan semiconductor", "msft": "micr
         "mu": "micron", "dramexchange": "trendforce", "aws": "amazon web services"}
 
 
+def of(text: str) -> set[str]:
+    """Everybody a text names, in small letters."""
+    return {hit[0].lower() for hit in CAPITAL.finditer(text)
+            if re.search(r"[A-Z0-9]", hit[0][1:]) or not BEGINS.search(text[:hit.start()])} - COMMON
+
+
 def unknown(text: str, source: str) -> list[str]:
     """Names and offices of the text that the source does not give.
 

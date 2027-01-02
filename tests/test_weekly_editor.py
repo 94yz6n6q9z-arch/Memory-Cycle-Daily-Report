@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from src.weekly import editor, store
+from src.weekly import editor, store, writer
 from src.weekly.words import Said, Words
 
 SAMPLES = Path(__file__).parent / "weekly_samples"
@@ -28,8 +28,8 @@ def entry(place, verdict="changed", text="", news=(), proofs=()):
             "verdict": verdict, "text": text, "news": list(news)}
 
 
-def read(report, words, *entries, given=""):
-    return editor.corrected(report, words, json.dumps({"texts": list(entries)}), given)
+def read(report, words, *entries, given="", file=""):
+    return editor.corrected(report, words, json.dumps({"texts": list(entries)}), given, file)
 
 
 def test_every_text_has_a_name_of_its_own(words):
@@ -143,6 +143,25 @@ def test_a_lasting_text_is_not_put_together_from_two_sentences(december, words):
                          ("Micron sold out through 2027 and H1 2028", "sold out through 2027 and half of 2028"),
                          ("HBM is booked through 2029", "Booked")):
         assert left(f"{start}; {right}.", right, proof) == f"{start}; {right}."
+
+
+def test_the_second_reader_does_not_see_the_notes_of_the_first_steps(december, words):
+    """Second trial: a note said “Samsung, SK Hynix lose government grants”, and it was taken for the proof."""
+    news = [replace(n, why="A wrong note.", own="Its own words." if n.number == 1 else "") for n in december.news]
+    report = replace(december, news=news)
+    text = editor.request(report, words, writer.material(report, {}, own=True), [])["messages"][0]["content"]
+    assert "A wrong note." not in text and text.count("Its own words.") == 3            # in the material and below two texts
+    assert "A wrong note." in writer.material(report, {}) and "Its own words." not in writer.material(report, {})
+    assert "This town will lose grants" in editor.RULES
+
+
+def test_a_note_on_file_proves_only_where_a_signal_stands(december, words):
+    given, file = "NEWS\n1 | Wed | Maeil | A town loses grants", "IDC sees PCs at −13.9% in 2026."
+    claim = [{"claim": "IDC sees PCs at −13.9%", "proof": "IDC sees PCs at −13.9%"}]
+    old = replace(words, stands={"t1_oem_inventory": Said("IDC sees PCs at −13.9%.")}, news=[Said("IDC sees PCs at −13.9%.", [1])])
+    got = read(december, old, *({**entry(place, "right"), "claims": claim} for place in ("stands/t1_oem_inventory", "news/1")),
+               given=given, file=file)
+    assert got.stands == old.stands and got.news == []
 
 
 def test_only_missing_texts_of_known_signals_are_added(december, words):

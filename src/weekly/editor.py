@@ -7,6 +7,10 @@ words that prove it: asked only for a verdict, it let “fell 4% on the news” 
 preview). In the sixth it named claims without proof and left some of them in, so `backed` takes them out. In the seventh
 it put a new story in place of a repeated one, so a correction has to stay with the story of its text. The second reading
 stands in place of a second version of the whole text, which was as likely to bring new mistakes.
+
+It sees what the sources say themselves, not what the sorting step noted about them. In the second trial (1 January 2027)
+a headline about a town that lives on the taxes of both companies had become “Samsung, SK Hynix lose government grants”
+in such a note, and the second reading took the note for a proof.
 """
 from __future__ import annotations
 
@@ -33,10 +37,10 @@ YEAR = re.compile(r"\b20[1-4]\d\b")
 ABOUT_SOURCE = re.compile(r"\b(?:sources?|articles?|items?) (?:do|does|did) not\b", re.I)
 
 RULES = """You are the second reader of a weekly report on the memory chip cycle, before it goes to one private investor. \
-A writer has written the <texts> from the <material>. The material is right except for the assessments, which are the notes \
-of a first reader. The writer sometimes says more than the sources do: it adds a reason that no source gives, turns a private \
-author into a broker, counts one event twice, puts the figure of one article beside the number of another, or tells a \
-possibility as a fact.
+A writer has written the <texts> from the <material>. The writer had short notes on the news, and some of them are wrong. \
+You have the titles and the words of the sources themselves. The writer also says more than the sources do now and then: it \
+adds a reason that no source gives, turns a private author into a broker, counts one event twice, puts the figure of one \
+article beside the number of another, mixes up who did something, or tells a possibility as a fact.
 
 Take every text apart into its claims: who, what, how much, when, why. For each one copy the words that prove it.
 
@@ -44,9 +48,11 @@ What proves a claim
 - The news items the text names. They are listed below it.
 - What the program has printed: PERIOD, SIGNALS THAT CHANGED, the figures "printed beside it", PRICES, DRAM, LAST RESULTS, \
 ANALYST HOUSES and COMING EVENTS.
-- An assessment and a note "on file before" prove nothing about this week. Only a text under "stands" may rest on them.
+- A note "on file before" proves nothing about this week. Only a text under "stands" may rest on it.
 - If another news item of the material says it, the claim stays and that item is named as well or instead.
-- The proof says the same as the claim. "Falls 4% despite the new product" is no proof for "fell 4% on the news".
+- The proof says the same as the claim, of the same company. "Falls 4% despite the new product" is no proof for "fell 4% \
+on the news", "This town will lose grants" none for a company, and a bank that cuts its estimates for a company none for \
+"the company cuts".
 
 What is wrong
 - A claim that nothing proves, above all a cause, a motive or a judgement such as "confirms", "consistent with", "despite" \
@@ -66,10 +72,12 @@ A rating or a target that stayed the same is no news either.
 - A word on what a source does not say.
 - Under "stands": the limit from "on when" in place of the figure that was measured or forecast, a word on this week, or a \
 story of this week although the fact the status rests on is "on file before". For a partially fired signal also no word on \
-what fired it.
+what fired it. A text that replaces the one of the last report without a newer figure for the same thing: drop it, the old \
+one stays.
 - Under "lines": what the line of another signal tells already, or a text without a news item. If "stands" tells the \
 story of the line as well, leave both: the page prints it once.
-- Under "points": what a text under "moves" tells already.
+- Under "points": what a text under "moves" or a reason under SIGNALS THAT CHANGED tells already. Both are printed right \
+above the points.
 - What <faults> lists. The program has found these. "has no text" means that a text is missing: write it.
 
 How to correct
@@ -117,7 +125,8 @@ def places(words: Words) -> dict[str, Said]:
 
 
 def request(report: Report, words: Words, given: str, faults: list[str]) -> dict[str, Any]:
-    items = {n.number: f"{n.number} | {day_text(n.day)} | {n.source} | {n.title} | {n.why}" for n in report.news}
+    items = {n.number: f"{n.number} | {day_text(n.day)} | {n.source} | {n.title}" + (f" | {n.own}" if n.own else "")
+             for n in report.news}
     texts = [f"[{place}] {said.text}" + "".join(f"\n   news {items[n]}" for n in said.news if n in items)
              for place, said in places(words).items()]
     listed = lambda name, lines: f"<{name}>\n" + "\n".join(lines or ["none"]) + f"\n</{name}>"
@@ -182,15 +191,18 @@ def _same_story(old: str, new: str) -> bool:
     return not old or 3 * len(stems(new) & stems(old)) >= len(stems(new))
 
 
-def corrected(report: Report, words: Words, answer: str, given: str = "") -> Words:
-    """The words with the corrections. Raises ValueError if the answer is none. `given`: what the proofs come from."""
+def corrected(report: Report, words: Words, answer: str, given: str = "", file: str = "") -> Words:
+    """The words with the corrections. Raises ValueError if the answer is none.
+
+    `given`: what the proofs come from. `file`: the same with the notes on file, for where a signal stands.
+    """
     try:
         raw = json.loads(answer)
     except ValueError:                  # cut off at the end: the corrections before that still count
         raw = json_repair.loads(answer)
     if not isinstance(raw, dict) or not isinstance(raw.get("texts"), list):
         raise ValueError(f"no usable answer: {answer[:200]!r}")
-    texts, signals, source = places(words), {s.id for s in report.signals}, plain(given)
+    texts, signals, sources = places(words), {s.id for s in report.signals}, (plain(given), plain(file or given))
     for entry in filter(lambda e: isinstance(e, dict), raw["texts"]):
         place, verdict = str(entry.get("place") or "").strip("[] "), entry.get("verdict")
         part, _, name = place.partition("/")
@@ -200,7 +212,8 @@ def corrected(report: Report, words: Words, answer: str, given: str = "") -> Wor
         loose = []
         for c in entry.get("claims") or []:
             claim, proof = (str(c.get(k) or "") for k in ("claim", "proof")) if isinstance(c, dict) else ("", "")
-            if claim and ((plain(proof) or "—") not in source or part == "stands" and _mixed(claim, plain(proof), given)):
+            if claim and ((plain(proof) or "—") not in sources[part == "stands"]
+                          or part == "stands" and _mixed(claim, plain(proof), file or given)):
                 loose.append(claim)
         if verdict == CHANGED and text and _same_story(old.text, text):
             news = [] if part in ("headline", "stands") else [int(n) for n in entry.get("news") or []]

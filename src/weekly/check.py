@@ -17,8 +17,9 @@ from src.config import BROKER_AUTHORITY_TIERS, TRACKED_BROKERS
 from src.data.naver_finance import KOREAN_TO_ENGLISH_BROKER
 from src.weekly.analysts import short_name
 from src.weekly.calls import on_file, unproven
-from src.weekly.catalog import BY_CODE, CATALOG, DEEP, INSIDERS, LABEL
+from src.weekly.catalog import BY_CODE, CATALOG, DEEP, INSIDERS, LABEL, TOLD_BY_CODE
 from src.weekly.figures import MONTH, exact, figures, unknown
+from src.weekly.layout import money
 from src.weekly.model import Report
 from src.weekly.names import unknown as nameless
 from src.weekly.words import LABEL as HEAD, Said, Words, apart, repeats, sentences, shorter, stems
@@ -29,7 +30,7 @@ DAY_WORDS = re.compile(r"\b(today|yesterday|tomorrow|tonight|overnight|daily|thi
 INTERNAL = re.compile(r"\b(layer ?[12]|t[1-4]_\w+|v\d\.\d+|R\d ?[×x] ?C\d|composite|latch(?:ed)?|ratchet\w*|"
                       r"reversal:|prompt|pipeline|prior brief|news items?|indicator [1-9])\b", re.I)
 JARGON = re.compile(r"\b(?:reversal|fire|firing|trigger|inversion|miss) condition|\b(?:firing evidence|full firing)\b|"
-                    r"\bscenario [AB]\b", re.I)
+                    r"\bscenario [AB]\b|\bsides? of the trigger\b|\bpermanent (?:published )?record\b", re.I)
 LINK = re.compile(r"https?:|www\.|\b[\w-]+\.(?:com|net|org|kr|tw|cn)\b", re.I)
 STATUS = re.compile(r"\b(not fired|partially fired|fully fired|fired)\b", re.I)
 NOTHING = re.compile(r"\bno (?:signal|status)\w*(?: status)? (?:has |have )?(?:chang|mov)|"
@@ -37,6 +38,16 @@ NOTHING = re.compile(r"\bno (?:signal|status)\w*(?: status)? (?:has |have )?(?:c
 PHASE = re.compile(r"\bphase (\d)\b", re.I)
 THIS_WEEK = re.compile(r"\b(?:this|last|the past) week\b", re.I)
 FIRST_TIME = re.compile(r"\bfor the first time\b|\bfirst[- ]ever\b|\bnever before\b", re.I)
+# Without “in 21 months” or “since 2025” that is no fact but a flourish, and mostly wrong: DDR5 got cheaper in 2022 as well.
+SINCE_WHEN = r"(?!\s+(?:in|since)\b)"
+FLOURISH = re.compile(rf" for the first time(?: ever)?{SINCE_WHEN}|(?<=\bfirst)[- ]ever\b", re.I)
+# What DDR5 and its contracts did is measured. In the second trial “spot recovered above contract” although spot had fallen.
+PRICE = re.compile(r"\b(spot|contract)\b", re.I)
+OTHER_CHIP = re.compile(r"\b(?:ddr[34]\w*|nand|lpddr\w*|gddr\w*|hbm\w*|modules?|r?dimms?|ssds?|stocks?|shares?)\b", re.I)
+ROSE = re.compile(r"\b(?:recover|rebound|rose|rise|rising|climb|gain|jump|surg|rall)\w*", re.I)
+FELL = re.compile(r"\b(?:fell|fall|drop|declin|slid|slip|lost|tumbl|plung)\w*", re.I)
+AHEAD = re.compile(r"\b(?:expect|forecast|predict|will|would|could|may|might|sees?|set to|likely|outlook|project|test|if|whether|"
+                   r"when|until|unless|after|before|month|year|quarter)\w*\b", re.I)
 # “Two analysts downgraded Micron” was one private author on Seeking Alpha and an article about him (fourth preview).
 CALL = re.compile(r"\bdowngrad\w*|\bsell[- ]side\b|\banalysts? (?:warn|say|said|see|cut|slash|rais|lower|lift)\w*|"
                   r"\b(?:an|one|two|three|several|some|many|most|unnamed) (?:\w+ )?(?:analysts?|brokers?)\b", re.I)
@@ -86,8 +97,9 @@ def tidy(report: Report, words: Words) -> Words:
         return replace(said, text=re.sub(rf",?\s*{THIS_WEEK.pattern}(?!['’]),?", "", said.text, flags=re.I))
 
     def fair(said: Said) -> Said:
-        told = " ".join(f"{n.title} {n.why}" for n in report.news if n.number in said.news or not said.news).lower()
-        return replace(said, text=ON_THE_NEWS.sub(lambda m: m[0] if m[0].lower() in told else "", said.text))
+        told = " ".join(n.says for n in report.news if n.number in said.news or not said.news).lower()
+        text = ON_THE_NEWS.sub(lambda m: m[0] if m[0].lower() in told else "", said.text)
+        return replace(said, text=FLOURISH.sub("", text))
     return replace(
         words, headline=fair(Said(words.headline)).text, points=[fair(s) for s in words.points], next=fair(words.next),
         moves={i: fair(s) for i, s in words.moves.items()}, news=[fair(s) for s in words.news],
@@ -114,8 +126,9 @@ def problems(report: Report, words: Words, given: str, proven: Optional[str] = N
     figures and names from there or from the news it names.
     """
     judge = _judge(report, words, given, proven)
-    needed = [(f"moves/{m.id}", words.moves.get(m.id)) for m in report.last_moves]
-    needed += [(f"stands/{s.id}", words.stands.get(s.id)) for s in report.signals if "stand" in wanted(report, s)]
+    needed = [(f"moves/{m.id}", words.moves.get(m.id)) for m in report.last_moves if m.id not in TOLD_BY_CODE]
+    needed += [(f"stands/{s.id}", words.stands.get(s.id)) for s in report.signals     # else the last one stays
+               if "stand" in wanted(report, s) and not s.stand]
     return [p for place, said in words.sentences() for p in judge(place, said)] + [
         Problem(place, "", "has no text", drop=False) for place, said in needed if not (said and said.text)]
 
@@ -125,6 +138,7 @@ def _judge(report: Report, words: Words, given: str, proven: Optional[str]) -> C
     known, pool, steps = {n.number for n in report.news}, figures(given), on_file(report)
     order = [s.id for s in report.signals]
     sure = pool if proven is None else figures(proven)
+    above = [m.text for m in words.moves.values()] + [m.reason for m in report.last_moves if m.id not in words.moves]
 
     def judge(place: str, said: Said) -> list[Problem]:
         out: list[Problem] = []
@@ -145,8 +159,10 @@ def _judge(report: Report, words: Words, given: str, proven: Optional[str]) -> C
         if hit:
             add(f"says little to the reader: “{hit[0]}”", drop=False)
         if FIRST_TIME.search(text) and not any(
-                "first" in f"{n.title} {n.why}".lower() for n in report.news if n.number in said.news):
+                "first" in n.says.lower() for n in report.news if n.number in said.news or place == "headline"):
             add("says “for the first time”, but none of its news does")
+        for wrong in _wrong_way(report, text):
+            add(wrong, story=False)
         for call in _nameless(text):
             add(f"does not name the firm: “{call}”", story=False)
         rests_on = [n.title for n in report.news if n.number in said.news or place == "headline" or place.startswith("stands/")]
@@ -156,15 +172,15 @@ def _judge(report: Report, words: Words, given: str, proven: Optional[str]) -> C
             add("rests on no news item")
         kind, _, own = place.partition("/")
         if kind == "lines":
-            stand, above = words.stands.get(own, Said("")).text, _earlier(words, order, own, text)
+            stand, earlier = words.stands.get(own, Said("")).text, _earlier(words, order, own, text)
             if repeats(text, stand) and apart(stand, text) == stand:
                 add("tells the same as the text under “stands”", drop=False)
-            if above:
-                add(f"tells again what stands under “{LABEL[above]}”", story=False)
+            if earlier:
+                add(f"tells again what stands under “{LABEL[earlier]}”", story=False)
             if own not in BY_CODE and not known & set(said.news):
                 add("rests on no news item", story=False)
-        if place == "points" and any(repeats(s, m.text) for s in sentences(text) for m in words.moves.values()):
-            add("tells again what stands right above it under “moves”")
+        if place == "points" and any(repeats(s, told) for s in sentences(text) for told in above):
+            add("tells again what stands right above it, among the signals that changed")
         if NOTHING.search(text) and report.signal_moves:
             add("says that no signal changed")
         for hit in PHASE.finditer(text):
@@ -184,7 +200,7 @@ def _judge(report: Report, words: Words, given: str, proven: Optional[str]) -> C
             for shown in nameless(_unquoted(text), given):
                 add(f"name that was not in the material: {shown}")
         else:
-            told = " ".join(f"{n.title} {n.why} {n.source}" for n in report.news if n.number in said.news)
+            told = " ".join(f"{n.says} {n.source}" for n in report.news if n.number in said.news)
             for shown in unknown(text, sure + figures(told)):
                 if shown not in lost:
                     add(f"figure that none of its news gives: {shown}")
@@ -271,6 +287,24 @@ def without(words: Words, found: list[Problem]) -> Words:
 
 
 # --------------------------------------------------------------- single rules
+
+def _wrong_way(report: Report, text: str) -> list[str]:
+    """Says a text that the spot or the contract price of DDR5 rose although it fell, or the other way round?"""
+    now = report.dram
+    moved = {"spot": (now.spot_before, now.spot)}
+    if now.contract.month != now.contract_before.month:
+        moved["contract"] = (now.contract_before.usd, now.contract.usd)
+    out = []
+    for part in re.split(r"[;,.:]\s", text):
+        subject = PRICE.search(part)                # the first one does it: “spot recovered above contract”
+        if not subject or subject[1].lower() not in moved or OTHER_CHIP.search(part) or AHEAD.search(part):
+            continue
+        kind = subject[1].lower()
+        (old, new), verb = moved[kind], part[subject.end():]
+        if new < old and ROSE.search(verb) or new > old and FELL.search(verb):
+            out.append(f"the {kind} price of DDR5 went from {money(old, '$')} to {money(new, '$')}, not as it says")
+    return out
+
 
 def _nameless(text: str) -> list[str]:
     """Calls of analysts without the name of a firm. Each half of a sentence stands for itself."""

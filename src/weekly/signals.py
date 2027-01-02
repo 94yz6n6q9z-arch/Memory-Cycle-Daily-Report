@@ -40,8 +40,11 @@ logger = logging.getLogger(__name__)
 MAKERS = {"7A": "CXMT", "7B": "Samsung", "7C": "Micron", "7D": "HBF"}
 SAME_CALL = timedelta(days=14)      # sources date one and the same earnings call differently
 A_WEEK = timedelta(days=7)
+# Versions of the rules. The first report with new ones judges the last report by them (judge), once.
 # 2 (28 December 2026): analyst houses have a memory (analysts.py), and the end of a boom has a rule of its own (cycle.py).
-RULES = 2
+# 3 (2 January 2027): a contract price that comes down to the spot price ends nothing (dram.to_reach).
+HOUSES, PRICES = 2, 3
+RULES = PRICES
 
 
 @dataclass
@@ -74,10 +77,11 @@ def judge(period: Period, before: Before, harvest: Harvest, stories: list[Story]
     """`mobile`: direction of the LPDDR contract prices, from dram.fetch_prices."""
     store = load_indicator_evidence_store()
     acts = analysts.read()
-    if before.daily:
+    if before.daily or before.rules < PRICES:
         _start_prices(before, log)
+    if before.daily:
         _put_right(before, store, log)
-    if before.rules < RULES:
+    if before.rules < HOUSES:
         _start_rules(before, harvest, acts, log)
     for signal_id in set(store) & set(before.statuses):     # one last status, that of the last report
         store[signal_id].current_status = before.statuses[signal_id]
@@ -146,14 +150,20 @@ def judge(period: Period, before: Before, harvest: Harvest, stories: list[Story]
 
 
 def _start_prices(before: Before, log: Log) -> None:
-    """For the first weekly report. The daily one judges prices by TrendForce's forecast for a quarter. What only the
-    other rule changes is no news of this week, so both signals start from what this rule said on that day."""
+    """Both signals about prices start from what their rule says about the day of the last report.
+
+    What only another rule changes is no news of this week. The daily report judged by TrendForce's forecast for a quarter,
+    and the second trial took “Spot/contract inverted” back although nothing had reversed.
+    """
     for signal_id, rule in ((DRAM, dram.steps), (SPREAD, dram.spread)):
-        daily = before.statuses[signal_id]
-        before.statuses[signal_id], before.since[signal_id] = dram.standing(rule, before.end)
-        if before.statuses[signal_id] != daily:
-            log.say(f"{LABEL[signal_id]} on {day_text(before.end)}: {before.statuses[signal_id]} by the monthly "
-                    f"contract price, {daily} in the daily report, which goes by a forecast.")
+        printed = before.statuses[signal_id]
+        status, since = dram.standing(rule, before.end)
+        if before.daily or status != printed:
+            before.statuses[signal_id], before.since[signal_id] = status, since
+        if status != printed:
+            log.say(f"{LABEL[signal_id]} on {day_text(before.end)}: {status} "
+                    + (f"by the monthly contract price, {printed} in the daily report, which goes by a forecast."
+                       if before.daily else f"by the corrected rule, {printed} in the last report."))
 
 
 def _put_right(before: Before, store: dict[str, IndicatorEvidence], log: Log) -> None:
@@ -243,11 +253,18 @@ def _note(note: Note, verdict: Optional[ask.Verdict], old: str) -> Note:
 
 def _measured(found: Found, change: Optional[float], line: str, price: Contract, period: Period) -> None:
     """A lower contract price fires the signal, whatever the reading makes of the news. The rest, such as lower HBM
-    contracts or the end of a fall, only the reading can say."""
+    contracts or the end of a fall, only the reading can say.
+
+    The reason is the figure. In the second trial the reading had taken “the first-ever decline” from a headline.
+    """
     found.line = line
-    if (change or 0) < 0 and (not found.steps or found.steps[-1].status != FIRED):
-        found.steps = [Step(price.known if period.contains(price.known) else period.end, FIRED, line)]
-        found.decided_by = None
+    if (change or 0) < 0:
+        day = price.known if period.contains(price.known) else period.end
+        if found.steps and found.steps[-1].status == FIRED:
+            day = found.steps[-1].day           # that of the story which reported it first
+        else:
+            found.decided_by = None
+        found.steps = [Step(day, FIRED, line)]
 
 
 # --------------------------------------------------------------- from figures

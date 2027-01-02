@@ -75,6 +75,9 @@ def against_last_year(price: Contract) -> str:
 def spread_reason(status: str, spot: float, price: Contract, fall: float) -> str:
     """One day of “Spot/contract inverted”. `fall`: percent the spot price has lost in four weeks."""
     contract = f"{money(price.usd, '$')}, the contract price of {price.month:%B}"
+    if status == FIRED and spot >= price.usd:
+        return (f"The contract price came down to {money(price.usd, '$')} in {price.month:%B}. The spot price, "
+                f"{money(spot, '$')}, is not back above {money(price.before_fall, '$')}, where contracts stood before")
     if status == FIRED:
         return f"DDR5 16Gb costs {money(spot, '$')} on the spot market, less than {contract}"
     if status == PARTIAL:
@@ -84,9 +87,11 @@ def spread_reason(status: str, spot: float, price: Contract, fall: float) -> str
 
 def spread(dram: Dram) -> str:
     price = dram.contract
-    since = f", since {day_text(price.above_spot_since, weekday=False)}" if price.above_spot_since else ""
-    return (f"DDR5 spot price {money(dram.spot, '$')}, contract price {money(price.usd, '$')} ({price.month:%B}): spot is "
-            f"{_apart(dram.spot, price)}{since}")
+    text = (f"DDR5 spot price {money(dram.spot, '$')}, contract price {money(price.usd, '$')} ({price.month:%B}): spot is "
+            f"{_apart(dram.spot, price)}")
+    if price.before_fall and price.usd <= dram.spot < price.before_fall:
+        return f"{text}, because contracts came down. Ends when spot is back above {money(price.before_fall, '$')}"
+    return text + (f", since {day_text(price.above_spot_since, weekday=False)}" if price.above_spot_since else "")
 
 
 def spread_change(dram: Dram) -> str:

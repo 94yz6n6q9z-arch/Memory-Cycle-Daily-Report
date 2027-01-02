@@ -21,11 +21,12 @@ from src.config import CYCLE_PHASE_DURATIONS_MONTHS
 from src.email_module.template import _CATEGORY_TINTS, TIER_COLORS
 from src.weekly import look
 from src.weekly.catalog import (
-    BOOM, CAPTIVE, CATALOG, CUT, DEEP, DRAM, ESTIMATES, INSIDERS, LABEL, LEADERS, MANY, PLATEAU, RIVALS, TIERS, WATCH_ONLY,
+    BOOM, CAPTIVE, CATALOG, CUT, DEEP, DRAM, ESTIMATES, INSIDERS, LABEL, LEADERS, MANY, PLATEAU, RIVALS, TIER, TIERS,
+    WATCH_ONLY,
 )
 from src.weekly.look import badge, banner, table, trigger
 from src.weekly.model import (
-    NOT_FIRED, Captive, Crowd, Event, Move, Parabola, Price, Report, Research, Signal,
+    FIRED, NOT_FIRED, PARTIAL, RANK, Captive, Crowd, Event, Move, Parabola, Price, Report, Research, Signal,
 )
 from src.weekly.words import Said, Words, apart, repeats
 
@@ -167,11 +168,16 @@ def title(report: Report) -> str:
 
 
 def headline(report: Report) -> str:
-    """Stands in when the writer has no headline that fits."""
-    signals = [LABEL[m.id] for m in report.signal_moves]
+    """Stands in when the writer has no headline that fits: the change that weighs most, in the words of the program."""
+    signals = sorted(report.signal_moves, key=lambda m: (m.up, RANK[m.after], TIER[m.id]), reverse=True)
     watched = [LABEL[m.id] for m in report.last_moves if m.id in WATCH_ONLY]
-    said = (f"{len(signals)} signal{'s' if len(signals) > 1 else ''} changed: {', '.join(signals)}." if signals
-            else "No signal changed this week.")
+    if signals:
+        first, more = signals[0], len(signals) - 1
+        now = {FIRED: "has fired", PARTIAL: "has begun to fire" if first.up else "fires only in part"}.get(first.after, "is off")
+        said = f"“{LABEL[first.id]}” {now}" + (f": {first.reason.rstrip('.')}." if first.reason else ".")
+        said += f" {more} other signal{'s' if more > 1 else ''} changed." if more else ""
+    else:
+        said = "No signal changed this week."
     return said + (f" Among the watched indicators moved: {', '.join(watched)}." if watched else "")
 
 
@@ -392,7 +398,8 @@ class Page:
     def _row(self, s: Signal) -> str:
         """The name of each column stands before its text as well, for a phone, where the row becomes a block. What we
         look for is the same every week, so it is printed a little lighter."""
-        text = (self.w.stands.get(s.id) or Said(s.stand)).text
+        text = (self.w.stands.get(s.id) or Said(s.stand)).text or next(     # no text passed the check: why it changed
+            (m.reason for m in self.r.last_moves if m.id == s.id), "")
         stand = _sentence(s.reading or apart(text, (self.w.lines.get(s.id) or Said("")).text)) or _grey("No assessment yet.")
         cells = ((" class='lf'", "Look for", _sentence(CATALOG[s.id].fires)), ("", "Now", stand), ("", "New", self._new(s)))
         return (f"<tr><td><strong>{escape(s.name)}</strong> {self._status(s)}</td>" + "".join(

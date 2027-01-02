@@ -237,6 +237,7 @@ RECORD = [("2026-05-17", i, FIRED if i in world.ON else NOT_FIRED) for i in worl
 @pytest.fixture
 def record(folder):
     """What the daily reports said, and a prices table in which the shares fall from 22 June on."""
+    world.contract_prices({"2026-06": 39.0, "2026-07": 39.0, **world.PRICES_BY_MONTH})
     history.FILE.write_text("".join(f"{day}\t{i}\t{s}\n" for day, i, s in RECORD))
     return lambda **changes: world.before(**{**dict(rules=1, turned=set(), statuses={ESTIMATES: NOT_FIRED}), **changes})
 
@@ -264,7 +265,34 @@ def test_the_same_rules_are_not_played_back_again(record):
     assert out.phase["phase_5_detected_date_iso"] == "2026-08-08"
 
 
+def test_the_corrected_price_rule_puts_the_last_report_right_once(folder):
+    """Second trial: “Spot/contract inverted” went off when the contract price came down to the spot price."""
+    world.contract_prices({"2026-06": 39.0, "2026-07": 39.0, **world.PRICES_BY_MONTH, "2026-11": 56.0, "2026-12": 51.0})
+    wrong = {signals.SPREAD: NOT_FIRED}
+    log = Log()
+    out = judge(before=world.before(rules=2, statuses=wrong), log=log)
+    now = status(out, signals.SPREAD)
+    assert (now.status, now.before) == (FIRED, FIRED) and not [m for m in out.moves if m.id == signals.SPREAD]
+    assert "Spot/contract inverted on Fri 1 Jan: Fired by the corrected rule, Not fired in the last report." in log.health
+    later = judge(before=world.before(statuses=wrong))          # the next time a difference is a change again
+    assert [m.after for m in later.moves if m.id == signals.SPREAD] == [FIRED]
+
+
+def test_the_first_fall_of_the_contract_price_is_told_by_its_figures(folder):
+    """The reading had made “the first-ever decline” of a headline."""
+    world.contract_prices({"2026-06": 39.0, "2026-07": 39.0, **world.PRICES_BY_MONTH, "2026-12": 48.0})
+    story = stories.Story("DDR5 contract price drops by 4%, the first-ever drop", "Reuters", "https://a.example/1", D("2027-01-05"),
+                          signals=["t3_contract_decline"])
+    for ai in (world.AI(), world.AI(opinions={"t3_contract_decline": {
+            "fired_status": FIRED, "deciding": 1, "evidence_for_change_vs_yesterday": "The first-ever decline."}})):
+        out = judge(ai, news=[story])
+        move, = [m for m in out.moves if m.id == "t3_contract_decline"]
+        assert move.after == FIRED and move.reason.startswith("DDR5 contract price of December: $48.00, −4.0% in a month")
+    assert move.day == D("2027-01-05") and out.decided[move.id] is story        # the story that reported it stays the source
+
+
 def test_without_a_record_the_old_state_goes_on(folder):
+    world.contract_prices({"2026-06": 39.0, "2026-07": 39.0, **world.PRICES_BY_MONTH})
     before = world.before(rules=1)
     out = judge(before=before)
     assert before.phase_since == D("2026-08-08") and out.phase["current_phase"] == 5

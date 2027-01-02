@@ -6,16 +6,18 @@ plain material, answers with text only, and refers to news by number.
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass, field
+import re
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 import json_repair
 
 from src.config import LLM_TEMPERATURE, SONNET_MODEL
-from src.weekly import analysts, layout, readings
-from src.weekly.catalog import BY_CODE, CATALOG, DEEP, EARNINGS, LABEL, WATCH_ONLY
+from src.weekly import analysts, layout, names, readings
+from src.weekly.catalog import BY_CODE, CATALOG, DEEP, EARNINGS, LABEL, SPREAD, TOLD_BY_CODE, WATCH_ONLY
+from src.weekly.figures import measured
 from src.weekly.layout import day_text, money, signed
-from src.weekly.model import Report, Signal
+from src.weekly.model import News, Report, Signal
 from src.weekly.stories import Story
 from src.weekly.words import Said, Words
 
@@ -67,14 +69,18 @@ one company.
 
 The parts
 - headline: one sentence of at most 20 words, the week in one line.
-- points: 3 or 4 entries of at most 28 words, 2 in a calm week, the most important first. Each begins with its subject \
-in one to three words and a colon, for example "DRAM spot: ". What happened, and what it means for \
-the cycle or for SK Hynix. The texts of "moves" stand right above, so do not tell those stories again.
+- points: 6 entries of at most 28 words, 3 in a calm week, the most important first; the first four that hold are \
+printed. Each begins with its subject in one to three words and a colon, for example "Chip exports: ". What happened, and \
+what it means for the cycle or for SK Hynix. Right above them stands every signal that changed, with the reason given \
+under SIGNALS THAT CHANGED. No point tells one of those stories again: take the other big stories of the week, such as \
+politics, orders, supply, demand, forecasts and what the analyst houses did.
 - next: at most 30 words, printed behind the word "Next:". Which coming events matter most, and which \
 signal each of them could move.
-- moves, for every signal that changed: at most 35 words on what happened and how solid the evidence is. The \
+- moves, for the signals listed there: at most 35 words on what happened and how solid the evidence is. The \
 program prints the name, the old and the new status before it.
 - stands, for every signal marked "stand": at most 20 words, printed under "Where we stand" beside "on when". \
+If "on file" gives the text of the last report, that one stays. Write a new one only if the week brings a newer figure for \
+the same thing from the same source, and leave it empty otherwise. What to write if there is none yet: \
 The fact or figure the status rests on, with its date if it is older than this week: a forecast that was cut, a stock \
 that was measured, a plant that was stopped. It often stands "on file" and not in the news of this week. Give what was \
 measured or forecast, not the limit from "on when". For a partially fired signal say what fired it and what is still \
@@ -107,7 +113,7 @@ SAID = _object(text=TEXT, news=NUMBERS)
 
 def per_signal(report: Report) -> dict[str, list[str]]:
     """The ids of the signals each part needs a text for."""
-    return {"moves": [m.id for m in report.last_moves],
+    return {"moves": [m.id for m in report.last_moves if m.id not in TOLD_BY_CODE],
             "stands": [s.id for s in report.signals if "stand" in wanted(report, s)],
             "lines": [s.id for s in report.signals if {"line", "card"} & set(wanted(report, s))]}
 
@@ -139,23 +145,54 @@ class Note:
     file: str = ""
 
 
+CALL = re.compile(r": (?:earnings call$|results, )")        # how stories.from_document names one
+
+
 def wanted(report: Report, signal: Signal) -> list[str]:
     """The texts the writer adds to a signal.
 
-    A figure says by itself where a signal stands. Without one, the sentence of the last report stays as long as
-    the week brings nothing on the signal. Of the P/E the figures are the news.
+    A figure says by itself where a signal stands. Without one, the sentence of the last report stays until the status
+    changes or the week brings a newer figure. Of the P/E and of spot against contract the figures are the news.
     """
     if signal.id in DEEP:
         return ["card"]
-    news = report.news_on(signal)
-    stand = signal.id not in BY_CODE and not signal.reading and (news or not signal.stand)
-    return ["stand"] * stand + ["line"] * (news and signal.id != EARNINGS)
+    stand = signal.id not in BY_CODE and not signal.reading and (
+        not signal.stand or any(newer(n.says, signal.stand) or CALL.search(n.title) for n in _about(report, signal)))
+    return ["stand"] * stand + ["line"] * (report.news_on(signal) and signal.id not in (EARNINGS, SPREAD))
+
+
+def newer(text: str, old: str) -> bool:
+    """Does a text give a figure that the old one has not, from somebody the old one names?
+
+    In the second trial IDC's forecast for PCs made way for “consumers rejecting high specs; Samsung's worst quarter since
+    2000”, and the fact behind the status was gone.
+    """
+    return bool(measured(text) - measured(old) and names.of(text) & names.of(old))
+
+
+def settled(report: Report, words: Words) -> Words:
+    """Without the texts that are not the writer's: why a signal changed that follows from figures, and a text on where a
+    signal stands that is not newer than the last one. The writer and the second reader are told so; this is the rule."""
+    def holds(signal: Signal, text: str) -> bool:
+        if not signal.stand or newer(text, signal.stand):
+            return True
+        return bool(names.of(text) & names.of(signal.stand)) and any(CALL.search(n.title) for n in _about(report, signal))
+    keep = {s.id for s in report.signals if s.id in words.stands and holds(s, words.stands[s.id].text)}
+    return replace(words, stands={i: said for i, said in words.stands.items() if i in keep},
+                   moves={i: said for i, said in words.moves.items() if i not in TOLD_BY_CODE})
+
+
+def _about(report: Report, signal: Signal) -> list[News]:
+    return [n for n in report.news if signal.id in n.signals]
 
 
 # ------------------------------------------------------------------ material
 
-def material(report: Report, notes: dict[str, Note], last_brief: str = "", news: bool = True) -> str:
-    """Everything the writer may use, as plain text."""
+def material(report: Report, notes: dict[str, Note], last_brief: str = "", news: bool = True, own: bool = False) -> str:
+    """Everything the writer may use, as plain text.
+
+    `own`: what the sources say themselves, in place of what the sorting step noted about them. For the second reading.
+    """
     r, p = report, report.period
     numbers = {(n.title, n.url): n.number for n in r.news}
     main = next(x for x in r.prices if x.name == "SK Hynix")
@@ -224,8 +261,8 @@ def material(report: Report, notes: dict[str, Note], last_brief: str = "", news:
         out += ["", "LAST RESULTS (each in the currency of the company)", *(f"- {x}" for x in r.results)]
 
     if news:
-        out += ["", "NEWS (number | date | source | title | what it says | signals)"]
-        out += [f"{n.number} | {day_text(n.day)} | {n.source} | {n.title} | {n.why} | "
+        out += ["", f"NEWS (number | date | source | title | {'its own words' if own else 'what it says'} | signals)"]
+        out += [f"{n.number} | {day_text(n.day)} | {n.source} | {n.title} | {(n.own if own else n.why) or '—'} | "
                 f"{', '.join(LABEL[i] for i in n.signals)}" for n in r.news]
     out += ["", "ANALYST HOUSES"]
     if r.crowds:

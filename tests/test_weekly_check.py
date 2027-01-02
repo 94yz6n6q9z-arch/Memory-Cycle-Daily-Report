@@ -5,12 +5,13 @@ from pathlib import Path
 import pytest
 
 from src.weekly import store
-from src.weekly.catalog import DRAM, INSIDERS, LABEL, RIVALS, SPREAD
-from src.weekly.check import LIMITS, Problem, pared, problems, tidy, without
-from src.weekly.figures import figures, unknown
-from src.weekly.model import FIRED, PARTIAL, Move
+from src.weekly.catalog import DRAM, FIRST_FALL, INSIDERS, LABEL, RIVALS, SPREAD
+from src.weekly.check import LIMITS, POINTS, Problem, pared, problems, tidy, without
+from src.weekly.figures import figures, measured, unknown
+from src.weekly.model import FIRED, NOT_FIRED, PARTIAL, Contract, Move, News
 from src.weekly.words import Said, Words, sentences
-from src.weekly.writer import material
+from src.weekly.writer import RULES, material
+from weekly_world import D
 
 SAMPLES = Path(__file__).parent / "weekly_samples"
 
@@ -120,8 +121,18 @@ def test_the_summary_does_not_repeat_the_change_above_it(december):
     given = "$50.83 $51.00 3.6% HBM4E"
     tell = lambda text: found(december[0], points=[Said(text)], moves=moves, given=given)
     assert tell("Spot/contract: DDR5 spot crossed below the November contract price on Mon 21 Dec. The gap is 3.6%.") == [
-        "tells again what stands right above it under “moves”"]
+        "tells again what stands right above it, among the signals that changed"]
     assert tell("SK Hynix: starts to make HBM4E early.") == []
+
+
+def test_the_summary_does_not_repeat_what_the_program_says_about_a_change(december):
+    """Second trial: three of the four points told the three changes again and were cut, so one was left."""
+    move = Move(FIRST_FALL, NOT_FIRED, FIRED, D("2026-12-24"),
+                "DDR5 contract price of December: $46.00, −9.8% in a month, −4.2% in three")
+    report = replace(december[0], moves=[move])
+    again = "Contract price: DDR5 contract price of December $46, −9.8% in a month."
+    assert one(report, again, given="$46 9.8%") == ["tells again what stands right above it, among the signals that changed"]
+    assert "No point tells one of those stories again" in RULES and "the first four that hold" in RULES and POINTS == 4
 
 
 def test_figures_are_read_with_their_unit():
@@ -296,8 +307,12 @@ def test_words_of_the_signal_step_are_pointed_out_but_stay(december):
     assert "reversal condition" in wrong.what and not wrong.drop
 
 
-def test_a_change_and_the_state_of_a_signal_must_have_a_text(december, july):
-    for part, (report, words) in (("stands", december), ("moves", july)):
+def test_a_change_and_the_state_of_a_signal_must_have_a_text(december):
+    """A change that follows from figures is told by the program."""
+    report, words = december
+    read, counted = (Move(i, NOT_FIRED, FIRED, D("2026-12-23"), "Jobs go.") for i in ("t4_layoffs", SPREAD))
+    changed = replace(report, moves=[read, counted]), replace(words, moves={read.id: Said("Jobs go.")})
+    for part, (report, words) in (("stands", december), ("moves", changed)):
         texts = getattr(words, part)
         missing = lambda left: [(p.place, p.what, p.drop) for p in problems(report, replace(words, **{part: left}), "")
                                 if not p.text]
@@ -395,3 +410,79 @@ def test_both_samples_pass(name):
     report, words, _ = store.load(SAMPLES / f"{name}.json")
     given = material(report, {}) + " ".join(s.text for _, s in words.sentences())
     assert problems(report, words, given) == []
+
+
+# ------------------------------------------------- what the second trial showed
+
+NEW_YEAR = Contract(46.0, D("2026-12-31"), D("2027-01-01"), growth=-4.2, in_a_month=-9.8, before_fall=51.0)
+
+
+@pytest.fixture
+def fell(december):
+    """1 January 2027: the spot price fell from $49.17 to $47.73, the contract price from $51 to $46."""
+    report, _ = december
+    return replace(report, dram=replace(report.dram, spot_before=49.17, spot=47.73, contract=NEW_YEAR))
+
+
+@pytest.mark.parametrize("text, kind", [
+    ("Spot recovered above contract on Thursday, ending the inversion.", "spot"),
+    ("Spot price: DDR5 spot recovered above the December contract price, ending the inversion that had held since 21 Dec.", "spot"),
+    ("The spot price climbed, and contracts fell 9.8%.", "spot"), ("DRAM contract prices rose in December.", "contract")])
+def test_a_price_that_fell_did_not_recover(fell, text, kind):
+    assert [w for w in one(fell, text, given="9.8%") if w.startswith(f"the {kind} price of DDR5 went from $")]
+
+
+@pytest.mark.parametrize("text", [
+    "DDR5 spot is down 2.9%.", "DDR5 spot fell below the contract price.", "Contract prices fell below spot.",
+    "TrendForce expects contract prices to rise.", "DDR4 spot prices rose.", "NAND spot prices recovered.",
+    "Spot prices rose in the first quarter.", "Memory stocks rose as spot prices fell.", "Makers climb over each other for orders."])
+def test_what_is_right_or_about_something_else_stays(fell, text):
+    assert not [w for w in one(fell, text, given="2.9%") if "price of DDR5 went" in w]
+
+
+def test_without_a_new_contract_price_only_the_spot_price_is_known(december):
+    report, _ = december
+    assert report.dram.contract.month == report.dram.contract_before.month
+    assert not [w for w in one(report, "Contract prices rose.") if "went from" in w]
+
+
+def test_the_headline_may_say_for_the_first_time_if_one_of_the_news_does(december):
+    """A headline names no news, so this check could never pass, and the biggest news of the cycle had no headline."""
+    report, _ = december
+    told = lambda title: replace(report, news=[replace(report.news[0], title=title, own="", why="first")])
+    text = "DDR5 contract price falls for the first time in 21 months"
+    assert found(told("DDR5 Contract Price Drops, The First Drop In Months"), headline=text, given="21 months DDR5") == []
+    assert found(told("DDR5 contract price drops"), headline=text, given="21 months DDR5") == [
+        "says “for the first time”, but none of its news does"]
+
+
+def test_for_the_first_time_without_since_when_is_taken_out(december):
+    report, _ = december
+    said = lambda text: tidy(report, Words(text, [])).headline
+    assert said("DDR5 contract price falls for the first time ever as memory stocks end a rough year") == (
+        "DDR5 contract price falls as memory stocks end a rough year")
+    assert said("The first-ever decline of contracts") == "The first decline of contracts"
+    for text in ("Prices fall for the first time in 21 months", "Prices fall for the first time since 2025"):
+        assert said(text) == text
+
+
+def test_a_note_of_the_first_steps_is_no_source(december):
+    """“Samsung, SK Hynix lose government grants” stood only in the note. The title speaks of a town."""
+    report, _ = december
+    town = News(1, "Samsung and SK hynix Filled the Coffers; Now This Place Will Lose Government Grants", "Maeil Business",
+                "https://a.example/1", D("2026-12-23"), why="Icheon loses ₩410 billion of grants.")
+    def wrong(text, item):
+        words = Words("", [], news=[Said(text, [1])])
+        return [p.what for p in problems(replace(report, news=[item]), words, f"{item.title} {item.why}", proven="") if p.text]
+    assert town.says == town.title and replace(town, own="A town in Gyeonggi.").says.endswith(" A town in Gyeonggi.")
+    assert wrong("A town loses ₩410 billion.", town) == ["figure that none of its news gives: 410billion"]
+    assert wrong("Grants for Icheon end.", town) == ["name that none of its news gives: Icheon"]
+    assert wrong("Grants for Icheon end.", replace(town, own="Icheon takes in more taxes.")) == []
+    korean = replace(town, title="마이크론, 히로시마 공장 가동 중단", why="Micron halts a plant in Hiroshima.")
+    assert wrong("A plant in Hiroshima stands still.", korean) == []
+
+
+def test_percentages_and_amounts_count_however_small():
+    assert measured("IDC cuts its forecast to −8%, after 3–5 percent") == {8, 3, 5}
+    assert measured("$6.9 billion, 2 to 3 weeks and ₩1,124,000") == {6.9, 2, 3, 1124000}
+    assert measured("Worst quarter since 2000; 1Q27; 41 of 64 houses") == set()

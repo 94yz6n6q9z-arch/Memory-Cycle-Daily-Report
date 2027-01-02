@@ -191,41 +191,48 @@ def write(report: Report, outcome: Outcome, brief: str, meter: Meter, log: Log) 
     """
     given = writer.material(report, outcome.notes, brief)
     proven = writer.material(report, {}, brief, news=False)
+    said = writer.material(report, {}, brief, own=True)             # for the second reading: no notes of the first steps
+    file = writer.material(report, {i: writer.Note("", file=n.file) for i, n in outcome.notes.items()}, brief, own=True)
     wrong = ""
     for _ in range(2):
         question = {"custom_id": "report", "params": writer.request(report, given, wrong)}
-        said = meter.ask("writing", [question])["report"]
+        answer = meter.ask("writing", [question])["report"]
         try:
-            words = writer.read(text_of(said))
-            if getattr(said, "stop_reason", "") == "max_tokens":
+            words = writer.read(text_of(answer))
+            if getattr(answer, "stop_reason", "") == "max_tokens":
                 raise ValueError("it was too long and is cut off at the end")
         except ValueError as error:
             wrong = f"{error}. Answer with the complete JSON."
             logger.warning(f"writer: {wrong}")
             continue
-        words = _second_reading(report, words, given, proven, meter, log)
+        words = _second_reading(report, words, proven, said, file, meter, log)
         if words.points:
             return replace(words, headline=words.headline or layout.headline(report)).told_once(check.POINTS, check.NEWS)
         wrong = "nothing is left of the summary after the check. Take every claim from the material."
     raise RuntimeError(f"the writer gave no usable text: {wrong}")
 
 
-def _second_reading(report: Report, words: Words, given: str, proven: str, meter: Meter, log: Log) -> Words:
-    """The words after the corrections, without the sentences that still do not fit."""
-    words = check.tidy(report, words)
-    faults = check.problems(report, words, given, proven)
-    question = {"custom_id": "second", "params": editor.request(report, words, given, [str(p) for p in faults])}
+def _second_reading(report: Report, words: Words, proven: str, said: str, file: str, meter: Meter, log: Log) -> Words:
+    """The words after the corrections, without the sentences that still do not fit.
+
+    `said`: what the sources say. `file`: the same with the notes on file. What the first steps noted about the news is in
+    neither, so it proves no claim, no figure and no name.
+    """
+    words = check.tidy(report, writer.settled(report, words))
+    faults = check.problems(report, words, file, proven)
+    question = {"custom_id": "second", "params": editor.request(report, words, file, [str(p) for p in faults])}
     try:
         answer = text_of(meter.ask("writing", [question])["second"])
-        words = check.tidy(report, editor.corrected(report, words, answer, given))
+        words = check.tidy(report, editor.corrected(report, words, answer, said, file))
     except ValueError as error:                 # the check by code still holds
         logger.warning(f"second reading: {error}")
         log.say("The second reading of the texts brought no usable answer.")
-    before, words = words, check.pared(report, words, given, proven)
+    words = writer.settled(report, words)
+    before, words = words, check.pared(report, words, file, proven)
     for (place, old), (_, new) in zip(before.sentences(), words.sentences()):
         if old != new:
             logger.info(f"text check, {place}: “{old.text}” → “{new.text}”")
-    faults = check.problems(report, words, given, proven)
+    faults = check.problems(report, words, file, proven)
     if faults:
         logger.warning("text check: " + " | ".join(map(str, faults)))
     lost = len({(p.place, p.text) for p in faults if p.drop})

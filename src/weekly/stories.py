@@ -40,9 +40,13 @@ smartphone chipmaker chipmaking""".split()) + (
 BEST = 250                      # stories read for the signals
 PRINTED = 80                    # of them for the writer
 SURE = 10                       # score of a story that needs none
-# The Chinese rivals are in a handful of headlines a week, and the rules for the score only know their capacity. When the US
-# took CXMT off its list of military companies on 28 December 2026, the story got a 6 and was missing in the first trial.
-RIVALS = re.compile(r"\b(?:cxmt|changxin|ymtc|yangtze memory)\b", re.I)
+# Always read, whatever the score: its rules know little of politics. When the US took CXMT off its list of military
+# companies on 28 December 2026, the story got a 6 and was missing in the first trial. Stories on the chip export law that
+# sent Seoul down on the same day got a 3 to a 7, and the second trial had only its date.
+POLITICS = re.compile(
+    r"\b(?:cxmt|changxin|ymtc|yangtze memory)\b|\bexport[- ](?:control|curb|restriction|rule|bill|act|ban|licen[cs]e)s?\b|"
+    r"\bchips?[- ](?:exports?|curbs?|bill|ban)\b|\bcurbs?\b.*\bchips?\b|\bchips?\b.*\bcurbs?\b", re.I)
+OWN = 600                       # characters of a document that the second reading sees
 LOG_DAYS = 10                   # an event already logged in these days is not logged again
 CALLS = timedelta(days=100)     # one quarter of earnings calls
 SALES = timedelta(days=30)      # share sales reported in this time are evidence, those since the last report are news
@@ -60,7 +64,8 @@ class Story:
     source: str
     url: str
     day: date
-    note: str = ""              # what it says, in one line
+    note: str = ""              # what it says, in one line: the sorting step's words for an article
+    own: str = ""               # the words of the source itself: the text of a feed, figures and quotes of a call
     signals: list[str] = field(default_factory=list)
     score: int = SURE
     facts: str = ""             # documents: figures and quotes, for the questions
@@ -83,8 +88,8 @@ def read_news(harvest: Harvest, meter: Meter) -> list[Story]:
     fixed rules read afterwards.
     """
     sure, rest, dropped = lean.split_by_keywords(harvest.news, PRODUCT_WORDS)
-    sure += [i for i in rest if RIVALS.search(headline(i)[0])]
-    to_score = [i for i in rest if not RIVALS.search(headline(i)[0])]
+    sure += [i for i in rest if POLITICS.search(headline(i)[0])]
+    to_score = [i for i in rest if not POLITICS.search(headline(i)[0])]
     answers = _texts(meter.ask("news", lean.score_requests(to_score)))
     scores, unread = lean.read_scores(answers, to_score)
     rated = [(i, SURE) for i in sure] + [r for r in zip(to_score, scores) if r[1] >= lean.KEEP_FROM]
@@ -103,7 +108,7 @@ def read_news(harvest: Harvest, meter: Meter) -> list[Story]:
         title, publisher = headline(item)
         row = found.get(n)
         out.append(Story(title, publisher, item.url, item.published.date(), score=score,
-                         note=row["summary"] if row else (item.summary or "")[:200],
+                         note=row["summary"] if row else (item.summary or "")[:200], own=lean._own_summary(item),
                          signals=[i for i in row["indicators"] if i in CATALOG] if row else [],
                          printable=row is not None))
     return out
@@ -157,10 +162,11 @@ def from_document(document: dict, results: dict[str, list[date]]) -> Story:
         day = call_day(document, results.get(TICKERS.get(company, ""), []))
         title = f"{company}: " + ("results, without the text of the call" if "MATERIALS ONLY" in document["source_id"]
                                   else "earnings call")
+    told = json.dumps(facts, ensure_ascii=False, default=str)
     return Story(title, source, document.get("raw_url") or "", day,
-                 note=" / ".join(f"“{q}”" for q in quotes[:2]),
+                 note=" / ".join(f"“{q}”" for q in quotes[:2]), own=told[:OWN] if facts else "",
                  signals=[i for i in document.get("signal_relevance") or [] if i in CATALOG],
-                 facts=json.dumps(facts, ensure_ascii=False, default=str),
+                 facts=told,
                  printable=str(document.get("raw_url") or "").startswith("http"))
 
 
@@ -196,8 +202,8 @@ def from_filings(harvest: Harvest, known: Iterable[str] = ()) -> list[Story]:
         title = f"{sale.name} sold Micron shares for {sale.price} on {day_text(sale.day, weekday=False)}"
         if sale.filed >= harvest.now.date() - SALES:
             fresh = sale.filed >= harvest.since.date() and not keys(title, "") & set(known)
-            out.append(Story(title, "SEC Form 4", FORM_4, sale.filed, signals=[INSIDERS], printable=fresh,
-                             note=f"{sale.shares:,} shares at ${sale.dollars / sale.shares:,.0f} on average"))
+            said = f"{sale.shares:,} shares at ${sale.dollars / sale.shares:,.0f} on average"
+            out.append(Story(title, "SEC Form 4", FORM_4, sale.filed, signals=[INSIDERS], printable=fresh, note=said, own=said))
     for name, company in (harvest.disclosures.get("tickers") or {}).items():
         maker = next((v for k, v in MAKERS.items() if k in re.sub(r"\W|_", "", name.lower())), name)
         rows = sorted(company.get("disclosures") or [], key=lambda r: not r.get("is_material"))
@@ -242,4 +248,4 @@ def printed(stories: list[Story], until: date, must: Sequence[Story] = (), limit
         if s not in chosen and len(chosen) < limit:
             chosen.append(s)
     chosen.sort(key=lambda s: s.day, reverse=True)
-    return [News(n, s.title, s.source, s.url, s.day, s.signals, s.note) for n, s in enumerate(chosen, 1)]
+    return [News(n, s.title, s.source, s.url, s.day, s.signals, s.note, s.own) for n, s in enumerate(chosen, 1)]
