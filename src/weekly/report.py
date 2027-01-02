@@ -242,7 +242,7 @@ def _checked(report: Report, words: Words, proven: str, said: str, file: str, me
     faults = check.problems(report, words, file, proven, titles)
     words = held(_second_reading(report, words, said, file, [str(p) for p in faults], meter, log))
     words = words.told_once(check.POINTS + SPARE, check.NEWS)
-    left = _third_look(report, words, proven, headlines, meter, log)
+    left = _third_look(report, words, proven, file, headlines, meter, log)
     lost |= {(place, old.text) for place, old in editor.places(words).items() if place not in editor.places(left)}
     words = held(left)
     if lost:
@@ -262,8 +262,9 @@ def _second_reading(report: Report, words: Words, said: str, file: str, faults: 
         return words
 
 
-def _third_look(report: Report, words: Words, proven: str, headlines: list[tuple[str, str]], meter: Meter, log: Log) -> Words:
-    asked = proof.requests(words, report, proven, headlines)
+def _third_look(report: Report, words: Words, proven: str, file: str, headlines: list[tuple[str, str]], meter: Meter,
+                log: Log) -> Words:
+    asked = proof.requests(words, report, proven, headlines, file)
     names = {f"proof-{n}": place for n, place in enumerate(asked)}      # a name may hold no “/”
     try:
         answers = meter.ask("proof", [{"custom_id": n, "params": asked[place][0]} for n, place in names.items()])

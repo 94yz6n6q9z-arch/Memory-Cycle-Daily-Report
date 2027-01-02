@@ -1,5 +1,6 @@
 """The check before sending: a sentence that does not fit the report never reaches the reader."""
 from dataclasses import replace
+from datetime import date
 from pathlib import Path
 
 import pytest
@@ -576,6 +577,12 @@ def test_the_price_of_a_module_is_not_that_of_a_chip(december):
     for text in ("Citi expects DDR5 modules to fall to $1,700.", "DDR5 spot fell to $47.73.", "Micron closed at $680.03.", "Memory prices lift Micron to sales of $64 billion.",
                  "Memory prices fell. Bank of America cut its target to $225."):
         assert wrong(text) == [], text
+
+
+def test_a_year_has_its_number_in_the_first_report_of_a_year(december):
+    january = replace(december[0], period=replace(december[0].period, end=date(2027, 1, 1)), news=[replace(december[0].news[0], number=1)])
+    asks = lambda report: [(p.what, p.drop) for p in problems(report, Words("", [Said("Prices fall next year.", [1])]), "") if "which year" in p.what]
+    assert asks(january) == [("say which year: “next year” comes from a headline of 2026", False)] and asks(december[0]) == []
 
 
 def test_what_a_private_person_guesses_is_no_news_of_a_signal(december):

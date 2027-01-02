@@ -39,7 +39,8 @@ def _moved(verb: str, thing: str, short: str, korean: str = "") -> re.Pattern:
 KINDS = {
     DOWNGRADED: re.compile(rf"\bdowngrad\w*\b(?![^.;]{{0,30}}\b(?:outlook|forecast|guidance|estimate))|\brating cut\b|"
                            rf"\b{_LOWER}\b[^.;,]{{0,40}}?\b(?:to {_WORSE}|rating)\b", re.I),
-    UPGRADED: re.compile(rf"\bupgrad\w*\b(?! (?:its|their|an?|the (?!stock|share))\b)|"
+    UPGRADED: re.compile(rf"\bupgrad\w*\b(?! (?:its|their|an?|the (?!stock|share)|limits?|limitations?|restrictions?|"
+                         r"curbs?|caps?|bans?|plans?|cycles?|paths?|rules?)\b)|"
                          rf"\b{_HIGHER}\b[^.;,]{{0,40}}?\b(?:to {_BEST}|rating)\b", re.I),
     SELL: re.compile(rf"\b(?:to|at|an?|its|rate[sd]?(?: [\w-]+){{0,3}}) {_WORST}\b|\b{_WORST} (?:rating|call|recommendation)\b", re.I),
     ADVICE: re.compile(r"\bwarn\w* investors\b|\b(?:warn\w*|tells?|told|urge[sd]?|advis\w+)\b[^.;]{0,40}?\b(?:sell|reduce|"

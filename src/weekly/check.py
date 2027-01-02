@@ -23,7 +23,8 @@ from src.weekly.figures import MONTH, amounts, counts, exact, figures, unknown, 
 from src.weekly.layout import money
 from src.weekly.model import Move, Report
 from src.weekly.names import unknown as nameless
-from src.weekly.words import HIDDEN, LABEL as HEAD, Said, Words, apart, repeats, sentences, shorter, stems
+from src.weekly.words import (
+    HIDDEN, LABEL as HEAD, RELATIVE_YEAR, Said, Words, apart, repeats, sentences, shorter, stems)
 from src.weekly.writer import wanted
 
 DAY_WORDS = re.compile(r"\b(today|yesterday|tomorrow|tonight|overnight|daily|this morning|"
@@ -185,6 +186,9 @@ def _judge(report: Report, words: Words, given: str, proven: Optional[str],
         hit = HIDDEN.search(text)
         if hit:
             add(f"does not say who it is: “{hit[0]}”")
+        hit = RELATIVE_YEAR.search(text)
+        if hit and any(n.day.year != report.period.end.year for n in report.news if n.number in said.news):
+            add(f"say which year: “{hit[0]}” comes from a headline of {report.period.after.year}", drop=False)
         hit = PRIVATE.search(text)
         if hit:
             add(f"what a private person thinks is no news: “{hit[0]}”", story=False)
