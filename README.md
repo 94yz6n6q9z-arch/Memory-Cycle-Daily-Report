@@ -1,12 +1,12 @@
 # Memory Cycle Brief — v3
 
-Daily email brief on the memory semiconductor cycle, focused on SK Hynix as the primary position. Tracks 22 cycle indicators across 4 tiers + competitor dynamics (Indicator 6) + SK Hynix US ADR launch (Indicator 7) using a hierarchical LLM synthesis pipeline that runs on free-tier GitHub Actions.
+Weekly email brief on the memory semiconductor cycle (daily until 8 January 2027), focused on SK Hynix as the primary position. Tracks 22 cycle indicators across 4 tiers + competitor dynamics (Indicator 6) + SK Hynix US ADR launch (Indicator 7) using a hierarchical LLM synthesis pipeline that runs on free-tier GitHub Actions.
 
-The brief is delivered ~13:00 CEST weekdays — at least 1 hour before US market open even in summer DST. Run cost is ~€5-12/month for Anthropic API; everything else (data sources, hosting, scheduling) is free.
+The brief goes out in the night from Friday to Saturday, after the US close. A report costs about 37 cents for the Anthropic API; everything else (data sources, hosting, scheduling) is free.
 
 ## Daily or weekly
 
-The brief can come once a week instead of every day. The weekly report covers everything since the last one that was sent, judges the price rules on every trading day in between, and costs about 33 cents per report. One repository variable switches between the two, in both directions. Since 28 December 2026 the weekly report runs as a trial next to the daily brief. How to switch, end the trial and go back: `SETUP.md`, section "Weekly report".
+Since 8 January 2027 the brief comes once a week. It covers everything since the last one that was sent and judges the price rules on every trading day in between. The daily brief is still there, and the sections below describe it: one repository variable switches between the two, in both directions. How to: `SETUP.md`, section "Weekly report".
 
 ## What's new in v3
 

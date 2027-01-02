@@ -41,12 +41,11 @@ Deep tier `permissions: contents: write` so it can commit `state/digests/` and `
 
 ## Weekly report
 
-`weekly.yml` runs one report a week in place of the daily one. Since 28 December 2026 it runs as a trial next to the daily one: with TRIAL in the subject, and only to the mailbox it is sent from. The trial writes only to `state/weekly/`, so the daily brief never notices it, and it ends by itself with the report of the date `LAST_TRIAL` in `src/weekly/start.py`. Two repository variables decide more (Settings → Secrets and variables → Actions → Variables).
+`weekly.yml` runs one report a week. Since 8 January 2027 it replaces the daily one, whose jobs no longer start by themselves. Before that it ran next to it for two trials, marked TRIAL. One repository variable decides (Settings → Secrets and variables → Actions → Variables).
 
 | Variable | Value | Effect |
 |---|---|---|
-| `REPORT_CADENCE` | `weekly` | The weekly report comes, the daily jobs stop. `daily`, or no variable, means daily. |
-| `WEEKLY_TRIAL` | `off` | Ends the trial at once. |
+| `REPORT_CADENCE` | `daily` | The daily brief comes, the weekly report and its weekday saver stop. `weekly`, or no variable, means weekly. |
 
 **When.** The first start after Friday 22:00 UTC builds the report. GitHub starts scheduled jobs hours late, so the workflow has 24 timers, one for each hour of the day. Most starts find nothing to do and stop within seconds. One timer for all hours would not do: GitHub keeps only one start of a timer waiting, so in a test it began twice in 13 hours. If something fails, the later ones try again until Monday night. If prices or news searches are not available yet, the report waits for them until Saturday noon UTC and then goes out with the gap named. If a week is missed, the next report covers two weeks and says so.
 
