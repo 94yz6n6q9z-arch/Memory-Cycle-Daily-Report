@@ -836,7 +836,7 @@ A quiet week gets fewer sentences, not filler. In the past, 8 of 27 weeks had no
 
 ## 13. Steps, tests, switch, way back
 
-Dates assume a yes to decision 5 by Thursday 7 January. A later yes moves steps 6 and 7 by a week.
+The yes to the switch came on 2 January, so these dates hold.
 
 | Step | What | When | Live on the daily report? |
 |---|---|---|---|
