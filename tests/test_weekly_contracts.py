@@ -183,3 +183,12 @@ def test_a_dead_news_search_stands_among_the_sources_and_the_question_is_asked_a
     assert len(ai.asked) == 1 and prices["2026-11"] == 51.0
     source, = log.sources
     assert (source.name, source.health) == (contracts.SOURCE, "fail")
+
+
+@pytest.mark.parametrize("prices, found", [
+    ([8, 9, 10, 9], (2, True)), ([10, 8, 9, 10, 11, 9], (3, False)), ([8, 9, 10, 11], (0, False)), ([8, 9, 8, 7], (0, False)), ([9, 8], (0, False))])
+def test_how_long_the_price_had_risen_before_its_first_fall(tmp_path, monkeypatch, prices, found):
+    monkeypatch.setattr(contracts, "FILE", tmp_path / "prices.csv")
+    rows = [f"2026-{n:02},{usd},2026-{n + 1:02}-01,https://a.example" for n, usd in enumerate(prices, 1)]
+    contracts.FILE.write_text("\n".join([",".join(contracts.COLUMNS), *rows]) + "\n", encoding="utf-8")
+    assert contracts.rises_before(D("2026-12-31")) == found

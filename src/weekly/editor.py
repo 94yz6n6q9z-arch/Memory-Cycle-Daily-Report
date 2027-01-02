@@ -57,6 +57,9 @@ on the news", "This town will lose grants" none for a company, and a bank that c
 What is wrong
 - A claim that nothing proves, above all a cause, a motive or a judgement such as "confirms", "consistent with", "despite" \
 or "as evidence of".
+- A gap that the text has filled. A title is short, and what it leaves open stays open. "Micron Just Locked In $172 Billion" \
+does not say whether that is orders of its customers or spending of its own, and "First Drop In Months" not in how many.
+- "Multiple outlets" or "several reports" if they are one paper or two.
 - An old story as news. The date of an item is the day it was published, and websites print old stories again under a new \
 date. A result or an outlook of a company that does not fit LAST RESULTS is from an older quarter.
 - A rating of SK Hynix, Samsung or Micron or an advice to sell that ANALYST HOUSES does not list with the same house and \

@@ -10,7 +10,7 @@ to it. That is no reversal. While the contract price falls, spot now has to get 
 It now looks at all news of the week. Without "in 21 months" or "since 2025" the words are taken out, and "first-ever" is
 "first". If a headline fails all the same, the program writes one: the change that weighs most, with its figure.
 (3) ONE POINT LEFT IN THE SUMMARY — two of four told again what stands right above them. The writer now gives six, is told
-what stands above, and the first four that hold are printed.
+what stands above, and the first four that hold are printed. A point about a change is recognised in other words too.
 (4) THE PROGRAM TELLS WHAT IT HAS MEASURED — why a signal changed that follows from figures is no longer written by the AI.
 It had made "spot recovered" of a fall. And the check knows which way the spot and the contract price of DDR5 went.
 (5) WHERE A SIGNAL STANDS — the text stays until the status changes or the week brings a newer figure from the same source.
@@ -18,12 +18,17 @@ IDC's forecast behind "PC/smartphone cuts" had made way for "SK Hynix cutting Ch
 America that had cut its estimates.
 (6) NO PROOF FROM A NOTE — "Samsung and SK Hynix will lose government grants" came from a note of the sorting step. The
 headline speaks of a town. The second reading and the check now see the title and the words of the source itself, not
-that note. For Korean titles the check by code keeps it, because it reads English.
-(7) POLITICS — news of the US chip export rules is always read, like news of CXMT and YMTC. Such stories scored 3 to 7.
+that note. For Korean titles the check by code keeps it, because it reads English. The sorting step
+(src/analysis/lean_news.py, used by the weekly report and the silent test only) is told to leave open what a headline
+leaves open: it had made "a capex commitment" of "Micron Just Locked In $172 Billion".
+(7) POLITICS — news of the US chip export rules is always read, like news of CXMT and YMTC. Such stories scored 3 to 7,
+and the sorting step threw the law itself out as "not about memory". Now it reaches the writer all the same.
 (8) THE FIRST OF A MONTH — Yahoo then lists the ratings of three months only. They go back two months in that case.
-(9) THE SAVED REPORT of 1 January has its texts on where the signals stand from the week before, three of them in plainer
+(9) COUNTED — "the first drop after nine rises" stood in the silent build, and nobody had said nine. Rises and months in a
+row need a source now, and the program gives the number itself: at least 13. "Multiple outlets" need three of them.
+(10) THE SAVED REPORT of 1 January has its texts on where the signals stand from the week before, three of them in plainer
 words, and the change of (1) is out of state/weekly/statuses.tsv. The email that went out is unchanged.
-(10) TESTS — 54 new ones, most of them with the sentences of this trial.
+(11) TESTS — 82 new ones, most of them with the sentences of this trial and of the silent build after it.
 
 # v3.51.0 (2027-01-01) — one circuit breaker, two modes: the parabola mode in the weekly report, and no S&P close from the future
 

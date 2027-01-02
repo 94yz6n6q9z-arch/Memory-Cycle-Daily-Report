@@ -94,6 +94,18 @@ def change(prices: dict[date, Month], end: date, months: int) -> Optional[float]
     return round((now.usd / then.usd - 1) * 100, 1) if now and then else None
 
 
+def rises_before(until: date) -> tuple[int, bool]:
+    """How many months in a row the price had risen before its first fall, and if the file begins within them.
+    0 if the newest price is no first fall."""
+    usd = [m.usd for m in on_file(until).values()]
+    if len(usd) < 3 or usd[-1] >= usd[-2]:
+        return 0, False
+    n = len(usd) - 2
+    while n and usd[n] > usd[n - 1]:
+        n -= 1
+    return len(usd) - 2 - n, n == 0
+
+
 def growths(until: date) -> list[tuple[date, float]]:
     """The change over a QUARTER at the end of every month: a new figure each month, not four a year."""
     prices = on_file(until)

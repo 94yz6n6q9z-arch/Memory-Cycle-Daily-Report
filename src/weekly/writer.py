@@ -54,7 +54,8 @@ call that gives none. Two articles about one event are one event.
 - Do not write signal ids, matrix codes or other internal terms, such as reversal condition, firing evidence \
 or Scenario B. Put the names of signals in quotes: “Guidance cuts”.
 - Write “for the first time” only if a news item says so.
-- Leave status words (fired, partially fired, not fired) to the program, except in "moves", "stands" \
+- Count months, rises or days in a row only if a news item or the program does.
+- Leave status words (fired, firing, partially fired, not fired) to the program, except in "moves", "stands" \
 and "lines", where they must match the material.
 - If news items contradict each other, name both sides; the newer one counts. If a claim comes from \
 one unconfirmed report, say "reportedly". A summary of older results is not news, and only what a \
@@ -284,6 +285,9 @@ def request(report: Report, given: str, wrong: str = "") -> dict[str, Any]:
     """The question. `wrong`: why the first answer could not be used."""
     text = f"<material>\n{given}\n</material>\n\nWrite the report. One entry for each of these signals:"
     text += "".join(f"\n- {part}: {', '.join(ids) or 'none'}" for part, ids in per_signal(report).items())
+    if report.last_moves:
+        text += "\n\nPrinted right above the points already, so no point may be about one of these:" + "".join(
+            f"\n- {LABEL[m.id]}: {m.reason}" for m in report.last_moves)
     if wrong:
         text += f"\n\nA first answer could not be used: {wrong}"
     return {
